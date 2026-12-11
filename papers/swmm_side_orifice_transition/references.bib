@@ -1,0 +1,306 @@
+% Bibliography for the review draft: Eliminating the Side-Orifice Crown Transition Discontinuity in EPA SWMM 5.2.4
+% Every DOI below was verified against api.crossref.org (2026-12-08);
+% arXiv identifiers were verified against export.arxiv.org (2026-12-08).
+% Entries without a DOI (technical reports, pre-DOI engineering serials,
+% vendor manuals, software repositories, and issue/forum trackers) omit
+% the doi field explicitly rather than fabricating one.
+
+@article{villemonte1947,
+  author  = {Villemonte, James R.},
+  title   = {Submerged-Weir Discharge Studies},
+  journal = {Engineering News-Record},
+  year    = {1947},
+  volume  = {139},
+  number  = {26},
+  pages   = {54},
+  note    = {Published December 25, 1947, first page 54 (running volume page 866 as cited in Rossman, 2017; end page not independently verified). No DOI assigned.}
+}
+
+@techreport{rossman2017,
+  author      = {Rossman, Lewis A.},
+  title       = {Storm Water Management Model Reference Manual, Volume {II} -- Hydraulics},
+  institution = {U.S. Environmental Protection Agency, Office of Research and Development},
+  year        = {2017},
+  month       = may,
+  number      = {EPA/600/R-17/111},
+  address     = {Cincinnati, OH},
+  note        = {No DOI. Documents SWMM 5 dynamic-wave routing, orifice and weir equations, Villemonte submergence correction, and ARMCO flap-gate head-loss formula.}
+}
+
+@article{rossman2004,
+  author  = {Rossman, Lewis A. and Dickinson, Robert E. and Schade, Trent and Chan, Carl C. and Burgess, Edward and Sullivan, Daniel and Lai, Fu-Hsiung},
+  title   = {{SWMM} 5 - the Next Generation of {EPA}'s Storm Water Management Model},
+  journal = {Journal of Water Management Modeling},
+  year    = {2004},
+  doi     = {10.14796/jwmm.r220-16}
+}
+
+@misc{epa_swmm524,
+  author       = {{U.S. Environmental Protection Agency}},
+  title        = {Storm Water Management Model ({SWMM}), Version 5.2.4},
+  year         = {2023},
+  month        = aug,
+  howpublished = {GitHub repository \texttt{USEPA/Stormwater-Management-Model}},
+  url          = {https://github.com/USEPA/Stormwater-Management-Model},
+  note         = {Release v5.2.4 (August 7, 2023); solver files \texttt{src/solver/link.c} and \texttt{src/solver/dynwave.c} inspected at \texttt{develop} commit \texttt{07c371f8a0d477da1d9d4e7c0d75719664f62fec}. Repository now archived (read-only). No DOI.}
+}
+
+@misc{epa_swmm_issue248,
+  author       = {{USEPA/Stormwater-Management-Model Contributors}},
+  title        = {[BUG] Submerged side orifice: discharge decreases as upstream head rises past the crown (Issue \#248)},
+  year         = {2026},
+  howpublished = {GitHub Issue Tracker, \texttt{USEPA/Stormwater-Management-Model}},
+  url          = {https://github.com/USEPA/Stormwater-Management-Model/issues/248},
+  note         = {Includes defect confirmation (``Seems like a real defect in my book'') and 0.25\,D linear crown-transition blend proposal by Caleb Buahin (\texttt{@cbuahin}) in a comment on \#248. The repository is now archived (read-only). No DOI.}
+}
+
+@misc{epa_swmm_nrtestsuite,
+  author       = {{U.S. Environmental Protection Agency}},
+  title        = {{SWMM} Numerical Regression Test Suite (\texttt{USEPA/swmm-nrtestsuite})},
+  year         = {2024},
+  howpublished = {GitHub repository, tag \texttt{v2.5.0-dev} (commit \texttt{d23f9d6})},
+  url          = {https://github.com/USEPA/swmm-nrtestsuite},
+  note         = {Repository archived (read-only). Tag \texttt{v2.5.0-dev} contains 7 orifice \texttt{.inp} models: 6 with \texttt{.json} definitions executed by USEPA CI (\texttt{extran3}, \texttt{extran5}, \texttt{extran9}, \texttt{gate\_control\_3}, \texttt{Storage\_Shape\_Test}, \texttt{control\_rules\_test}) and \texttt{gate\_control\_2.inp} (no \texttt{.json} in USEPA \texttt{v2.5.0-dev}; contrast active \texttt{pyswmm/swmm-nrtestsuite} \texttt{v3.3.0}, which includes \texttt{gate\_control\_2.json}). No DOI.}
+}
+
+@misc{owa_swmm,
+  author       = {{Open Water Analytics / PySWMM Contributors}},
+  title        = {{OWA} Storm Water Management Model (\texttt{pyswmm/Stormwater-Management-Model})},
+  year         = {2026},
+  howpublished = {GitHub repository (maintained upstream-compatible fork of \texttt{USEPA/Stormwater-Management-Model})},
+  url          = {https://github.com/pyswmm/Stormwater-Management-Model},
+  note         = {Maintained C solver fork (last push 2026-07-15) following archival of \texttt{USEPA/Stormwater-Management-Model}; CI targets \texttt{pyswmm/swmm-nrtestsuite} \texttt{v3.3.0}. No DOI.}
+}
+
+@misc{openswmm_engine,
+  author       = {Buahin, Caleb},
+  title        = {Open-Source {SWMM} ({SWMM2D}): Reimagining the Stormwater Management Model for the Digital Water Transformation},
+  year         = {2025},
+  month        = jan,
+  howpublished = {Software repository \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple), Version 6.0.0-alpha.3},
+  url          = {https://github.com/hydrocouple/openswmm.engine},
+  note         = {Upstream \texttt{CITATION.cff} metadata (date-released 2025-01-06; author ORCID 0000-0002-9859-2264). The upstream \texttt{CITATION.cff} links DOI 10.1016/j.envsoft.2018.07.015, which resolves to the HydroCouple OpenMI paper cited separately as \texttt{buahin2018}. No software-specific DOI.}
+}
+
+@article{buahin2018,
+  author  = {Buahin, Caleb A. and Horsburgh, Jeffery S.},
+  title   = {Advancing the Open Modeling Interface ({OpenMI}) for integrated water resources modeling},
+  journal = {Environmental Modelling \& Software},
+  year    = {2018},
+  volume  = {108},
+  pages   = {133--153},
+  doi     = {10.1016/j.envsoft.2018.07.015}
+}
+
+@misc{openswmm_v6_commit,
+  author       = {Buahin, Caleb A. and {HydroCouple Contributors}},
+  title        = {Give regulators a fixed point under semi-implicit node continuity (\texttt{HydroCouple/openswmm.engine}, commit \texttt{5b2b673e72})},
+  year         = {2026},
+  month        = nov,
+  howpublished = {GitHub repository \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/commit/5b2b673e7232f47644a1d190c02e5ce09a2dcd25},
+  note         = {Committed 2026-11-19. Documents and resolves the bottom-orifice weir/orifice jump and pre-Villemonte \texttt{dqdh} omission under \texttt{SEMI\_IMPLICIT} node continuity in OpenSWMM Engine, developed by HydroCouple; side-orifice crown branch unchanged. No DOI.}
+}
+
+@misc{dickinson2026swmmxsect,
+  author       = {Dickinson, Robert E.},
+  title        = {\texttt{swmm5-xsect-lean}: {EPA} {SWMM} 5.2.4 Cross-Section Geometry Checked in {Lean} 4},
+  year         = {2026},
+  howpublished = {GitHub repository \texttt{dickinsonre/swmm5-xsect-lean}},
+  url          = {https://github.com/dickinsonre/swmm5-xsect-lean},
+  note         = {Created 2026-11-25. Concurrent Lean 4 formalization covering SWMM 5.2.4 cross-section geometry. No DOI.}
+}
+
+@misc{hecras_gated_spillways,
+  author       = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} 1D Technical Reference: Hydraulic Computations through Gated Spillways and Pipe Network Hydraulic Structures},
+  year         = {2026},
+  howpublished = {USACE HEC Confluence Documentation},
+  url          = {https://www.hec.usace.army.mil/confluence/rasdocs/ras1dtechref/latest/modeling-gated-spillways-weirs-and-drop-structures/hydraulic-computations-through-gated-spillways},
+  note         = {Documents linear weighted averaging between weir and orifice flow over 1.0--1.25 times the gate opening height, mirrored in HEC-RAS Pipe Network Hydraulic Structures. No DOI.}
+}
+
+@misc{sewercad_transition,
+  author       = {{Bentley Systems}},
+  title        = {{Bentley SewerCAD} Help: A Note on Weir to Orifice Transition},
+  year         = {2015},
+  howpublished = {Bentley Systems Online Documentation},
+  url          = {https://docs.bentley.com/LiveContent/web/Bentley%20SewerCAD%20SS5-v1/en/GUID-6A1586C8A98B49C995D8D72388890CA5.html},
+  note         = {Documents flow-space linear interpolation across a weir-to-orifice transition zone to improve solver convergence. Publication year approximate (undated online documentation). No DOI.}
+}
+
+@techreport{fhwa_hec22,
+  author      = {{Federal Highway Administration}},
+  title       = {Urban Drainage Design Manual: Hydraulic Engineering Circular No. 22 ({HEC-22}), 3rd and 4th Editions},
+  institution = {U.S. Department of Transportation, Federal Highway Administration},
+  year        = {2024},
+  number      = {FHWA-NHI-10-009 (3rd ed., 2009/2013) / FHWA-HIF-24-006 (4th ed., 2024)},
+  url         = {https://www.fhwa.dot.gov/engineering/hydraulics/pubs/hif24006.pdf},
+  note        = {Documents ill-defined weir-to-orifice transition stages (1.0--1.4 times opening height in 3rd ed.) and continuous envelope guidance in 4th ed. No DOI.}
+}
+
+@techreport{balmforth2009wapug,
+  author      = {Balmforth, David},
+  title       = {User Note 27: Modelling Ancillaries: Weir Coefficients},
+  institution = {CIWEM Urban Drainage Group (WaPUG)},
+  year        = {2009},
+  url         = {https://www.ciwem.org/assets/pdf/Special%20Interest%20Groups/Urban%20Drainage%20Group/WAPUG_User_Note_27.pdf},
+  note        = {Section 3.5 documents numerical instabilities caused by sudden head-definition switches at pipe surcharge transitions in earlier UK drainage software. No DOI.}
+}
+
+@misc{rossman2009topic4036,
+  author       = {Rossman, Lewis A.},
+  title        = {Orifice vs weir stability},
+  year         = {2009},
+  month        = nov,
+  howpublished = {OpenSWMM Knowledge Base, Topic 4036},
+  url          = {https://www.openswmm.org/Topic/4036/orifice-vs-weir-stability},
+  note         = {Posted November 26, 2009. Identifies below-crown side-orifice instability and motivates adding the Villemonte submergence correction to the below-crown weir branch. No DOI.}
+}
+
+@article{tryby2024,
+  author  = {Tryby, M. E. and Buahin, C. A. and McDonnell, B. E. and Knight, W. J. and Fortin-Flefil, J. and VanDoren, M. and Eckenwiler, S. and Boyer, H.},
+  title   = {Intelligent control of combined sewer systems using {PySWMM}---A {Python} wrapper for {EPA}'s Stormwater Management Model},
+  journal = {Environmental Modelling \& Software},
+  year    = {2024},
+  volume  = {179},
+  pages   = {106114},
+  doi     = {10.1016/j.envsoft.2024.106114}
+}
+
+@article{pachaly2020,
+  author  = {Pachaly, Robson Leo and Vasconcelos, Jose G. and Allasia, Daniel G. and Tassi, Rutineia and Bocchi, Jo{\~a}o Pedro P.},
+  title   = {Comparing {SWMM} 5.1 Calculation Alternatives to Represent Unsteady Stormwater Sewer Flows},
+  journal = {Journal of Hydraulic Engineering},
+  year    = {2020},
+  volume  = {146},
+  number  = {7},
+  pages   = {04020046},
+  doi     = {10.1061/(ASCE)HY.1943-7900.0001762}
+}
+
+@article{geller2025,
+  author  = {Geller, Vitor G. and Tao, Yichen and Lokhandwala, Abdulmuttalib and Vasconcelos, Jose G. and Wright, Daniel B. and Hodges, Ben R.},
+  title   = {Evaluating {SWMM} Modeling Performance for Rapid Flows on Tunnels with Geometric Discontinuities},
+  journal = {Journal of Hydraulic Engineering},
+  year    = {2025},
+  volume  = {151},
+  number  = {1},
+  pages   = {04024052},
+  doi     = {10.1061/jhend8.hyeng-14107}
+}
+
+@article{casulli2013urban,
+  author  = {Casulli, Vincenzo and Stelling, Guus S.},
+  title   = {A semi-implicit numerical model for urban drainage systems},
+  journal = {International Journal for Numerical Methods in Fluids},
+  year    = {2013},
+  volume  = {73},
+  number  = {6},
+  pages   = {600--614},
+  doi     = {10.1002/fld.3817}
+}
+
+@article{casullizanolli2012,
+  author  = {Casulli, Vincenzo and Zanolli, Paola},
+  title   = {Iterative solutions of mildly nonlinear systems},
+  journal = {Journal of Computational and Applied Mathematics},
+  year    = {2012},
+  volume  = {236},
+  number  = {16},
+  pages   = {3937--3947},
+  doi     = {10.1016/j.cam.2012.02.042}
+}
+
+@inproceedings{demoura2021lean4,
+  author    = {de Moura, Leonardo and Ullrich, Sebastian},
+  editor    = {Platzer, Andr{\'e} and Sutcliffe, Geoff},
+  title     = {The {Lean} 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- {CADE} 28},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12699},
+  pages     = {625--635},
+  publisher = {Springer},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+@inproceedings{mathlib2020,
+  author    = {{The mathlib Community}},
+  title     = {The {Lean} Mathematical Library},
+  booktitle = {Proceedings of the 9th {ACM SIGPLAN} International Conference on Certified Programs and Proofs ({CPP} 2020)},
+  pages     = {367--381},
+  publisher = {ACM},
+  year      = {2020},
+  doi       = {10.1145/3372885.3373824}
+}
+
+@misc{carneiro2024lean4lean,
+  author        = {Carneiro, Mario},
+  title         = {{Lean4Lean}: Verifying a Typechecker for {Lean}, in {Lean}},
+  year          = {2024},
+  eprint        = {2403.14064},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LO},
+  url           = {https://arxiv.org/abs/2403.14064}
+}
+
+@article{boldo2013,
+  author  = {Boldo, Sylvie and Cl{\'e}ment, Fran{\c c}ois and Filli{\^a}tre, Jean-Christophe and Mayero, Micaela and Melquiond, Guillaume and Weis, Pierre},
+  title   = {Wave Equation Numerical Resolution: A Comprehensive Mechanized Proof of a {C} Program},
+  journal = {Journal of Automated Reasoning},
+  year    = {2013},
+  volume  = {50},
+  number  = {4},
+  pages   = {423--456},
+  doi     = {10.1007/s10817-012-9255-4}
+}
+
+@misc{xinanjiang_lean2026,
+  author       = {Tong, Haibin and Hao, Ruonan and Ju, Lei and Xin, Liangliang},
+  title        = {Machine-Checked Equivalence and Network Compression for Structure-Preserving Compilation: A {Lean} 4 Formalization of the {Xinanjiang} Model},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Preprints.org (MDPI AG)},
+  doi          = {10.20944/preprints202612.0183.v1},
+  note         = {Posted 2026-12-02; preprint, not peer-reviewed.}
+}
+
+@misc{floodlean2026,
+  author       = {Katzenmeyer, William M.},
+  title        = {{FloodLean}: Engine-Agnostic {Lean} 4 Formal Verification Framework for Computational Hydraulics and Hydrology},
+  year         = {2026},
+  howpublished = {GitHub repository \texttt{gpt-cmdr/floodlean}, directory \texttt{domains/swmm}},
+  url          = {https://github.com/gpt-cmdr/floodlean},
+  note         = {Author ORCID 0009-0009-3288-8204 (CLB Engineering Corporation). MIT license with DCO. Tier A GitHub Actions run 48227602088 (commit \texttt{8531916}) with SLSA Build Provenance attestation 78464457. No DOI.}
+}
+
+@misc{openswmm_pr244,
+  author       = {{gpt-cmdr}},
+  title        = {Fix submerged side-orifice crown-transition discontinuity ({USEPA}\#248) via 0.25*D\_eff linear blend ({Pull Request} \#244)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (contribution merged into OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/pull/244},
+  note         = {Merged onto \texttt{swmm6\_rel} at commit \texttt{6113691f} on 2026-12-09 by Caleb Buahin (\texttt{@cbuahin}); verified on \texttt{swmm6\_rel @ b0d6bb6e}. No DOI.}
+}
+
+@misc{openswmm_pr245,
+  author       = {{gpt-cmdr}},
+  title        = {fix(hydraulics): add {SLOT} + {VARIABLE\_STEP} surcharged pressure-step limiter (legacy {C} and v6 {C++}) ({Pull Request} \#245)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {GitHub pull request, \texttt{HydroCouple/openswmm.engine} (contribution merged into OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/pull/245},
+  note         = {Merged onto \texttt{swmm6\_rel} at commit \texttt{b0d6bb6e} on 2026-12-10 UTC (2026-12-09 EST) by Caleb Buahin (\texttt{@cbuahin}). Companion contribution coexisting with \#244 on \texttt{swmm6\_rel @ b0d6bb6e}. No DOI.}
+}
+
+@misc{openswmm_issue248,
+  author       = {{gpt-cmdr}},
+  title        = {Follow-up to \#244: Surcharged-weir scope, pre-existing {SEMI\_IMPLICIT} small-opening notes, and companion Technical Note / {Lean} 4 proof for review (Issue \#248)},
+  year         = {2026},
+  month        = dec,
+  howpublished = {GitHub Issue Tracker, \texttt{HydroCouple/openswmm.engine} (OpenSWMM Engine, developed by HydroCouple)},
+  url          = {https://github.com/HydroCouple/openswmm.engine/issues/248},
+  note         = {Includes canonical naming and maintainer-attribution feedback by Caleb Buahin (\texttt{@cbuahin}) and independent cross-engine corroboration comments (2026-12-10, EPA SWMM 5.2.4, SWMM5+, pre-\#244 v6 \texttt{SEMI\_IMPLICIT}) by Robert E. Dickinson (\texttt{@dickinsonre}). No DOI.}
+}
