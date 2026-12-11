@@ -1,0 +1,39 @@
+[TITLE]
+Side orifice: discharge falls while upstream head rises past the crown.
+1 ft circular side orifice, Cd 0.65, tailwater fixed 0.97 ft above the crest.
+
+[OPTIONS]
+FLOW_UNITS           CFS
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+START_DATE           01/01/2020
+START_TIME           00:00:00
+END_DATE             01/01/2020
+END_TIME             00:08:00
+REPORT_STEP          00:00:20
+ROUTING_STEP         1
+VARIABLE_STEP        0
+
+[STORAGE]
+;;Name  Elev  MaxDepth  InitDepth  Shape       Coeff  Expon  Const
+S1      10    5         0.975      FUNCTIONAL  0      0      5000
+
+[OUTFALLS]
+;;Name  Elev  Type   Stage     (stage 10.97 = crest + 0.97 ft)
+O1      0     FIXED  10.97
+
+[ORIFICES]
+;;Name  From  To  Type  Offset  Qcoeff  Gated
+OR1     S1    O1  SIDE  0       0.65    NO
+
+[XSECTIONS]
+;;Link  Shape     Geom1  Geom2  Geom3  Geom4
+OR1     CIRCULAR  1.0    0      0      0
+
+[INFLOWS]
+;;Node  Constituent  TimeSeries  Type  Mfactor  Sfactor  Baseline
+S1      FLOW         ""          FLOW  1.0      1.0      1.5
+
+[REPORT]
+NODES ALL
+LINKS ALL

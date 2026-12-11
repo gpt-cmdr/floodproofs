@@ -1,0 +1,604 @@
+{
+  "schema": 1,
+  "note": "Pins for the SWMM upstream watch. Move them with `python scripts/swmm_upstream.py record`, not by hand. Finding statuses are derived by the script and never stored here.",
+  "repos": {
+    "epa": {
+      "name": "EPA SWMM 5",
+      "url": "https://github.com/USEPA/Stormwater-Management-Model",
+      "credit": "U.S. Environmental Protection Agency, Office of Research and Development",
+      "archived": "2026-12-08"
+    },
+    "hydrocouple": {
+      "name": "OpenSWMM engine (HydroCouple)",
+      "url": "https://github.com/HydroCouple/openswmm.engine",
+      "credit": "Caleb Buahin and the HydroCouple / OpenSWMM contributors"
+    },
+    "dickinson": {
+      "name": "SwmmXsect: SWMM5 cross-section geometry checked in Lean 4",
+      "url": "https://github.com/dickinsonre/swmm5-xsect-lean",
+      "credit": "Robert (Bob) Dickinson",
+      "license": "none stated: fetched at its pinned commit and run in a scratch copy, never vendored into this repository"
+    },
+    "owa": {
+      "name": "OWA SWMM (pyswmm/Stormwater-Management-Model)",
+      "url": "https://github.com/pyswmm/Stormwater-Management-Model",
+      "credit": "Open Water Analytics and the pyswmm maintainers",
+      "note": "The SWMM C engine behind pyswmm / swmm-toolkit; named in this repository's registry as a remediation target now that EPA's repository is archived."
+    }
+  },
+  "refs": [
+    {
+      "id": "epa-develop",
+      "repo": "epa",
+      "ref": "refs/heads/develop",
+      "sha": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+      "build": "epa"
+    },
+    {
+      "id": "epa-release",
+      "repo": "epa",
+      "tag_pattern": "^v5\\.\\d+\\.\\d+$",
+      "ref": "refs/tags/v5.2.4",
+      "sha": "7952ca837988b1c32f791812eccc9fd64547e093",
+      "build": "epa"
+    },
+    {
+      "id": "owa-develop",
+      "repo": "owa",
+      "ref": "refs/heads/develop",
+      "sha": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+      "build": "epa"
+    },
+    {
+      "id": "hc-swmm6_rel",
+      "repo": "hydrocouple",
+      "ref": "refs/heads/swmm6_rel",
+      "sha": "03becde277319549449549e8bffca4f021ebcc0c",
+      "build": "openswmm"
+    },
+    {
+      "id": "hc-develop",
+      "repo": "hydrocouple",
+      "ref": "refs/heads/develop",
+      "sha": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+      "build": "openswmm"
+    },
+    {
+      "id": "hc-pr244",
+      "repo": "hydrocouple",
+      "ref": "refs/pull/244/head",
+      "sha": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+      "build": "openswmm",
+      "note": "Side-orifice crown-transition fix: Caleb Buahin's 0.25*D blend from USEPA#248 (FloodLean domains/swmm T12)."
+    },
+    {
+      "id": "hc-pr245",
+      "repo": "hydrocouple",
+      "ref": "refs/pull/245/head",
+      "sha": "f5c0269a868bb2c96d27d912bc03ea3932431884",
+      "build": "openswmm",
+      "note": "SLOT + VARIABLE_STEP surcharged time-step limiter for USEPA#247 (FloodLean domains/swmm T13)."
+    },
+    {
+      "id": "hc-main",
+      "repo": "hydrocouple",
+      "ref": "refs/heads/main",
+      "sha": "afb7b37978a8bef966220b3b6e4d16a67e73f2ba",
+      "build": null
+    },
+    {
+      "id": "hc-release",
+      "repo": "hydrocouple",
+      "tag_pattern": "^v6\\.\\d+\\.\\d+(-[A-Za-z]+\\.\\d+)?$",
+      "ref": "refs/tags/v6.0.0-alpha.3",
+      "sha": "86c28a886e28d13be924caf4df1e87c1634a762c",
+      "build": "openswmm"
+    },
+    {
+      "id": "dickinson-main",
+      "repo": "dickinson",
+      "ref": "refs/heads/main",
+      "sha": "ae9349a1e56f3b48683851fbb4e6d282dcc3b6a8",
+      "build": null
+    }
+  ],
+  "xsect_sources": {
+    "epa": "src/solver/xsect.dat",
+    "hydrocouple": "src/legacy/engine/xsect.dat",
+    "owa": "src/solver/xsect.dat"
+  },
+  "findings": [
+    {
+      "id": "OS-F1",
+      "title": "Pressurised SLOT Picard iteration stops converging above a computable step (dt * lambda_max < 18)",
+      "source": "https://github.com/USEPA/Stormwater-Management-Model/issues/247",
+      "check": "repro-slot",
+      "paths": {
+        "epa": [
+          "src/solver/dynwave.c",
+          "src/solver/dwflow.c",
+          "src/solver/xsect.c",
+          "src/solver/routing.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/dynwave.c",
+          "src/legacy/engine/dwflow.c",
+          "src/legacy/engine/xsect.c",
+          "src/legacy/engine/routing.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/dynwave.c",
+          "src/solver/dwflow.c",
+          "src/solver/xsect.c",
+          "src/solver/routing.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    },
+    {
+      "id": "OS-F2",
+      "title": "VARIABLE_STEP controller ignores surcharged links and nodes",
+      "source": "https://github.com/USEPA/Stormwater-Management-Model/issues/247",
+      "check": "repro-slot",
+      "paths": {
+        "epa": [
+          "src/solver/dynwave.c",
+          "src/solver/routing.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/dynwave.c",
+          "src/legacy/engine/routing.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/dynwave.c",
+          "src/solver/routing.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    },
+    {
+      "id": "OS-F3",
+      "title": "Hitting MAX_TRIALS is silent and changes mass balance",
+      "source": "https://github.com/USEPA/Stormwater-Management-Model/issues/247",
+      "check": "repro-slot",
+      "paths": {
+        "epa": [
+          "src/solver/dynwave.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/dynwave.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/dynwave.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    },
+    {
+      "id": "OS-F4",
+      "title": "Downstream node surface area jumps with depth (fasnh slope reversed)",
+      "source": "watch/swmm/README.md",
+      "check": "source-regex",
+      "paths": {
+        "epa": [
+          "src/solver/dwflow.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/dwflow.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/dwflow.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      },
+      "source_regex": {
+        "epa": {
+          "files": [
+            "src/solver/dwflow.c"
+          ],
+          "pattern": "\\(\\s*ycMax\\s*-\\s*y2\\s*\\)\\s*/\\s*\\(\\s*ycMax\\s*-\\s*ycMin\\s*\\)"
+        },
+        "hydrocouple": {
+          "files": [
+            "src/legacy/engine/dwflow.c",
+            "src/engine/hydraulics/DynamicWave.cpp"
+          ],
+          "pattern": "\\(\\s*ycMax\\s*-\\s*y2\\s*\\)\\s*/\\s*\\(\\s*ycMax\\s*-\\s*ycMin\\s*\\)"
+        },
+        "owa": {
+          "files": [
+            "src/solver/dwflow.c"
+          ],
+          "pattern": "\\(\\s*ycMax\\s*-\\s*y2\\s*\\)\\s*/\\s*\\(\\s*ycMax\\s*-\\s*ycMin\\s*\\)"
+        }
+      },
+      "note": "Source check: the reversed weight (ycMax - y2)/(ycMax - ycMin) is still in the code. A deck showing a convergence failure caused by it does not exist yet."
+    },
+    {
+      "id": "OS-F5",
+      "title": "Partly submerged side orifice passes less flow as head rises past the crown",
+      "source": "https://github.com/USEPA/Stormwater-Management-Model/issues/248",
+      "check": "repro-orifice",
+      "paths": {
+        "epa": [
+          "src/solver/link.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/link.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/link.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    },
+    {
+      "id": "OS-F6",
+      "title": "SLOT flow area decreases with depth between about 1.29 D and 1.78 D",
+      "source": "watch/swmm/README.md",
+      "check": "source-regex",
+      "paths": {
+        "epa": [
+          "src/solver/xsect.c",
+          "src/solver/dwflow.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/xsect.c",
+          "src/legacy/engine/dwflow.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/xsect.c",
+          "src/solver/dwflow.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      },
+      "source_regex": {
+        "epa": {
+          "files": [
+            "src/solver/dwflow.c"
+          ],
+          "pattern": "[aA]_?[fF]ull\\s*\\+\\s*\\(\\s*y\\s*-\\s*(?:xsect->)?y_?[fF]ull\\s*\\)\\s*\\*\\s*(?:wSlot|slot_width)"
+        },
+        "hydrocouple": {
+          "files": [
+            "src/legacy/engine/dwflow.c",
+            "src/engine/hydraulics/DynamicWave.cpp"
+          ],
+          "pattern": "[aA]_?[fF]ull\\s*\\+\\s*\\(\\s*y\\s*-\\s*(?:xsect->)?y_?[fF]ull\\s*\\)\\s*\\*\\s*(?:wSlot|slot_width)"
+        },
+        "owa": {
+          "files": [
+            "src/solver/dwflow.c"
+          ],
+          "pattern": "[aA]_?[fF]ull\\s*\\+\\s*\\(\\s*y\\s*-\\s*(?:xsect->)?y_?[fF]ull\\s*\\)\\s*\\*\\s*(?:wSlot|slot_width)"
+        }
+      },
+      "note": "Source check: slot area computed as aFull + (y - yFull) * slot width at the current depth (the defective form). HydroCouple's fix integrates the slot width instead (#171/#186, CON-18)."
+    },
+    {
+      "id": "OS-F7",
+      "title": "Initial conduit storage booked at normal depth when initial flow is non-zero",
+      "source": "watch/swmm/README.md",
+      "check": "repro-initflow",
+      "paths": {
+        "epa": [
+          "src/solver/link.c",
+          "src/solver/dynwave.c",
+          "src/solver/massbal.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/link.c",
+          "src/legacy/engine/dynwave.c",
+          "src/legacy/engine/massbal.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/link.c",
+          "src/solver/dynwave.c",
+          "src/solver/massbal.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      },
+      "decks": [
+        "watch/swmm/decks/os_f7_initflow_0.inp",
+        "watch/swmm/decks/os_f7_initflow_0p02.inp"
+      ]
+    },
+    {
+      "id": "OS-F7b",
+      "title": "Slot storage is never booked at t=0, so a steady surcharged network reports a storage gain and a negative continuity error",
+      "source": "watch/swmm/README.md",
+      "check": "repro-initstore",
+      "decks": [
+        "watch/swmm/decks/os_f7_initflow_0.inp",
+        "watch/swmm/decks/os_f7_initflow_0p02.inp"
+      ],
+      "note": "Split from OS-F7. HydroCouple b4febca8 (CON-18 slot-area fix, merged in #186) makes the slot area correct and therefore larger, which grows this gap from 30 to 183 m3 on the chain deck (-1.17 % to -7.12 %).",
+      "paths": {
+        "epa": [
+          "src/solver/link.c",
+          "src/solver/dynwave.c",
+          "src/solver/massbal.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/link.c",
+          "src/legacy/engine/dynwave.c",
+          "src/legacy/engine/massbal.c",
+          "src/engine/hydraulics/"
+        ],
+        "owa": [
+          "src/solver/link.c",
+          "src/solver/dynwave.c",
+          "src/solver/massbal.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    },
+    {
+      "id": "OS-B1",
+      "title": "swmm_open calls realpath() into a MAXFNAME+1 buffer: every run aborts on glibc builds with _FORTIFY_SOURCE",
+      "source": "watch/swmm/README.md",
+      "check": "source-regex",
+      "source_regex": {
+        "epa": {
+          "files": [
+            "src/solver/swmm5.c"
+          ],
+          "pattern": "realpath\\s*\\(\\s*fname\\s*,\\s*absPath\\s*\\)"
+        },
+        "hydrocouple": {
+          "files": [
+            "src/legacy/engine/swmm5.c"
+          ],
+          "pattern": "realpath\\s*\\(\\s*fname\\s*,\\s*absPath\\s*\\)"
+        },
+        "owa": {
+          "files": [
+            "src/solver/swmm5.c"
+          ],
+          "pattern": "realpath\\s*\\(\\s*fname\\s*,\\s*absPath\\s*\\)"
+        }
+      },
+      "paths": {
+        "epa": [
+          "src/solver/swmm5.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/swmm5.c"
+        ],
+        "owa": [
+          "src/solver/swmm5.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    },
+    {
+      "id": "DX-1",
+      "title": "Egg-shaped section factor is not monotone near empty (Dickinson finding 1)",
+      "source": "https://github.com/dickinsonre/swmm5-xsect-lean#findings",
+      "check": "xsect-lean",
+      "theorems": [
+        "lowEnd_S_Egg_fails",
+        "egg_getSofA_jump",
+        "egg_getSofA_not_monotone"
+      ],
+      "paths": {
+        "epa": [
+          "src/solver/xsect.c",
+          "src/solver/xsect.dat"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/xsect.c",
+          "src/legacy/engine/xsect.dat"
+        ],
+        "owa": [
+          "src/solver/xsect.c",
+          "src/solver/xsect.dat"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      },
+      "probe": true
+    },
+    {
+      "id": "DX-2",
+      "title": "Rect-triangular section accepts a triangle taller than the section, with aFull too small (Dickinson finding 2)",
+      "source": "https://github.com/dickinsonre/swmm5-xsect-lean#findings",
+      "check": "repro-rt",
+      "paths": {
+        "epa": [
+          "src/solver/xsect.c"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/xsect.c"
+        ],
+        "owa": [
+          "src/solver/xsect.c"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      },
+      "note": "Dickinson's Lean theorems for this finding are about the formulas and hold for any table data; the engine check runs his engine/rt_1.5.inp deck and reads the reported Full Area.",
+      "probe": true
+    },
+    {
+      "id": "DX-3",
+      "title": "invLookup() peak assumption and sMax constants vs the section-factor tables (Dickinson finding 3)",
+      "source": "https://github.com/dickinsonre/swmm5-xsect-lean#findings",
+      "check": "xsect-lean",
+      "theorems": [
+        "S_Catenary_no_strict_peak",
+        "S_SemiEllip_not_48",
+        "sMax_egg_low"
+      ],
+      "paths": {
+        "epa": [
+          "src/solver/xsect.c",
+          "src/solver/xsect.dat"
+        ],
+        "hydrocouple": [
+          "src/legacy/engine/xsect.c",
+          "src/legacy/engine/xsect.dat"
+        ],
+        "owa": [
+          "src/solver/xsect.c",
+          "src/solver/xsect.dat"
+        ]
+      },
+      "verified": {
+        "epa-develop": "07c371f8a0d477da1d9d4e7c0d75719664f62fec",
+        "epa-release": "7952ca837988b1c32f791812eccc9fd64547e093",
+        "hc-swmm6_rel": "03becde277319549449549e8bffca4f021ebcc0c",
+        "hc-develop": "8dd7387c0c9da87446eb7027a9a030f3fff9776e",
+        "hc-release": "86c28a886e28d13be924caf4df1e87c1634a762c",
+        "hc-pr244": "de9c9d6258caab3b39e2c7dc1d67cd0439a781fa",
+        "owa-develop": "6c8120158957c8a5a5c9e39f435f0a31f63b5b8a",
+        "hc-pr245": "f5c0269a868bb2c96d27d912bc03ea3932431884"
+      }
+    }
+  ],
+  "upstream_issues": [
+    {
+      "repo": "USEPA/Stormwater-Management-Model",
+      "number": 247,
+      "findings": [
+        "OS-F1",
+        "OS-F2",
+        "OS-F3"
+      ]
+    },
+    {
+      "repo": "USEPA/Stormwater-Management-Model",
+      "number": 248,
+      "findings": [
+        "OS-F5"
+      ]
+    },
+    {
+      "repo": "HydroCouple/openswmm.engine",
+      "number": 244,
+      "kind": "pr",
+      "findings": [
+        "OS-F5"
+      ]
+    },
+    {
+      "repo": "HydroCouple/openswmm.engine",
+      "number": 245,
+      "kind": "pr",
+      "findings": [
+        "OS-F1",
+        "OS-F2",
+        "OS-F3"
+      ]
+    }
+  ],
+  "c_sources": {
+    "epa": "src/solver",
+    "hydrocouple": "src/legacy/engine",
+    "owa": "src/solver"
+  }
+}

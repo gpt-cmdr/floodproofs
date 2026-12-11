@@ -1,0 +1,115 @@
+name: SWMM upstream watch
+
+# Weekly: are the SWMM findings still true on the current EPA SWMM and HydroCouple
+# OpenSWMM engines, and do Bob Dickinson's SwmmXsect Lean theorems still check
+# against each engine's current cross-section tables?
+# Builds every tracked engine at its head, runs the checks, and posts the result
+# to one rolling issue labelled `swmm-upstream`. Pins are moved only by a person
+# running `scripts/swmm_upstream.py record` (see watch/swmm/README.md).
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"   # Mondays 11:17 UTC
+  workflow_dispatch:
+    inputs:
+      refs:
+        description: "Comma-separated ref ids to build (blank = all buildable refs)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: swmm-upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      WORK: ${{ github.workspace }}/../swmm-watch
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Unit tests
+        run: python -m unittest tests.test_swmm_upstream -v
+
+      - name: Check pins against upstream heads
+        run: |
+          mkdir -p "$WORK"
+          python scripts/swmm_upstream.py check --json "$WORK/check.json" --md "$WORK/check.md"
+
+      - name: Build engines at their heads
+        env:
+          REFS_INPUT: ${{ inputs.refs }}
+        run: |
+          if [ -n "$REFS_INPUT" ]; then
+            python scripts/swmm_upstream.py build --workdir "$WORK" --refs "$REFS_INPUT"
+          else
+            python scripts/swmm_upstream.py build --workdir "$WORK"
+          fi
+
+      - name: Run reproducers, source checks and the Lean re-check
+        run: python scripts/swmm_upstream.py run --workdir "$WORK" --md "$WORK/run.md"
+
+      - name: Job summary
+        if: always()
+        run: |
+          cat "$WORK/check.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          cat "$WORK/run.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swmm-upstream-${{ github.run_id }}
+          path: |
+            ${{ env.WORK }}/check.json
+            ${{ env.WORK }}/check.md
+            ${{ env.WORK }}/run.md
+            ${{ env.WORK }}/results.json
+            ${{ env.WORK }}/engines.json
+            ${{ env.WORK }}/reproducers.txt
+          if-no-files-found: warn
+
+      - name: Post to the rolling issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create swmm-upstream --color 1d76db \
+            --description "Weekly SWMM upstream watch" 2>/dev/null || true
+          BODY="$WORK/issue.md"
+          {
+            echo "Run: $RUN_URL"
+            echo
+            cat "$WORK/check.md" 2>/dev/null || echo "_check did not complete_"
+            echo
+            cat "$WORK/run.md" 2>/dev/null || echo "_engine run did not complete; see the run log_"
+            echo
+            echo "To record this run after reading it: download the artifact, then"
+            echo '`python scripts/swmm_upstream.py record --results results.json` and open a PR.'
+          } > "$BODY"
+          NUM=$(gh issue list --label swmm-upstream --state open --json number --jq '.[0].number')
+          if [ -z "$NUM" ]; then
+            gh issue create --title "SWMM upstream watch" --label swmm-upstream --body-file "$BODY"
+          else
+            gh issue comment "$NUM" --body-file "$BODY"
+          fi
