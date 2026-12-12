@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation | FloodProofs</title>
+<meta name="description" content="Turning a 2D flood simulation&#x27;s mesh output into high-resolution hazard maps over hundreds of time steps can take several minutes. We describe ras-commander-fast-map v0.25.0, an open-source Rust tool whose project-recorded benchmarks match stored HEC-RAS RAS Mapper rasters bit for bit in 32-bit floating point on named public example workloads—including on an optional GPU path after blocking fused multiply-add rounding differences (no standalone public rerun package is published yet). Public unit tests also show that the reimplemented least-squares corner plane-fit rule can leave the range of its inputs (+46.00 ft and -266.10 ft on two recorded vertex rings), alongside an author-recorded, independently unverified observation of excursions up to 49.75 ft in stored RAS Mapper 6.6 maps of one non-public rain-on-grid model.">
+<link rel="canonical" href="https://floodproofs.com/papers/fast-map-0ulp-inundation-mapping.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation | FloodProofs">
+<meta property="og:description" content="Turning a 2D flood simulation&#x27;s mesh output into high-resolution hazard maps over hundreds of time steps can take several minutes. We describe ras-commander-fast-map v0.25.0, an open-source Rust tool whose project-recorded benchmarks match stored HEC-RAS RAS Mapper rasters bit for bit in 32-bit floating point on named public example workloads—including on an optional GPU path after blocking fused multiply-add rounding differences (no standalone public rerun package is published yet). Public unit tests also show that the reimplemented least-squares corner plane-fit rule can leave the range of its inputs (+46.00 ft and -266.10 ft on two recorded vertex rings), alongside an author-recorded, independently unverified observation of excursions up to 49.75 ft in stored RAS Mapper 6.6 maps of one non-public rain-on-grid model.">
+<meta property="og:url" content="https://floodproofs.com/papers/fast-map-0ulp-inundation-mapping.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="../index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html">Articles</a>
+<a href="../proofs.html">Proofs</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</div>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p><h1>Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">preprint</span> <span class="pill info">No Lean</span> <span class="pill info">posted</span> <p class="lead">Turning a 2D flood simulation&#x27;s mesh output into high-resolution hazard maps over hundreds of time steps can take several minutes. We describe ras-commander-fast-map v0.25.0, an open-source Rust tool whose project-recorded benchmarks match stored HEC-RAS RAS Mapper rasters bit for bit in 32-bit floating point on named public example workloads—including on an optional GPU path after blocking fused multiply-add rounding differences (no standalone public rerun package is published yet). Public unit tests also show that the reimplemented least-squares corner plane-fit rule can leave the range of its inputs (+46.00 ft and -266.10 ft on two recorded vertex rings), alongside an author-recorded, independently unverified observation of excursions up to 49.75 ft in stored RAS Mapper 6.6 maps of one non-public rain-on-grid model.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/23" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/1d4e098a84bac20488007f75f7ed0700e230f119" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-map-0ulp-inundation-mapping" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>All timing and parity figures are project-recorded from repository documentation (docs/benchmarks.md, CHANGELOG.md, README.md), and no standalone public rerun package exists yet (open gate T1). Does not show physical validation of water surfaces; bit equality beyond the named fixtures, software versions, and single Windows/Quadro P2200 Vulkan device tested (GPU tests pass trivially in CI when no adapter is present, and DirectX 12, Metal, AMD, and Intel GPUs were not measured); same-session interleaved dispersion for the v0.25.0 end-to-end timing (n = 2 runs in a later session, T2 open; HEC-RAS 7.0.1 p05/p04 multi-time reference runs used memory_policy=&quot;warn&quot; against a 22.9 GiB preflight estimate); independent public reproduction of RAS Mapper 6.6 output or the 49.75 ft delivered-pixel figure on the non-public rain-on-grid model (which is the author&#x27;s unverified observation; public tests reproduce only the engine&#x27;s plane-fit arithmetic on two recorded vertex rings), or how often corner overshoot occurs across public models (T3 open); intrinsic HEC-RAS nondeterminism (the single non-publicly-reproducible 19-pixel / 1-ULP WSE difference between two runs on one model has an unresolved cause); formal Lean 4 verification (no Lean proofs exist for the engine, shaders, integer rounding routines, or Section 6.3 bound); or a completed per-rule provenance tabulation and legal license review covering diagnostic .NET RasMapperLib interoperability scripts versus black-box output comparison notes (open gate T13). The licenses field in metadata.json (CC-BY-4.0 text / MIT code) applies strictly to this FloodProofs submission folder, whereas the external v0.25.0 engine carries MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0. Not affiliated with or endorsed by USACE or HEC, and not a P.E.-sealed engineering product.</p></aside><p><strong>William M. Katzenmeyer, P.E., C.F.M.</strong> · CLB Engineering Corporation (<a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">https://clbengineering.com/llm-forward</a>) · ORCID: <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a></p>
+<blockquote>
+<p><strong>FloodProofs Working Preprint (2026-12-12):</strong> Approved by the author for submission to FloodProofs on 2026-12-12 (undergoing screening) with sole-author sign-off by William M. Katzenmeyer, P.E., C.F.M. following internal two-round cross-family AI-model verification (Audit 68 R2); a posting date will be added only upon panel decision and publication. Planned journal venue: <em>Environmental Modelling &amp; Software</em> (research paper); any separate software paper for the <em>Journal of Open Source Software</em> [@smith2018joss] is outside this working preprint and is not eligible before late April 2027, after six months of public repository history from 2026-10-26 [C-30]. All timing and parity values reported here are project-recorded from the repository&#x27;s published benchmark documentation at tag <code>v0.25.0</code> (<code>1c5763a</code>), and no standalone public rerun package exists yet; open pre-journal gates—including a standalone public reproduction bundle (<code>T1</code>), same-session interleaved <code>n &gt;= 5</code> reruns (<code>T2</code>), a public multi-model <code>corner_fit_bound</code> overshoot census (<code>T3</code>), upstream vendor notification, and a per-rule provenance and <code>.NET</code> interoperability license review (<code>T13</code>)—are stated explicitly in the text and in <code>data/BENCHMARK_REPRO_PLAN.md</code>. Bracketed identifiers such as [C-08] point to rows in <code>CLAIM_MAP.md</code>.</p>
+</blockquote>
+<p>The professional designations identify the author. Nothing in this paper is a sealed engineering work product.</p>
+<h3 id="work-highlights">Highlights</h3>
+<ul>
+<li>Open Rust engine matches HEC-RAS maps bit for bit on the named example workloads</li>
+<li>433-step maps: 367 s native, 17.7 s CPU (one example, separate runs, n = 2)</li>
+<li>A shader barrier and integer rounding removed all observed GPU bit differences</li>
+<li>Reimplemented corner plane fit can leave its input range in public unit tests</li>
+<li>An opt-in bounded fit clamps overshoot and leaves the native default unchanged</li>
+</ul>
+<h3 id="work-abstract">Abstract</h3>
+<p>Two-dimensional flood solvers compute on unstructured meshes, but their users consume rasters. For multi-timestep hazard products, producing those rasters can take much longer than a user expects of a post-processing step. We describe <code>ras-commander-fast-map</code>, an open-source Rust engine that maps computed HEC-RAS results to terrain resolution. It is evaluated against stored maps written by the vendor&#x27;s RAS Mapper, with a strict acceptance rule: no difference in the valid/nodata mask and no difference in any binary32 value. All timing and parity figures reported here are project-recorded from repository documentation, and no standalone public rerun package exists yet [C-37]. On a public example model (<code>BaldEagleCrkMulti2D</code>, 433 output times), the maximum of depth times velocity, depth times velocity squared, and Froude number took a median 367.4 s end to end in HEC-RAS 7.0.1 and 17.7 s with engine version 0.25.0 on the same workstation (20.8×; separate sessions, two timed runs for the new version) [C-08, C-09]. A portable GPU path reduced the engine-only time from 9.4 s on CPU to 6.5 s [C-10]. Reaching bit equality on the GPU required preventing floating-point contraction and computing square roots and Froude numbers with integer-refined rounding [C-16, C-17, C-18, C-19]. In the reimplemented least-squares corner plane-fit rule, two committed vertex-ring unit tests (<code>cargo test --locked --lib sloping::bounded_corner_tests</code>) publicly demonstrate corner fits <code>46.00 ft</code> above and <code>266.10 ft</code> below their connected inputs [C-23]; separately, the author records an independently unverified observation from one non-public rain-on-grid model in which nine stored RAS Mapper 6.6 maps matched that plane-fit arithmetic bit for bit with delivered values up to <code>49.75 ft</code> above every same-minute input [C-22]. We explain the mechanism, state an elementary bound, and describe an opt-in clamped variant. Parity evidence is limited to the fixtures, software versions, and hardware named here.</p>
+<p><strong>Keywords:</strong> flood inundation mapping; reproducibility; floating-point arithmetic; GPU computing; HEC-RAS; open-source software; Rust</p>
+<h3 id="work-1-introduction">1. Introduction</h3>
+<p>Raster inundation maps are how hydraulic model results reach most users [@teng2017floodreview]. Efficient 2D solution schemes have received sustained attention [@bates2010inertial]; the step that turns a solution on cells and faces into depth, velocity and hazard rasters on a fine terrain grid has received much less. That step is not a neutral resampling. The vendor tool defines how a water surface is reconstructed between cells, where a pixel is wet, how velocity is recovered from face-normal values, and in what order products and maxima are computed [@hecrasmapper; @hecras2d].</p>
+<p>A faster replacement therefore has two obligations. It must be faster, and it must be clear about whether it computes the same thing. Approximate agreement can be adequate for many analyses, but it leaves the user to decide which differences are numerical noise and which are defects. We adopt a stricter rule during development: the replacement must reproduce the reference output bit for bit in IEEE 754 binary32 [@ieee754_2019], or the case is not considered qualified. Floating-point programs make this difficult, because compilers, instruction sets and parallel reduction order can each change the last bits of a result [@goldberg1991; @monniaux2008; @demmel2015reproducible].</p>
+<p>This paper makes three contributions.</p>
+<ol>
+<li>An open-source engine that reproduces RAS Mapper stored maps with zero mask and zero bit differences on the named public example workloads, on CPU, with a GPU path matched to the CPU path (Sections 3 and 5).</li>
+<li>A measured account of which arithmetic details broke portable-GPU bit equality and how each was removed, including where the specification gives no guarantee (Sections 3.3 and 5.3).</li>
+<li>An analysis of out-of-range corner excursions in the reimplemented least-squares plane-fit rule—publicly reproducible on two vertex-ring unit tests and paired with an author-recorded, independently unverified observation on one non-public HEC-RAS 6.6 model—with an elementary Lebesgue-constant bound and an opt-in bounded alternative that does not change default output (Section 6).</li>
+</ol>
+<p>The engine does not solve the hydraulic equations. It maps results that HEC-RAS has already computed.</p>
+<h3 id="work-2-problem-and-method-contract">2. Problem and method contract</h3>
+<h4 id="work-21-plain-sloping-reconstruction">2.1 Plain sloping reconstruction</h4>
+<p>In the method the engine identifies as <code>rasmapper-plain-sloping/1</code>, a value is fitted at each facepoint (mesh vertex) from the face values around it by a least-squares plane. A group with one or two inputs returns an input or their mean. Pixel values inside a cell are then formed from the cell&#x27;s corner values with generalized barycentric weights computed as products of edge cross terms, with negative weights clipped and the remainder renormalized; this is a form of polygon barycentric interpolation [@meyer2002barycentric; @floater2015barycentric]. Two details affect the last bits: axis-aligned square cells take a bilinear shortcut, with normalized coordinates at or beyond the cell edges moved inward by 10⁻⁵, and an edge cross term that is exactly zero is replaced by 10⁻⁵. Painting is an offset accumulation in binary32 relative to the first corner value. A pixel is delivered as wet when the water surface is at least the native plot tolerance above terrain; no extra depth cutoff is applied [C-06].</p>
+<p>These details are properties of the reference behaviour being reproduced, including some that a new design would not choose.</p>
+<h4 id="work-22-derived-products-and-maxima">2.2 Derived products and maxima</h4>
+<p>Derived products are formed per output time from the clipping depth <code>d</code> and velocity <code>v</code> as <code>d * v</code>, <code>(d * v) * v</code>, and <code>float32(float64(v) / sqrt_f64(float64(float32(g * d))))</code>. In the last of these, the CPU takes the product <code>g * d</code> in binary32, widens it and <code>v</code> to binary64, evaluates the square root and quotient there, and rounds the result to binary32. The maximum of each product is taken pixel by pixel over all times. This differs from multiplying maximum depth by maximum velocity [C-28].</p>
+<h4 id="work-23-parity-definition">2.3 Parity definition</h4>
+<p>For each delivered raster we count (i) pixels whose valid/nodata status differs and (ii) valid pixels whose binary32 bit patterns differ. A case passes only if both counts are zero. We write this as &quot;0 mask / 0 bit&quot;. It is a statement about specific outputs, not a proof about all inputs.</p>
+<h3 id="work-3-software-design">3. Software design</h3>
+<h4 id="work-31-scope-safety-and-distribution">3.1 Scope, safety and distribution</h4>
+<p>Version 0.25.0 (commit <code>1c5763a</code>) is a Rust 2024 library and a command-line program, <code>ras2fim-batch</code>, distributed as Python wheels for Windows x86-64 and Linux x86-64 [C-01, C-04] [@fastmap025]. The wheels contain the executable and no Python extension module. The library crate declares <code>#![forbid(unsafe_code)]</code>. The executable&#x27;s entry point contains one <code>unsafe</code> block, which sets an environment variable before any thread starts [C-02]. The attribute does not extend to dependencies, so it should not be read as a whole-program memory-safety proof [@jung2018rustbelt]. The declared license expression is <code>MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0</code> [C-05]. Terrain and vector handling reuse third-party crates and a pinned fork of one of them; GDAL is not linked [@gdal].</p>
+<p>At the pinned commit, the public continuous-integration log (Linux) records 536 tests passed and 20 ignored for the default all-targets run, and 303 passed and 8 ignored for the library tests with the GPU feature; the two sets overlap [C-03]. These counts describe what ran, not what the tests cover (see Section 8 for the GPU case).</p>
+<h4 id="work-32-cpu-path-cell-grouped-weights-and-runtime-simd">3.2 CPU path: cell-grouped weights and runtime SIMD</h4>
+<p>Version 0.25.0 stores only owned pixels, grouped by owning cell, with per-corner weights laid out as structures of arrays in a compressed-sparse-row arrangement. Paint kernels load weights contiguously (no gathers) and are dispatched at run time through <code>pulp</code> for AVX2, AVX-512F or NEON, with a scalar fallback [@pulp]. The kernels keep multiply and add as separately rounded operations. Static velocity quantities (face rings, 2×2 inverses, donated weights) are computed once per mesh and reused across output times [C-33]. Parallel work runs under a caller-specified Rayon thread budget [@rayon].</p>
+<h4 id="work-33-gpu-path-and-arithmetic-control">3.3 GPU path and arithmetic control</h4>
+<p>The optional GPU backend uses <code>wgpu</code>, which targets Vulkan, DirectX 12 and Metal without a CUDA toolkit [@wgpu]. For derived maxima, geometry and weights are uploaded once and compact per-cell scalars are then streamed in batches of eight output times. CPU execution remains the default, and GPU use is requested explicitly [C-34].</p>
+<p>Portable shading languages do not promise the arithmetic that bit equality needs. The WGSL specification states that an implementation may reassociate operations and may fuse them when the result is at least as accurate; it allows rounding up or down rather than requiring round-to-nearest; it permits subnormal values to be flushed to zero; and it treats run-time infinities and NaNs under a finite-math assumption [C-20] [@wgsl]. The engine therefore relies on behaviour that must be tested on each target. Three measures are used.</p>
+<p><strong>Contraction barrier.</strong> Each product that feeds an addition is passed through a bitwise exclusive-or with a uniform that is zero at run time:</p>
+<pre><code>fn no_fma_mul(a: f32, b: f32) -&gt; f32 {
+    return bitcast&lt;f32&gt;(bitcast&lt;u32&gt;(a * b) ^ params.zero_u32);
+}</code></pre>
+<p>Because the shader compiler cannot know the uniform&#x27;s value, it must materialize the rounded product before the addition [C-17]. This is a practical barrier that works on the tested stack. It is not a language-level guarantee.</p>
+<p><strong>Square root.</strong> WGSL defines <code>sqrt</code> accuracy by inheritance from <code>1.0 / inverseSqrt</code>. The engine takes the hardware result as a first guess and corrects it by comparing squared midpoints in 64-bit integer arithmetic [C-18].</p>
+<p><strong>Froude number.</strong> The quotient <code>v / sqrt(g * d)</code> is corrected with a 96-bit integer midpoint comparison [C-19].</p>
+<p>The source comments describe the square-root routine as provably exact. No machine-checked or published proof accompanies it, so we report it as tested, not proven. Multiplication, addition and subtraction still depend on the device rounding as a CPU does.</p>
+<h3 id="work-4-evaluation-design">4. Evaluation design</h3>
+<h4 id="work-41-fixtures">4.1 Fixtures</h4>
+<p>The reference model is the HEC-RAS example project <code>BaldEagleCrkMulti2D</code> with 20 ft terrain, computed fresh in HEC-RAS 7.0.1 [@hecrasdownloads]. Plan <code>p05</code> is a pure 2D mesh with 26,265 cells and 433 saved output times. Plan <code>p04</code> has 15,503 2D cells and one storage area, with 865 output times [C-35]. Workloads that need the second plan, and the whole-simulation runs, use a single-source effective terrain registered in HEC-RAS so that all runners map the same surface.</p>
+<h4 id="work-42-host-and-clock-boundaries">4.2 Host and clock boundaries</h4>
+<p>All version 0.25.0 and 0.24.0 comparisons used one Windows x64 workstation with an Intel Core i9-11900KF, four CPUs made available to each runner, and an NVIDIA Quadro P2200 (5 GB, Vulkan) [C-36].</p>
+<p>Two clock boundaries appear and are never combined. <strong>End-to-end</strong> wraps one API call: for HEC-RAS, <code>RasMap.store_all_maps</code>, including helper-process start, post-processing cache generation and GeoTIFF writing; for the engine, a <code>RasFim.map_*</code> call from <code>ras-commander</code>, including HDF reading, staging, subprocess start, computation and GeoTIFF writing [@rascommander]. Imports, project initialization and parity checks are excluded. <strong>Engine-only</strong> wraps the <code>ras2fim-batch</code> subprocess on pre-staged inputs and excludes HDF staging and GeoTIFF post-writing.</p>
+<h4 id="work-43-repetition">4.3 Repetition</h4>
+<p>The HEC-RAS, 0.23.0 and 0.24.0 end-to-end values are medians of three warm rounds in alternating order, after one warm-up, recorded on 2026-12-10. The 0.25.0 end-to-end value is the median of two timed runs (19.369 s and 15.933 s) after one warm-up, recorded on 2026-12-11. It was therefore not interleaved with the reference [C-09]. Engine-only 0.25.0 values are medians of three warm rounds. All timings reported here are taken from the project&#x27;s published benchmark record; they were not independently re-run for this working preprint [C-37].</p>
+<p><strong>Open pre-journal benchmark gate</strong> (<code>T2</code> <strong>in</strong> <code>data/BENCHMARK_REPRO_PLAN.md</code>): Prior to formal journal submission, HEC-RAS 7.0.1, engine 0.24.0, and engine 0.25.0 (CPU, and GPU where it can be requested) remain to be re-run interleaved in a single session with at least five samples each so Table 1 reports same-session medians with minimum and maximum bounds.</p>
+<h3 id="work-5-results">5. Results</h3>
+<h4 id="work-51-parity">5.1 Parity</h4>
+<p>In the 2026-12-10 campaign, all 15 GeoTIFFs from six workloads produced by versions 0.23.0 and 0.24.0 matched HEC-RAS 7.0.1 with 0 mask / 0 bit [C-07]. For version 0.25.0, the record reports 0 mask / 0 bit across 8.10 million valid pixels, comparing GPU and CPU results with version 0.24.0 and with each other [C-13]. The link from the 0.25.0 GPU output to HEC-RAS in these engine-only runs is therefore through an intermediate engine version that had been compared with HEC-RAS directly.</p>
+<h4 id="work-52-timing">5.2 Timing</h4>
+<p><strong>Table 1.</strong> End-to-end derived maxima, plan <code>p05</code>, 433 output times, 968,348 wet pixels [C-08, C-09].</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Runner</th><th>Median wall time (s)</th><th>Ratio to HEC-RAS 7.0.1</th><th>Samples</th></tr></thead>
+<tbody>
+<tr><td>HEC-RAS 7.0.1 RAS Mapper</td><td>367.362</td><td>1.00×</td><td>3, alternating</td></tr>
+<tr><td>Engine 0.23.0, CPU</td><td>137.057</td><td>2.68×</td><td>3, alternating</td></tr>
+<tr><td>Engine 0.24.0, CPU</td><td>116.855</td><td>3.14×</td><td>3, alternating</td></tr>
+<tr><td>Engine 0.25.0, CPU</td><td>17.651</td><td>20.81×</td><td>2, later session</td></tr>
+</tbody></table></div>
+<p>With only two samples, the individual 0.25.0 runs correspond to ratios of 19.0× and 23.1× against the reference median. Until T2 is closed, 20.81× is a comparison across sessions with no useful estimate of dispersion. As recorded in <code>docs/benchmarks.md:44</code>, the HEC-RAS 7.0.1 derived-maximum (<code>p05</code>) and 865-time arrival/percent (<code>p04</code>) reference runs were launched with <code>StoreMapPerformanceOptions(memory_policy=&quot;warn&quot;)</code> because the preflight virtual-memory estimate (22.9 GiB) exceeded Windows commit headroom (5.2 to 7.6 GiB, despite 36 GiB free physical RAM) [C-08].</p>
+<p><strong>Table 2.</strong> Engine-only times, same host, four threads; GPU budget 512 MiB (mebibytes) [C-10, C-12].</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Workload</th><th>0.24.0 CPU (s)</th><th>0.25.0 CPU (s)</th><th>0.25.0 GPU (s)</th><th>GPU vs. 0.25.0 CPU</th></tr></thead>
+<tbody>
+<tr><td>Derived maxima, <code>p05</code>, 433 times</td><td>58.080</td><td>9.413</td><td>6.477</td><td>1.45×</td></tr>
+<tr><td>Arrival, duration, percent, <code>p05</code>, 433 times</td><td>not reported</td><td>2.870</td><td>1.428</td><td>2.01×</td></tr>
+<tr><td>Arrival, percent, storage, <code>p04</code>, 865 times</td><td>not reported</td><td>5.314</td><td>1.573</td><td>3.38×</td></tr>
+</tbody></table></div>
+<p>For derived maxima the GPU run is 8.97× faster than the 0.24.0 CPU run, but most of that gain (6.17×) comes from the new CPU layout; the GPU adds 1.45× over the 0.25.0 CPU path [C-10]. Total GPU compute time was 33.0 ms of the 6.48 s wall time, with 224 MiB of video memory and 55 dispatches [C-11]. The remaining time is outside the shader, so faster shading alone cannot shorten this workload much.</p>
+<p>Not every workload improved. Single-profile depth and water-surface mapping was not re-measured for 0.25.0; for 0.24.0 it was 6.08× faster than the reference [C-38]. An isolated synthetic reduction kernel was slower on the discrete GPU (0.397 s) than on warm four-thread AVX-512 (0.078 s) in version 0.24.0, because transfer dominated [C-32].</p>
+<p>Older matched comparisons with version 0.11.0 on three other fixtures (Spring River, with 761 million grid pixels; a 100 ft Bald Eagle case; and Davis) recorded 1.39× to 2.90× [C-14]. These belong to a different version, hosts and output path and must not be multiplied into the results above. In one further model, native HEC-RAS exports differed at 19 depth and water-surface pixels between two runs, with maximum water-surface difference 3.05e-5 ft (1 ULP, while depth differed by more ULPs after terrain subtraction); the cause is unresolved and intrinsic nondeterminism is not established; this is a single non-publicly-reproducible observation [C-15].</p>
+<h4 id="work-53-what-broke-gpu-bit-equality">5.3 What broke GPU bit equality</h4>
+<p>Without the barrier, Vulkan compilation contracted <code>delta + w * diff</code> and <code>vx + nx * w</code> into fused multiply-add. The result was differences of 1 to 3 units in the last place on 259,660 wet pixels, with no mask differences [C-16]. With the barrier and integer-refined square root and Froude routines, the record reports zero bit differences across 2,905,044 wet pixel values of the three derived products [C-16].</p>
+<p>A separate synthetic test compares Froude maxima on a 1,000,000-element array [C-19]. It is not a set of 1,000,000 independent samples: 200,000 elements (20%) are <code>NaN</code> nodata, and the other 800,000 repeat 800 distinct (depth, velocity) pairs 1,000 times each. A plain binary32 Froude expression on the GPU differed from the CPU value by one unit in the last place on 257,000 elements, which is 257 of the 800 distinct wet pairs (32.1%). The 96-bit integer routine differed on none. The benchmark discards the GPU telemetry of the plain binary32 session, so we make no claim about the relative shader cost of the two routines.</p>
+<p>A mask-only or tolerance-based comparison would have passed the contracted build. Differences of a few units in the last place are unlikely to change a flood decision, but they remove the simplest regression test available: equality.</p>
+<h3 id="work-6-corner-value-overshoot-in-the-native-sloping-rule">6. Corner-value overshoot in the native sloping rule</h3>
+<h4 id="work-61-observation">6.1 Observation</h4>
+<p>The publicly reproducible result in the repository at <code>v0.25.0</code> is that the engine&#x27;s reimplemented least-squares corner plane-fit rule (<code>src/sloping.rs:3153-3357</code>) can leave the range of its connected inputs by a large amount on two recorded vertex neighbourhoods, reproducible via <code>cargo test --locked --lib sloping::bounded_corner_tests</code> (and <code>cargo test --locked --test bounded_corners</code>) [C-23]. In the first public fixture (<code>first_wetting</code>, a six-face, six-cell ring around <code>(0, 0)</code> with five wet cells, one dry cell, shallowest wet input depth <code>0.0012 ft</code>, and connected face inputs from <code>1994.4138</code> to <code>2014.0273 ft</code>), the plane fit produces a corner value of <code>2060.02587890625 ft</code> (<code>46.00 ft</code> above its highest input <code>2014.02734375 ft</code>). In the second public fixture (<code>summary_max</code>, a five-face, five-cell summary-maximum ring around <code>(0, 0)</code> with shallowest wet input depth <code>0.56 ft</code> and connected inputs from <code>1752.2614</code> to <code>1759.6791 ft</code>), the plane fit produces <code>1486.1566162109375 ft</code>, which is <code>266.10 ft</code> below its lowest input (<code>1752.2613525390625 ft</code>); this second figure is a fitted corner value in the reconstruction, and we do not claim that a delivered pixel carries it [C-23].</p>
+<p>Separately from those two public unit tests, the repository (<code>README.md:564</code>) records the author&#x27;s unverified observation from one non-public rain-on-grid 2D model: on nine stored maps (4,690 wet pixels) written by RAS Mapper 6.6, the stored water surface matched the engine&#x27;s plane-fit arithmetic bit for bit, with delivered pixel values up to <code>49.75 ft</code> above every same-minute input [C-22]. Because that model and its stored RAS Mapper 6.6 rasters are not identified or distributed in the public repository, bit equality with RAS Mapper 6.6 on that model and the <code>49.75 ft</code> figure cannot yet be verified independently, and no census of public models has been run.</p>
+<h4 id="work-62-mechanism">6.2 Mechanism</h4>
+<p>A least-squares plane is well determined only when the application points spread in two directions. If they are nearly collinear and the vertex lies off their line, the fitted value is an extrapolation across the poorly determined direction. The following illustration is constructed for this paper and is not model data [C-24].</p>
+<p>Let the vertex be at the origin, with three points at (−1, 1), (0, 1 + ε) and (1, 1), where ε &gt; 0, carrying values h, h + δ and h, where δ &gt; 0. The plane through them has value h − δ/ε at the origin. With δ = 0.1 ft and ε = 0.001, a 0.1 ft difference among the inputs produces a corner 100 ft below them. The native rule falls back to the mean only when the determinant is exactly zero, so nearly singular systems are solved as written.</p>
+<h4 id="work-63-a-bound">6.3 A bound</h4>
+<p>The fitted value is a weighted sum v = Σ wᵢ zᵢ of the inputs zᵢ, and because a plane fit with an intercept reproduces constants, Σ wᵢ = 1. Let L = Σ |wᵢ|, a Lebesgue-type constant that depends only on geometry. The negative weights then sum in magnitude to (L − 1)/2. Writing v − max z = Σ wᵢ (zᵢ − max z), only negative weights can contribute positively, so v − max z ≤ (L − 1)/2 · (max z − min z). The same argument applies below the minimum. The bound holds in exact arithmetic for a nonsingular fit; it is not a statement about rounded results, and it is not a machine-checked theorem [C-25]. In the illustration above (ε &gt; 0, δ &gt; 0), L = 1 + 2/ε and the lower bound is attained.</p>
+<p>Since interior pixel weights are clipped to be non-negative and renormalized, a painted value is, up to rounding, a convex combination of its cell&#x27;s corners. A large excursion in a painted value therefore originates at a corner fit.</p>
+<h4 id="work-64-bounded-variant">6.4 Bounded variant</h4>
+<p>The opt-in method <code>rasmapper-plain-sloping-bounded-corners/1</code> clamps a corner fit with three or more inputs to the interval from the smallest to the largest input, widened by a user tolerance, and replaces a non-finite fit by the mean of its inputs. Every other corner keeps its native value. The report counts clamped corners and the largest removed excursion [C-26].</p>
+<p>The variant is deliberately not the default. Without the option, requests produce the same bits as before it was introduced [C-27]. The engine marks the variant as not native-parity qualified, and refuses it for velocity, derived products, maximum reduction, shear stress, boundary requests and the stored tile grid [C-26]. The hazard-map timings in Section 5 are therefore all for native behaviour.</p>
+<h4 id="work-65-what-is-not-known">6.5 What is not known</h4>
+<p>We do not know how common the condition is across models, which mesh features predict it, how it behaves in releases other than those compared, or whether it affects decisions in any study. We do not report any confirmation or response from the vendor.</p>
+<p><strong>Open pre-journal gates</strong> (<code>T3</code> <strong>and upstream notification in</strong> <code>data/BENCHMARK_REPRO_PLAN.md</code>): Prior to formal journal submission, running a <code>corner_fit_bound</code> census across at least three public HEC-RAS example models (reporting clamped-corner counts, the distribution of L, excursions in delivered pixels, and any models with zero overshoot) and transmitting the reproduction to the HEC-RAS team with recorded dates remain open.</p>
+<h3 id="work-7-discussion">7. Discussion</h3>
+<p><strong>Parity is a precondition for interpreting speed.</strong> A mapping tool can be made faster by sampling less terrain, simplifying the water surface or lowering precision. Each may be reasonable if declared. A ratio quoted without an equality gate cannot distinguish better engineering from a different product. The gate also gives refactoring a cheap oracle: the data-layout rewrite behind the CPU gain could be checked against the previous version bit for bit.</p>
+<p><strong>Faithful and safer behaviour need separate identifiers.</strong> Reproducing the reference includes reproducing behaviour that looks wrong. Changing it silently would make comparisons with the reference meaningless; keeping it silently would pass a hazard on. Versioned method identifiers, a report of every clamp and an unchanged default keep both available. The engine exposes a machine-readable method record that distinguishes qualified from unqualified methods [C-39].</p>
+<p><strong>Provenance and upstream credit.</strong> As documented in <code>THIRD_PARTY_NOTICES.md</code>, the engine builds on open-source methods and components that account for its composite license: the <code>Step05</code> workflow and sample-preparation method originate in <code>RAS2FIM-2D</code> (University of Texas at Austin, <code>BSD-3-Clause</code>); the horizontal interpolation and Delaunay point-location/walk logic follow SciPy <code>v1.18.1</code> (<code>LinearNDInterpolator</code> and <code>_qhull.pyx</code>, <code>BSD-3-Clause</code>); raster I/O, approximate reprojection, and scanline polygon rasterization use <code>terrio</code> <code>0.10.0</code> (CLB fork of <code>opengeos/terrio</code>, adapting GDAL scanline rasterization under <code>MIT</code>); and polygon boundary clipping uses <code>clipper2-rust</code> <code>1.2.0</code> (<code>BSL-1.0</code>) and an adapted <code>solidmesh-clipper</code> <code>0.2.0</code> / Clipper <code>6.2.1</code> core (<code>BSD-2-Clause</code> and <code>BSL-1.0</code>) [C-05]. For the plain-sloping and derived-product mapping rules, the engine is a separate Rust implementation that is not described here as clean-room: repository notes record that some native rules were established from interoperability studies of the vendor&#x27;s libraries and from black-box comparison with their outputs [C-31]. The notes are not yet consistent enough to support a single statement: one directory note says its rules came from RAS Mapper outputs only, while diagnostic scripts beneath it call methods in the vendor&#x27;s <code>RasMapperLib</code> through .NET, and the change log cites interoperability studies and describes some behaviour as source-verified.</p>
+<p><strong>Open pre-journal provenance and license gate</strong> (<code>T13</code> <strong>in</strong> <code>data/BENCHMARK_REPRO_PLAN.md</code>): Before formal journal submission, the provenance of each reproduced rule (black-box output comparison, .NET interoperability calls, or other sources) remains to be tabulated per method, the repository notes under <code>feature_dev_notes/effective_terrain_modifications/</code> and <code>CHANGELOG.md</code> reconciled, and a human review of the applicable license terms—including those covering .NET interoperability—completed. No such per-rule provenance tabulation or legal license review has been completed for this working preprint.</p>
+<p><strong>Generality.</strong> The arithmetic lessons apply to any pipeline that requires CPU and GPU agreement: audit each multiply-add, do not assume <code>sqrt</code> or division accuracy, and test on each backend. The specific reconstruction rules apply to the HEC-RAS behaviour described.</p>
+<h3 id="work-8-what-this-does-not-show">8. What This Does NOT Show</h3>
+<ul>
+<li>It does not show that HEC-RAS, or this engine, computes a physically correct water surface. Parity is agreement with a reference, not validation against observations.</li>
+<li>It does not show bit equality for all models, terrains, options or HEC-RAS releases. Evidence is per fixture and per version.</li>
+<li>It does not show GPU bit equality on DirectX 12, Metal, AMD, Intel or other NVIDIA devices. The measured GPU is one Quadro P2200 under Vulkan [C-29].</li>
+<li>It does not show that the repository&#x27;s GPU tests ran on a GPU in continuous integration. Those tests return successfully when no adapter is present [C-21].</li>
+<li>It does not give a speed ratio for any other hardware, model, product or clock boundary. No cross-platform or Linux timing is reported.</li>
+<li>It does not establish the frequency or practical consequence of corner overshoot, nor independently verify RAS Mapper 6.6 output or the <code>49.75 ft</code> delivered-pixel figure on the non-public rain-on-grid model (public unit tests reproduce only the engine&#x27;s plane-fit arithmetic on two recorded vertex neighbourhoods).</li>
+<li>It does not contain a formal verification of any part of the engine.</li>
+<li>It is not an engineering certification of any map, a P.E.-sealed product, or an endorsement for regulatory use.</li>
+</ul>
+<h4 id="work-what-lean-does-not-prove">What Lean Does NOT Prove</h4>
+<p>This work contains no Lean proofs. No part of the engine, its shaders, its integer-rounding routines or the bound of Section 6.3 has a Lean 4 proof, whether of an exact-arithmetic model, of extracted source or of IEEE 754 behaviour. All parity results are tests of compiled programs on named inputs.</p>
+<h3 id="work-9-conclusions">9. Conclusions</h3>
+<p>On the named public example workloads, the project&#x27;s benchmark records report that <code>ras-commander-fast-map</code> reproduced RAS Mapper stored maps with zero mask and zero bit differences, and in version 0.25.0 reduced a 433-time derived-maximum mapping step from a 367 s reference median (launched under <code>memory_policy=&quot;warn&quot;</code>) to 17.7 s on the same workstation, measured in separate sessions with two timed runs of the new version (pending a public rerun bundle). A portable GPU path matched the CPU bits after floating-point contraction was blocked and square root and quotient rounding were controlled; its contribution beyond the improved CPU path was modest on the discrete GPU tested. Analysis of the reimplemented sloping rule also demonstrated publicly, on two committed vertex-ring unit tests (<code>+46.00 ft</code> and <code>-266.10 ft</code>), that an unconstrained least-squares corner plane fit can leave the range of its inputs by a large amount, alongside an author-recorded, independently unverified observation of excursions up to <code>49.75 ft</code> in stored RAS Mapper 6.6 maps of one non-public model. An opt-in bounded variant is available without changing default results. The next steps are a public reproduction bundle, broader hardware testing, and a multi-model public overshoot census.</p>
+<h3 id="work-software-and-data-availability">Software and data availability</h3>
+<ul>
+<li><strong>Software:</strong> <code>ras-commander-fast-map</code> 0.25.0, <a href="https://github.com/gpt-cmdr/ras-commander-fast-map" rel="noopener noreferrer">https://github.com/gpt-cmdr/ras-commander-fast-map</a> (tag <code>v0.25.0</code>, commit <code>1c5763a8ca6442b36f815b37c46b2bd876e6e316</code>); wheels and source distribution on PyPI (<a href="https://pypi.org/project/ras-commander-fast-map/0.25.0/" rel="noopener noreferrer">https://pypi.org/project/ras-commander-fast-map/0.25.0/</a>). The crates.io listing stops at 0.23.0 because a dependency (<code>terrio</code>) is pinned by Git revision [C-04].</li>
+<li><strong>Language and requirements:</strong> Rust 1.99 or later to build; Windows x86-64 (<code>18,967,925</code> bytes) or Linux x86-64 (<code>18,259,476</code> bytes) <code>py3-none</code> wheels (or <code>1,204,707</code>-byte <code>sdist</code>); a system graphics driver for optional GPU use.</li>
+<li><strong>License:</strong> This FloodProofs submission folder carries <code>CC-BY-4.0</code> (manuscript text) and <code>MIT</code> (submission metadata/code in <code>metadata.json</code>). Separately, the external <code>ras-commander-fast-map</code> <code>v0.25.0</code> software package declares the composite SPDX license <code>MIT AND BSD-3-Clause AND BSD-2-Clause AND BSL-1.0</code> (<code>Cargo.toml</code>, <code>THIRD_PARTY_NOTICES.md</code>) [C-05], with per-rule provenance reconciliation and human legal review of <code>.NET</code> <code>RasMapperLib</code> diagnostic interoperability scripts remaining open under pre-journal gate <code>T13</code> (Section 7) [C-31].</li>
+<li><strong>Data:</strong> The reference model (<code>BaldEagleCrkMulti2D</code>) is distributed publicly by HEC as an example project. HEC-RAS and its data are not redistributed by the engine repository. The rain-on-grid model of Section 6 is not public.</li>
+<li><strong>Reproduction package and archival DOI gate:</strong> A standalone public reproduction bundle (<code>T1</code> in <code>data/BENCHMARK_REPRO_PLAN.md</code>) and a permanent Zenodo archival DOI for the tagged source and benchmark receipts are not yet published and remain open gates prior to formal journal submission.</li>
+</ul>
+<h3 id="work-credit-authorship-contribution-statement">CRediT authorship contribution statement</h3>
+<p><strong>William M. Katzenmeyer:</strong> Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Writing – original draft, Writing – review and editing, Project administration.</p>
+<h3 id="work-declaration-of-competing-interest">Declaration of competing interest</h3>
+<p>William M. Katzenmeyer is President and Principal Engineer of CLB Engineering Corporation, which develops and maintains the open-source <code>ras-commander</code>, <code>ras-commander-fast-map</code>, and <code>FloodProofs</code> software packages and provides commercial hydraulic and water-resources engineering services. Neither the author nor CLB Engineering Corporation is affiliated with, sponsored by, or endorsed by USACE or HEC.</p>
+<h3 id="work-funding">Funding</h3>
+<p>This work was supported internally by CLB Engineering Corporation and received no specific grant from any external funding agency in the public, commercial, or not-for-profit sectors.</p>
+<h3 id="work-declaration-of-generative-ai-and-ai-assisted-technologies-in-the-writing-process">Declaration of generative AI and AI-assisted technologies in the writing process</h3>
+<p>During the preparation of this working preprint, Claude Sonnet 5.5 (Anthropic) drafted and revised the manuscript from the public repository, release assets, and continuous-integration log, and Google Gemini 4 Carbon (Google DeepMind) conducted Round-1 and Round-2 cross-family pre-submission quality-assurance audits (Audit 68 R2) and FloodProofs working-preprint packaging. Within <code>ras-commander-fast-map</code> itself, commits on the default branch carry co-author trailers naming Claude Opus 5.5 and Claude Sonnet 5.5 under human direction and CI verification. No AI system is listed as an author. The human author—William M. Katzenmeyer, P.E., C.F.M.—reviewed and approved this FloodProofs working preprint and accepts full responsibility for its content. See <code>AI_DISCLOSURE.md</code>.</p>
+<h3 id="work-independent-project-disclaimer">Independent project disclaimer</h3>
+<p>This is an independent project. It is not affiliated with, sponsored by, or endorsed by the Hydrologic Engineering Center (HEC) or the U.S. Army Corps of Engineers (USACE). HEC-RAS and RAS Mapper are referred to only to identify the software with which results were compared.</p>
+<h3 id="work-references">References</h3>
+<p>Citation keys resolve to <code>references.bib</code>.</p>
+<ul>
+<li><strong>Bates, P. D., Horritt, M. S., &amp; Fewtrell, T. J. (2010).</strong> A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling (<code>@bates2010inertial</code>). <em>Journal of Hydrology</em>, 387(1–2), 33–45. <a href="https://doi.org/10.1016/j.jhydrol.2010.03.027" rel="noopener noreferrer">https://doi.org/10.1016/j.jhydrol.2010.03.027</a></li>
+<li><strong>CLB Engineering Corporation. (2026a).</strong> <em>ras-commander</em> (<code>@rascommander</code>) [Software]. <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">https://github.com/gpt-cmdr/ras-commander</a></li>
+<li><strong>CLB Engineering Corporation. (2026b).</strong> <em>ras-commander-fast-map: native Rust 2D flood inundation mapping</em> (Version 0.25.0, commit <code>1c5763a8ca6442b36f815b37c46b2bd876e6e316</code>, <code>@fastmap025</code>) [Software]. <a href="https://github.com/gpt-cmdr/ras-commander-fast-map/releases/tag/v0.25.0" rel="noopener noreferrer">https://github.com/gpt-cmdr/ras-commander-fast-map/releases/tag/v0.25.0</a></li>
+<li><strong>Demmel, J., &amp; Nguyen, H. D. (2015).</strong> Parallel reproducible summation (<code>@demmel2015reproducible</code>). <em>IEEE Transactions on Computers</em>, 64(7), 2060–2070. <a href="https://doi.org/10.1109/TC.2014.2345391" rel="noopener noreferrer">https://doi.org/10.1109/TC.2014.2345391</a></li>
+<li><strong>Floater, M. S. (2015).</strong> Generalized barycentric coordinates and applications (<code>@floater2015barycentric</code>). <em>Acta Numerica</em>, 24, 161–214. <a href="https://doi.org/10.1017/S0962492914000129" rel="noopener noreferrer">https://doi.org/10.1017/S0962492914000129</a></li>
+<li><strong>gfx-rs developers. (2026).</strong> <em>wgpu</em> (Version 30.0.2, <code>@wgpu</code>) [Software]. <a href="https://github.com/gfx-rs/wgpu" rel="noopener noreferrer">https://github.com/gfx-rs/wgpu</a></li>
+<li><strong>Goldberg, D. (1991).</strong> What every computer scientist should know about floating-point arithmetic (<code>@goldberg1991</code>). <em>ACM Computing Surveys</em>, 23(1), 5–48. <a href="https://doi.org/10.1145/103162.103163" rel="noopener noreferrer">https://doi.org/10.1145/103162.103163</a></li>
+<li><strong>Hydrologic Engineering Center. (2026a).</strong> <em>HEC-RAS 2D Modeling User&#x27;s Manual</em> (<code>@hecras2d</code>). U.S. Army Corps of Engineers. <a href="https://www.hec.usace.army.mil/confluence/rasdocs/r2dum/latest" rel="noopener noreferrer">https://www.hec.usace.army.mil/confluence/rasdocs/r2dum/latest</a></li>
+<li><strong>Hydrologic Engineering Center. (2026b).</strong> <em>HEC-RAS Mapper User&#x27;s Manual</em> (<code>@hecrasmapper</code>). U.S. Army Corps of Engineers. <a href="https://www.hec.usace.army.mil/confluence/rasdocs/rmum/latest" rel="noopener noreferrer">https://www.hec.usace.army.mil/confluence/rasdocs/rmum/latest</a></li>
+<li><strong>Hydrologic Engineering Center. (2026c).</strong> <em>HEC-RAS software and example projects, download page</em> (<code>@hecrasdownloads</code>). U.S. Army Corps of Engineers. <a href="https://www.hec.usace.army.mil/software/hec-ras/download.aspx" rel="noopener noreferrer">https://www.hec.usace.army.mil/software/hec-ras/download.aspx</a></li>
+<li><strong>IEEE. (2019).</strong> <em>IEEE Standard for Floating-Point Arithmetic</em> (IEEE Std 754-2019, <code>@ieee754_2019</code>). <a href="https://doi.org/10.1109/IEEESTD.2019.8766229" rel="noopener noreferrer">https://doi.org/10.1109/IEEESTD.2019.8766229</a></li>
+<li><strong>Jung, R., Jourdan, J.-H., Krebbers, R., &amp; Dreyer, D. (2018).</strong> RustBelt: securing the foundations of the Rust programming language (<code>@jung2018rustbelt</code>). <em>Proceedings of the ACM on Programming Languages</em>, 2(POPL), 1–34. <a href="https://doi.org/10.1145/3158154" rel="noopener noreferrer">https://doi.org/10.1145/3158154</a></li>
+<li><strong>Meyer, M., Barr, A., Lee, H., &amp; Desbrun, M. (2002).</strong> Generalized barycentric coordinates on irregular polygons (<code>@meyer2002barycentric</code>). <em>Journal of Graphics Tools</em>, 7(1), 13–22. <a href="https://doi.org/10.1080/10867651.2002.10487551" rel="noopener noreferrer">https://doi.org/10.1080/10867651.2002.10487551</a></li>
+<li><strong>Monniaux, D. (2008).</strong> The pitfalls of verifying floating-point computations (<code>@monniaux2008</code>). <em>ACM Transactions on Programming Languages and Systems</em>, 30(3), 1–41. <a href="https://doi.org/10.1145/1353445.1353446" rel="noopener noreferrer">https://doi.org/10.1145/1353445.1353446</a></li>
+<li><strong>Quinones, S. (2026).</strong> <em>pulp</em> (Version 0.22.3, <code>@pulp</code>) [Software]. <a href="https://github.com/sarah-quinones/pulp" rel="noopener noreferrer">https://github.com/sarah-quinones/pulp</a></li>
+<li><strong>Rayon developers. (2026).</strong> <em>Rayon</em> (<code>@rayon</code>) [Software]. <a href="https://github.com/rayon-rs/rayon" rel="noopener noreferrer">https://github.com/rayon-rs/rayon</a></li>
+<li><strong>Rouault, E., Warmerdam, F., Schwehr, K., Kiselev, A., et al. (2022).</strong> <em>GDAL</em> (<code>@gdal</code>) [Software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.5884351" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.5884351</a></li>
+<li><strong>Smith, A. M., Niemeyer, K. E., Katz, D. S., Barba, L. A., et al. (2018).</strong> Journal of Open Source Software (JOSS): design and first-year review (<code>@smith2018joss</code>). <em>PeerJ Computer Science</em>, 4, e147. <a href="https://doi.org/10.7717/peerj-cs.147" rel="noopener noreferrer">https://doi.org/10.7717/peerj-cs.147</a></li>
+<li><strong>Teng, J., Jakeman, A. J., Vaze, J., Croke, B. F. W., Dutta, D., &amp; Kim, S. (2017).</strong> Flood inundation modelling: A review of methods, recent advances and uncertainty analysis (<code>@teng2017floodreview</code>). <em>Environmental Modelling &amp; Software</em>, 90, 201–216. <a href="https://doi.org/10.1016/j.envsoft.2017.01.006" rel="noopener noreferrer">https://doi.org/10.1016/j.envsoft.2017.01.006</a></li>
+<li><strong>W3C GPU for the Web Working Group. (2026).</strong> <em>WebGPU Shading Language</em> (Candidate Recommendation Draft, Section 15.7, <code>@wgsl</code>). World Wide Web Consortium. <a href="https://www.w3.org/TR/WGSL/" rel="noopener noreferrer">https://www.w3.org/TR/WGSL/</a></li>
+</ul><h2>AI-assistance disclosure</h2><p>Claude Sonnet 5.5 (Anthropic) drafted and revised this manuscript package from the public ras-commander-fast-map v0.25.0 repository, release records, and CI log; Google Gemini 4 Carbon (Google DeepMind) conducted Round-1 and Round-2 cross-family pre-submission audits (Audit 68 R2) and packaged this FloodProofs working preprint. Most recent commits in ras-commander-fast-map carry Co-Authored-By trailers naming Claude Opus 5.5 or Claude Sonnet 5.5 under human direction. William M. Katzenmeyer, P.E., C.F.M. reviewed and approved submission to FloodProofs (undergoing screening). See AI_DISCLOSURE.md.</p><h2>BibTeX</h2><pre><code>% Verification dates and methods are recorded in CLAIM_MAP.md, &quot;Citation verification&quot;.
+
+@article{teng2017floodreview,
+  author  = {Teng, J. and Jakeman, A. J. and Vaze, J. and Croke, B. F. W. and Dutta, D. and Kim, S.},
+  title   = {Flood inundation modelling: A review of methods, recent advances and uncertainty analysis},
+  journal = {Environmental Modelling \&amp; Software},
+  volume  = {90},
+  pages   = {201--216},
+  year    = {2017},
+  doi     = {10.1016/j.envsoft.2017.01.006}
+}
+
+@article{bates2010inertial,
+  author  = {Bates, Paul D. and Horritt, Matthew S. and Fewtrell, Timothy J.},
+  title   = {A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling},
+  journal = {Journal of Hydrology},
+  volume  = {387},
+  number  = {1--2},
+  pages   = {33--45},
+  year    = {2010},
+  doi     = {10.1016/j.jhydrol.2010.03.027}
+}
+
+@article{goldberg1991,
+  author  = {Goldberg, David},
+  title   = {What every computer scientist should know about floating-point arithmetic},
+  journal = {ACM Computing Surveys},
+  volume  = {23},
+  number  = {1},
+  pages   = {5--48},
+  year    = {1991},
+  doi     = {10.1145/103162.103163}
+}
+
+@article{monniaux2008,
+  author  = {Monniaux, David},
+  title   = {The pitfalls of verifying floating-point computations},
+  journal = {ACM Transactions on Programming Languages and Systems},
+  volume  = {30},
+  number  = {3},
+  pages   = {1--41},
+  year    = {2008},
+  doi     = {10.1145/1353445.1353446}
+}
+
+@article{demmel2015reproducible,
+  author  = {Demmel, James and Nguyen, Hong Diep},
+  title   = {Parallel Reproducible Summation},
+  journal = {IEEE Transactions on Computers},
+  volume  = {64},
+  number  = {7},
+  pages   = {2060--2070},
+  year    = {2015},
+  doi     = {10.1109/TC.2014.2345391}
+}
+
+@techreport{ieee754_2019,
+  author      = {{IEEE}},
+  title       = {{IEEE} Standard for Floating-Point Arithmetic},
+  institution = {IEEE},
+  number      = {IEEE Std 754-2019},
+  year        = {2019},
+  doi         = {10.1109/IEEESTD.2019.8766229}
+}
+
+@article{meyer2002barycentric,
+  author  = {Meyer, Mark and Barr, Alan and Lee, Haeyoung and Desbrun, Mathieu},
+  title   = {Generalized Barycentric Coordinates on Irregular Polygons},
+  journal = {Journal of Graphics Tools},
+  volume  = {7},
+  number  = {1},
+  pages   = {13--22},
+  year    = {2002},
+  doi     = {10.1080/10867651.2002.10487551}
+}
+
+@article{floater2015barycentric,
+  author  = {Floater, Michael S.},
+  title   = {Generalized barycentric coordinates and applications},
+  journal = {Acta Numerica},
+  volume  = {24},
+  pages   = {161--214},
+  year    = {2015},
+  doi     = {10.1017/S0962492914000129}
+}
+
+@article{jung2018rustbelt,
+  author  = {Jung, Ralf and Jourdan, Jacques-Henri and Krebbers, Robbert and Dreyer, Derek},
+  title   = {{RustBelt}: securing the foundations of the {Rust} programming language},
+  journal = {Proceedings of the ACM on Programming Languages},
+  volume  = {2},
+  number  = {POPL},
+  pages   = {1--34},
+  year    = {2018},
+  doi     = {10.1145/3158154}
+}
+
+@article{smith2018joss,
+  author  = {Smith, Arfon M. and Niemeyer, Kyle E. and Katz, Daniel S. and Barba, Lorena A. and Githinji, George and Gymrek, Melissa and Huff, Kathryn D. and Madan, Christopher R. and Cabunoc Mayes, Abigail and Moerman, Kevin M. and Prins, Pjotr and Ram, Karthik and Rokem, Ariel and Teal, Tracy K. and Valls Guimera, Roman and Vanderplas, Jacob T.},
+  title   = {Journal of Open Source Software ({JOSS}): design and first-year review},
+  journal = {PeerJ Computer Science},
+  volume  = {4},
+  pages   = {e147},
+  year    = {2018},
+  doi     = {10.7717/peerj-cs.147}
+}
+
+@software{gdal,
+  author    = {Rouault, Even and Warmerdam, Frank and Schwehr, Kurt and Kiselev, Andrey and others},
+  title     = {{GDAL}},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.5884351},
+  url       = {https://doi.org/10.5281/zenodo.5884351},
+  note      = {Concept DOI for all versions},
+  urldate   = {2026-12-11}
+}
+
+@techreport{wgsl,
+  author      = {{W3C GPU for the Web Working Group}},
+  title       = {{WebGPU Shading Language}},
+  institution = {World Wide Web Consortium},
+  type        = {Candidate Recommendation Draft},
+  url         = {https://www.w3.org/TR/WGSL/},
+  urldate     = {2026-12-11},
+  note        = {Section 15.7, floating point evaluation}
+}
+
+@manual{hecras2d,
+  author       = {{Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} 2D Modeling User&#x27;s Manual},
+  organization = {U.S. Army Corps of Engineers},
+  url          = {https://www.hec.usace.army.mil/confluence/rasdocs/r2dum/latest},
+  urldate      = {2026-12-11}
+}
+
+@manual{hecrasmapper,
+  author       = {{Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} Mapper User&#x27;s Manual},
+  organization = {U.S. Army Corps of Engineers},
+  url          = {https://www.hec.usace.army.mil/confluence/rasdocs/rmum/latest},
+  urldate      = {2026-12-11}
+}
+
+@misc{hecrasdownloads,
+  author       = {{Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} software and example projects, download page},
+  url          = {https://www.hec.usace.army.mil/software/hec-ras/download.aspx},
+  urldate      = {2026-12-11}
+}
+
+@software{fastmap025,
+  author  = {{CLB Engineering Corporation}},
+  title   = {ras-commander-fast-map: native {Rust} {2D} flood inundation mapping},
+  version = {0.25.0},
+  date    = {2026-12-11},
+  url     = {https://github.com/gpt-cmdr/ras-commander-fast-map/releases/tag/v0.25.0},
+  note    = {Commit 1c5763a8ca6442b36f815b37c46b2bd876e6e316}
+}
+
+@software{rascommander,
+  author  = {{CLB Engineering Corporation}},
+  title   = {ras-commander},
+  url     = {https://github.com/gpt-cmdr/ras-commander},
+  urldate = {2026-12-11}
+}
+
+@software{wgpu,
+  author  = {{gfx-rs developers}},
+  title   = {wgpu},
+  version = {30.0.2},
+  url     = {https://github.com/gfx-rs/wgpu},
+  urldate = {2026-12-11}
+}
+
+@software{pulp,
+  author  = {Quinones, Sarah},
+  title   = {pulp},
+  version = {0.22.3},
+  url     = {https://github.com/sarah-quinones/pulp},
+  urldate = {2026-12-11}
+}
+
+@software{rayon,
+  author  = {{Rayon developers}},
+  title   = {Rayon},
+  url     = {https://github.com/rayon-rs/rayon},
+  urldate = {2026-12-11}
+}
+</code></pre><details><summary>Review Panel Screening</summary><h3>anthropic-claude · POST</h3><ul><li>SUGGESTION · File and line pointers match what they are said to show · manuscript.md · 150 · src/sloping.rs:3153-3357 is cited as the location of the plane-fit rule, but those lines are inside the bounded_corner_tests module. The rule is implemented in reconstruct_corner (near line 769). The same wording is in the metadata claim quote for C07. · Cite the lines as the public test fixtures and cite reconstruct_corner for the rule; update the metadata quote to match.</li><li>SUGGESTION · Neutral, supported wording about a named product · manuscript.md · 146 · The section 6 heading (&#x27;the native sloping rule&#x27;) and the title&#x27;s &#x27;what reproduction revealed&#x27; read as established RAS Mapper behaviour, while the body labels the link to RAS Mapper 6.6 an unverified observation on a non-public model. · Call it the reimplemented sloping rule in the heading, and consider the same in the title.</li></ul><h3>openai-gpt · POST</h3><ul><li>SUGGESTION · claim-map-anchors · CLAIM_MAP.md · 33 · C-12 points only to the Table 2 caption at manuscript.md:124. Its whole-simulation values are in the table rows, and C-24&#x27;s current anchor likewise stops at the introduction to the worked example. · Extend the C-12 anchor through the Table 2 rows at manuscript.md:129–130 and C-24 through the worked example at manuscript.md:158.</li></ul></details>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../proofs.html">Proofs</a> &middot; <a href="../proofs.json">proofs.json</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-12.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

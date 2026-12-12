@@ -327,6 +327,90 @@
       ]
     },
     {
+      "id": "community-gpu-semi-implicit-2d-diffusion-wave",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics on GPUs: Unscaled Aggregation AMG, Two-Tier Casulli Matrix Reuse, and Formally Checked Exact-Arithmetic Model Properties",
+      "summary": "Implicit 2D flood solvers can take large time steps on irregular meshes, but solving a sparse linear system on every inner iteration becomes expensive on large grids. We built CPU and CUDA algebraic multigrid solvers and a GPU-resident 2D diffusion-wave prototype for ras-commander-fast-unsteady, fixed two GPU concurrency bugs checked by 27 clean sanitizer invocations across four NVIDIA Compute Sanitizer tools, and matched one-core HEC-RAS 7.0.2 within 0.005 ft across six active Diffusion Wave cases on the host-assembled GPU path (alongside one observational SWE-ELM run that is not qualified and two zero-solve controls). We also report separate, non-comparable 500,000-cell CPU and GPU synthetic benchmark timings (which solve different problems and do not establish a CPU-to-GPU speedup) together with three negative results: dry-start fronts slowed down by 2.19x over 201 steps in an unpublished driver, full-VRAM real-plan output failed closed on a step-metadata bug, and an opt-in Newton safeguard broke maximum water-surface parity.",
+      "status": [
+        "preprint",
+        "Lean in progress (private archive)",
+        "posted"
+      ],
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/gpu-semi-implicit-2d-diffusion-wave.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/24"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/4900b3fc46a3ac96ff61a50f8e3510e0c539af74"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/gpu-semi-implicit-2d-diffusion-wave"
+        }
+      ]
+    },
+    {
+      "id": "community-fast-map-0ulp-inundation-mapping",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation",
+      "summary": "Turning a 2D flood simulation's mesh output into high-resolution hazard maps over hundreds of time steps can take several minutes. We describe ras-commander-fast-map v0.25.0, an open-source Rust tool whose project-recorded benchmarks match stored HEC-RAS RAS Mapper rasters bit for bit in 32-bit floating point on named public example workloads—including on an optional GPU path after blocking fused multiply-add rounding differences (no standalone public rerun package is published yet). Public unit tests also show that the reimplemented least-squares corner plane-fit rule can leave the range of its inputs (+46.00 ft and -266.10 ft on two recorded vertex rings), alongside an author-recorded, independently unverified observation of excursions up to 49.75 ft in stored RAS Mapper 6.6 maps of one non-public rain-on-grid model.",
+      "status": [
+        "preprint",
+        "No Lean",
+        "posted"
+      ],
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/fast-map-0ulp-inundation-mapping.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/23"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/1d4e098a84bac20488007f75f7ed0700e230f119"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-map-0ulp-inundation-mapping"
+        }
+      ]
+    },
+    {
+      "id": "community-fast-dss-pure-rust-hec-dss-vortex",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "Zero-JVM, Zero-C Bidirectional HEC-DSS (v6/v7) Storage and Hydrometeorological Grid Processing in Rust: Crash-Ordered Transactions, #![forbid(unsafe_code)] Core Crates, and Hazard-Refusing Defaults",
+      "summary": "Hydrologic and hydraulic models store time series and weather grids in HEC-DSS files, which normally require Java and compiled C/Fortran libraries to read, write, and reproject. We built ras-commander-fast-dss in Rust so native Rust, Python, and container workflows can read and write DSS version 6 and 7 files and import weather rasters (GRIB1/2, NetCDF, GeoTIFF, PRISM, SNODAS, and Zarr v2) with no Java or C runtime, single-block writes that can be reconciled on the next native write after process death under stated completed-write assumptions, and strict checks against silent missing-data hazards, while a companion WebAssembly binding (dss-wasm) provides read-only DSS6 and DSS7 buffer inspection in browsers and serverless runtimes. No speed numbers are claimed in this working preprint until the planned public benchmark suite is run.",
+      "status": [
+        "preprint",
+        "Companion Lean pack (HYPOTHESIS)",
+        "posted"
+      ],
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/fast-dss-pure-rust-hec-dss-vortex.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/22"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/59279a0c013a84a1496ff5f347711cb379a438e3"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-dss-pure-rust-hec-dss-vortex"
+        }
+      ]
+    },
+    {
       "id": "community-chord-newton-reuse-does-not-pay",
       "category": "refutation",
       "category_label": "Refutations & Ledger",
