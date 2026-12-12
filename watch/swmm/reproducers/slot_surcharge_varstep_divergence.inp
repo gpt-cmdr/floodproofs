@@ -1,0 +1,55 @@
+[TITLE]
+Pressurised SLOT chain: VARIABLE_STEP picks a step the iteration cannot solve.
+Three flat 300 m x 1 m pipes, surcharged by a fixed tailwater 2 m above invert.
+For the fixed-step cases set VARIABLE_STEP 0 and change ROUTING_STEP.
+
+[OPTIONS]
+FLOW_UNITS           CMS
+FLOW_ROUTING         DYNWAVE
+LINK_OFFSETS         DEPTH
+SURCHARGE_METHOD     SLOT
+START_DATE           01/01/2020
+START_TIME           00:00:00
+END_DATE             01/01/2020
+END_TIME             06:00:00
+REPORT_STEP          00:05:00
+ROUTING_STEP         30
+VARIABLE_STEP        0.75
+LENGTHENING_STEP     0
+
+[JUNCTIONS]
+;;Name  Elev  MaxDepth  InitDepth
+J1      0     50        2.0
+J2      0     50        2.0
+J3      0     50        2.0
+
+[OUTFALLS]
+;;Name  Elev  Type   Stage
+O1      0     FIXED  2.0
+
+[CONDUITS]
+;;Name  From  To  Length  N     InOff  OutOff
+C1      J1    J2  300     0.01  0      0
+C2      J2    J3  300     0.01  0      0
+C3      J3    O1  300     0.01  0      0
+
+[XSECTIONS]
+;;Link  Shape     Geom1  Geom2  Geom3  Geom4
+C1      CIRCULAR  1.0    0      0      0
+C2      CIRCULAR  1.0    0      0      0
+C3      CIRCULAR  1.0    0      0      0
+
+[INFLOWS]
+;;Node  Constituent  TimeSeries
+J1      FLOW         QIN
+
+[TIMESERIES]
+;;Name  Time   Value (m3/s)
+QIN     0:00   0.05
+QIN     0:10   0.05
+QIN     0:11   0.10
+QIN     6:00   0.10
+
+[REPORT]
+NODES ALL
+LINKS ALL
