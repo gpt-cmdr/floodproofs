@@ -154,20 +154,20 @@
 <input id="paper-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search papers, proofs, software, refutations (e.g. HAND, TauDEM, SWMM, HEC-RAS, Ritter, Lean)" aria-label="Search the FloodProofs Paper Hub" aria-controls="shelf">
 <kbd aria-hidden="true">/</kbd>
 </div>
-<span id="hub-count" role="status" aria-live="polite">16 of 16 entries</span>
+<span id="hub-count" role="status" aria-live="polite">17 of 17 entries</span>
 </div>
 <div class="filter-row">
 <div class="chips" role="group" aria-label="Filter by category">
-<button class="chip-btn" type="button" data-cat="all" aria-pressed="true">All (16)</button>
+<button class="chip-btn" type="button" data-cat="all" aria-pressed="true">All (17)</button>
 <button class="chip-btn" type="button" data-cat="pack" aria-pressed="false">Proofs &amp; Benchmarks (1)</button>
 <button class="chip-btn" type="button" data-cat="refutation" aria-pressed="false">Refutations &amp; Ledger (2)</button>
-<button class="chip-btn" type="button" data-cat="method" aria-pressed="false">Papers, Software &amp; Methods (12)</button>
+<button class="chip-btn" type="button" data-cat="method" aria-pressed="false">Papers, Software &amp; Methods (13)</button>
 <button class="chip-btn" type="button" data-cat="controls" aria-pressed="false">Controls &amp; Review (1)</button>
 </div>
 <span class="policy">Automated gates + steward / 2-reviewer merge</span>
 </div>
 </div>
-<p class="nojs-note small muted">JavaScript is off, so search and filters are hidden. All 16 entries are listed below in full.</p>
+<p class="nojs-note small muted">JavaScript is off, so search and filters are hidden. All 17 entries are listed below in full.</p>
 <div class="shelf" id="shelf">
 <article class="paper-row tone-ok" id="item-paper8-floodlean-flagship" data-cat="method" data-tags="paper 8 floodlean flagship monograph living technical report claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science lean 4 Papers, Software &amp; Methods">
 <div class="pills"><span class="pill ok">FLAGSHIP REPORT · FL-2026-0001</span><span class="pill ok">LIVING TECHNICAL MONOGRAPH</span><span class="pill info">LEAN 4 + ADVERSARIAL QA</span></div>
@@ -192,6 +192,12 @@
 <h3 class="row-title"><a href="papers/fast-map-0ulp-inundation-mapping.html">Bit-exact first, then fast: open-source rasterization of 2D flood-model results on CPU and portable GPU, and what reproduction revealed about sloping water-surface interpolation</a></h3>
 <p class="row-desc">Turning a 2D flood simulation&#x27;s mesh output into high-resolution hazard maps over hundreds of time steps can take several minutes. We describe ras-commander-fast-map v0.25.0, an open-source Rust tool whose project-recorded benchmarks match stored HEC-RAS RAS Mapper rasters bit for bit in 32-bit floating point on named public example workloads—including on an optional GPU path after blocking fused multiply-add rounding differences (no standalone public rerun package is published yet). Public unit tests also show that the reimplemented least-squares corner plane-fit rule can leave the range of its inputs (+46.00 ft and -266.10 ft on two recorded vertex rings), alongside an author-recorded, independently unverified observation of excursions up to 49.75 ft in stored RAS Mapper 6.6 maps of one non-public rain-on-grid model.</p>
 <div class="row-meta"><span>2026-12-12</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/23" rel="noopener noreferrer">Source pull request</a><a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/1d4e098a84bac20488007f75f7ed0700e230f119" rel="noopener noreferrer">Source repository</a><a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-map-0ulp-inundation-mapping" rel="noopener noreferrer">Submission files</a><a href="papers/fast-map-0ulp-inundation-mapping.html">Read submission &rarr;</a></span></div>
+</article>
+<article class="paper-row tone-info" id="item-community-fast-hdf-exact-or-refuse" data-cat="method" data-tags="fast-hdf-exact-or-refuse preprint Companion Lean pack (HYPOTHESIS) Papers, Software &amp; Methods">
+<div class="pills"><span class="pill info">preprint</span><span class="pill info">Companion Lean pack (HYPOTHESIS)</span><span class="pill info">posted</span></div>
+<h3 class="row-title"><a href="papers/fast-hdf-exact-or-refuse.html">Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution</a></h3>
+<p class="row-desc">Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander&#x27;s default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.</p>
+<div class="row-meta"><span>2026-12-12</span><span class="links"><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/29" rel="noopener noreferrer">Source pull request</a><a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/9283b03259a1c12736f217a0b80ca430f8267b07" rel="noopener noreferrer">Source repository</a><a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-hdf-exact-or-refuse" rel="noopener noreferrer">Submission files</a><a href="papers/fast-hdf-exact-or-refuse.html">Read submission &rarr;</a></span></div>
 </article>
 <article class="paper-row tone-info" id="item-community-fast-dss-pure-rust-hec-dss-vortex" data-cat="method" data-tags="fast-dss-pure-rust-hec-dss-vortex preprint Companion Lean pack (HYPOTHESIS) Papers, Software &amp; Methods">
 <div class="pills"><span class="pill info">preprint</span><span class="pill info">Companion Lean pack (HYPOTHESIS)</span><span class="pill info">posted</span></div>

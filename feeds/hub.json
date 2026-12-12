@@ -383,6 +383,34 @@
       ]
     },
     {
+      "id": "community-fast-hdf-exact-or-refuse",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution",
+      "summary": "Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander's default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.",
+      "status": [
+        "preprint",
+        "Companion Lean pack (HYPOTHESIS)",
+        "posted"
+      ],
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/29"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/9283b03259a1c12736f217a0b80ca430f8267b07"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-hdf-exact-or-refuse"
+        }
+      ]
+    },
+    {
       "id": "community-fast-dss-pure-rust-hec-dss-vortex",
       "category": "method",
       "category_label": "Papers, Software & Methods",

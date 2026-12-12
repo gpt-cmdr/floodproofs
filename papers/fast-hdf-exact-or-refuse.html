@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution | FloodProofs</title>
+<meta name="description" content="Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander&#x27;s default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.">
+<link rel="canonical" href="https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution | FloodProofs">
+<meta property="og:description" content="Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander&#x27;s default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.">
+<meta property="og:url" content="https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="../index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
+<nav aria-label="Primary">
+<a href="../index.html">Paper Hub</a>
+<a href="../articles.html">Articles</a>
+<a href="../proofs.html">Proofs</a>
+<a href="../ledger.html">Ledger</a>
+<a href="../methodology.html">Methodology</a>
+<a href="../collab.html">Collaborate</a>
+<a href="../publications.html">Ecosystem</a>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</div>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p><h1>Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">preprint</span> <span class="pill info">Companion Lean pack (HYPOTHESIS)</span> <span class="pill info">posted</span> <p class="lead">Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander&#x27;s default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/29" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/9283b03259a1c12736f217a0b80ca430f8267b07" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-hdf-exact-or-refuse" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>No benchmark or 8,113-tile archive was re-run for this working preprint: all speedups are pre-hardening October 2026 single-workstation records ([R]) without a committed method-level harness (BT-01, BT-02, BT-04, BT-05, BT-07 open), ras-commander 0.106.1 returned different output on polygon and fluvial-pluvial calls, S2 (&#x27;Native vs h5py&#x27;, 7.7x / 29.0x) lacks an explicit mode-labelled denominator receipt, p07 derives no upgrade multiple from 1,800 s process timeouts, and the unsourced 8,400–10,288x pure-kernel figure is rejected. Conformance of the native engine to ras-hdf-test-corpus v1.0.1 is not run in CI (BT-03 open), the historical backend of the 949 routed oracle cases is unknown (ras-commander 0.108.1 defaulted to auto with fast-hdf 0.2.1 installed; BT-06 open), only the 23-file smoke profile was downloaded here, and the corpus contains no HEC-RAS 7.0.2 or 2025 (ras8) files. Hardened fluvial geometry (PR #96, 5d548fd) and restored tile repair (PR #94, 28ad6ed) are on main (3ec9ea4) only and absent from published v0.5.2 (5fbe074; BT-08 open), synthetic fixtures reproduce HDF-T1/HDF-T2 with zero real-model failures observed, compensated binary64 area summation is not infinite-precision exact, the i128 segment-contact check is a bounded 6x6 Python-port test rather than a proof over Z^2, collapsed MVT features become a one-pixel square with no universal displacement bound, first-party #![forbid(unsafe_code)] does not cover unsafe in dependencies (hdf5-reader, arrow-rs), decode-budget concurrency has no formal liveness/deadlock proof, peak-timing classification is an unvalidated hydraulic heuristic, and companion Lean 4 calendar proofs (domains/calendar_hinnant_l1code) remain HYPOTHESIS over civil-date helpers only. Licensing is three-layered: metadata.json licenses (CC-BY-4.0 text / MIT code) apply strictly to this FloodProofs submission folder; external ras-commander-fast-hdf is MIT (repository and PyPI) and MIT AND ISC (crate aggregate with embedded freestiler-core); external ras-hdf-test-corpus v1.0.1 (DOI 10.5281/zenodo.23641996) applies CC0-1.0 to contributor additions only while upstream sources keep their own status. Original MIT-licensed Python extension kernels were authored by code contributor Mallory Rodrigue (@MalRodrigue, ras-commander#549 / #627; acknowledged as contributor, not co-author). Independent open-source project not affiliated with, endorsed by, or supported by USACE, HEC, or FEMA, and not a P.E. seal.</p></aside><p><strong>Author:</strong> William M. Katzenmeyer, P.E., C.F.M. (<code>@gpt-cmdr</code>) <strong>ORCID:</strong> <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">`0009-0009-3288-8204`</a> <strong>Affiliation:</strong> CLB Engineering Corporation <strong>Canonical URL:</strong> <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">`https://clbengineering.com/llm-forward`</a> <strong>Date:</strong> December 11, 2026 (revised December 12, 2026 following five-round cross-family pre-submission QA, Audit 66 R1–R5) <strong>Status &amp; target venues:</strong> FloodProofs working preprint, approved by the author for submission to FloodProofs on 2026-12-12 (undergoing screening); a posting date will be added only upon panel approval and publication; planned journal venues (gated on <code>BT-01</code>–<code>BT-08</code> in <code>data/BENCHMARK_REPRO_PLAN.md</code>): <em>Environmental Modelling &amp; Software</em> or <em>Computers &amp; Geosciences</em>. <strong>Software freeze anchor:</strong> <code>gpt-cmdr/ras-commander-fast-hdf</code> <code>main</code> @ <code>3ec9ea42752c5d8ee57e211621318532622bc41f</code> (2026-12-11; includes the <code>HDF-T1</code>/<code>HDF-T2</code> merge <code>5d548fdc97ae397f5fe81043acfa0bc16973cf28</code>, PR #96). Last <em>published</em> release: <code>0.5.2</code> (tag commit <code>5fbe074a7d0964aa6e7be33bc681cca0aa669843</code>), which <strong>predates</strong> that merge. <strong>Data freeze anchor:</strong> <code>gpt-cmdr/ras-hdf-test-corpus</code> release <code>v1.0.1</code> (tag commit <code>6be647713da1abc9af72a56fc42c630a6a54f1e2</code>), Zenodo version DOI <a href="https://doi.org/10.5281/zenodo.23641996" rel="noopener noreferrer">`10.5281/zenodo.23641996`</a>.</p>
+<blockquote>
+<p><strong>FloodProofs Working Preprint (2026-12-12):</strong> Approved by the author for submission to FloodProofs on 2026-12-12 (undergoing screening) with sole-author sign-off by William M. Katzenmeyer, P.E., C.F.M. following five-round cross-family pre-submission AI-model verification (Audit 66 R1–R5: 0 BLOCKER / 0 MAJOR / 0 MINOR technical findings); a posting date will be added only upon panel decision and publication. Release of the hardened engine (<code>0.5.3</code> or later), minting an archival Zenodo software DOI, and executing the pinned conformance and benchmark protocols (<code>BT-01</code>–<code>BT-08</code> in <code>data/BENCHMARK_REPRO_PLAN.md</code>) remain open pre-journal gates prior to <em>Environmental Modelling &amp; Software</em> or <em>Computers &amp; Geosciences</em> submission.</p>
+</blockquote>
+<blockquote>
+<p><strong>Independence statement (verbatim from the project README).</strong> ras-commander-fast-hdf is an independent open source project. HEC-RAS is developed by the U.S. Army Corps of Engineers Hydrologic Engineering Center (HEC). This project is not affiliated with, endorsed by, or supported by HEC or USACE. The test corpus is likewise not an HEC product and is not endorsed by HEC; &quot;HEC-RAS&quot; is used descriptively [CM-03].</p>
+</blockquote>
+<p><strong>Epistemic tags used throughout.</strong> <strong>[V]</strong> = verified directly against the freeze anchors above (source line, test, CI run, manifest, or live registry/DOI lookup). <strong>[R]</strong> = a previously <em>recorded</em> benchmark figure copied from a named public document; it was <strong>not</strong> re-run for this paper. <strong>[BT]</strong> = <code>BENCH-TODO</code>: needs a fresh pinned public re-run (see <code>data/BENCHMARK_REPRO_PLAN.md</code>). <strong>[H]</strong> = <code>HYPOTHESIS</code>: proposed, argued, or tested only on a bounded domain, not established. Every numbered claim <code>[CM-nn]</code> is traced in <code>CLAIM_MAP.md</code>.</p>
+<hr>
+<h3 id="work-abstract">Abstract</h3>
+<p>Python post-processing of HEC-RAS 2D unsteady results (<code>h5py</code>, Shapely, GeoPandas) is slow on models with hundreds of thousands of cells, and the HDF5 layout depends on the writing program version [CM-01], so a faster reader risks silently misreading a layout it does not understand. We describe <code>ras-commander-fast-hdf</code>, a read-only Rust engine and Python extension (repository and PyPI metadata: MIT; the crate&#x27;s aggregate expression is MIT AND ISC, with embedded <code>freestiler-core</code> notices; 90 Rust source files in <code>src/</code>, 518 first-party <code>#[test]</code> attributes, no <code>unsafe</code> keyword in the repository&#x27;s Rust sources outside two comments, crate-level <code>#![forbid(unsafe_code)]</code>) [CM-14, CM-28, CM-30] built around an <strong>Exact-or-Refuse</strong> policy. The engine assesses each family of reads and reports a status (<code>supported | unavailable | unsupported(encoding | schema | identity_layout | resource_limit | not_implemented) | corrupt | delegated</code>) [V, CM-05]. Read outcomes are a separate matter: I/O, internal, file-not-found and ordinary invalid-request errors propagate as errors, and in the <code>ras-commander</code> adapter&#x27;s default <code>auto</code> mode a failed native dataset read falls back to <code>h5py</code> [V, CM-04, CM-05]. Agreement with <code>h5py</code> is a recorded result on the checked cases, not a property of every read [R, CM-03]. We report the December 2026 hardening of the exact-geometry paths, merged but unreleased: raw <code>f64</code> cross-product tests in the fluvial polygonizer were replaced by the adaptive-precision (Shewchuk <code>orient2d</code>) predicate already used for mesh validation, and uncompensated area accumulation by error-free transformations with Neumaier summation; synthetic fixtures reproduce both defects, and <strong>no failure on a real model was observed</strong> [V, CM-09, CM-10, CM-12]. We also describe an integer (<code>i128</code>) validity test and repair for Mapbox Vector Tile polygons (recorded: 430 of 3,116,007 tile features had a self-intersecting ring without the repair, none with it [R, CM-16]) and a deterministic CSR peak-timing classifier with an exact-ID planar polygonizer [CM-18]. The companion <code>ras-hdf-test-corpus</code> (Zenodo DOI <code>10.5281/zenodo.23641996</code>; CC0-1.0 covers the contributor&#x27;s additions only, and upstream sources keep their own status) pins 147 files by SHA-256 and publishes 1,088 expected-value cases for 139 of them [V, CM-22, CM-23, CM-25]. In October 2026 observations on one workstation, before the hardening, the fluvial–pluvial boundary call was 690–711× faster than with the last pre-engine ras-commander release, which returns different output for that call; on the same call, <code>h5py</code> mode took 7.4× as long as <code>auto</code> mode in the 0.112.0 S1 run (October 30, 2026), while an earlier 0.110.1 S2 README table (October 26, 2026) reports 7.7× labeled &quot;Native vs h5py&quot; without an explicit mode-labelled denominator receipt [R, CM-20]. We state plainly what is not shown: no run of the corpus oracles against the native engine is committed to CI; the 139 detection cases were read with <code>h5py</code> directly, but the historical backend of the other cases is unknown, so the oracles are not established as an independent reference [V, CM-27]; no benchmark has been repeated after the hardening; and a previously circulated 8,400–10,288× &quot;pure-kernel&quot; figure has no source in either public repository [BT, CM-21].</p>
+<p><strong>Keywords:</strong> HEC-RAS, HDF5, Rust, exact geometric predicates, adaptive-precision arithmetic, Apache Arrow, Mapbox Vector Tile, conformance corpus, fluvial–pluvial flooding, reproducibility.</p>
+<hr>
+<h3 id="work-1-introduction">1. Introduction</h3>
+<p>HEC-RAS [@hecras_software] is a hydraulic modeling program whose 2D unsteady results are stored in HDF5 files whose internal layout is defined by the writing program version rather than by a published schema [CM-01]. A 2D area with 5.8×10⁵ cells carries 1.39×10⁶ faces; building one Shapely polygon per cell, or walking a face-adjacency graph in interpreted Python, takes tens of seconds to many minutes per call [R, CM-20]. Two risks follow. A faster reader can be <em>wrong faster</em>: ghost rows, summary domains and row encodings differ between versions, and a reader that guesses will return plausible numbers (cf. the long record of silent errors in scientific software [@hatton1997]). And a &quot;fast path&quot; that is only usable on the models its author tried is not usable by a community whose models are new.</p>
+<p>This paper describes one engineering answer: a native engine organized around implemented capability-qualification and pre-read refusal policies (scoped in Section 2 and bounded in Section 8), together with a public, hashed corpus that lets a third party check the claim. Its contributions are deliberately narrow, and each is bounded in Section 8.</p>
+<ol>
+<li><strong>A typed status vocabulary and pre-read qualification</strong> (Section 2): mapping from reader errors to a status or a propagated error, refusal of covered dataset reads whose filters or layouts are not qualified, and a decode-memory budget for which Rayon worker threads never wait [CM-05, CM-06, CM-07].</li>
+<li><strong>Exact-geometry hardening</strong> (Section 3): removal of an arithmetic inconsistency between two validators in the same crate and replacement of naive area accumulation with compensated binary64 summation, merged December 11, 2026 as <code>HDF-T1</code>/<code>HDF-T2</code> [CM-09, CM-10].</li>
+<li><strong>Integer tile-ring validity and repair, CSR ring assembly, Arrow layers and a deterministic fluvial–pluvial classifier</strong> (Sections 4–5) [CM-12 to CM-20].</li>
+<li><strong>A DOI-archived 147-file conformance corpus</strong> with precomputed oracles (Section 6) [CM-21 to CM-27].</li>
+</ol>
+<p><strong>What is not new.</strong> The extraction of these kernels from the MIT-licensed ras-commander project, and the original code-contributor authorship of the MIT-licensed numeric reads, mesh-cell assembly, PMTiles export and tile-ring repair kernels by Mallory Rodrigue (<code>@MalRodrigue</code>, <code>ras-commander</code> pull request #549, whose code reached this repository through <code>ras-commander</code> pull request #627), are recorded in the repository&#x27;s own provenance document (<code>docs/reference/provenance.md</code>) [CM-14, @rodrigue2026pr549]. ras-commander itself is [@rascommander_repo]. The pure-Rust HDF5 decoder is the upstream <code>hdf5-reader</code> crate [@hdf5reader_repo]; the vector-tile pipeline embeds <code>freestiler-core</code> [@freestiler_repo]; Shewchuk&#x27;s predicates [@shewchuk1997] come from the <code>robust</code> crate. The fluvial–pluvial classifier reproduces a <em>heuristic</em> defined in ras-commander; this paper does not claim it is a physically validated attribution of flood mechanism (Section 8). The HDF5 container format itself is described in [@folk2011]; the HEC-RAS program is [@hecras_software], whose hydraulic reference manual is [@hecras_techref].</p>
+<hr>
+<h3 id="work-2-the-exact-or-refuse-capability-lattice">2. The Exact-or-Refuse Capability Lattice</h3>
+<h4 id="work-21-a-typed-status-vocabulary">2.1 A typed status vocabulary</h4>
+<p>Every family of reads (mesh geometry, result summaries, time series, 1D cross sections, land cover, ...) reports one <code>Capability</code>: <code>Supported</code>, <code>Unavailable{reason}</code>, <code>Unsupported{code, reason}</code>, <code>Corrupt{reason}</code> or <code>Delegated{reason}</code>, where the unsupported code is one of <code>Encoding</code>, <code>Schema</code>, <code>IdentityLayout</code>, <code>ResourceLimit</code>, <code>NotImplemented</code> (<code>src/capability.rs</code>, lines 1–49) [V, CM-05]. Both enums are <code>#[non_exhaustive]</code>, so later versions may add variants, and <code>UnsupportedCode::as_str</code> fixes the stable snake_case spellings that bindings and logs rely on. The crate-private function <code>error_to_capability</code> (<code>src/capability.rs:81</code>) maps a failed check either to a status or to a propagated error: I/O, internal and file-not-found errors always propagate; an <code>Unsupported</code> error keeps its code (defaulting to <code>Schema</code> only if a producer forgot to set one); only an <code>InvalidRequest</code> that already carries <code>ResourceLimit</code> becomes a status; every other <code>InvalidRequest</code> (a caller error) propagates; corruption kinds, and a <code>NotFound</code> for an object that was promised present, map to <code>Corrupt</code> [V, CM-05]. Capability assessment and read outcomes are therefore different things. A status is a <em>value</em> the caller can branch on; a read can also end in an ordinary error, which is not a typed refusal.</p>
+<h4 id="work-22-refusal-before-the-first-chunk-is-read">2.2 Refusal before the first chunk is read</h4>
+<p>The reader wrapper (<code>src/hdf/reader.rs</code>) applies two qualification policies on top of <code>hdf5-reader</code> 0.13.0 [V, CM-06]: (i) before the reader touches the chunk index or decodes a chunk of a covered dataset, a filter pipeline in which an intermediate stage has no encoded-size bound (LZ4, SZIP, or an unknown filter) is refused with <code>Unsupported(encoding)</code>, and a dataset with SZIP in any pipeline position is refused because no SZIP read has been compared with <code>h5py</code>; (ii) a file whose superblock is not at offset 0 (a user block) is refused at open, even though the upstream reader can decode it. The pre-read rule covers dataset chunk decodes only. The module documents these exceptions (<code>src/hdf/reader.rs:28-53</code>): a read that selects no elements, and a dataset that has no chunk index yet, read no chunks and are not refused; filtered fractal heaps (dense link or attribute storage written with a filter pipeline) are not covered, including SZIP in such a heap; metadata reads are unaffected. Both policies are deliberate <em>under-claims</em>: the decoder can do more than the engine allows [V, CM-06]. Files whose 2D summary location is not recorded are qualified only by the rule <code>DomainRule::SummaryShapeAndName</code> (<code>src/hdf/mesh_results.rs:33-60</code>), which requires unequal cell and face counts; equal counts are ambiguous and refused (<code>tests/summary_shape_name.rs</code>, test <code>equal_cell_and_face_counts_are_ambiguous_and_refused</code>) [V, CM-08]. Ghost rows are decided by the <em>listed face count</em> of each cell (fewer than three faces is <code>insufficient_faces</code>), &quot;no cutoff guessed from the real-cell count, no renumbering&quot; (<code>src/mesh.rs:225-238</code>) [V, CM-08].</p>
+<h4 id="work-23-a-decode-memory-budget-without-worker-thread-waits">2.3 A decode-memory budget without worker-thread waits</h4>
+<p>Each dataset read that decodes elements reserves an <em>estimate</em> of its in-flight memory. By default sessions share one process-wide budget of 4 GiB (<code>DEFAULT_DECODE_BUDGET_BYTES</code>, <code>src/hdf/decode_budget.rs:43</code>), twice the per-call default, with a 30 s wait; a session can instead be given its own budget (<code>ReadOnlyHdfSession::set_decode_budget</code>). Admission is a retry loop around a weak compare-and-swap on the in-flight count (<code>try_add</code>, lines 169–186). A caller that may wait registers as a waiter, re-checks under a mutex and sleeps on a condition variable with a timeout; a release subtracts atomically and, only when waiters exist, takes the mutex and notifies them (lines 195–262). The property that matters for nested parallelism is that a read started on a Rayon worker thread <strong>never waits for budget admission</strong>: it is admitted if there is room and refused otherwise. This avoids the hold-and-wait pattern in which a blocked worker, made to run another read during a nested join, sits above the read that holds the budget on the same stack [V, CM-07]. It is not a statement that no deadlock of any kind is possible. The module&#x27;s tests (<code>src/hdf/decode_budget.rs:354-593</code>) include a concurrent invariant check, a many-thread stress test that ends at zero in-flight bytes, a wake-up test and a panic-releases-reservation test; they are bounded evidence. We do <strong>not</strong> claim a formal proof of freedom from lost wake-ups or deadlock, and a model-checked or Lean proof is <code>[H]</code> (Section 7.5).</p>
+<h4 id="work-24-differential-adapter-and-versioned-contracts">2.4 Differential adapter and versioned contracts</h4>
+<p>The Python extension is consumed by ras-commander through three modes: <code>auto</code> (the default; native where qualified, <code>h5py</code> otherwise), <code>h5py</code>, and <code>native</code> (native or raise), selected by <code>RAS_COMMANDER_FAST_HDF</code> [V, CM-04]. The router lives in ras-commander, not in this repository; we read only the parts cited here, at fixed tags. In <code>ras-commander</code> v0.108.1 (<code>ras_commander/fast_hdf.py</code>), an absent extension or one whose <code>API_VERSION</code> is not 11 leaves every read on <code>h5py</code>; in <code>auto</code> mode the dataset read path (<code>read_dataset</code>) catches any exception raised by the native call, corrupt-data refusals included, and returns the <code>h5py</code> read, while <code>native</code> mode raises <code>FastHdfError</code> [V, CM-04]. That statement is scoped to that adapter, mode and path. The Rust engine exposes <code>API_VERSION = 10</code> (<code>src/api.rs:8</code>) with an explicit registry of 145 public <code>ENTRYPOINTS</code> that a test reconciles against the public methods of <code>ReadOnlyHdfSession</code> (<code>src/api.rs:32</code>); the extension separately exposes <code>API_VERSION = 12</code> (<code>src/python/mod.rs:36</code>), so an adapter that requires 11 (including the benchmarked 0.112.0 build) would run entirely on <code>h5py</code> against a wheel built from the freeze anchor. Releases v0.119.0 to v0.125.1, as checked, accept 11 or 12 [V, CM-04].</p>
+<p><strong>A property we state but do not prove.</strong> Let <em>f</em>&lt;sub&gt;ref&lt;/sub&gt; be the reference reader and <em>f</em>&lt;sub&gt;native&lt;/sub&gt; a partial reader that returns a value, a refusal or an error. Suppose that <em>f</em>&lt;sub&gt;native&lt;/sub&gt;(<em>x</em>) = Ok(<em>v</em>) implies <em>f</em>&lt;sub&gt;ref&lt;/sub&gt;(<em>x</em>) = Ok(<em>v</em>), and that the composition runs <em>f</em>&lt;sub&gt;ref&lt;/sub&gt; after <strong>every</strong> non-Ok native outcome, terminal errors included, so that the caller observes the reference&#x27;s own value or error. Then the composition is extensionally equal to <em>f</em>&lt;sub&gt;ref&lt;/sub&gt; in returned values and errors. The composition step is elementary; the first premise is the empirical content, and the second holds only for adapter paths that fall back on any native failure. It does not describe <code>native</code> mode or direct use of the engine, where native errors are what the caller sees. The evidence for the first premise is a recorded qualification of an earlier version (engine 0.1.0): 3,800 method-by-file pairs on 137 files in three modes plus 1,428 replayed notebook calls (<code>README.md:70</code>, <code>docs/testing.md:134</code>) with no recorded difference [R, CM-03]. Those files and the corpus of Section 6 are not documented to coincide, and parity is claimed only for the checked cases. <code>[H]</code></p>
+<hr>
+<h3 id="work-3-adaptive-predicates-and-compensated-area-hdf-t1--hdf-t2">3. Adaptive Predicates and Compensated Area (<code>HDF-T1</code> / <code>HDF-T2</code>)</h3>
+<h4 id="work-31-two-validators-two-arithmetics">3.1 Two validators, two arithmetics</h4>
+<p>Mesh-cell rings are validated in <code>src/mesh.rs</code> with Shewchuk&#x27;s adaptive-precision <code>orient2d</code> [@shewchuk1997], wrapped in <code>src/predicates.rs</code> so that downstream Rust consumers are not tied to the <code>geo</code> crate&#x27;s <code>i_overlay</code>/<code>i_float</code> versions; the comment at <code>src/mesh.rs:36-38</code> records the rationale: a shoelace sum &quot;can misclassify a valid narrow cell&quot; through cancellation at large projected origins [V, CM-09]. The limits of the naive formula are well documented [@goldberg1991; @shewchuk1997]; the pre-fix fluvial polygonizer (<code>src/python/fluvial_geometry.rs</code>) nevertheless carried its own raw <code>f64</code> cross product, tested <code>cross == 0.0</code> for collinearity, and summed areas with <code>+=</code>. At US State Plane magnitudes (x ≈ 3×10⁶, y ≈ 10⁷ in coordinate units), nearby same-sign coordinates satisfy Sterbenz&#x27;s condition, so the coordinate <em>differences</em> are exact [@shewchuk1997]. The information is lost afterwards: the two products of those differences are rounded in IEEE 754 binary64 [@ieee754_2019] and then cancel, and the determinant of a genuinely clockwise triple can come out as exactly zero. The old test therefore reported <strong>false collinearity</strong> (and, through its on-segment test, false contact), so the two validators could disagree on whether the same ring was simple (<strong>`HDF-T1`</strong>) [V, CM-09]. Separately, the area-conservation guard (<code>|actual − expected| &gt; max(|expected|, 1)·10⁻⁹</code> raises <code>AreaMismatch</code>, <code>src/python/fluvial_geometry.rs:600-609</code>) compared uncompensated sums of many cancelling terms, so a long, thin, non-convex corridor could be rejected although its union is topologically exact (<strong>`HDF-T2`</strong>) [V, CM-10]. The accumulation error of recursive summation grows with the number of terms and the condition number of the sum [@higham1993].</p>
+<h4 id="work-32-the-fix-pull-request-96-merge-5d548fd">3.2 The fix (pull request #96, merge <code>5d548fd</code>)</h4>
+<p>Commit <code>60fead2</code> routes every orientation, collinearity, point-on-segment and segment-contact decision in the polygonizer through <code>crate::predicates::{orient2d, segment_contact}</code>. Commits <code>66d83ba</code> and <code>e5e2515</code> then close findings of an internal audit: <code>ring_orientation</code> now takes the turn at the lexicographically lowest vertex using IEEE <code>&lt;</code>/<code>==</code> so that <code>-0.0</code> and <code>+0.0</code> compare equal, as in <code>mesh::validate_ring</code>; each vertex is translated to a ring-local origin by an error-free <code>two_diff</code> (Knuth), products are formed with Dekker&#x27;s <code>two_product</code> [@dekker1971] (Veltkamp splitting; no fused multiply-add, so the result does not depend on the target&#x27;s FMA unit), cross-product pairs are subtracted before accumulation, and all terms are summed with Neumaier&#x27;s compensated algorithm [@neumaier1974; @kahan1965] (<code>src/python/fluvial_geometry.rs:107-182</code>); validation requires a finite, nonzero scaled area, so rings whose scaled area underflows are rejected (test <code>scaled_area_underflow_is_rejected_as_invalid_ring</code>) [V, CM-11]. The tolerance <code>10⁻⁹</code> is unchanged, and <code>two_product</code> is exact only &quot;unless the product or a split overflows or underflows&quot; — the code drops a non-finite correction term rather than returning a non-finite value. The error-free transformations are error-free only under those arithmetic conditions, and the cross terms that involve subtraction residuals are ordinary rounded products: the new area is a <strong>compensated binary64</strong> value, not an exact one [V, CM-11].</p>
+<h4 id="work-33-evidence-and-its-limits">3.3 Evidence, and its limits</h4>
+<p>Ten unit tests in <code>src/python/fluvial_geometry.rs</code>, three validator-agreement tests in <code>src/python/fluvial_geometry_mesh_agreement.rs</code>, and the 33-test integration binary <code>tests/fluvial_geometry.rs</code> (which also compiles the module&#x27;s own unit tests) pass at the freeze anchor (Section 7.1) [V, CM-12]. They include: a State Plane triple <code>A=(3 000 001.1479…, 10 000 001.0874…)</code>, <code>B</code>, <code>C</code> for which the <strong>raw</strong> cross product is exactly <code>0.0</code> while the exact orientation is clockwise (<code>exact_predicate_sees_the_turn_raw_cross_rounds_to_zero</code>, line 705); a thin triangle whose raw shoelace area is <code>0.0</code> and which the old code rejected as zero-area (line 727); three property tests asserting that <code>mesh::validate_ring</code> and the polygonizer&#x27;s validator agree on near-degenerate, negative-zero, origin-straddling and rotated State Plane rings; and a synthetic meandering corridor of 100,000 cells (one 200,002-vertex boundary ring; x extent 100,000 coordinate units, meander amplitude 60,000, width 0.3) for which the <strong>old</strong> uncompensated sum has relative error above 10⁻⁹ while the new sum is within 10⁻¹⁴ of an exact reference computed on an integer lattice (<code>long_meandering_corridor_conserves_area_at_state_plane_origin</code>, line 832) [V, CM-12]. The test&#x27;s comment calls the corridor 100 km long and 0.3 ft wide, which mixes units; if the coordinates are feet, the x extent is 30.48 km.</p>
+<p>These are <em>constructed</em> counterexamples. The repository records no real HEC-RAS or eBFE model on which the pre-fix code produced a false rejection, and the error estimate for a basin-scale mesh given in the planning audit that motivated the change is analytic, not an observation. The fix is therefore best described as closing a demonstrated arithmetic inconsistency, not as repairing a field failure [CM-12]. The fix is on <code>main</code> and <strong>not yet in a published release</strong> (<code>0.5.2</code> precedes it) [V, CM-02]. No benchmark has been repeated since the change; the improved area arithmetic and exact predicates can change accepted outputs (reported areas, and which rings are accepted) as well as the polygonization timings of Section 5.3, which is why those timings are tagged [R] and re-measurement is <code>BT-01</code> [BT].</p>
+<hr>
+<h3 id="work-4-csr-ring-assembly-and-integer-i128-tile-ring-validity-and-repair">4. CSR Ring Assembly and Integer (<code>i128</code>) Tile-Ring Validity and Repair</h3>
+<h4 id="work-41-assembling-cell-rings-from-face-topology">4.1 Assembling cell rings from face topology</h4>
+<p><code>Topology::assemble</code> (<code>src/mesh.rs:659</code>) builds each 2D cell&#x27;s exterior ring from its listed faces, face endpoint pairs, orientation signs and intermediate face-perimeter polylines, and returns a <code>PackedMesh</code> that is itself a CSR structure (<code>coordinates</code>, <code>offsets</code>, <code>cell_ids</code>, <code>diagnostics</code>; <code>src/mesh.rs:650-655</code>). Two policies exist: <code>Strict</code> refuses the mesh on any invalid ring, <code>QuarantineInvalid</code> omits the cell and records a typed <code>CellDiagnostic</code> (<code>InvalidGeometry</code>, <code>ZeroFaces</code>, <code>InsufficientFaces</code>) [V, CM-13]. The packed ring order (clockwise from the first listed face, consecutive duplicates removed) is a public contract introduced at API 10 and is checked against a generator script (<code>docs/reference/engine-api.md</code>, §Ring order; <code>tests/ring_order_oracle.rs</code>) [V, CM-13]. Per-call timings for this path are in Section 5.3.</p>
+<h4 id="work-42-integer-validity-test-and-repair-for-vector-tile-rings">4.2 Integer validity test and repair for vector-tile rings</h4>
+<p>When polygons are quantized to the integer grid of a Mapbox Vector Tile, rounding can create spikes, self-touches or crossings in rings that were valid in source coordinates, violating §4.3.4.4 of the tile specification [@mvt21]. The exporter therefore decodes each encoded polygon feature and routes it to repair when any ring fails the integer simplicity test <strong>or</strong> when two rings of the feature cross or touch each other, even if each is simple (<code>needs_repair</code>, <code>src/python/tile_repair.rs:180-200</code>); such features are rebuilt with an integer overlay under the non-zero fill rule. A tile with no repaired feature keeps its original bytes; a tile with any repaired feature is re-encoded (<code>repair</code>, lines 203–220; called from the tile loop in <code>src/python/tile_engine.rs</code>) [V, CM-14]. A feature that collapses under the overlay is replaced by a one-pixel square at the mean of its vertices rather than dropped (lines 161–176), so the code gives <strong>no universal bound</strong> on how far repaired geometry may move [V, CM-14]. This repair was restored by pull request #94, after the <code>0.5.2</code> tag; it is on <code>main</code> and not in a published release [V, CM-14]. The validity test (<code>orient</code>, <code>intersects</code>, <code>simple</code>, lines 16–67) is computed in <code>i128</code> over <code>i32</code> grid points: each coordinate difference is below 2³², each product below 2⁶⁴, and an orientation is a difference of two such products, hence below 2⁶⁵ in magnitude, far inside <code>i128</code>; the area sum cannot overflow for any ring of fewer than 2⁶⁴ vertices. This is a pen-and-paper bound, not a machine-checked one <code>[H]</code> [CM-15]. The segment-contact predicate has no <code>on_segment</code> branch — it relies on bounding-box overlap plus sign tests — so its correctness for collinear and zero-length segments is not obvious by inspection. We tested a <strong>Python port</strong> of the Rust ring-contact predicate (<code>intersects</code> and <code>orient</code>) exhaustively against an independent exact rational-arithmetic oracle on every quadruple of points in {0,…,5}² (1,679,616 quadruples, 560,724 intersecting, 92,016 with a zero-length segment): 0 mismatches (<code>data/supporting/exhaustive_intersects_check.py</code>) [V, CM-15]. That is a bounded test of the port, <strong>not</strong> an execution of the Rust code and <strong>not</strong> a proof over ℤ²; a Lean proof is future work <code>[H]</code> (Section 7.5).</p>
+<p><strong>Evidence of effect.</strong> The repository&#x27;s changelog and extension-contract document record geometry observations from named runs: the 2D areas of BaldEagleCrkMulti2D g01–g03, g06 and g08–g13, Muncie g02 and Davis g02, at zoom levels 6–16 (8,113 tiles, 3,116,007 tile features). These are selected geometries, not whole projects. In those runs 430 features (0.014 %) had a self-intersecting ring without the repair and none had one with it; feature counts, identifiers and tags were unchanged; the maximum Hausdorff distance between a repaired and an original ring was one tile pixel except where a zero-width spur of up to seven pixels was removed; total filled area changed by 2.9 square pixels [R, CM-16]. Eight decoded failures are committed as regression fixtures (<code>tests/fixtures/python/quantized_regressions.json</code>, test <code>real_g01_g11_quantization_regressions</code>) [V, CM-16]. We did not regenerate the 8,113-tile archives, so every count and distance above is [R] and the re-run is <code>BT-04</code>. The distances describe those runs and are not guarantees. The repair says nothing about exactness with respect to the source mesh: it deliberately changes quantized geometry, and it uses an overlay library whose own correctness we take as given.</p>
+<hr>
+<h3 id="work-5-arrow-layers-the-arrow-c-stream-and-fluvialpluvial-polygonization">5. Arrow Layers, the Arrow C Stream and Fluvial–Pluvial Polygonization</h3>
+<h4 id="work-51-canonical-layers-over-the-arrow-c-stream-interface">5.1 Canonical layers over the Arrow C stream interface</h4>
+<p>The engine&#x27;s <code>arrow</code> feature returns HEC-RAS geometry and summary layers as Arrow record batches in a canonical schema; the catalog at the freeze anchor lists <strong>21</strong> layers, all implemented (<code>mesh_cells</code>, <code>mesh_cell_points</code>, <code>mesh_faces</code>, <code>mesh_perimeters</code>, <code>cross_sections</code>, five river layers, <code>storage_areas</code>, <code>structures</code>, <code>bc_lines</code>, <code>breaklines</code>, <code>reference_lines</code>, <code>reference_points</code>, <code>refinement_regions</code>, <code>pump_stations</code>, <code>mannings_n_regions</code>, <code>pipe_conduits</code>, <code>pipe_nodes</code>), plus one layer per stored mesh-summary variable (<code>src/arrow_layers.rs:77-142</code>) [V, CM-17]. With the <code>python-arrow</code> feature each layer is exposed as an object implementing <code>__arrow_c_stream__</code>, so PyArrow, Polars, DuckDB and other consumers of the PyCapsule interface can take the batches without writing IPC files or building per-feature Python objects [@arrow_cstream; @arrow_pycapsule] (<code>src/python/arrow_stream.rs</code>) [V, CM-17]. We use &quot;zero-copy&quot; only for this hand-off between Rust and a consumer of the C stream interface. It does <strong>not</strong> mean the HDF5 data are mapped without decoding — chunks are decompressed into Rust buffers — and the repository states that owned <em>input</em> copies elsewhere in the extension are intentionally not zero-copy (<code>docs/reference/extension-contract.md</code>, §Dependencies). No timing of Arrow-layer consumption against <code>GeoDataFrame</code> construction is committed <code>[BT]</code> (<code>BT-05</code>).</p>
+<h4 id="work-52-a-deterministic-classifier-and-an-exact-id-polygonizer">5.2 A deterministic classifier and an exact-ID polygonizer</h4>
+<p>The fluvial–pluvial attribution has three stages, none of which touches Python objects (<code>src/python/fluvial.rs</code>, <code>fluvial_topology.rs</code>, <code>fluvial_geometry.rs</code>) [V, CM-18]. (1) <code>build_face_graph</code> / <code>build_ring_graph</code> construct a symmetric, simple, within-mesh CSR dual graph keyed by unique <code>(mesh_id, cell_id)</code>, with canonicalized neighbor order and explicit rejection of self-edges and cross-mesh edges. Negative face endpoints that the caller lists as boundary sentinels are skipped and counted as boundary faces; only <strong>unrecognized</strong> negative endpoints are refused (<code>src/python/fluvial_topology.rs:230-259</code>). The <code>VerifiedGraph::new</code> constructor (<code>fluvial.rs:73</code>) validates the CSR structure so that the classifier&#x27;s slice indexing is in bounds. (2) <code>classify</code> uses integer-millisecond <code>abs_diff</code> on peak-time arrays: edges whose difference is at least <code>delta_t_ms</code> seed fluvial (later endpoint) and pluvial (earlier endpoint) votes; when two endpoints have <strong>equal</strong> times and the threshold is zero, both receive both votes, so both are seeded as conflicting (<code>src/python/fluvial.rs:235-249</code>); growth proceeds in synchronous waves over edges whose difference is at most <code>tolerance_ms</code>; any cell receiving conflicting seeds, or both arrivals in one wave, is permanently <code>Ambiguous</code> and never propagates; exclusions have the priority <code>Invalid &gt; Dry &gt; MissingTime</code> and act as barriers; per-wave vote reset touches only the cells touched in that wave, avoiding an O(V·W) scan (<code>fluvial.rs:289-326</code>); <code>classify_with_seed_overrides</code> lets a caller replay a legacy order-dependent tie-break by naming conflicting seeds [V, CM-18]. The constructed graph can be reused across a sweep of thresholds. Order-independence is tested (<code>seed_conflicts_are_order_independent_barriers</code>, <code>shared_graph_concurrent_calls_are_deterministic</code>, <code>tests/fluvial_graph.rs</code>); a formal permutation-invariance proof is <code>[H]</code>. (3) <code>fluvial_geometry::polygonize</code> forms the union of equal-label cells <strong>without coordinate snapping</strong>: twin half-edges <code>(a→b)</code> and <code>(b→a)</code> of equal-label cells cancel by point identity, the remaining Eulerian boundary is split into simple closed walks, shells are counter-clockwise, holes clockwise, and each hole is assigned to its smallest enclosing shell. Area conservation is checked per mesh and label <strong>before</strong> any size filtering: shell minus hole areas must match the sum of cell areas within <code>max(|expected|, 1)·10⁻⁹</code> (so the tolerance has an absolute floor), both sums must be finite, and every polygon area must be finite and positive (<code>src/python/fluvial_geometry.rs:600-609</code>). Only then are polygons smaller than <code>min_area_m2</code> dropped, with their number and area recorded in the <code>removed_polygons</code> and <code>removed_area_m2</code> diagnostics; the returned polygons therefore need not sum to the input area [V, CM-18]. Its documented preconditions are a conforming planar mesh and no geometric overlap between unrelated cells; &quot;global overlap detection between cells without shared edges is not performed&quot; (header of <code>fluvial_geometry.rs</code>).</p>
+<p><strong>The classification is a heuristic, not a hydraulic law.</strong> The module header calls it a &quot;Python-independent peak-timing heuristic&quot; (<code>fluvial.rs:1</code>). This paper establishes properties of an implementation of the heuristic (determinism, absence of coordinate welding, area conservation before filtering); it does not establish that peak-timing differences identify a flood mechanism [CM-19].</p>
+<h4 id="work-53-recorded-speedups-with-their-provenance">5.3 Recorded speedups, with their provenance</h4>
+<p>Table 1 reproduces October 2026 observations from two public benchmark documents. Neither was re-run for this paper, <strong>both predate the `HDF-T1`/`HDF-T2` hardening</strong>, and neither harness is committed to the repository [BT, CM-21]. &quot;Upgrade speedup&quot; compares ras-commander 0.106.1 (last pre-engine release, pure <code>h5py</code>, Python-loop implementations) with a later ras-commander release in <code>auto</code> mode <strong>plus</strong> the native engine; it therefore includes algorithmic and vectorization changes in ras-commander itself. &quot;<code>h5py</code>/<code>auto</code>&quot; is the time of <code>h5py</code> mode divided by the time of <code>auto</code> mode in the <em>same</em> ras-commander release. <code>auto</code> mode can itself fall back to <code>h5py</code>, so this ratio is an effect of enabling the engine, not a kernel measurement.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method (public model)</th><th>Upgrade speedup: 0.106.1 → later release <code>auto</code></th><th>Same-release ratio (S1: <code>h5py</code>/<code>auto</code>; S2: &quot;Native vs h5py&quot; ‡)</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><code>calculate_fluvial_pluvial_boundary</code> (BaldEagleDamBrk.p03, 18,066 cells)</td><td>690× (164,253 → 238 ms) †</td><td>7.4× (1,765 → 238 ms)</td><td><strong>S1</strong> [R, CM-20]</td></tr>
+<tr><td>same, as recorded in an earlier run</td><td>711× (169,135 → 238 ms) †</td><td>7.7× ‡</td><td><strong>S2</strong> [R, CM-20]</td></tr>
+<tr><td>same method (BaldEagleDamBrk.p07, 87,039 cells)</td><td>no multiple: 0.106.1 hit the 1,800 s process timeout in 5 of 5 processes; <code>auto</code> repeat-call median 927 ms (<code>native</code> 912 ms)</td><td>9.4× (8,705 → 927 ms)</td><td><strong>S1</strong> [R, CM-20]</td></tr>
+<tr><td><code>get_mesh_cell_polygons</code> (Glaise Creek, 582,931 cells)</td><td>41.8× (37,853 → 906 ms) †</td><td>25.9× (23,451 → 906 ms)</td><td><strong>S1</strong> [R, CM-20]</td></tr>
+<tr><td>same, earlier run</td><td>46.2× (40,074 → 867 ms) †</td><td>29.0× ‡</td><td><strong>S2</strong> [R, CM-20]</td></tr>
+<tr><td><code>get_mesh_timeseries</code>, water surface (BaldEagleDamBrk.p07, 865 steps × 87,039 cells)</td><td>7.0× (1,464 → 210 ms)</td><td>6.5× (1,372 → 210 ms)</td><td><strong>S1</strong> [R, CM-20]</td></tr>
+<tr><td><code>get_mesh_timeseries</code>, face velocity (BaldEagleDamBrk.p07, 865 steps × 177,301 faces)</td><td>8.1× (1,521 → 187 ms)</td><td>7.7× (1,441 → 187 ms)</td><td><strong>S1</strong> [R, CM-20]</td></tr>
+</tbody></table></div>
+<p>† 0.106.1 returns different output for this call: these rows compare the same call, not identical output (caveat (i)). ‡ S2 labels this column &quot;Native vs h5py&quot; without an explicit mode-labelled denominator receipt (unlike S1, which explicitly defines <code>h5py</code>/<code>auto</code>).</p>
+<p><strong>S1</strong> = <code>docs/performance.md</code> at the freeze anchor: ras-commander 0.112.0 with an engine wheel built from commit <code>4013987</code> (engine 0.2.5); 20 public methods on 9 public HEC-RAS result files, forming a sparse design of 58 measured method-by-file pairs (not every method on every file); each measurement in a fresh Python process, medians of three rounds, five columns run in rotated order, every result hashed; 864 timed and 288 first-touch processes; Intel Core i7-11700K (8 logical CPUs), 48 GB RAM, Windows 11, Python 3.13.9, <code>h5py</code> 3.14.0 (HDF5 1.14.6); measured October 30, 2026; warm operating-system file cache (&quot;first call&quot; means a fresh process, not a cold disk) [R, CM-20]. <strong>S2</strong> = <code>README.md</code>: ras-commander 0.110.1 with engine 0.2.3, October 26, 2026, same method class [R, CM-20]. Glaise Creek is FEMA&#x27;s eBFE model 1101001306.p01 (HEC-RAS 6.3.1); BaldEagleDamBrk is HEC&#x27;s BaldEagleCrkMulti2D example (HEC-RAS 7.0.1 results).</p>
+<p>Four caveats govern how Table 1 may be read. (i) The same document states that 0.106.1 &quot;returns different output for <code>get_mesh_cell_polygons</code> and <code>calculate_fluvial_pluvial_boundary</code> on every model here&quot;, so those comparisons, including the 690–711× headline, are of <em>the same call</em>, not of identical output; every 0.112.0 mode returned identical hashed data [R, CM-20]. (ii) Where the <code>h5py</code>/<code>auto</code> ratio is near 1×, the gain over 0.106.1 comes from vectorizing ras-commander, which <code>h5py</code> mode also receives. (iii) When the engine refuses a layout (for example meshes with invalid source cells), <code>auto</code> mode runs at the Python reference&#x27;s speed [R, CM-20]. (iv) The harness&#x27;s 1,800 s cap applies to a whole process, which includes the first call, the repeat calls and result hashing; it does not bound the time of one old-release repeat call, so no speedup multiple is derived for p07 [R, CM-20]. A third, <strong>unsourced</strong> figure — an &quot;8,400–10,288×&quot; pure-kernel speedup for the fluvial–pluvial path — circulated in an internal planning blueprint; a search of both public repositories at the freeze anchors found no document, script or data file containing it, and it is <strong>not used as a claim in this paper</strong> (<code>BT-02</code>) [V that it is absent, CM-21].</p>
+<hr>
+<h3 id="work-6-ras-hdf-test-corpus-a-147-file-doi-archived-conformance-corpus">6. <code>ras-hdf-test-corpus</code>: A 147-File, DOI-Archived Conformance Corpus</h3>
+<h4 id="work-61-composition">6.1 Composition</h4>
+<p>Release <code>v1.0.1</code> (CC0-1.0 for the contributor&#x27;s additions only; upstream sources keep their own status) lists 147 files in <code>manifest.json</code>: 138 <code>.hdf</code>, 1 <code>.h5</code>, 6 <code>.tif</code>, 2 <code>.vrt</code>; 132 complete files and 15 excerpts; 147 distinct SHA-256 values; the unique <em>extracted</em> files total 594,636,142 bytes [V, CM-22]. The four compressed profile assets to download total 526,257,518 bytes, excluding the expected-value assets [V, CM-22]. Of the 147 files, 63 are plan-result HDF files, 46 geometry files and 38 terrain, land-cover, soils, infiltration, companion-raster and fragment files. Four release profiles overlap by design (extracted sizes): <code>smoke</code> (23 files, 34.9 MB), <code>core</code> (77 files, 199.1 MB, includes <code>smoke</code>), <code>extended</code> (10 files, 313.1 MB), <code>legacy</code> (60 files, 82.5 MB); 77 + 10 + 60 = 147. A further 14 files are listed as <code>not_published</code>. The manifest&#x27;s <code>hec_ras_version</code> field carries 12 distinct HEC-RAS writer stamps (5.0.5 through 7.0.1), one synthetic-layout label and 37 nulls; no entry is stamped 7.0.2. In the <code>core</code> profile 61 entries are stamped 7.0.1 and 16 are null, the nulls including input files and generated fixtures [V, CM-22]. Sources are public-domain US Government example projects and FEMA eBFE and Texas GLO River Basin Flood Studies models (some recomputed by the contributor in HEC-RAS 7.0.1), and a few contributor-owned models released under CC0 with permission. These rights designations are those of the corpus <code>NOTICE</code> and the per-entry licence strings, some of which record a maintainer ruling; they are not independent legal findings. Provenance coverage is partial: 147/147 entries carry a top-level <code>source_sha256</code>, and within the provenance blocks 121/147 give a <code>download_location</code> and 56/147 a <code>zip_sha256_local_copy</code> [V, CM-23]. The corpus is distributed as a versioned, checksummed release anchored by Zenodo DOI <code>10.5281/zenodo.23641996</code> (<code>SHA256SUMS</code>, <code>manifest.json</code>, four profile tarballs, <code>expected.tar.gz</code>, <code>expected-parquet.tar.gz</code>). GitHub reports the release as not immutable; its <code>SHA256SUMS</code> was byte-identical to the Zenodo copy when compared on December 12, 2026 [V, CM-24]. DataCite reports DOI <code>10.5281/zenodo.23641996</code> as <code>findable</code>, version <code>1.0.1</code>, rights CC0, <code>IsVersionOf</code> the concept DOI <code>10.5281/zenodo.23641995</code> [V live lookup, CM-24; @katzenmeyer2026corpus; @katzenmeyer2026corpusconcept]. The design follows the FAIR principles for data [@wilkinson2016] and the reproducibility practice of [@sandve2013].</p>
+<h4 id="work-62-language-independent-oracles">6.2 Language-independent oracles</h4>
+<p><code>expected.tar.gz</code> holds one <code>oracle.json</code> per HDF fixture (139 files; the 8 companion rasters and VRTs have none) plus <code>INDEX.json</code>. Schema <code>ras-oracle/1</code> records, for each routed case, the ras-commander call, its arguments and a canonical SHA-256 digest of the result with a fully specified byte encoding (C-order little-endian arrays, canonical quiet NaN, length-prefixed UTF-8 strings, millisecond datetimes, ISO WKB geometry); detection cases store structured fields read with <code>h5py</code> (<code>scripts/generate_expected.py</code>) [V, CM-25]. The oracles therefore cover canonicalized outputs for the 139 HDF files only. They contain <strong>1,088 cases</strong> — 366 metadata, 280 table, 243 geometry, 139 detection and 60 time-series — of which 17 record an <em>error</em>: a truncated string holding the type and message of a generic Python exception (for example for missing 2D-area datasets, missing simulation-start-time attributes, or missing 1D cross-section result datasets), not a typed refusal [V, CM-25]. We fetched the <code>smoke</code> profile with the corpus&#x27;s stdlib-only <code>fetch_corpus.py</code> and the expected-value archive: the archive checks against <code>SHA256SUMS</code>, and all 23 extracted files match the manifest&#x27;s sizes and SHA-256 values [V, CM-26].</p>
+<h4 id="work-63-what-the-corpus-does-and-does-not-establish">6.3 What the corpus does and does not establish</h4>
+<p><strong>The oracles are recorded ras-commander outputs, not HEC-RAS interpretations, and their independence from the native engine is not established.</strong> Every <code>oracle.json</code> records its generator versions: <code>h5py</code> 3.16.0, NumPy 2.5.4 [@harris2020], pandas 3.1.0 [@mckinney2010], ras-commander 0.108.1 and ras-commander-fast-hdf 0.2.1. It records no backend. The 139 detection cases were read directly with <code>h5py</code> (<code>scripts/generate_expected.py:217</code>). The other 949 cases were dispatched through ras-commander with no backend set (lines 242–278); the pinned adapter defaults to <code>auto</code> and accepts <code>API_VERSION</code> 11, which the installed engine 0.2.1 advertises. <strong>The historical backend for those routed cases is unknown</strong>, and native-assisted generation is possible [V, CM-27]. A claim of an independent reference requires regenerating the oracles with <code>h5py</code> forced, with a per-case backend receipt and an archived comparison with the shipped digests (<code>BT-06</code>) [BT, CM-27]. Agreement on a subset would show numerical agreement on that subset and would leave the historical mode unknown. Nothing in the corpus shows agreement with how HEC-RAS interprets its own files. <strong>The native engine&#x27;s conformance to the corpus is not tested in continuous integration.</strong> At the freeze anchor, no workflow in <code>ras-commander-fast-hdf</code> fetches the corpus; <code>docs/testing.md</code> describes how a developer can fetch the <code>core</code> profile and point the opt-in real-file tests at it. A conformance run over the corpus, with a per-writer-version table, is experiment <code>HDF-E3</code> and is <strong>not done</strong> (<code>BT-03</code>) [V, CM-27]. Coverage of HEC-RAS 6.0–6.5 is thin (17 entries carry a 6.0.0–6.5 stamp) and no entry is stamped 7.0.2 (<code>docs/next-release.md</code>, item C2 is &quot;todo&quot;) [V, CM-27]. There is <strong>no HEC-RAS 2025 file</strong>, so the engine&#x27;s native 2025 (<code>ras8</code>) result-table reads (release 0.5.2) rest on synthetic fixtures and opt-in parity tests, not on the corpus (<code>tests/ras8_results.rs</code>, <code>tests/test_ras8_equivalence.py</code>) [V, CM-27]. Finally, the corpus is a <em>correctness</em> corpus, not a performance suite: its largest file is 64.3 MB, and 15 entries are excerpts (the manifest&#x27;s default excerpt recipe keeps the first eight time rows and the last), so the 583k-cell and 87k-cell timings of Table 1 cannot be reproduced from it and require the original public models (Section 7.3) [V, CM-27].</p>
+<hr>
+<h3 id="work-7-verification-evidence-reproducibility-and-threats-to-validity">7. Verification Evidence, Reproducibility and Threats to Validity</h3>
+<h4 id="work-71-what-was-run-for-this-paper">7.1 What was run for this paper</h4>
+<p>At the freeze anchor, on Windows with Rust 1.99.1 (the crate&#x27;s <code>rust-version</code> is 1.88), <code>cargo test --locked --features python,arrow --no-fail-fast</code> ran 61 test targets (60 executables plus the doctests): <strong>529 passed, 0 failed, 49 ignored</strong> (opt-in tests, mostly real-file tests whose inputs are named by environment variables, per <code>docs/testing.md</code>). The documented pure-Rust engine gate (<code>cargo test --locked --no-default-features --features catalog,hdf,mesh,results</code>) ran 61 targets: <strong>414 passed, 0 failed, 46 ignored</strong>. The receipt (<code>data/supporting/cargo_test_summary.txt</code>) records the lock flag, toolchain, target triple, Python interpreter and feature sets. In that engine configuration <code>cargo tree -e normal</code> lists none of <code>pyo3</code>, <code>numpy</code>, <code>arrow</code>, <code>geo</code> or <code>i_overlay</code> [V, CM-28]. Independently, a static count finds 518 first-party <code>#[test]</code> attributes (151 in <code>src/</code>, 367 in <code>tests/</code>) plus 78 in the vendored <code>freestiler-core</code>; the executed and static counts differ because some modules are compiled into more than one test binary and some tests are feature-gated, so we quote executed counts as the verified ones [V, CM-28]. Upstream CI (<code>.github/workflows/ci.yml</code>, 267 lines) for the freeze commit succeeded; it runs <code>cargo fmt</code>, six <code>cargo clippy -D warnings</code> feature configurations, dependency-isolation checks with <code>cargo tree</code>, Arrow 58/59/60 compatibility builds, vendor-provenance verification, and wheel smoke tests inside <code>manylinux2014</code> (glibc 2.17) and Alpine (musl) containers [V, CM-29].</p>
+<h4 id="work-72-source-inventory-and-memory-safety-posture">7.2 Source inventory and memory-safety posture</h4>
+<p>First-party Rust at the freeze anchor: <code>src/</code> 90 files, 39,473 lines (35,911 non-blank, non-comment-only lines); of which the engine core (outside <code>src/python</code> and <code>src/exports</code>) is 53 files, 27,215 lines; <code>tests/</code> 59 files, 17,864 lines; <code>examples/</code> 2 files; embedded <code>vendor/freestiler-core</code> 17 files, 9,026 lines (not counted as first party). Line counts use a simple scripted definition (<code>data/supporting/count_rust_inventory.py</code>; &quot;source lines&quot; are non-blank lines that are not comment-only) and will differ by a few percent from other tools [V, CM-30]. The crate root declares <code>#![forbid(unsafe_code)]</code> (<code>src/lib.rs:45</code>) and each public module repeats the attribute; the release profile sets <code>overflow-checks = true</code> (<code>Cargo.toml:217</code>), so a missed checked-arithmetic site panics (and the Python bridge&#x27;s panic guard contains it) instead of wrapping. A search of all Rust files in the repository finds the word <code>unsafe</code> only twice, both in comments (<code>src/lib.rs:43</code>, <code>src/python/arrow_stream.rs:9</code>) [V, CM-30]. <strong>This is a statement about this repository&#x27;s own code.</strong> The dependencies it relies on do use <code>unsafe</code>: the <code>hdf5-reader</code> crate for read-only memory mapping of the input and bounds-checked copies, and arrow-rs for the C data interface export (both stated in the repository&#x27;s own comments) [V, CM-30]. Rust&#x27;s ownership discipline has a machine-checked soundness argument [@jung2018rustbelt], but that argument covers the safe fragment, not these dependencies.</p>
+<h4 id="work-73-benchmark-methodology">7.3 Benchmark methodology</h4>
+<p>We take the recorded benchmark&#x27;s design (fresh process per measurement, rotated order, hashed results, repeated rounds, pinned software) to be consistent with accepted practice for avoiding spurious performance conclusions [@mytkowicz2009; @kalibera2013; @hoefler2015], but we did not audit its raw data. Its stated limits are that the file cache was warm, that an antivirus scanner consumed 50–100 % of one core during 103 of the timed processes (all columns of those cases ran in the same rounds), and that six cases were re-timed after concurrent load was detected [R, CM-20]. A repository example (<code>examples/perf_probe.rs</code>) and driver scripts (<code>scripts/perf_probe_h5py.py</code>, <code>scripts/perf_probe_report.py</code>) measure the reader against <code>h5py</code> on user-supplied files, but there is no committed script reproducing Table 1 or the end-to-end fluvial–pluvial timings [V, CM-21]. <code>data/BENCHMARK_REPRO_PLAN.md</code> specifies the missing harness.</p>
+<h4 id="work-74-time-axes">7.4 Time axes</h4>
+<p>The engine implements civil-date arithmetic in <code>src/hdf/time.rs</code> (<code>leap</code>, <code>days_in_month</code>, <code>days_from_civil</code>, <code>civil_from_days</code>, lines 61–92) and a <code>CivilTimestamp</code> in integer milliseconds; the algorithm is Hinnant&#x27;s proleptic-Gregorian conversion [@hinnant_date]. It is exercised by <code>tests/time_units_conformance.rs</code> and the real-file calendar cases of the catalogue tests, including the year 3000 and hour-24 conventions [V, CM-31].</p>
+<h4 id="work-75-synergy-with-floodproofs-calendar_hinnant_l1code--hypothesis">7.5 Synergy with FloodProofs <code>calendar_hinnant_l1code</code> — <code>HYPOTHESIS</code></h4>
+<p>The FloodProofs v2.2 framework [@floodproofs2026] contains a domain pack, <code>domains/calendar_hinnant_l1code</code>, that extracts Rust sources through Charon and Aeneas and states 23 frozen theorems (13 headline, 10 point checks) about Hinnant&#x27;s civil-date functions as they appear in two sibling engines, one of them this crate: the pack pins specific line ranges of <code>src/hdf/time.rs</code> at commit <code>7e9428b</code> (file SHA-256 <code>0d1ca90b…</code>). We checked that, at the freeze anchor, <code>src/hdf/time.rs</code> differs from that pinned revision by one line (line 341, a type path in <code>time_rank1</code>), outside the pinned ranges. The pack&#x27;s own status is <code>HYPOTHESIS</code>: its Tier A continuous-integration run and cross-family audit are pending, and it explicitly does not cover <code>CivilTimestamp::new</code>, <code>from_ms_since_epoch</code>, the stamp parsers or any HDF5 reader. <strong>This paper therefore makes no formal-verification claim about the time axis.</strong> The synergy is a hypothesis about future work: if the pack&#x27;s gates pass, the calendar core of this engine would be covered by theorems about the extracted code, and the same extraction path might later be applied to <code>tile_repair::intersects</code>, <code>results::block_rows</code> and the CSR classifier, whose structure (pure integer, no <code>unsafe</code>) appears suitable, and a state-machine model of the decode budget of Section 2.3 would be a separate, harder target. Whether those proofs are tractable is <code>[H]</code> [CM-32].</p>
+<h4 id="work-76-threats-to-validity">7.6 Threats to validity</h4>
+<p><em>Internal.</em> Test counts depend on which features are compiled; the two executed counts above are for the stated feature sets only. SLOC is a simple scripted count. <em>Construct.</em> Speedups conflate algorithmic changes in ras-commander with the engine; Table 1 separates them only where the benchmark document does. <em>External.</em> Benchmarks use one workstation and Windows; Linux scaling, cold-cache latency, memory high-water mark and thread-scaling are not measured in any public document (<code>HDF-E2</code>, <code>BT-07</code>). The corpus is weighted toward HEC-RAS 7.0.1 and a few public example and eBFE/RBFS models; coverage of private or unusual models is unknown. <em>Conclusion.</em> &quot;Identical to <code>h5py</code>&quot; is a statement about the checked cases in the recorded qualification, not a theorem over all HEC-RAS files.</p>
+<hr>
+<h3 id="work-8-what-this-paper-does-not-prove">8. What This Paper Does NOT Prove</h3>
+<ol>
+<li><strong>No benchmark here is new.</strong> Every speedup figure is a recorded value from <code>docs/performance.md</code> (October 30, 2026) or <code>README.md</code> (October 26, 2026), with the harness, hardware and software stated in Section 5.3. None was re-run, none was measured after the <code>HDF-T1</code>/<code>HDF-T2</code> changes, and no benchmark script for them is committed. Fresh pinned runs are <code>BT-01</code> to <code>BT-07</code> in <code>data/BENCHMARK_REPRO_PLAN.md</code> [CM-20, CM-21].</li>
+<li><strong>The &quot;8,400–10,288×&quot; pure-kernel figure is not claimed.</strong> No public source for it was found [CM-21].</li>
+<li><strong>The 690–711× figure is not a Rust-versus-Python figure.</strong> It is an upgrade speedup that includes ras-commander&#x27;s own rewrite, and 0.106.1 returns different output for the call. Across separate October 2026 runs on that call, the 0.112.0 S1 <code>h5py</code>/<code>auto</code> ratio was 7.4×, the earlier 0.110.1 S2 README table reports 7.7× (&quot;Native vs h5py&quot;) without an explicit mode-labelled denominator receipt, and in some calls the ratio is about 1× [CM-20].</li>
+<li><strong>Conformance to the corpus is not demonstrated.</strong> The corpus, its manifest and its oracle archive exist and the <code>smoke</code> profile verifies; running the native engine over the 139 oracle files against <code>ras-oracle/1</code> is not done [CM-27].</li>
+<li><strong>The oracles are not HEC-RAS and are not shown to be independent of the native engine.</strong> Detection cases were read with <code>h5py</code>; the historical backend of the routed cases is unknown [CM-27].</li>
+<li><strong>The December 2026 hardening is not shown to fix a field failure.</strong> Synthetic fixtures reproduce the old defects; no real model is recorded on which the old code failed. The fix is unreleased [CM-12].</li>
+<li><strong>The `i128` segment-contact predicate is tested, not proved.</strong> Exhaustive agreement of a Python port on a 6 × 6 grid (1,679,616 quadruples) is not a theorem over ℤ²; the overflow bound is a hand argument [CM-15].</li>
+<li><strong>&quot;Zero `unsafe`&quot; is about this repository.</strong> Dependencies use <code>unsafe</code>; no cargo-geiger-style audit of the dependency tree was run [CM-30].</li>
+<li><strong>The decode-budget protocol is not formally verified</strong>, only argued and covered by bounded tests; the no-wait rule for Rayon workers addresses one hold-and-wait pattern [CM-07].</li>
+<li><strong>The fluvial–pluvial classification is a heuristic.</strong> Determinism and pre-filter area conservation of the implementation are tested; physical validity of the attribution is not examined here [CM-19].</li>
+<li><strong>Nothing here is a hydraulic validation, a P.E. seal, or a regulatory submittal.</strong> In the sense of the verification-and-validation literature [@oberkampf2010], the paper offers code-level evidence about a reader and its geometry kernels, not validation of any hydraulic prediction. The software reads results that HEC-RAS wrote; it does not model hydraulics. Posting this paper is not an endorsement by HEC, USACE, FEMA or any agency, and the software must not be the sole basis for a design or safety decision [CM-03].</li>
+<li><strong>Exact-or-Refuse is not a proven property.</strong> It is a design policy. Some reads end in ordinary errors rather than typed refusals, some storage paths are outside the pre-read rule, and agreement with <code>h5py</code> is recorded only for checked cases [CM-03, CM-05, CM-06].</li>
+</ol>
+<h4 id="work-what-lean-does-not-prove">What Lean Does NOT Prove</h4>
+<p>No Lean 4 proof is part of this paper&#x27;s evidence. No theorem about <code>tile_repair</code>, <code>fluvial::classify</code>, <code>results::block_rows</code>, the decode budget or the time axis has been machine-checked in a manner this manuscript relies on. The only Lean material referenced is the FloodProofs <code>calendar_hinnant_l1code</code> pack, whose status is <code>HYPOTHESIS</code>; even if its gates pass, it would cover only the extracted integer functions listed in its README and no HDF5 reader, no floating-point predicate (Shewchuk <code>orient2d</code>, compensated summation) and no geometric claim about meshes [CM-32].</p>
+<hr>
+<h3 id="work-9-software-and-data-availability">9. Software and Data Availability</h3>
+<ul>
+<li><strong>Engine and Python extension:</strong> <code>https://github.com/gpt-cmdr/ras-commander-fast-hdf</code> [@fasthdf_repo]. Licence labels differ by distribution: the first-party repository and PyPI metadata say MIT; the crate&#x27;s aggregate expression on crates.io is MIT AND ISC; the embedded <code>freestiler-core</code> keeps MIT AND ISC notices; the reader dependency <code>hdf5-reader</code> is MIT OR Apache-2.0. Published as <code>ras-commander-fast-hdf</code> 0.5.2 on PyPI (13 releases; four <code>cp310-abi3</code> wheels for Windows x64, manylinux2014 x86_64, musllinux 1.2 x86_64 and macOS arm64, plus a source distribution) and on crates.io (11 releases); documentation at <code>https://docs.rs/ras-commander-fast-hdf</code> and <code>https://rascommander.info/fasthdf/</code> [V live registry lookups on 2026-12-11, CM-02]. The hardened fluvial geometry of Section 3 and the restored tile repair of Section 4.2 exist on <code>main</code> only; no archival software DOI has yet been minted for the engine (<code>BT-08</code>).</li>
+<li><strong>Corpus:</strong> <code>https://github.com/gpt-cmdr/ras-hdf-test-corpus</code> release <code>v1.0.1</code>, a versioned, checksummed release anchored by Zenodo version DOI <code>10.5281/zenodo.23641996</code> (concept DOI <code>10.5281/zenodo.23641995</code>). CC0-1.0 covers the contributor&#x27;s additions only; upstream sources keep their own status (see the corpus <code>NOTICE</code>) [CM-23, CM-24].</li>
+<li><strong>Reproduction of this paper&#x27;s checks.</strong> Three working directories are used: <code>&lt;ENGINE&gt;</code> (engine checkout at <code>3ec9ea42752c5d8ee57e211621318532622bc41f</code>), <code>&lt;CORPUS&gt;</code> (corpus checkout at <code>v1.0.1</code>) and <code>&lt;PAPER&gt;</code> (this manuscript package). <code>&lt;DEST&gt;</code> is an empty download directory and <code>&lt;FLOODPROOFS&gt;</code> is a checkout holding the three QA scripts. On Windows, put the Python interpreter directory on the library path for the second test gate. Benchmarks: <code>data/BENCHMARK_REPRO_PLAN.md</code>.</li>
+</ul>
+<pre><code># run in &lt;ENGINE&gt;
+cargo test --locked --no-default-features --features catalog,hdf,mesh,results --no-fail-fast
+cargo test --locked --features python,arrow --no-fail-fast
+
+# run in &lt;CORPUS&gt;
+python -I -B scripts/fetch_corpus.py --tag v1.0.1 --profile smoke --dest &lt;DEST&gt; --expected
+
+# run in &lt;PAPER&gt;
+python -I -B data/supporting/exhaustive_intersects_check.py 5
+python -I -B data/supporting/corpus_stats.py &lt;CORPUS&gt;/manifest.json &lt;DEST&gt;/expected
+python -I -B data/supporting/count_rust_inventory.py &lt;ENGINE&gt;
+python -I -B &lt;FLOODPROOFS&gt;/scripts/verify_citations.py --live references.bib
+python -I -B &lt;FLOODPROOFS&gt;/scripts/check_claim_map.py .
+python -I -B &lt;FLOODPROOFS&gt;/scripts/leak_scan.py --root .</code></pre>
+<hr>
+<h3 id="work-10-declarations">10. Declarations</h3>
+<p><strong>AI use.</strong> See <code>AI_DISCLOSURE.md</code>. In summary: the author is the sole listed human author and holds full responsibility for the content; no AI system is an author. The repositories described here were developed with extensive assistance from Anthropic Claude models (126 <code>Co-Authored-By: Claude Opus 5.5</code> trailer lines and one <code>Claude Fable 5.1</code> trailer line appear in the engine repository&#x27;s 183-commit history, plus two <code>Claude Opus 5.5</code> trailer lines in the corpus repository), and this manuscript was drafted and revised by Anthropic Claude Sonnet 5.5 under the FloodProofs v2.2 process. An internal five-round cross-family pre-submission QA audit (Audit 66 R1–R5, OpenAI GPT-6.2 Sol, December 12, 2026) closed with 0 BLOCKER, 0 MAJOR and 0 MINOR technical findings, and Google Gemini 4 Carbon packaged this FloodProofs working-preprint submission, which was approved by the author for submission to FloodProofs on 2026-12-12 (undergoing screening).</p>
+<p><strong>Author contributions and contributor acknowledgment.</strong> William M. Katzenmeyer, P.E., C.F.M. (<code>@gpt-cmdr</code>): sole manuscript author; conceptualization, methodology, software architecture and hardening, corpus curation, validation, writing – review &amp; editing, funding and supervision (CLB Engineering Corporation). Code-contributor acknowledgment (not a manuscript co-author): Mallory Rodrigue (<code>@MalRodrigue</code>) authored the original MIT-licensed Python extension kernels for numeric HDF reads, mesh-cell assembly, PMTiles export and tile-ring repair in <code>ras-commander</code> pull request #549 [@rodrigue2026pr549], which entered <code>ras-commander-fast-hdf</code> via <code>ras-commander</code> pull request #627 as recorded in <code>docs/reference/provenance.md</code> (with four <code>Co-authored-by</code> commit trailers in the engine repository).</p>
+<p><strong>Competing interests.</strong> The author is principal of CLB Engineering Corporation, which develops and maintains <code>ras-commander</code>, <code>ras-commander-fast-hdf</code>, <code>ras-hdf-test-corpus</code> and FloodProofs, and uses the software described in commercial engineering practice.</p>
+<p><strong>Acknowledgments and upstream credit.</strong> Mallory Rodrigue (<code>@MalRodrigue</code>, code contributor: original MIT-licensed Python extension kernels in <code>ras-commander#549</code>, moved via <code>ras-commander#627</code>); U.S. Army Corps of Engineers Hydrologic Engineering Center (HEC-RAS and its public example projects, used descriptively); FEMA (eBFE models); Texas General Land Office (River Basin Flood Studies); Ian Norden (<code>hdf5-reader</code>); Kyle Walker (<code>freestiler</code>); Jonathan Richard Shewchuk (adaptive predicates) and the maintainers of the <code>robust</code> crate; Howard Hinnant (calendar algorithms).</p>
+<p><strong>Independence.</strong> ras-commander-fast-hdf is an independent open source project. HEC-RAS is developed by the U.S. Army Corps of Engineers Hydrologic Engineering Center (HEC). This project is not affiliated with, endorsed by, or supported by HEC or USACE.</p>
+<hr>
+<h3 id="work-references">References</h3>
+<p>Machine-readable entries, with verification tags (<code>[F]</code> = DOI resolved live in Crossref or DataCite; <code>[S]</code> = URL-only primary source confirmed reachable; no entry is unverified), are in <code>references.bib</code>. All 32 entries are cited above: <code>shewchuk1997</code>, <code>neumaier1974</code>, <code>kahan1965</code>, <code>dekker1971</code>, <code>higham1993</code>, <code>goldberg1991</code>, <code>ieee754_2019</code>, <code>folk2011</code>, <code>jung2018rustbelt</code>, <code>harris2020</code>, <code>mckinney2010</code>, <code>oberkampf2010</code>, <code>hatton1997</code>, <code>mytkowicz2009</code>, <code>kalibera2013</code>, <code>hoefler2015</code>, <code>sandve2013</code>, <code>wilkinson2016</code>, <code>katzenmeyer2026corpus</code>, <code>katzenmeyer2026corpusconcept</code>, <code>fasthdf_repo</code>, <code>rascommander_repo</code>, <code>rodrigue2026pr549</code>, <code>floodproofs2026</code>, <code>hecras_software</code>, <code>hecras_techref</code>, <code>arrow_cstream</code>, <code>arrow_pycapsule</code>, <code>hinnant_date</code>, <code>mvt21</code>, <code>hdf5reader_repo</code>, <code>freestiler_repo</code>.</p><h2>AI-assistance disclosure</h2><p>Anthropic Claude models assisted with ras-commander-fast-hdf and ras-hdf-test-corpus development (126 Claude Opus 5.5 and 1 Claude Fable 5.1 Co-Authored-By commit trailers in the 183-commit engine history, plus 2 Claude Opus 5.5 trailers in the corpus repository), and Anthropic Claude Sonnet 5.5 drafted and revised this manuscript package against the public repositories and registries. OpenAI GPT-6.2 Sol served strictly as the read-only cross-family pre-submission QA referee across five rounds (Audit 66 R1–R5, closing on 2026-12-12 with 0 BLOCKER / 0 MAJOR / 0 MINOR technical findings). Google Gemini 4 Carbon packaged this FloodProofs working-preprint submission folder (metadata.json, SHA256SUMS.txt, data/ paths, and CLAIM_MAP.md line-anchor verification). Principal Investigator William M. Katzenmeyer, P.E., C.F.M. directed scope, confirmed sole authorship with code-contributor acknowledgment of Mallory Rodrigue (@MalRodrigue), and approved submission to FloodProofs on 2026-12-12 (undergoing screening). See AI_DISCLOSURE.md.</p><h2>BibTeX</h2><pre><code>% references.bib -- ras-commander-fast-hdf + ras-hdf-test-corpus manuscript (Wave 20 Track C2)
+%
+% Verification tags (recorded in the `note` field and in CLAIM_MAP.md section 9):
+%   [F] = DOI resolved live through Crossref or DataCite; title, first author and year matched the entry.
+%   [S] = URL-only primary source (no DOI exists); HTTP 200 confirmed live on 2026-12-11. Existence only.
+%   [U] = unverified. NONE in this file.
+% A resolved reference says nothing about whether it supports the sentence that cites it.
+
+% ---------------------------------------------------------------- exact / robust arithmetic
+@article{shewchuk1997,
+  author    = {Shewchuk, Jonathan Richard},
+  title     = {Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates},
+  journal   = {Discrete \&amp; Computational Geometry},
+  year      = {1997},
+  volume    = {18},
+  number    = {3},
+  pages     = {305--363},
+  doi       = {10.1007/PL00009321},
+  note      = {[F]}
+}
+
+@article{neumaier1974,
+  author    = {Neumaier, A.},
+  title     = {Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen},
+  journal   = {Zeitschrift f{\&quot;u}r Angewandte Mathematik und Mechanik},
+  year      = {1974},
+  volume    = {54},
+  number    = {1},
+  pages     = {39--51},
+  doi       = {10.1002/zamm.19740540106},
+  note      = {[F]}
+}
+
+@article{kahan1965,
+  author    = {Kahan, William},
+  title     = {Pracniques: Further Remarks on Reducing Truncation Errors},
+  journal   = {Communications of the ACM},
+  year      = {1965},
+  volume    = {8},
+  number    = {1},
+  pages     = {40},
+  doi       = {10.1145/363707.363723},
+  note      = {[F]}
+}
+
+@article{dekker1971,
+  author    = {Dekker, T. J.},
+  title     = {A Floating-Point Technique for Extending the Available Precision},
+  journal   = {Numerische Mathematik},
+  year      = {1971},
+  volume    = {18},
+  number    = {3},
+  pages     = {224--242},
+  doi       = {10.1007/BF01397083},
+  note      = {[F]}
+}
+
+@article{higham1993,
+  author    = {Higham, Nicholas J.},
+  title     = {The Accuracy of Floating Point Summation},
+  journal   = {SIAM Journal on Scientific Computing},
+  year      = {1993},
+  volume    = {14},
+  number    = {4},
+  pages     = {783--799},
+  doi       = {10.1137/0914050},
+  note      = {[F]}
+}
+
+@article{goldberg1991,
+  author    = {Goldberg, David},
+  title     = {What Every Computer Scientist Should Know About Floating-Point Arithmetic},
+  journal   = {ACM Computing Surveys},
+  year      = {1991},
+  volume    = {23},
+  number    = {1},
+  pages     = {5--48},
+  doi       = {10.1145/103162.103163},
+  note      = {[F]}
+}
+
+@misc{ieee754_2019,
+  author       = {{IEEE}},
+  title        = {{IEEE} Standard for Floating-Point Arithmetic},
+  howpublished = {IEEE Std 754-2019 (Revision of IEEE Std 754-2008)},
+  year         = {2019},
+  doi          = {10.1109/IEEESTD.2019.8766229},
+  note         = {[F]}
+}
+
+% ---------------------------------------------------------------- data formats, systems, interoperability
+@inproceedings{folk2011,
+  author    = {Folk, Mike and Heber, Gerd and Koziol, Quincey and Pourmal, Elena and Robinson, Dana},
+  title     = {An Overview of the {HDF5} Technology Suite and Its Applications},
+  booktitle = {Proceedings of the EDBT/ICDT 2011 Workshop on Array Databases},
+  year      = {2011},
+  pages     = {36--47},
+  doi       = {10.1145/1966895.1966900},
+  note      = {[F]}
+}
+
+@article{jung2018rustbelt,
+  author    = {Jung, Ralf and Jourdan, Jacques-Henri and Krebbers, Robbert and Dreyer, Derek},
+  title     = {{RustBelt}: Securing the Foundations of the {Rust} Programming Language},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  year      = {2018},
+  volume    = {2},
+  number    = {POPL},
+  pages     = {1--34},
+  doi       = {10.1145/3158154},
+  note      = {[F]}
+}
+
+@article{harris2020,
+  author    = {Harris, Charles R. and Millman, K. Jarrod and van der Walt, St{\&#x27;e}fan J. and others},
+  title     = {Array Programming with {NumPy}},
+  journal   = {Nature},
+  year      = {2020},
+  volume    = {585},
+  number    = {7825},
+  pages     = {357--362},
+  doi       = {10.1038/s41586-020-2649-2},
+  note      = {[F]}
+}
+
+@inproceedings{mckinney2010,
+  author    = {McKinney, Wes},
+  title     = {Data Structures for Statistical Computing in {Python}},
+  booktitle = {Proceedings of the 9th Python in Science Conference},
+  year      = {2010},
+  pages     = {56--61},
+  doi       = {10.25080/Majora-92bf1922-00a},
+  note      = {[F]}
+}
+
+% ---------------------------------------------------------------- verification, validation, benchmarking, reproducibility
+@book{oberkampf2010,
+  author    = {Oberkampf, William L. and Roy, Christopher J.},
+  title     = {Verification and Validation in Scientific Computing},
+  publisher = {Cambridge University Press},
+  year      = {2010},
+  doi       = {10.1017/CBO9780511760396},
+  note      = {[F]}
+}
+
+@article{hatton1997,
+  author    = {Hatton, Les},
+  title     = {The {T} Experiments: Errors in Scientific Software},
+  journal   = {IEEE Computational Science and Engineering},
+  year      = {1997},
+  volume    = {4},
+  number    = {2},
+  pages     = {27--38},
+  doi       = {10.1109/99.609829},
+  note      = {[F]}
+}
+
+@inproceedings{mytkowicz2009,
+  author    = {Mytkowicz, Todd and Diwan, Amer and Hauswirth, Matthias and Sweeney, Peter F.},
+  title     = {Producing Wrong Data Without Doing Anything Obviously Wrong!},
+  booktitle = {Proceedings of the 14th International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS XIV)},
+  year      = {2009},
+  pages     = {265--276},
+  doi       = {10.1145/1508244.1508275},
+  note      = {[F]}
+}
+
+@inproceedings{kalibera2013,
+  author    = {Kalibera, Tomas and Jones, Richard},
+  title     = {Rigorous Benchmarking in Reasonable Time},
+  booktitle = {Proceedings of the 2013 International Symposium on Memory Management (ISMM &#x27;13)},
+  year      = {2013},
+  pages     = {63--74},
+  doi       = {10.1145/2464157.2464160},
+  note      = {[F]}
+}
+
+@inproceedings{hoefler2015,
+  author    = {Hoefler, Torsten and Belli, Roberto},
+  title     = {Scientific Benchmarking of Parallel Computing Systems: Twelve Ways to Tell the Masses When Reporting Performance Results},
+  booktitle = {Proceedings of the International Conference for High Performance Computing, Networking, Storage and Analysis (SC &#x27;15)},
+  year      = {2015},
+  pages     = {1--12},
+  doi       = {10.1145/2807591.2807644},
+  note      = {[F]}
+}
+
+@article{sandve2013,
+  author    = {Sandve, Geir Kjetil and Nekrutenko, Anton and Taylor, James and Hovig, Eivind},
+  title     = {Ten Simple Rules for Reproducible Computational Research},
+  journal   = {PLoS Computational Biology},
+  year      = {2013},
+  volume    = {9},
+  number    = {10},
+  pages     = {e1003285},
+  doi       = {10.1371/journal.pcbi.1003285},
+  note      = {[F]}
+}
+
+@article{wilkinson2016,
+  author    = {Wilkinson, Mark D. and Dumontier, Michel and Aalbersberg, IJsbrand Jan and others},
+  title     = {The {FAIR} Guiding Principles for Scientific Data Management and Stewardship},
+  journal   = {Scientific Data},
+  year      = {2016},
+  volume    = {3},
+  pages     = {160018},
+  doi       = {10.1038/sdata.2016.18},
+  note      = {[F]}
+}
+
+% ---------------------------------------------------------------- this work&#x27;s own archived artifacts
+@dataset{katzenmeyer2026corpus,
+  author    = {Katzenmeyer, William},
+  title     = {{HEC-RAS} {HDF} Test Corpus},
+  year      = {2026},
+  version   = {1.0.1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23641996},
+  url       = {https://doi.org/10.5281/zenodo.23641996},
+  note      = {[F] Version DOI of v1.0.1 (CC0-1.0). DataCite state=findable; IsVersionOf 10.5281/zenodo.23641995}
+}
+
+@dataset{katzenmeyer2026corpusconcept,
+  author    = {Katzenmeyer, William},
+  title     = {{HEC-RAS} {HDF} Test Corpus},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.23641995},
+  url       = {https://doi.org/10.5281/zenodo.23641995},
+  note      = {[F] Concept DOI; always resolves to the latest corpus version. DataCite state=findable}
+}
+
+% ---------------------------------------------------------------- URL-only primary sources ([S]: no DOI exists)
+@misc{fasthdf_repo,
+  author       = {Katzenmeyer, William M. and {CLB Engineering Corporation}},
+  title        = {ras-commander-fast-hdf: native {Rust} {HEC-RAS} {HDF5} engine and {Python} extension},
+  howpublished = {GitHub repository, \texttt{main} at 3ec9ea42752c5d8ee57e211621318532622bc41f},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/ras-commander-fast-hdf},
+  note         = {[S] Published releases 0.5.2 on PyPI and crates.io (2026-12-08); no software DOI minted yet}
+}
+
+@misc{rascommander_repo,
+  author       = {Katzenmeyer, William M. and {contributors}},
+  title        = {ras-commander: {Python} library for automating {HEC-RAS}},
+  howpublished = {GitHub repository},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/ras-commander},
+  note         = {[S]}
+}
+
+@misc{rodrigue2026pr549,
+  author       = {Rodrigue, Mallory},
+  title        = {Add optional {Rust} {HDF} reads, mesh polygons and {PMTiles} export (pull request \#549)},
+  howpublished = {GitHub pull request, gpt-cmdr/ras-commander},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/ras-commander/pull/549},
+  note         = {[S] Original authorship of the extension kernels per docs/reference/provenance.md}
+}
+
+@misc{floodproofs2026,
+  author       = {Katzenmeyer, William M.},
+  title        = {{FloodProofs} v2.2: portable open-science verification framework},
+  howpublished = {GitHub repository and project site},
+  year         = {2026},
+  url          = {https://github.com/gpt-cmdr/floodproofs},
+  note         = {[S] Portal: https://floodproofs.com}
+}
+
+@misc{hecras_software,
+  author       = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} River Analysis System},
+  howpublished = {Software and documentation, project page},
+  year         = {2026},
+  url          = {https://www.hec.usace.army.mil/software/hec-ras/},
+  note         = {[S] HEC-RAS is developed by USACE-HEC. This work is independent and not affiliated with or endorsed by HEC or USACE.}
+}
+
+@misc{hecras_techref,
+  author       = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title        = {{HEC-RAS} Hydraulic Reference Manual},
+  howpublished = {Online documentation},
+  year         = {2026},
+  url          = {https://www.hec.usace.army.mil/confluence/rasdocs/ras1dtechref/latest},
+  note         = {[S]}
+}
+
+@misc{arrow_cstream,
+  author       = {{Apache Arrow contributors}},
+  title        = {The {Arrow} {C} stream interface},
+  howpublished = {Apache Arrow columnar format specification},
+  year         = {2026},
+  url          = {https://arrow.apache.org/docs/format/CStreamInterface.html},
+  note         = {[S]}
+}
+
+@misc{arrow_pycapsule,
+  author       = {{Apache Arrow contributors}},
+  title        = {The {Arrow} {PyCapsule} interface},
+  howpublished = {Apache Arrow columnar format specification},
+  year         = {2026},
+  url          = {https://arrow.apache.org/docs/format/CDataInterface/PyCapsuleInterface.html},
+  note         = {[S]}
+}
+
+@misc{hinnant_date,
+  author       = {Hinnant, Howard},
+  title        = {chrono-Compatible Low-Level Date Algorithms},
+  howpublished = {Web document},
+  url          = {https://howardhinnant.github.io/date_algorithms.html},
+  note         = {[S] Source of the proleptic-Gregorian days-from-civil / civil-from-days algorithms}
+}
+
+@misc{mvt21,
+  author       = {{Mapbox}},
+  title        = {Mapbox Vector Tile Specification, version 2.1},
+  howpublished = {GitHub specification repository},
+  url          = {https://github.com/mapbox/vector-tile-spec/tree/master/2.1},
+  note         = {[S] Section 4.3.4.4 (polygon rings)}
+}
+
+@misc{hdf5reader_repo,
+  author       = {Norden, Ian},
+  title        = {hdf5-reader and netcdf-reader ({Rust}): pure-{Rust} {HDF5} and {NetCDF} readers},
+  howpublished = {GitHub repository, roteiro-gis/netcdf-rust, tag v0.13.0},
+  url          = {https://github.com/roteiro-gis/netcdf-rust},
+  note         = {[S] MIT OR Apache-2.0}
+}
+
+@misc{freestiler_repo,
+  author       = {Walker, Kyle},
+  title        = {freestiler: vector tile generation},
+  howpublished = {GitHub repository, walkerke/freestiler},
+  url          = {https://github.com/walkerke/freestiler},
+  note         = {[S] Source of the embedded freestiler-core (MIT AND ISC)}
+}
+</code></pre><details><summary>Review Panel Screening</summary><h3>anthropic-claude · POST</h3><ul><li>SUGGESTION · wording-precision · papers/fast-hdf-exact-or-refuse/manuscript.md · 88 · The sentence reads as if typed CellDiagnostic omissions (ZeroFaces, InsufficientFaces) belong to QuarantineInvalid only. In src/mesh.rs both policies omit and record those two kinds; the policies differ only for InvalidGeometry. · State that both policies omit and record zero-face and insufficient-face cells, and that Strict refuses on an invalid-geometry ring while QuarantineInvalid records it and continues.</li><li>SUGGESTION · limits-stated · papers/fast-hdf-exact-or-refuse/manuscript.md · 126 · The benchmark hardware description omits that docs/performance.md describes the 8 logical CPUs as those available to a virtual machine. · Say the run used a Windows 11 virtual machine with 8 logical CPUs on an i7-11700K host.</li><li>SUGGESTION · title-scope · papers/fast-hdf-exact-or-refuse/manuscript.md · 1 · The title&#x27;s &#x27;Compound Flood-Mechanism Attribution&#x27; is stronger than the body, which calls the method an unvalidated peak-timing heuristic. · Consider &#x27;Heuristic Fluvial-Pluvial Peak-Timing Classification&#x27; in the title and metadata.</li><li>SUGGESTION · readers-can-check · papers/fast-hdf-exact-or-refuse/manuscript.md · 12 · The banner calls the Audit 66 AI reviews &#x27;verification&#x27;, but their records are not part of the submission or a public link, so readers cannot check them. · Call them internal pre-submission QA and say the audit records are not published, or attach them.</li><li>SUGGESTION · disclosure-accuracy · papers/fast-hdf-exact-or-refuse/AI_DISCLOSURE.md · 45 · The row credits verify_citations.py --live with URL reachability. That tool reports the 12 URL-only entries as no-identifier and does not fetch them; CLAIM_MAP.md section 9 says so. The URLs did all return HTTP 200 when checked in this screening. · Say the tool verified the 20 DOI entries and that the 12 URLs were checked separately.</li><li>SUGGESTION · reference-fit · papers/fast-hdf-exact-or-refuse/references.bib · 279 · hecras_techref links to the 1D technical reference manual while the paper concerns mainly 2D results. · Cite the 2D modelling manual as well, or retitle the entry as the 1D technical reference.</li></ul><h3>openai-gpt · POST</h3><ul><li>SUGGESTION · reproducibility · manuscript.md · 215 · The citation verifier computes paths relative to its default repository root. On Windows it raises ValueError when the bibliography and verifier checkout are on different drives. The verifier also leaves URL-only entries to a separate reachability check, as CLAIM_MAP.md:155 notes. All 20 DOI checks and all 12 separate URL checks passed in this screening. · In the command run from the paper directory, add --root . and give --cache-dir an explicit writable path. In AI_DISCLOSURE.md:45, name the separate URL reachability check alongside the DOI verifier.</li><li>SUGGESTION · citation-scope · manuscript.md · 156 · The short characterization of RustBelt as covering the safe fragment omits the paper&#x27;s extension conditions for libraries that encapsulate unsafe code. The submission correctly places its dependencies outside the evidence supplied here. · Describe RustBelt as proving safety for a modeled subset of Rust with verification conditions for extensions that encapsulate unsafe code. Keep the statement that the cited result supplies no verification of hdf5-reader or arrow-rs for this submission.</li></ul></details>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+</div>
+<div>
+<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
+<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="../proofs.html">Proofs</a> &middot; <a href="../proofs.json">proofs.json</a></li>
+<li><a href="../ledger.html">Ledger</a></li>
+<li><a href="../methodology.html">Methodology</a></li>
+<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
+<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-12.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>
