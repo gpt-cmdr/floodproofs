@@ -389,6 +389,100 @@ class SiteBuildTests(unittest.TestCase):
         out_missing = self.run_python(self.site / "build_site.py", expected=1)
         self.assertIn("Missing frozen comparator manifest", out_missing)
 
+    def test_credit_model_vintage_versions_responses_and_replies(self):
+        orig = "weir-study"
+        followup = "weir-replication"
+        c1 = "a" * 40
+        c2 = "b" * 40
+        attack = "<script>alert(7)</script>"
+        self.put("publishing/publications.json", {"publications": [
+            {
+                "id": "FL-2026-0101", "slug": orig, "version": "v2", "type": "preprint",
+                "title": "Weir Discharge Study", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                "source_pr": 41, "source_commit": c2, "posted": "2026-12-13",
+                "review_label": "posted", "lean_label": "No Lean", "status": "current",
+                "versions": [
+                    {"version": "v1", "posted": "2026-12-10", "source_pr": 39,
+                     "source_commit": c1, "notes": "Initial posting."},
+                ],
+            },
+            {
+                "id": "FL-2026-0102", "slug": followup, "version": "v1", "type": "evidence",
+                "title": "Independent Weir Replication", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                "source_pr": 42, "source_commit": c2, "posted": "2026-12-13",
+                "review_label": "posted", "lean_label": "No Lean", "status": "current",
+            },
+        ]})
+        self.put(f"papers/{orig}/metadata.json", {
+            "version": "v2",
+            "version_notes": "Clarified submergence limit and added benchmark table.",
+            "credit": "named",
+            "authors": [{"name": "Jane Engineer"}],
+            "contributors": [{"name": "Upstream Helper " + attack, "github": "helper",
+                              "contribution": "Reported edge case", "url": "https://github.com/example/repo/issues/5"}],
+            "curated_by": "Jane Engineer",
+            "human_verification": "human-directed-agent-verified",
+            "does_not_show": "Submerged tailwater conditions.",
+            "ai_assistance": {"used": True, "builder_families": ["anthropic-claude"],
+                              "builder_models": ["claude-sonnet-5-5"],
+                              "statement": "Drafted with Claude; checked against tests."},
+        })
+        self.put(f"papers/{orig}/manuscript.md", "# Weir Discharge Study\n\nDry-tailwater test.\n")
+        self.put(f"papers/{orig}/screening/v2-1-openai-gpt.json", {
+            "schema": "floodlean-screening/1", "commit": c2, "model_family": "openai-gpt",
+            "model_id": "gpt-6.2-sol", "screened_at": "2026-12-13", "submission_version": "v2",
+            "review_kind": "version-update", "decision": "POST", "on_topic": True,
+            "claims": [], "findings": [], "lean_in_words": [], "does_not_show": "Submerged flow.", "not_checked": [],
+        })
+        self.put(f"papers/{orig}/replies/maintainer-reply.md",
+                 "# Maintainer Note\n\nConfirmed in release 2.1 " + attack + "\n")
+        self.put(f"papers/{followup}/metadata.json", {
+            "version": "v1", "credit": "handle", "credit_name": "hydro-bot",
+            "human_verification": "agent-generated-unreviewed",
+            "responds_to": [{"id": "FL-2026-0101", "version": "v2", "relation": "replicates",
+                             "note": "Matches within 1e-12."}],
+            "does_not_show": "Manual human audit.",
+        })
+        self.put(f"papers/{followup}/manuscript.md", "# Independent Weir Replication\n\nMatched.\n")
+
+        feed = self.build_and_verify("--preprints-dir", self.preprints)
+        orig_html = self.read(f"papers/{orig}.html")
+        follow_html = self.read(f"papers/{followup}.html")
+
+        self.assertNotIn(attack, orig_html)
+        self.assertIn("Human-Directed · Agent-Verified", orig_html)
+        self.assertIn("Curated by:", orig_html)
+        self.assertIn("Contributors (non-author credit):", orig_html)
+        self.assertIn("claude-sonnet-5-5", orig_html)
+        self.assertIn("gpt-6.2-sol", orig_html)
+        self.assertIn("2026-12-13", orig_html)
+        self.assertIn("version-update", orig_html)
+        self.assertIn("Version history", orig_html)
+        self.assertIn(f"/compare/{c1}...{c2}", orig_html)
+        self.assertIn("Signed Replies (1)", orig_html)
+        self.assertIn("Confirmed in release 2.1", orig_html)
+        self.assertEqual(orig_html.count("<h1"), 1)
+        self.assertIn("Respond to this work", orig_html)
+        self.assertIn("template=comment.yml", orig_html)
+        # Bi-directional cross-links
+        self.assertIn(f'href="{followup}.html"', orig_html)
+        self.assertIn("Replicated by:", orig_html)
+        self.assertIn(f'href="{orig}.html"', follow_html)
+        self.assertIn("Replicates:", follow_html)
+        self.assertIn("Agent-Generated · Unreviewed", follow_html)
+        # Hub JSON carries structured metadata for agents
+        by_hub = {i["id"]: i for i in feed["items"]}
+        o_hub = by_hub["community-" + orig]
+        f_hub = by_hub["community-" + followup]
+        self.assertEqual(o_hub["publication_id"], "FL-2026-0101")
+        self.assertEqual(o_hub["version"], "v2")
+        self.assertEqual(o_hub["human_verification"], "human-directed-agent-verified")
+        self.assertEqual(o_hub["builder_models"], ["claude-sonnet-5-5"])
+        self.assertEqual(o_hub["screening_models"][0]["model_id"], "gpt-6.2-sol")
+        self.assertEqual(o_hub["responses"][0]["slug"], followup)
+        self.assertEqual(f_hub["responds_to"][0]["id"], "FL-2026-0101")
+        self.assertEqual(feed["submissions"]["versioning"], "arXiv-style integers (v1, v2, v3)")
+
 
 class DeployWorkflowTests(unittest.TestCase):
     def test_checkout_is_pinned_and_pull_request_target_is_absent(self):

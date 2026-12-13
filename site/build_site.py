@@ -121,6 +121,26 @@ NAV = [
 PREPRINTS = "https://github.com/gpt-cmdr/floodproofs-preprints"
 PREPRINTS_MAIN = PREPRINTS + "/blob/main/"
 REPORT_URL = PREPRINTS + "/issues/new?template=report.yml"
+COMMENT_URL = PREPRINTS + "/issues/new?template=comment.yml"
+HUMAN_VERIFICATION_LABELS = {
+    "human-audited": ("ok", "Human-Audited"),
+    "human-directed-agent-verified": ("info", "Human-Directed · Agent-Verified"),
+    "agent-generated-unreviewed": ("hold", "Agent-Generated · Unreviewed"),
+}
+RESPONSE_RELATION_LABELS = {
+    "refutes": "Refutes",
+    "replicates": "Replicates",
+    "extends": "Extends",
+    "adds-lean-proof": "Adds Lean proof",
+    "comments-on": "Comments on",
+}
+RESPONSE_INVERSE_LABELS = {
+    "refutes": "Challenged / refuted by",
+    "replicates": "Replicated by",
+    "extends": "Extended by",
+    "adds-lean-proof": "Lean proof added by",
+    "comments-on": "Commented on by",
+}
 SCREENING_SRC = os.path.join(SRC, "data", "SCREENING.md")   # copied from floodproofs-preprints; that copy is the original
 AGENT_PROMPT = (
     "Prepare this work for FloodProofs, a preprint service for flood science. Clone " + PREPRINTS + " and follow its AGENTS.md. "
@@ -2290,6 +2310,15 @@ def page_submit() -> str:
 <h2 id="credit">Your name is optional</h2>
 <p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
 
+<h2 id="respond">Versions, verification credit, model vintage and community input</h2>
+<p>All fields below are <strong>optional and voluntary</strong> — leave out anything you prefer not to state:</p>
+<ul class="tight">
+<li><strong>Credit vs. human verification:</strong> name people under <code>authors</code> only with their explicit agreement; credit public upstream helpers neutrally under <code>contributors</code>; use optional <code>curated_by</code> for agent-generated work shared without traditional authorship; and consider stating <code>human_verification</code> (<code>human-audited</code>, <code>human-directed-agent-verified</code>, or <code>agent-generated-unreviewed</code>).</li>
+<li><strong>Model vintage &amp; re-review:</strong> consider listing exact <code>ai_assistance.builder_models</code> (and screeners record optional <code>model_id</code> + <code>screened_at</code>) so readers can judge review vintage and re-review as stronger models appear.</li>
+<li><strong>Versions (<code>v1</code>, <code>v2</code>, <code>v3</code>):</strong> to update an already-posted work, open a pull request editing <code>papers/&lt;slug&gt;/</code> with optional <code>version</code> and <code>version_notes</code>. Prior commits and screening records stay intact in Git history.</li>
+<li><strong>Disprove, replicate, extend, or comment:</strong> submit a standalone folder with optional <code>responds_to</code> (<code>refutes</code>, <code>replicates</code>, <code>extends</code>, <code>adds-lean-proof</code>, <code>comments-on</code>) so both pages cross-link automatically, open a <a href="__COMMENT_URL__" rel="noopener noreferrer">comment or revision-suggestion issue</a>, or submit a signed reply beside the post.</li>
+</ul>
+
 <h2 id="next">What happens next</h2>
 <ol class="steps">
 <li><strong>Minutes: automatic checks.</strong> Private data, file safety, size, references, and Lean if there is any. Your agent can run the same checks before anything leaves your computer.</li>
@@ -2316,6 +2345,7 @@ def page_submit() -> str:
         .replace("__SOFTWARE_PROMPT__", e(SOFTWARE_PROMPT))
         .replace("__WELCOME__", e(AI_WELCOME))
         .replace("__SUBMIT_EMAIL__", e(SUBMIT_EMAIL))
+        .replace("__COMMENT_URL__", e(COMMENT_URL))
     )
 
 
@@ -2398,6 +2428,8 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         + " The public https:// repository address is a complete submission; licence, pinned tag or commit, test command, AI-assistance details, proof-pack and benchmark links are optional.",
         "- Leave out what is missing. Never invent a reference, number, log or author.",
         "- Ask the user how they want to be credited (name, handle or anonymous) and get their agreement before submitting. It is public at once.",
+        "- Optional voluntary metadata for agents to consider with their user: contributors (public non-author credit), curated_by, human_verification (human-audited | human-directed-agent-verified | agent-generated-unreviewed), ai_assistance.builder_models (model vintage), arXiv-style integer versions (v1, v2, v3) with version_notes, and responds_to (refutes | replicates | extends | adds-lean-proof | comments-on) for bi-directional cross-links.",
+        "- Community comments & revision suggestions: " + COMMENT_URL + " ; error reports, re-review requests & maintainer replies: " + REPORT_URL,
         "- An answer within 24 hours: posted, a fix list, or the rule that stopped it. Automatic posting is off during the reviewer trial.",
         "",
         "## Snapshot counters (receipt-bound)",
@@ -2470,7 +2502,7 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
     articles = articles or []
     items = []
     for it in shelf:
-        items.append({
+        entry_obj = {
             "id": it["id"],
             "category": it["cat"],
             "category_label": CAT_LABEL[it["cat"]],
@@ -2480,7 +2512,12 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
             "receipt": it["meta"],
             "url": abs_url(it["href"]),
             "links": [{"label": l, "url": abs_url(u)} for l, u in it["links"]],
-        })
+        }
+        for extra_key in ("publication_id", "version", "versions", "human_verification", "builder_models",
+                          "screening_models", "responds_to", "responses"):
+            if it.get(extra_key):
+                entry_obj[extra_key] = it[extra_key]
+        items.append(entry_obj)
     data = {
         "schema": "floodlean-hub/1",
         "site": SITE + "/",
@@ -2516,6 +2553,9 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
             "page": abs_url("submit.html"), "screening_rules": abs_url("screening.html"), "repository": PREPRINTS,
             "agent_instructions": PREPRINTS_MAIN + "AGENTS.md", "route": "GitHub pull request opened by the author's agent",
             "email_alternative": SUBMIT_EMAIL,
+            "comment_url": COMMENT_URL,
+            "report_url": REPORT_URL,
+            "versioning": "arXiv-style integers (v1, v2, v3)",
             "required": ["the work itself, on a flood-science topic"],
             "types": SUBMISSION_TYPES, "software_prompt": SOFTWARE_PROMPT, "ai_assistance": AI_WELCOME,
             "answer_within_hours": 24, "automatic_posting": False,
@@ -2777,14 +2817,43 @@ def copy_figures(folder: Path, slug: str) -> dict[str, str]:
     return result
 
 
-def review_screening(folder: Path) -> str:
+def _norm_version(raw) -> str:
+    val = str(raw or "").strip()
+    if re.fullmatch(r"v[1-9][0-9]*", val):
+        return val
+    m = re.fullmatch(r"([1-9][0-9]*)\.0", val)
+    if m:
+        return "v" + m.group(1)
+    return "v1"
+
+
+def review_screening_data(folder: Path) -> tuple[str, list[dict]]:
     reviews = []
+    models = []
     for path in sorted((folder / "screening").glob("*.json")):
         if not checked_file(path):
             continue
         receipt = json_object(path)
-        family = receipt.get("model_family") or "Model family undisclosed"
-        decision = receipt.get("decision") or "Decision undisclosed"
+        family = str(receipt.get("model_family") or "Model family undisclosed")
+        model_id = str(receipt.get("model_id") or "").strip()
+        screened_at = str(receipt.get("screened_at") or "").strip()
+        sub_ver = str(receipt.get("submission_version") or "").strip()
+        review_kind = str(receipt.get("review_kind") or "").strip()
+        decision = str(receipt.get("decision") or "Decision undisclosed")
+        head_parts = [f"{family} ({model_id})" if model_id else family, decision]
+        for extra in (screened_at, sub_ver, review_kind):
+            if extra:
+                head_parts.append(extra)
+        rec_summary = {"model_family": family, "decision": decision}
+        if model_id:
+            rec_summary["model_id"] = model_id
+        if screened_at:
+            rec_summary["screened_at"] = screened_at
+        if sub_ver:
+            rec_summary["submission_version"] = sub_ver
+        if review_kind:
+            rec_summary["review_kind"] = review_kind
+        models.append(rec_summary)
         raw_findings = receipt.get("findings")
         findings = "".join(
             "<li>" + " · ".join(e(str(finding[key])) for key in ("severity", "rule", "file", "line", "problem", "fix")
@@ -2792,10 +2861,37 @@ def review_screening(folder: Path) -> str:
             for finding in (raw_findings if isinstance(raw_findings, list) else []) if isinstance(finding, dict)
         )
         findings_html = f"<ul>{findings}</ul>" if findings else "<p>No findings listed.</p>"
-        reviews.append(f"<h3>{e(str(family))} · {e(str(decision))}</h3>{findings_html}")
+        reviews.append(f"<h3>{' · '.join(e(p) for p in head_parts)}</h3>{findings_html}")
     if not reviews:
+        return "", models
+    return "<details><summary>Review Panel Screening</summary>" + "".join(reviews) + "</details>", models
+
+
+def review_screening(folder: Path) -> str:
+    return review_screening_data(folder)[0]
+
+
+def review_replies(folder: Path) -> str:
+    replies_dir = folder / "replies"
+    if not replies_dir.is_dir():
         return ""
-    return "<details><summary>Review Panel Screening</summary>" + "".join(reviews) + "</details>"
+    blocks = []
+    idx = 0
+    for path in sorted(replies_dir.glob("*.md")):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md", path.name) or not checked_file(path):
+            continue
+        idx += 1
+        raw_text = path.read_text(encoding="utf-8")
+        # Demote any H1/H2 inside replies so a paper page never gains a duplicate <h1>.
+        safe_md = re.sub(r"(?m)^(#{1,2})\s+", "#### ", raw_text)
+        rendered = render_markdown_blocks(
+            safe_md, id_prefix=f"reply-{idx}-", skip_h1=False,
+            inline=lambda text: community_inline(text, {}),
+        )
+        blocks.append(f"<h3>{e(path.stem.replace('-', ' '))}</h3>{rendered}")
+    if not blocks:
+        return ""
+    return f"<details><summary>Signed Replies ({len(blocks)})</summary>" + "".join(blocks) + "</details>"
 
 
 def community_authors(meta: dict) -> list[tuple[str, str]]:
@@ -2813,7 +2909,115 @@ def community_authors(meta: dict) -> list[tuple[str, str]]:
     return [("Anonymous", "")]
 
 
-def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
+def community_contributors_html(meta: dict) -> str:
+    raw = meta.get("contributors")
+    if not isinstance(raw, list) or not raw:
+        return ""
+    parts = []
+    for item in raw:
+        if not isinstance(item, dict) or not item.get("name"):
+            continue
+        name = str(item["name"]).strip()
+        if not name:
+            continue
+        url = public_https(str(item.get("url") or ""))
+        label = ext(url, e(name)) if url else e(name)
+        gh = str(item.get("github") or "").strip().lstrip("@")
+        if gh:
+            label += f" (@{e(gh)})"
+        contrib = str(item.get("contribution") or "").strip()
+        if contrib:
+            label += f" — {e(contrib)}"
+        parts.append(label)
+    if not parts:
+        return ""
+    return '<p class="small muted"><strong>Contributors (non-author credit):</strong> ' + "; ".join(parts) + "</p>"
+
+
+def version_history_html(entry: dict, meta: dict, repo_base_url: str, commit: str, version: str) -> str:
+    prior = entry.get("versions") if isinstance(entry.get("versions"), list) else []
+    notes = str(meta.get("version_notes") or "").strip()
+    if not prior and not notes and version == "v1":
+        return ""
+    posted = str(entry.get("posted") or "").strip()
+    cur_line = f"<strong>{e(version)} (current" + (f" · {e(posted)}" if posted else "") + ")</strong>"
+    if notes:
+        cur_line += f": {e(notes)}"
+    rows = [f"<li>{cur_line}</li>"]
+    for snap in prior:
+        if not isinstance(snap, dict):
+            continue
+        sv = _norm_version(snap.get("version"))
+        sp = str(snap.get("posted") or "").strip()
+        sn = str(snap.get("notes") or "").strip()
+        sc = str(snap.get("source_commit") or "").strip()
+        line = f"<strong>{e(sv)}</strong>" + (f" · {e(sp)}" if sp else "")
+        if sn:
+            line += f": {e(sn)}"
+        snap_links = []
+        if repo_base_url and re.fullmatch(r"[a-fA-F0-9]{40}", sc):
+            snap_links.append(ext(repo_base_url.rstrip("/") + "/tree/" + sc, "Git snapshot"))
+            if re.fullmatch(r"[a-fA-F0-9]{40}", commit) and sc != commit:
+                snap_links.append(ext(repo_base_url.rstrip("/") + f"/compare/{sc}...{commit}", f"Diff {sv}→{version}"))
+        if snap_links:
+            line += " (" + " · ".join(snap_links) + ")"
+        rows.append(f"<li>{line}</li>")
+    return '<aside class="card"><h2>Version history</h2><ul class="tight">' + "".join(rows) + "</ul></aside>"
+
+
+def responses_html(outgoing: list[dict], incoming: list[dict], by_id: dict[str, dict]) -> str:
+    if not outgoing and not incoming:
+        return ""
+    blocks = []
+    if outgoing:
+        items = []
+        for resp in outgoing:
+            tid = str(resp.get("id") or "")
+            rel = RESPONSE_RELATION_LABELS.get(str(resp.get("relation") or ""), "Responds to")
+            ver = str(resp.get("version") or "").strip()
+            note = str(resp.get("note") or "").strip()
+            target = by_id.get(tid)
+            if target:
+                tlink = f'<a href="{e(target["slug"])}.html">{e(tid)}{" " + e(ver) if ver else ""} · {e(target["title"])}</a>'
+            else:
+                tlink = e(tid + (" " + ver if ver else ""))
+            items.append(f"<li><strong>{e(rel)}:</strong> {tlink}" + (f" — {e(note)}" if note else "") + "</li>")
+        blocks.append("<h3>This submission responds to</h3><ul class=\"tight\">" + "".join(items) + "</ul>")
+    if incoming:
+        items = []
+        for resp in incoming:
+            rel = RESPONSE_INVERSE_LABELS.get(str(resp.get("relation") or ""), "Responded to by")
+            sid = str(resp.get("source_id") or resp.get("source_slug") or "")
+            sver = str(resp.get("source_version") or "").strip()
+            note = str(resp.get("note") or "").strip()
+            slink = f'<a href="{e(resp["source_slug"])}.html">{e(sid)}{" " + e(sver) if sver else ""} · {e(resp["source_title"])}</a>'
+            items.append(f"<li><strong>{e(rel)}:</strong> {slink}" + (f" — {e(note)}" if note else "") + "</li>")
+        blocks.append("<h3>Responses &amp; follow-on work</h3><ul class=\"tight\">" + "".join(items) + "</ul>")
+    return '<aside class="card"><h2>Linked responses</h2>' + "".join(blocks) + "</aside>"
+
+
+def respond_bar_html(entry: dict, version: str) -> str:
+    pub_id = str(entry.get("id") or entry.get("slug") or "")
+    ref_label = f"{pub_id} {version}".strip()
+    comment_href = COMMENT_URL + "&title=" + quote(f"[comment] {ref_label}: ", safe="")
+    report_href = REPORT_URL + "&title=" + quote(f"[report] {ref_label}: ", safe="")
+    return (
+        '<aside class="card"><h2>Respond to this work</h2>'
+        '<p class="small muted">Suggest revisions, flag an error, request a model-vintage re-review with newer models, '
+        'or publish a linked refutation, replication, or Lean proof.</p>'
+        '<div class="btn-row">'
+        f'<a class="btn" href="{e(comment_href)}" rel="noopener noreferrer">Comment / suggest revision</a>'
+        f'<a class="btn" href="{e(report_href)}" rel="noopener noreferrer">Report error / request re-review</a>'
+        '<a class="btn" href="../submit.html#respond">Refute, replicate, or extend</a>'
+        f'<a class="btn" href="{e(REPORT_URL)}" rel="noopener noreferrer">Maintainer reply</a>'
+        "</div></aside>"
+    )
+
+
+def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
+                   screening_html: str = "", repo_base_url: str = "", commit: str = "",
+                   version: str = "v1", outgoing: list[dict] | None = None,
+                   incoming: list[dict] | None = None, by_id: dict[str, dict] | None = None) -> str:
     title = item["title"]
     slug = entry["slug"]
     authors = community_authors(meta)
@@ -2822,9 +3026,13 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
         if re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid) else e(name)
         for name, orcid in authors
     )
+    curated_html = ""
+    if meta.get("credit") in ("named", "handle") and isinstance(meta.get("curated_by"), str) and meta["curated_by"].strip():
+        curated_html = f'<p class="small muted"><strong>Curated by:</strong> {e(meta["curated_by"].strip())}</p>'
+    contributors_html = community_contributors_html(meta)
     header = (
         '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p>'
-        f"<h1>{e(title)}</h1><p>{author_line}</p>"
+        f"<h1>{e(title)}</h1><p>{author_line}</p>{curated_html}{contributors_html}"
         + "".join(f'<span class="pill {tone}">{e(label)}</span> ' for tone, label in item["pills"])
     )
     if entry.get("status") == "withdrawn":
@@ -2834,12 +3042,21 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
 
     software = meta.get("software") or {}
     ai = meta.get("ai_assistance") or {}
-    if not ai.get("statement") and ai.get("used") is None:
+    if not ai.get("statement") and ai.get("used") is None and not ai.get("builder_models"):
         ai = software.get("llm_assistance") or {}
     scope = meta.get("does_not_show") or software.get("experimental_or_regulatory_scope")
     disclosure = ai.get("statement") or {True: "AI assistance disclosed.", False: "No AI assistance disclosed."}.get(
         ai.get("used"), "No statement supplied."
     )
+    builder_models = item.get("builder_models") or []
+    models_html = (
+        f'<p class="small muted"><strong>Builder models (vintage):</strong> {e(", ".join(builder_models))}</p>'
+        if builder_models else ""
+    )
+    hv = item.get("human_verification")
+    hv_note = ""
+    if hv in HUMAN_VERIFICATION_LABELS:
+        hv_note = f'<p class="small muted"><strong>Human verification depth:</strong> {e(HUMAN_VERIFICATION_LABELS[hv][1])}</p>'
     figures = copy_figures(folder, slug)
     md = folder / "manuscript.md"
     manuscript = render_markdown_blocks(
@@ -2862,13 +3079,17 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
         bib = "@misc{" + slug + ",\n" + ",\n".join(f"  {k} = {{{bib_value(v)}}}" for k, v in fields) + "\n}"
     source_links = " · ".join(ext(url, e(label)) for label, url in item["links"])
     summary = f'<p class="lead">{e(item["desc"])}</p>' if item["desc"] else ""
+    ver_html = version_history_html(entry, meta, repo_base_url, commit, version)
+    resp_html = responses_html(outgoing or [], incoming or [], by_id or {})
     return (
-        header + summary + f"<p>{source_links}</p>"
-        '<aside class="card"><h2>What This Does NOT Show</h2>'
+        header + summary + f"<p>{source_links}</p>" + ver_html + resp_html
+        + '<aside class="card"><h2>What This Does NOT Show</h2>'
         f'<p>{e(str(scope or "No scope statement supplied."))}</p></aside>'
-        f"{manuscript}<h2>AI-assistance disclosure</h2><p>{e(str(disclosure))}</p>"
+        f"{manuscript}<h2>AI-assistance disclosure</h2><p>{e(str(disclosure))}</p>{models_html}{hv_note}"
         f"<h2>BibTeX</h2><pre><code>{e(bib)}</code></pre>"
-        + review_screening(folder)
+        + (screening_html or review_screening(folder))
+        + review_replies(folder)
+        + respond_bar_html(entry, version)
     )
 
 
@@ -2877,7 +3098,9 @@ def community_publications(root: Path, write) -> list[dict]:
     index = root / "publishing" / "publications.json"
     if not checked_file(index):
         raise ValueError("Expected publishing/publications.json in the preprints checkout")
-    items = []
+    records = []
+    by_id: dict[str, dict] = {}
+    incoming: dict[str, list[dict]] = {}
     seen = set()
     for entry in json_object(index)["publications"]:
         slug = entry["slug"]
@@ -2902,6 +3125,51 @@ def community_publications(root: Path, write) -> list[dict]:
         kind = entry.get("type") or meta.get("type") or "preprint"
         if kind not in SUBMISSION_TYPES:
             raise ValueError(f"Unknown submission type for {slug}: {kind!r}")
+        pub_id = str(entry.get("id") or "").strip()
+        version = _norm_version(entry.get("version") or meta.get("version"))
+        title = str(entry.get("title") or meta.get("title") or slug)
+        hv = meta.get("human_verification")
+        if hv not in HUMAN_VERIFICATION_LABELS:
+            hv = None
+        ai_obj = meta.get("ai_assistance") if isinstance(meta.get("ai_assistance"), dict) else {}
+        raw_bm = ai_obj.get("builder_models")
+        builder_models = [str(m).strip() for m in raw_bm if isinstance(m, str) and m.strip()] if isinstance(raw_bm, list) else []
+        raw_resp = meta.get("responds_to")
+        outgoing = []
+        if isinstance(raw_resp, list) and status != "withdrawn":
+            for r in raw_resp:
+                if not isinstance(r, dict):
+                    continue
+                tid = str(r.get("id") or "").strip()
+                if not re.fullmatch(r"FL-20[0-9]{2}-[0-9]{4}", tid):
+                    continue
+                rel = str(r.get("relation") or "").strip()
+                if rel not in RESPONSE_RELATION_LABELS:
+                    rel = "comments-on"
+                ver_ref = str(r.get("version") or "").strip()
+                if ver_ref and not re.fullmatch(r"v[1-9][0-9]*", ver_ref):
+                    ver_ref = ""
+                note = str(r.get("note") or "").strip()
+                rec = {"id": tid, "relation": rel}
+                if ver_ref:
+                    rec["version"] = ver_ref
+                if note:
+                    rec["note"] = note
+                outgoing.append(rec)
+                incoming.setdefault(tid, []).append({
+                    "source_id": pub_id or slug,
+                    "source_slug": slug,
+                    "source_title": title,
+                    "source_version": version,
+                    "relation": rel,
+                    "note": note,
+                })
+        if pub_id and status != "withdrawn":
+            by_id[pub_id] = {"id": pub_id, "slug": slug, "title": title, "version": version}
+        records.append((entry, meta, folder, slug, status, kind, pub_id, version, title, hv, builder_models, outgoing))
+
+    items = []
+    for entry, meta, folder, slug, status, kind, pub_id, version, title, hv, builder_models, outgoing in records:
         lean = str(entry.get("lean_label") or "No Lean label")
         review = str(entry.get("review_label") or "Review label unavailable")
         withdrawn = status == "withdrawn"
@@ -2909,11 +3177,12 @@ def community_publications(root: Path, write) -> list[dict]:
             review = status.replace("-", " ").capitalize()
         repo = str(entry.get("source_repo") or "")
         commit = str(entry.get("source_commit") or "")
-        repo_url = "https://github.com/" + repo if re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII) else public_https(repo)
+        repo_base_url = "https://github.com/" + repo if re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII) else public_https(repo)
+        repo_url = repo_base_url
         pr = entry.get("source_pr") or meta.get("source_pr")
         pr_url = public_https(str(pr or ""))
-        if not pr_url and re.fullmatch(r"[1-9]\d*", str(pr)) and repo_url:
-            pr_url = repo_url.rstrip("/") + "/pull/" + str(pr)
+        if not pr_url and re.fullmatch(r"[1-9]\d*", str(pr)) and repo_base_url:
+            pr_url = repo_base_url.rstrip("/") + "/pull/" + str(pr)
         project_url = public_https(str((meta.get("software") or {}).get("repository_url") or ""))
         if repo_url and re.fullmatch(r"[a-fA-F0-9]{40}", commit):
             repo_url = repo_url.rstrip("/") + "/tree/" + commit
@@ -2926,15 +3195,35 @@ def community_publications(root: Path, write) -> list[dict]:
         if withdrawn:
             desc = str(entry.get("status_reason") or "Withdrawn.")
             links = []
+        pills = [("info", kind), ("info", version), ("info", lean), ("info", review)]
+        if hv and not withdrawn:
+            pills.append(HUMAN_VERIFICATION_LABELS[hv])
+        screening_html, screening_models = ("", []) if withdrawn else review_screening_data(folder)
+        inc = [] if withdrawn else incoming.get(pub_id, [])
         item = {
-            "id": "community-" + slug, "title": str(entry.get("title") or meta.get("title") or slug),
+            "id": "community-" + slug, "title": title,
             "desc": desc, "cat": {"lean-proof": "pack", "refutation": "refutation"}.get(kind, "method"),
             "tone": "info", "href": f"papers/{slug}.html", "action": "Read submission", "links": links,
-            "pills": [("info", kind), ("info", lean), ("info", review)], "tags": f"{slug} {kind} {lean}",
+            "pills": pills, "tags": f"{slug} {pub_id} {version} {kind} {lean} {hv or ''}".strip(),
             "meta": str(entry.get("posted") or ""),
+            "publication_id": pub_id or None,
+            "version": version,
+            "versions": entry.get("versions") if isinstance(entry.get("versions"), list) and entry.get("versions") else None,
+            "human_verification": hv if not withdrawn else None,
+            "builder_models": builder_models if (builder_models and not withdrawn) else None,
+            "screening_models": screening_models if screening_models else None,
+            "responds_to": outgoing if outgoing else None,
+            "responses": [{"id": r["source_id"], "slug": r["source_slug"], "version": r["source_version"],
+                           "relation": r["relation"], "url": abs_url(f'papers/{r["source_slug"]}.html')}
+                          for r in inc] if inc else None,
         }
-        write(item["href"], render(item["href"], item["title"] + " | FloodProofs", desc,
-                                   community_page(entry, meta, folder, item), narrow=True))
+        write(item["href"], render(
+            item["href"], item["title"] + " | FloodProofs", desc,
+            community_page(entry, meta, folder, item, screening_html=screening_html,
+                           repo_base_url=repo_base_url, commit=commit, version=version,
+                           outgoing=outgoing, incoming=inc, by_id=by_id),
+            narrow=True,
+        ))
         items.append(item)
     return items
 
