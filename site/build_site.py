@@ -2063,7 +2063,7 @@ def render_markdown_blocks(md_text: str, id_prefix: str = "", link_rewrite: bool
     return "\n".join(out)
 
 
-def page_paper8() -> str:
+def page_paper8(incoming_responses: list[dict] | None = None) -> str:
     with open(os.path.join(PAPER8_SRC, "manuscript.md"), encoding="utf-8") as fh:
         ms_raw = fh.read()
     with open(os.path.join(PAPER8_SRC, "CLAIM_MAP.md"), encoding="utf-8") as fh:
@@ -2162,6 +2162,7 @@ __AIHTML__
 <pre><code>__BIBRAW__</code></pre>
 </details>
 </section>
+__RESPONSES__
 </article>
 </div>
 """.replace("__H1SLUG__", e(h1_slug))\
@@ -2179,7 +2180,10 @@ __AIHTML__
    .replace("__CMHTML__", cm_html)\
    .replace("__AIHTML__", ai_html)\
    .replace("__BIBN__", str(bib_entries))\
-   .replace("__BIBRAW__", e(bib_raw))
+   .replace("__BIBRAW__", e(bib_raw))\
+   .replace("__RESPONSES__",
+            f'<section class="monograph-section" id="linked-responses">{responses_html([], incoming_responses, {})}</section>'
+            if incoming_responses else "")
 
 
 def _find_headless_browser() -> str | None:
@@ -2629,7 +2633,7 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
         "upstream_credit": UPSTREAM,
         "license": {"code": "MIT", "documentation": "CC-BY-4.0", "contributions": "DCO"},
     }
-    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
 
 
 # --------------------------------------------------------------------------- static files
@@ -2817,33 +2821,72 @@ def copy_figures(folder: Path, slug: str) -> dict[str, str]:
     return result
 
 
-def _norm_version(raw) -> str:
-    val = str(raw or "").strip()
+def _clean_version_strict(raw) -> str:
+    if not isinstance(raw, str):
+        return ""
+    val = raw.strip()
     if re.fullmatch(r"v[1-9][0-9]*", val):
         return val
     m = re.fullmatch(r"([1-9][0-9]*)\.0", val)
     if m:
         return "v" + m.group(1)
-    return "v1"
+    return ""
 
 
-def review_screening_data(folder: Path) -> tuple[str, list[dict]]:
+def _norm_version(raw) -> str:
+    return _clean_version_strict(raw) or "v1"
+
+
+def _clean_versions(raw) -> list[dict]:
+    if not isinstance(raw, list):
+        return []
+    cleaned = []
+    for snap in raw:
+        if not isinstance(snap, dict):
+            continue
+        sv = _clean_version_strict(snap.get("version"))
+        if not sv:
+            continue
+        rec: dict = {"version": sv}
+        if isinstance(snap.get("posted"), str) and snap["posted"].strip():
+            rec["posted"] = snap["posted"].strip()
+        if isinstance(snap.get("notes"), str) and snap["notes"].strip():
+            rec["notes"] = snap["notes"].strip()
+        sc = snap.get("source_commit")
+        if isinstance(sc, str) and re.fullmatch(r"[a-fA-F0-9]{40}", sc.strip()):
+            rec["source_commit"] = sc.strip()
+        spr = snap.get("source_pr")
+        if isinstance(spr, int) and not isinstance(spr, bool) and spr > 0:
+            rec["source_pr"] = spr
+        cleaned.append(rec)
+    return cleaned
+
+
+def review_screening_data(folder: Path, current_commit: str = "") -> tuple[str, list[dict]]:
     reviews = []
     models = []
+    cur_sha = current_commit.strip().lower() if re.fullmatch(r"[a-fA-F0-9]{40}", current_commit.strip()) else ""
     for path in sorted((folder / "screening").glob("*.json")):
         if not checked_file(path):
             continue
         receipt = json_object(path)
         family = str(receipt.get("model_family") or "Model family undisclosed")
-        model_id = str(receipt.get("model_id") or "").strip()
-        screened_at = str(receipt.get("screened_at") or "").strip()
-        sub_ver = str(receipt.get("submission_version") or "").strip()
-        review_kind = str(receipt.get("review_kind") or "").strip()
+        model_id = str(receipt.get("model_id") or "").strip() if isinstance(receipt.get("model_id"), str) else ""
+        screened_at = str(receipt.get("screened_at") or "").strip() if isinstance(receipt.get("screened_at"), str) else ""
+        sub_ver = str(receipt.get("submission_version") or "").strip() if isinstance(receipt.get("submission_version"), str) else ""
+        review_kind = str(receipt.get("review_kind") or "").strip() if isinstance(receipt.get("review_kind"), str) else ""
+        raw_commit = str(receipt.get("commit") or "").strip().lower() if isinstance(receipt.get("commit"), str) else ""
+        rec_sha = raw_commit if re.fullmatch(r"[a-f0-9]{40}", raw_commit) else ""
         decision = str(receipt.get("decision") or "Decision undisclosed")
         head_parts = [f"{family} ({model_id})" if model_id else family, decision]
         for extra in (screened_at, sub_ver, review_kind):
             if extra:
                 head_parts.append(extra)
+        if rec_sha:
+            if cur_sha and rec_sha != cur_sha:
+                head_parts.append(f"commit {rec_sha[:7]} (earlier snapshot)")
+            else:
+                head_parts.append(f"commit {rec_sha[:7]}")
         rec_summary = {"model_family": family, "decision": decision}
         if model_id:
             rec_summary["model_id"] = model_id
@@ -2853,6 +2896,10 @@ def review_screening_data(folder: Path) -> tuple[str, list[dict]]:
             rec_summary["submission_version"] = sub_ver
         if review_kind:
             rec_summary["review_kind"] = review_kind
+        if rec_sha:
+            rec_summary["commit"] = rec_sha
+            if cur_sha and rec_sha != cur_sha:
+                rec_summary["earlier_snapshot"] = True
         models.append(rec_summary)
         raw_findings = receipt.get("findings")
         findings = "".join(
@@ -2867,8 +2914,8 @@ def review_screening_data(folder: Path) -> tuple[str, list[dict]]:
     return "<details><summary>Review Panel Screening</summary>" + "".join(reviews) + "</details>", models
 
 
-def review_screening(folder: Path) -> str:
-    return review_screening_data(folder)[0]
+def review_screening(folder: Path, current_commit: str = "") -> str:
+    return review_screening_data(folder, current_commit)[0]
 
 
 def review_replies(folder: Path) -> str:
@@ -2882,16 +2929,16 @@ def review_replies(folder: Path) -> str:
             continue
         idx += 1
         raw_text = path.read_text(encoding="utf-8")
-        # Demote any H1/H2 inside replies so a paper page never gains a duplicate <h1>.
-        safe_md = re.sub(r"(?m)^(#{1,2})\s+", "#### ", raw_text)
+        # render_markdown_blocks with a non-empty id_prefix already demotes every heading one level (no extra <h1>),
+        # so passing raw_text keeps code fences and prose completely unedited.
         rendered = render_markdown_blocks(
-            safe_md, id_prefix=f"reply-{idx}-", skip_h1=False,
+            raw_text, id_prefix=f"reply-{idx}-", skip_h1=False,
             inline=lambda text: community_inline(text, {}),
         )
         blocks.append(f"<h3>{e(path.stem.replace('-', ' '))}</h3>{rendered}")
     if not blocks:
         return ""
-    return f"<details><summary>Signed Replies ({len(blocks)})</summary>" + "".join(blocks) + "</details>"
+    return f"<details><summary>Replies ({len(blocks)})</summary>" + "".join(blocks) + "</details>"
 
 
 def community_authors(meta: dict) -> list[tuple[str, str]]:
@@ -2934,9 +2981,10 @@ def community_contributors_html(meta: dict) -> str:
     return '<p class="small muted"><strong>Contributors (non-author credit):</strong> ' + "; ".join(parts) + "</p>"
 
 
-def version_history_html(entry: dict, meta: dict, repo_base_url: str, commit: str, version: str) -> str:
-    prior = entry.get("versions") if isinstance(entry.get("versions"), list) else []
-    notes = str(meta.get("version_notes") or "").strip()
+def version_history_html(entry: dict, meta: dict, repo_base_url: str, commit: str, version: str,
+                         prior: list[dict] | None = None) -> str:
+    prior = prior if prior is not None else _clean_versions(entry.get("versions"))
+    notes = str(meta.get("version_notes") or "").strip() if isinstance(meta.get("version_notes"), str) else ""
     if not prior and not notes and version == "v1":
         return ""
     posted = str(entry.get("posted") or "").strip()
@@ -2945,17 +2993,15 @@ def version_history_html(entry: dict, meta: dict, repo_base_url: str, commit: st
         cur_line += f": {e(notes)}"
     rows = [f"<li>{cur_line}</li>"]
     for snap in prior:
-        if not isinstance(snap, dict):
-            continue
-        sv = _norm_version(snap.get("version"))
-        sp = str(snap.get("posted") or "").strip()
-        sn = str(snap.get("notes") or "").strip()
-        sc = str(snap.get("source_commit") or "").strip()
+        sv = snap["version"]
+        sp = snap.get("posted", "")
+        sn = snap.get("notes", "")
+        sc = snap.get("source_commit", "")
         line = f"<strong>{e(sv)}</strong>" + (f" · {e(sp)}" if sp else "")
         if sn:
             line += f": {e(sn)}"
         snap_links = []
-        if repo_base_url and re.fullmatch(r"[a-fA-F0-9]{40}", sc):
+        if repo_base_url and sc:
             snap_links.append(ext(repo_base_url.rstrip("/") + "/tree/" + sc, "Git snapshot"))
             if re.fullmatch(r"[a-fA-F0-9]{40}", commit) and sc != commit:
                 snap_links.append(ext(repo_base_url.rstrip("/") + f"/compare/{sc}...{commit}", f"Diff {sv}→{version}"))
@@ -3016,10 +3062,12 @@ def respond_bar_html(entry: dict, version: str) -> str:
 
 def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
                    screening_html: str = "", repo_base_url: str = "", commit: str = "",
-                   version: str = "v1", outgoing: list[dict] | None = None,
+                   version: str = "v1", clean_versions: list[dict] | None = None,
+                   outgoing: list[dict] | None = None,
                    incoming: list[dict] | None = None, by_id: dict[str, dict] | None = None) -> str:
     title = item["title"]
     slug = entry["slug"]
+    withdrawn = entry.get("status") == "withdrawn"
     authors = community_authors(meta)
     author_line = ", ".join(
         f"{e(name)} ({ext('https://orcid.org/' + orcid, 'ORCID ' + orcid)})"
@@ -3027,22 +3075,29 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
         for name, orcid in authors
     )
     curated_html = ""
-    if meta.get("credit") in ("named", "handle") and isinstance(meta.get("curated_by"), str) and meta["curated_by"].strip():
-        curated_html = f'<p class="small muted"><strong>Curated by:</strong> {e(meta["curated_by"].strip())}</p>'
-    contributors_html = community_contributors_html(meta)
+    contributors_html = ""
+    if not withdrawn:
+        if (
+            meta.get("credit") in ("named", "handle")
+            and authors != [("Anonymous", "")]
+            and isinstance(meta.get("curated_by"), str)
+            and meta["curated_by"].strip()
+        ):
+            curated_html = f'<p class="small muted"><strong>Curated by:</strong> {e(meta["curated_by"].strip())}</p>'
+        contributors_html = community_contributors_html(meta)
     header = (
         '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p>'
         f"<h1>{e(title)}</h1><p>{author_line}</p>{curated_html}{contributors_html}"
         + "".join(f'<span class="pill {tone}">{e(label)}</span> ' for tone, label in item["pills"])
     )
-    if entry.get("status") == "withdrawn":
+    if withdrawn:
         reason = entry.get("status_reason") or "No reason supplied."
         date = entry.get("posted") or "Posting date unavailable"
         return header + f"<p>Withdrawn · {e(str(date))}. {e(str(reason))}</p>"
 
     software = meta.get("software") or {}
     ai = meta.get("ai_assistance") or {}
-    if not ai.get("statement") and ai.get("used") is None and not ai.get("builder_models"):
+    if not ai.get("statement") and ai.get("used") is None:
         ai = software.get("llm_assistance") or {}
     scope = meta.get("does_not_show") or software.get("experimental_or_regulatory_scope")
     disclosure = ai.get("statement") or {True: "AI assistance disclosed.", False: "No AI assistance disclosed."}.get(
@@ -3079,7 +3134,7 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
         bib = "@misc{" + slug + ",\n" + ",\n".join(f"  {k} = {{{bib_value(v)}}}" for k, v in fields) + "\n}"
     source_links = " · ".join(ext(url, e(label)) for label, url in item["links"])
     summary = f'<p class="lead">{e(item["desc"])}</p>' if item["desc"] else ""
-    ver_html = version_history_html(entry, meta, repo_base_url, commit, version)
+    ver_html = version_history_html(entry, meta, repo_base_url, commit, version, prior=clean_versions)
     resp_html = responses_html(outgoing or [], incoming or [], by_id or {})
     return (
         header + summary + f"<p>{source_links}</p>" + ver_html + resp_html
@@ -3087,19 +3142,26 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
         f'<p>{e(str(scope or "No scope statement supplied."))}</p></aside>'
         f"{manuscript}<h2>AI-assistance disclosure</h2><p>{e(str(disclosure))}</p>{models_html}{hv_note}"
         f"<h2>BibTeX</h2><pre><code>{e(bib)}</code></pre>"
-        + (screening_html or review_screening(folder))
+        + (screening_html or review_screening(folder, commit))
         + review_replies(folder)
         + respond_bar_html(entry, version)
     )
 
 
-def community_publications(root: Path, write) -> list[dict]:
+def community_publications(root: Path, write, flagship_responses_out: list[dict] | None = None) -> list[dict]:
     root = root.resolve()
     index = root / "publishing" / "publications.json"
     if not checked_file(index):
         raise ValueError("Expected publishing/publications.json in the preprints checkout")
     records = []
-    by_id: dict[str, dict] = {}
+    by_id: dict[str, dict] = {
+        "FL-2026-0001": {
+            "id": "FL-2026-0001",
+            "slug": "floodlean-flagship",
+            "title": ITEMS[0]["title"],
+            "version": "v1",
+        }
+    }
     incoming: dict[str, list[dict]] = {}
     seen = set()
     for entry in json_object(index)["publications"]:
@@ -3129,7 +3191,7 @@ def community_publications(root: Path, write) -> list[dict]:
         version = _norm_version(entry.get("version") or meta.get("version"))
         title = str(entry.get("title") or meta.get("title") or slug)
         hv = meta.get("human_verification")
-        if hv not in HUMAN_VERIFICATION_LABELS:
+        if status == "withdrawn" or not isinstance(hv, str) or hv not in HUMAN_VERIFICATION_LABELS:
             hv = None
         ai_obj = meta.get("ai_assistance") if isinstance(meta.get("ai_assistance"), dict) else {}
         raw_bm = ai_obj.get("builder_models")
@@ -3168,6 +3230,9 @@ def community_publications(root: Path, write) -> list[dict]:
             by_id[pub_id] = {"id": pub_id, "slug": slug, "title": title, "version": version}
         records.append((entry, meta, folder, slug, status, kind, pub_id, version, title, hv, builder_models, outgoing))
 
+    if flagship_responses_out is not None:
+        flagship_responses_out.extend(incoming.get("FL-2026-0001", []))
+
     items = []
     for entry, meta, folder, slug, status, kind, pub_id, version, title, hv, builder_models, outgoing in records:
         lean = str(entry.get("lean_label") or "No Lean label")
@@ -3198,8 +3263,9 @@ def community_publications(root: Path, write) -> list[dict]:
         pills = [("info", kind), ("info", version), ("info", lean), ("info", review)]
         if hv and not withdrawn:
             pills.append(HUMAN_VERIFICATION_LABELS[hv])
-        screening_html, screening_models = ("", []) if withdrawn else review_screening_data(folder)
+        screening_html, screening_models = ("", []) if withdrawn else review_screening_data(folder, commit)
         inc = [] if withdrawn else incoming.get(pub_id, [])
+        clean_vers = [] if withdrawn else _clean_versions(entry.get("versions"))
         item = {
             "id": "community-" + slug, "title": title,
             "desc": desc, "cat": {"lean-proof": "pack", "refutation": "refutation"}.get(kind, "method"),
@@ -3208,8 +3274,8 @@ def community_publications(root: Path, write) -> list[dict]:
             "meta": str(entry.get("posted") or ""),
             "publication_id": pub_id or None,
             "version": version,
-            "versions": entry.get("versions") if isinstance(entry.get("versions"), list) and entry.get("versions") else None,
-            "human_verification": hv if not withdrawn else None,
+            "versions": clean_vers if clean_vers else None,
+            "human_verification": hv,
             "builder_models": builder_models if (builder_models and not withdrawn) else None,
             "screening_models": screening_models if screening_models else None,
             "responds_to": outgoing if outgoing else None,
@@ -3221,7 +3287,7 @@ def community_publications(root: Path, write) -> list[dict]:
             item["href"], item["title"] + " | FloodProofs", desc,
             community_page(entry, meta, folder, item, screening_html=screening_html,
                            repo_base_url=repo_base_url, commit=commit, version=version,
-                           outgoing=outgoing, incoming=inc, by_id=by_id),
+                           clean_versions=clean_vers, outgoing=outgoing, incoming=inc, by_id=by_id),
             narrow=True,
         ))
         items.append(item)
@@ -3637,10 +3703,14 @@ def main() -> int:
         write(art["href"], render(art["href"], art["title"] + " | FloodProofs", art["summary"],
                                   page_article(art, articles), narrow=False))
 
+    flagship_responses: list[dict] = []
     try:
-        community = community_publications(args.preprints_dir, write) if args.preprints_dir else []
+        community = community_publications(args.preprints_dir, write, flagship_responses) if args.preprints_dir else []
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         parser.exit(1, f"Cannot build community publications: {exc}\n")
+    if flagship_responses:
+        write(PAPER8_SLUG, render(PAPER8_SLUG, paper8_title, paper8_desc,
+                                  page_paper8(incoming_responses=flagship_responses), narrow=False))
     core_packs = load_core_proof_packs()
     community_proofs = collect_community_proofs(args.preprints_dir, community)
     # Feature Flagship first, then community papers/proofs/refutations (newest first), then open software,
@@ -3652,7 +3722,14 @@ def main() -> int:
     software_community = [item for item in community if item not in research_community]
     research_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
     software_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
-    shelf = [ITEMS[0]] + research_community + software_community + ITEMS[1:]
+    flagship_hub_item = dict(ITEMS[0])
+    if flagship_responses:
+        flagship_hub_item["responses"] = [
+            {"id": r["source_id"], "slug": r["source_slug"], "version": r["source_version"],
+             "relation": r["relation"], "url": abs_url(f'papers/{r["source_slug"]}.html')}
+            for r in flagship_responses
+        ]
+    shelf = [flagship_hub_item] + research_community + software_community + ITEMS[1:]
     renderers = {
         page_index: partial(page_index, shelf, articles),
         page_proofs: partial(page_proofs, core_packs, community_proofs),

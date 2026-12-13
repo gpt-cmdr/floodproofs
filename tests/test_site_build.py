@@ -434,20 +434,71 @@ class SiteBuildTests(unittest.TestCase):
             "review_kind": "version-update", "decision": "POST", "on_topic": True,
             "claims": [], "findings": [], "lean_in_words": [], "does_not_show": "Submerged flow.", "not_checked": [],
         })
+        self.put(f"papers/{orig}/screening/1-anthropic-claude.json", {
+            "schema": "floodlean-screening/1", "commit": c1, "model_family": "anthropic-claude",
+            "decision": "POST", "on_topic": True,
+            "claims": [], "findings": [], "lean_in_words": [], "does_not_show": "Submerged flow.", "not_checked": [],
+        })
         self.put(f"papers/{orig}/replies/maintainer-reply.md",
-                 "# Maintainer Note\n\nConfirmed in release 2.1 " + attack + "\n")
+                 "# Maintainer Note\n\nConfirmed in release 2.1 " + attack + "\n\n```bash\n# install first\n## then run\n```\n\n##\n\nPreserved paragraph.\n")
         self.put(f"papers/{followup}/metadata.json", {
             "version": "v1", "credit": "handle", "credit_name": "hydro-bot",
             "human_verification": "agent-generated-unreviewed",
-            "responds_to": [{"id": "FL-2026-0101", "version": "v2", "relation": "replicates",
-                             "note": "Matches within 1e-12."}],
+            "responds_to": [
+                {"id": "FL-2026-0101", "version": "v2", "relation": "replicates", "note": "Matches within 1e-12."},
+                {"id": "FL-2026-0001", "version": "v1", "relation": "extends", "note": "Tests flagship workflow."},
+            ],
             "does_not_show": "Manual human audit.",
         })
         self.put(f"papers/{followup}/manuscript.md", "# Independent Weir Replication\n\nMatched.\n")
 
+        # Audit 74 edge-case fixtures: non-string human_verification (M2), withdrawn hygiene (m2),
+        # hostile versions[] filtering (m3), anonymous+curated_by guard (m1), software builder_models fallback (m4)
+        edge = "edge-cases"
+        gone = "withdrawn-rich"
+        pubs = json.loads((self.preprints / "publishing/publications.json").read_text(encoding="utf-8"))["publications"]
+        pubs.extend([
+            {
+                "id": "FL-2026-0103", "slug": edge, "version": "v2", "type": "software",
+                "title": "Edge Case Software", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                "source_commit": c2, "posted": "2026-12-13", "review_label": "posted", "lean_label": "No Lean",
+                "status": "current",
+                "versions": [
+                    {"version": "v1", "posted": "2026-12-10", "source_commit": c1, "url": "javascript:alert(1)", "extra": [1, 2]},
+                    {"version": "bad-ver", "posted": "2026-12-09"},
+                    "not-a-dict",
+                ],
+            },
+            {
+                "id": "FL-2026-0104", "slug": gone, "version": "v2", "type": "preprint",
+                "title": "Withdrawn Rich", "status": "withdrawn", "status_reason": "Retracted.",
+                "versions": [{"version": "v1", "posted": "2026-12-01", "notes": "Secret prior note"}],
+            },
+        ])
+        self.put("publishing/publications.json", {"publications": pubs})
+        self.put(f"papers/{edge}/metadata.json", {
+            "credit": "named", "authors": [], "curated_by": "Hidden Curator",
+            "human_verification": ["human-audited"],
+            "ai_assistance": {"builder_models": ["gpt-6.2-sol"]},
+            "software": {
+                "repository_url": "https://github.com/example/edge",
+                "llm_assistance": {"statement": "Software AI disclosure preserved."},
+            },
+        })
+        self.put(f"papers/{gone}/metadata.json", {
+            "credit": "named", "authors": [{"name": "Withdrawn Author"}],
+            "curated_by": "Withdrawn Curator",
+            "contributors": [{"name": "Withdrawn Contributor", "url": "https://github.com/example/w"}],
+            "human_verification": "human-audited",
+        })
+
         feed = self.build_and_verify("--preprints-dir", self.preprints)
         orig_html = self.read(f"papers/{orig}.html")
         follow_html = self.read(f"papers/{followup}.html")
+        flagship_html = self.read("papers/floodlean-flagship.html")
+        edge_html = self.read(f"papers/{edge}.html")
+        gone_html = self.read(f"papers/{gone}.html")
+        index_html = self.read("index.html")
 
         self.assertNotIn(attack, orig_html)
         self.assertIn("Human-Directed · Agent-Verified", orig_html)
@@ -457,30 +508,51 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("gpt-6.2-sol", orig_html)
         self.assertIn("2026-12-13", orig_html)
         self.assertIn("version-update", orig_html)
+        self.assertIn(f"commit {c1[:7]} (earlier snapshot)", orig_html)
         self.assertIn("Version history", orig_html)
         self.assertIn(f"/compare/{c1}...{c2}", orig_html)
-        self.assertIn("Signed Replies (1)", orig_html)
+        self.assertIn("Replies (1)", orig_html)
+        self.assertNotIn("Signed Replies", orig_html)
         self.assertIn("Confirmed in release 2.1", orig_html)
+        self.assertIn("# install first", orig_html)
+        self.assertIn("## then run", orig_html)
+        self.assertIn("<p>Preserved paragraph.</p>", orig_html)
         self.assertEqual(orig_html.count("<h1"), 1)
         self.assertIn("Respond to this work", orig_html)
         self.assertIn("template=comment.yml", orig_html)
-        # Bi-directional cross-links
+        # Bi-directional cross-links (community <-> community AND community <-> flagship FL-2026-0001)
         self.assertIn(f'href="{followup}.html"', orig_html)
         self.assertIn("Replicated by:", orig_html)
         self.assertIn(f'href="{orig}.html"', follow_html)
+        self.assertIn('href="floodlean-flagship.html"', follow_html)
+        self.assertIn(f'href="{followup}.html"', flagship_html)
         self.assertIn("Replicates:", follow_html)
         self.assertIn("Agent-Generated · Unreviewed", follow_html)
-        # Hub JSON carries structured metadata for agents
+        # Audit 74 M2, m1, m2, m3, m4 assertions
+        self.assertNotIn("Hidden Curator", edge_html)
+        self.assertIn("Software AI disclosure preserved.", edge_html)
+        self.assertNotIn("Withdrawn Curator", gone_html)
+        self.assertNotIn("Withdrawn Contributor", gone_html)
+        self.assertNotIn("human-audited", index_html)
+        # Hub JSON carries structured, allow-listed metadata for agents
         by_hub = {i["id"]: i for i in feed["items"]}
         o_hub = by_hub["community-" + orig]
         f_hub = by_hub["community-" + followup]
+        e_hub = by_hub["community-" + edge]
+        g_hub = by_hub["community-" + gone]
+        p8_hub = by_hub["paper8-floodlean-flagship"]
         self.assertEqual(o_hub["publication_id"], "FL-2026-0101")
         self.assertEqual(o_hub["version"], "v2")
         self.assertEqual(o_hub["human_verification"], "human-directed-agent-verified")
         self.assertEqual(o_hub["builder_models"], ["claude-sonnet-5-5"])
-        self.assertEqual(o_hub["screening_models"][0]["model_id"], "gpt-6.2-sol")
+        self.assertEqual(o_hub["screening_models"][1]["model_id"], "gpt-6.2-sol")
+        self.assertTrue(o_hub["screening_models"][0]["earlier_snapshot"])
         self.assertEqual(o_hub["responses"][0]["slug"], followup)
         self.assertEqual(f_hub["responds_to"][0]["id"], "FL-2026-0101")
+        self.assertEqual(p8_hub["responses"][0]["slug"], followup)
+        self.assertEqual(e_hub["versions"], [{"version": "v1", "posted": "2026-12-10", "source_commit": c1}])
+        self.assertNotIn("versions", g_hub)
+        self.assertNotIn("human_verification", g_hub)
         self.assertEqual(feed["submissions"]["versioning"], "arXiv-style integers (v1, v2, v3)")
 
 
