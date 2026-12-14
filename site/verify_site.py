@@ -270,6 +270,17 @@ def _pdf_string_is_file_uri(decoded: bytes) -> bool:
     return re.match(rb"^[\x00\t\n\x0c\r ]*file\s*:", text, re.I) is not None
 
 
+def _safe_pdf_int(tok: bytes) -> int | None:
+    if not tok or len(tok) > 32:
+        return None
+    if tok[0] in (43, 45):
+        if len(tok) == 1 or not tok[1:].isdigit():
+            return None
+    elif not tok.isdigit():
+        return None
+    return int(tok)
+
+
 def _parse_pdf_name(data: bytes, start: int) -> tuple[bytes, int]:
     out = bytearray()
     i = start + 1
@@ -343,18 +354,19 @@ def _parse_pdf_value(data: bytes, pos: int, depth: int = 0) -> tuple[tuple[str, 
     while end < n and data[end] not in _PDF_DELIMS:
         end += 1
     tok = data[pos:end]
-    if re.fullmatch(rb"[+-]?\d+", tok):
-        num = int(tok)
+    num = _safe_pdf_int(tok)
+    if num is not None:
         if num >= 0:
             p2 = _skip_pdf_ws_comments(data, end)
             e2 = p2
             while e2 < n and data[e2] not in _PDF_DELIMS:
                 e2 += 1
             tok2 = data[p2:e2]
-            if re.fullmatch(rb"\d+", tok2):
+            gen = _safe_pdf_int(tok2)
+            if gen is not None and gen >= 0 and tok2.isdigit():
                 p3 = _skip_pdf_ws_comments(data, e2)
                 if p3 < n and data[p3] == 82 and (p3 + 1 >= n or data[p3 + 1] in _PDF_DELIMS):
-                    return ("ref", (num, int(tok2))), p3 + 1
+                    return ("ref", (num, gen)), p3 + 1
         return ("int", num), end
     return ("kw", tok), end
 
@@ -378,7 +390,10 @@ def _parse_pdf_obj_header_at(data: bytes, pos: int) -> tuple[tuple[int, int], in
         return None
     p3 = _skip_pdf_ws_comments(data, end2)
     if data[p3:p3 + 3] == b"obj" and (p3 + 3 >= n or data[p3 + 3] in _PDF_DELIMS):
-        return (int(data[pos:end1]), int(data[p2:end2])), p3 + 3
+        num = _safe_pdf_int(data[pos:end1])
+        gen = _safe_pdf_int(data[p2:end2])
+        if num is not None and gen is not None:
+            return (num, gen), p3 + 3
     return None
 
 
@@ -395,9 +410,13 @@ def _parse_pdf_xref_offsets(raw_pdf: bytes) -> dict[tuple[int, int], int]:
             hdr = re.match(rb"(\d+)[\t ]+(\d+)[\t ]*(?:\r\n|\r|\n)", raw_pdf[p:p + 64])
             if not hdr:
                 break
-            first_num, count = int(hdr.group(1)), int(hdr.group(2))
+            first_num = _safe_pdf_int(hdr.group(1))
+            count = _safe_pdf_int(hdr.group(2))
+            if first_num is None or count is None or count < 0:
+                break
             p += hdr.end()
-            for idx in range(count):
+            max_entries = min(count, max(0, (n - p) // 18) + 1)
+            for idx in range(max_entries):
                 em = xref_entry_re.match(raw_pdf, p)
                 if not em:
                     break
@@ -420,8 +439,11 @@ def _scan_indirect_int_objects(raw_pdf: bytes) -> dict[tuple[int, int], list[tup
         if tok == b"endobj" and t2[1] == b"obj":
             num_tok, gen_tok, val_tok = t0[1], t1[1], t3[1]
             if num_tok.isdigit() and gen_tok.isdigit():
-                if val_tok.isdigit() or (len(val_tok) > 1 and val_tok[0] in (43, 45) and val_tok[1:].isdigit()):
-                    found.setdefault((int(num_tok), int(gen_tok)), []).append((t0[0], int(val_tok)))
+                num_i = _safe_pdf_int(num_tok)
+                gen_i = _safe_pdf_int(gen_tok)
+                val_i = _safe_pdf_int(val_tok)
+                if num_i is not None and gen_i is not None and val_i is not None:
+                    found.setdefault((num_i, gen_i), []).append((t0[0], val_i))
     return found
 
 
@@ -533,7 +555,7 @@ def _extract_objstm_objects(
         return extracted
     hp = 0
     pairs: list[tuple[int, int]] = []
-    for _ in range(count):
+    for _ in range(min(count, len(decompressed))):
         v_num, hp = _parse_pdf_value(decompressed, hp)
         v_off, hp = _parse_pdf_value(decompressed, hp)
         if v_num and v_num[0] == "int" and v_off and v_off[0] == "int":
@@ -553,8 +575,25 @@ def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dic
     compressed: dict[tuple[int, int], int] = {}
     n = len(raw_pdf)
     start_offs: list[int] = []
-    for m in re.finditer(rb"(?:startxref|/XRefStm)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*[\r\n])+(\d+)", raw_pdf):
-        start_offs.append(int(m.group(1)))
+    line_floor = 0
+    comment_until = -1
+    for m in re.finditer(
+        rb"(?<![^\x00\t\n\x0c\r ()<>[\]{}/%])(?:startxref|/XRefStm)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*[\r\n])+(\d+)",
+        raw_pdf,
+    ):
+        if m.start() < comment_until:
+            continue
+        last_nl = max(raw_pdf.rfind(b"\n", line_floor, m.start()), raw_pdf.rfind(b"\r", line_floor, m.start()))
+        line_start = last_nl + 1 if last_nl != -1 else line_floor
+        line_floor = line_start
+        if b"%" in raw_pdf[line_start:m.start()]:
+            eol = _PDF_EOL_RE.search(raw_pdf, m.start())
+            comment_until = eol.end() if eol else n
+            line_floor = comment_until
+            continue
+        off_val = _safe_pdf_int(m.group(1))
+        if off_val is not None and 0 <= off_val < n:
+            start_offs.append(off_val)
 
     seen_xref_offs: set[int] = set()
     chain_streams: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
@@ -600,7 +639,7 @@ def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dic
             continue
         w0, w1, w2 = int(w_node[1][0][1]), int(w_node[1][1][1]), int(w_node[1][2][1])
         rec_len = w0 + w1 + w2
-        if rec_len <= 0:
+        if rec_len <= 0 or w0 > 8 or w1 > 8 or w2 > 8:
             continue
         raw_stream = _decompress_pdf_stream(payload, dct)
         if raw_stream is None:
@@ -619,9 +658,8 @@ def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dic
         off_in_stream = 0
         sn = len(raw_stream)
         for first_num, count in ranges:
-            for i in range(count):
-                if off_in_stream + rec_len > sn:
-                    break
+            max_rows = min(max(0, count), max(0, (sn - off_in_stream) // rec_len))
+            for i in range(max_rows):
                 rec = raw_stream[off_in_stream:off_in_stream + rec_len]
                 off_in_stream += rec_len
                 ftype = int.from_bytes(rec[:w0], "big") if w0 > 0 else 1

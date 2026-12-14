@@ -667,6 +667,13 @@ class SiteBuildTests(unittest.TestCase):
                 + f"startxref\n{off11}\n%%EOF\n".encode("ascii")
             )
             self.assertFalse(mod._pdf_has_local_file_uri(bytes(p_buf)))
+            # Audit 75 R8 cases: comment containing `startxref` + 21k zeros, and huge integer tokens (>4300 digits)
+            sx_comment_pdf = (
+                b"%PDF-1.4\n% startxref " + (b"0" * 21000) + b"\n"
+                + b"1 0 obj << /URI (https://floodproofs.com/) /BigNum " + (b"9" * 5000) + b" >> endobj\n"
+                + b"startxref\n" + (b"0" * 5000) + b"\n%%EOF\n"
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(sx_comment_pdf))
 
 
 class DeployWorkflowTests(unittest.TestCase):
