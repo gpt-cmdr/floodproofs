@@ -822,8 +822,31 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue(any("UTF-8" in p for p in probs_utf8), msg=probs_utf8)
         self.assertIn(secret_tok, meta_utf8)
 
-        # 6) Valid metadata extraction surfaces tEXt, zTXt, and compressed iTXt chunks for FORBIDDEN scanning
+        # 5b) Malformed BCP 47 language tags and embedded NULs in tEXt/zTXt/iTXt fail while preserving tokens
+        probs_bcp, meta_bcp = mod._png_inspect(
+            _make_1x1_png([_chunk(b"iTXt", b"Comment\x00\x00\x00en--US\x00\x00" + secret_tok.encode("ascii"))])
+        )
+        self.assertTrue(any("BCP 47" in p for p in probs_bcp), msg=probs_bcp)
+        self.assertIn(secret_tok, meta_bcp)
+
+        for label, chunk_bytes in (
+            ("tEXt", _chunk(b"tEXt", b"Comment\x00abc\x00" + secret_tok.encode("ascii"))),
+            ("zTXt", _chunk(b"zTXt", b"Comment\x00\x00" + zlib.compress(b"abc\x00" + secret_tok.encode("ascii")))),
+            ("iTXt-raw", _chunk(b"iTXt", b"Comment\x00\x00\x00en-US\x00\x00abc\x00" + secret_tok.encode("ascii"))),
+            ("iTXt-z", _chunk(b"iTXt", b"Comment\x00\x01\x00en-US\x00\x00" + zlib.compress(b"abc\x00" + secret_tok.encode("ascii")))),
+        ):
+            probs_nul, meta_nul = mod._png_inspect(_make_1x1_png([chunk_bytes]))
+            self.assertTrue(any("embedded NUL" in p for p in probs_nul), msg=f"{label}: {probs_nul}")
+            self.assertIn(secret_tok, meta_nul, msg=label)
+
+        # 5c) Citation allow-list requires the complete title (not just the prefix)
         retired_word = "certi" + "fied"
+        prefix_only = "Rigorously " + retired_word.capitalize() + " Neural-Network Computation of Nonlinear Water Waves"
+        full_title = prefix_only + " at Near-Machine Precision"
+        self.assertTrue(mod.RETIRED_CERT_RE.search(mod.RETIRED_CERT_ALLOW.sub("", prefix_only)))
+        self.assertIsNone(mod.RETIRED_CERT_RE.search(mod.RETIRED_CERT_ALLOW.sub("", full_title)))
+
+        # 6) Valid metadata extraction surfaces tEXt, zTXt, and compressed iTXt chunks for FORBIDDEN scanning
         png_text = _make_1x1_png([
             _chunk(b"tEXt", b"Comment\x00" + (secret_tok + " " + retired_word).encode("ascii"))
         ])

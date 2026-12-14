@@ -100,7 +100,7 @@ PRIVATE_DENYLIST = os.environ.get("FLOODLEAN_PRIVATE_DENYLIST", "")
 RETIRED_CERT_RE = re.compile(r"\b" + "certi" + r"fied\b", re.I)
 RETIRED_CERT_ALLOW = re.compile(
     r"\b" + "Certi" + r"fied\s+Programs\s+and\s+Proofs\b"
-    r"|\bRigorously\s+" + "Certi" + r"fied\s+Neural-Network\s+Computation\s+of\s+Nonlinear\s+Water\s+Waves\b",
+    r"|\bRigorously\s+" + "Certi" + r"fied\s+Neural-Network\s+Computation\s+of\s+Nonlinear\s+Water\s+Waves\s+at\s+Near-Machine\s+Precision\b",
     re.I,
 )
 OVERFLOW_CHECKS_U = "0.91–1.26×"
@@ -995,6 +995,22 @@ _PNG_ADAM7_PASSES = (
 )
 
 
+_BCP47_RE = re.compile(
+    r"\A(?:"
+    r"(?:[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[A-Za-z]{4}|[A-Za-z]{5,8})"
+    r"(?:-[A-Za-z]{4})?"
+    r"(?:-(?:[A-Za-z]{2}|[0-9]{3}))?"
+    r"(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*"
+    r"(?:-[0-9A-WY-Za-wy-z](?:-[A-Za-z0-9]{2,8})+)*"
+    r"(?:-x(?:-[A-Za-z0-9]{1,8})+)?"
+    r"|x(?:-[A-Za-z0-9]{1,8})+"
+    r"|en-GB-oed|i-(?:ami|bnn|default|enochian|hak|klingon|lux|mingo|navajo|pwn|tao|tay|tsu)"
+    r"|sgn-(?:BE-FR|BE-NL|CH-DE)"
+    r")\Z",
+    re.I,
+)
+
+
 def _valid_png_keyword(kw: bytes) -> bool:
     if not (1 <= len(kw) <= 79):
         return False
@@ -1124,6 +1140,8 @@ def _png_inspect(raw_bytes: bytes) -> tuple[list[str], str]:
                 kw, text_bytes = payload.split(b"\x00", 1)
                 if not _valid_png_keyword(kw):
                     problems.append("invalid tEXt keyword")
+                if b"\x00" in text_bytes:
+                    problems.append("embedded NUL in tEXt text")
                 meta_parts.append(kw.decode("latin-1"))
                 meta_parts.append(text_bytes.decode("latin-1"))
             else:
@@ -1143,6 +1161,8 @@ def _png_inspect(raw_bytes: bytes) -> tuple[list[str], str]:
                         meta_parts.append(dec_bytes.decode("latin-1"))
                         meta_parts.append(rest[1:].decode("latin-1"))
                     else:
+                        if b"\x00" in dec_bytes:
+                            problems.append("embedded NUL in zTXt text")
                         meta_parts.append(dec_bytes.decode("latin-1"))
                 else:
                     problems.append("unsupported zTXt compression method")
@@ -1167,7 +1187,10 @@ def _png_inspect(raw_bytes: bytes) -> tuple[list[str], str]:
                 if len(sub) == 3:
                     lang, trans_kw, text_bytes = sub
                     try:
-                        meta_parts.append(lang.decode("ascii"))
+                        lang_str = lang.decode("ascii")
+                        if lang_str and not _BCP47_RE.match(lang_str):
+                            problems.append("invalid BCP 47 iTXt language tag %r" % lang_str)
+                        meta_parts.append(lang_str)
                     except UnicodeDecodeError:
                         problems.append("invalid ASCII in iTXt language tag")
                         meta_parts.append(lang.decode("utf-8", "replace"))
@@ -1184,12 +1207,16 @@ def _png_inspect(raw_bytes: bytes) -> tuple[list[str], str]:
                             meta_parts.append(dec_bytes.decode("utf-8", "replace"))
                             meta_parts.append(text_bytes.decode("utf-8", "replace"))
                         else:
+                            if b"\x00" in dec_bytes:
+                                problems.append("embedded NUL in iTXt text")
                             try:
                                 meta_parts.append(dec_bytes.decode("utf-8"))
                             except UnicodeDecodeError:
                                 problems.append("invalid UTF-8 in iTXt text")
                                 meta_parts.append(dec_bytes.decode("utf-8", "replace"))
                     else:
+                        if b"\x00" in text_bytes:
+                            problems.append("embedded NUL in iTXt text")
                         try:
                             meta_parts.append(text_bytes.decode("utf-8"))
                         except UnicodeDecodeError:
