@@ -3035,9 +3035,11 @@ def responses_html(outgoing: list[dict], incoming: list[dict], by_id: dict[str, 
             rel = RESPONSE_INVERSE_LABELS.get(str(resp.get("relation") or ""), "Responded to by")
             sid = str(resp.get("source_id") or resp.get("source_slug") or "")
             sver = str(resp.get("source_version") or "").strip()
+            tver = str(resp.get("target_version") or "").strip()
             note = str(resp.get("note") or "").strip()
             slink = f'<a href="{e(resp["source_slug"])}.html">{e(sid)}{" " + e(sver) if sver else ""} · {e(resp["source_title"])}</a>'
-            items.append(f"<li><strong>{e(rel)}:</strong> {slink}" + (f" — {e(note)}" if note else "") + "</li>")
+            tver_str = f" (on {e(tver)})" if tver else ""
+            items.append(f"<li><strong>{e(rel)}:</strong> {slink}{tver_str}" + (f" — {e(note)}" if note else "") + "</li>")
         blocks.append("<h3>Responses &amp; follow-on work</h3><ul class=\"tight\">" + "".join(items) + "</ul>")
     return '<aside class="card"><h2>Linked responses</h2>' + "".join(blocks) + "</aside>"
 
@@ -3223,6 +3225,7 @@ def community_publications(root: Path, write, flagship_responses_out: list[dict]
                     "source_slug": slug,
                     "source_title": title,
                     "source_version": version,
+                    "target_version": ver_ref,
                     "relation": rel,
                     "note": note,
                 })
@@ -3279,9 +3282,14 @@ def community_publications(root: Path, write, flagship_responses_out: list[dict]
             "builder_models": builder_models if (builder_models and not withdrawn) else None,
             "screening_models": screening_models if screening_models else None,
             "responds_to": outgoing if outgoing else None,
-            "responses": [{"id": r["source_id"], "slug": r["source_slug"], "version": r["source_version"],
-                           "relation": r["relation"], "url": abs_url(f'papers/{r["source_slug"]}.html')}
-                          for r in inc] if inc else None,
+            "responses": [
+                {k: v for k, v in (
+                    ("id", r["source_id"]), ("slug", r["source_slug"]), ("version", r["source_version"]),
+                    ("target_version", r.get("target_version") or None), ("relation", r["relation"]),
+                    ("url", abs_url(f'papers/{r["source_slug"]}.html')),
+                ) if v}
+                for r in inc
+            ] if inc else None,
         }
         write(item["href"], render(
             item["href"], item["title"] + " | FloodProofs", desc,
@@ -3664,10 +3672,14 @@ def main() -> int:
             expected_html = render(PAPER8_SLUG, paper8_title, paper8_desc, page_paper8(), narrow=False)
             PAPER8_HAS_PDF = False
             prev_html_path = previous / PAPER8_SLUG
+            prev_html_norm = (
+                re.sub(r'<section class="monograph-section" id="linked-responses">.*?</section>', "",
+                       prev_html_path.read_text(encoding="utf-8"), flags=re.S)
+                if prev_html_path.is_file() else ""
+            )
             if (
                 pdf.is_file()
-                and prev_html_path.is_file()
-                and prev_html_path.read_text(encoding="utf-8") == expected_html
+                and prev_html_norm == expected_html
                 and all(
                     (previous / name).is_file()
                     and (previous / name).read_text(encoding="utf-8") == Path(DIST, name).read_text(encoding="utf-8")
@@ -3725,8 +3737,11 @@ def main() -> int:
     flagship_hub_item = dict(ITEMS[0])
     if flagship_responses:
         flagship_hub_item["responses"] = [
-            {"id": r["source_id"], "slug": r["source_slug"], "version": r["source_version"],
-             "relation": r["relation"], "url": abs_url(f'papers/{r["source_slug"]}.html')}
+            {k: v for k, v in (
+                ("id", r["source_id"]), ("slug", r["source_slug"]), ("version", r["source_version"]),
+                ("target_version", r.get("target_version") or None), ("relation", r["relation"]),
+                ("url", abs_url(f'papers/{r["source_slug"]}.html')),
+            ) if v}
             for r in flagship_responses
         ]
     shelf = [flagship_hub_item] + research_community + software_community + ITEMS[1:]
