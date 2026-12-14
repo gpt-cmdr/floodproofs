@@ -17,6 +17,7 @@ import re
 import struct
 import sys
 import xml.etree.ElementTree as ET
+import xml.parsers.expat as expat
 import zlib
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
@@ -922,13 +923,34 @@ def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
 
 
 def _svg_csp_problems(svg_raw: str) -> list[str]:
-    """Validate an SVG document via parsed XML elements/attributes for strict CSP and zero external URLs."""
+    """Validate an SVG document via parsed XML elements, attributes, and processing instructions."""
     problems: list[str] = []
+    url_re = re.compile(r"(?:https?:|//|javascript:|data:)", re.I)
+
+    def _on_pi(target: str, data: str) -> None:
+        if target.lower() == "xml-stylesheet":
+            problems.append("disallowed <?xml-stylesheet?> processing instruction")
+        elif url_re.search(data or ""):
+            problems.append("external or unsafe URL in <?%s?> processing instruction" % target)
+
+    def _on_doctype(_name: str, system_id: str | None, public_id: str | None, _has_internal: bool) -> None:
+        if system_id or public_id:
+            problems.append("external DOCTYPE declaration")
+
+    try:
+        parser = expat.ParserCreate()
+        parser.ProcessingInstructionHandler = _on_pi
+        parser.StartDoctypeDeclHandler = _on_doctype
+        parser.Parse(svg_raw.encode("utf-8"), True)
+    except expat.ExpatError as exc:
+        return ["invalid XML (%s)" % exc]
+
     try:
         root = ET.fromstring(svg_raw)
     except ET.ParseError as exc:
         return ["invalid XML (%s)" % exc]
-    url_re = re.compile(r"(?:https?:|//|javascript:|data:)", re.I)
+    if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+        problems.append("root element is <%s>, expected <svg>" % root.tag.rsplit("}", 1)[-1])
     for elem in root.iter():
         tag = elem.tag.rsplit("}", 1)[-1].lower()
         if tag in ("script", "style", "foreignobject"):
@@ -943,6 +965,136 @@ def _svg_csp_problems(svg_raw: str) -> list[str]:
             elif url_re.search(val):
                 problems.append("external or unsafe URL in %s on <%s>" % (attr, tag))
     return problems
+
+
+_PNG_STD_BINARY_CHUNKS = frozenset({
+    b"IHDR", b"IDAT", b"IEND", b"PLTE", b"tRNS", b"gAMA", b"cHRM",
+    b"sRGB", b"pHYs", b"bKGD", b"sBIT", b"hIST", b"tIME",
+})
+
+
+def _png_inspect(raw_bytes: bytes) -> tuple[list[str], str]:
+    """Validate PNG structure (signature, chunk CRCs, IHDR, IDAT zlib stream, IEND) and extract text/metadata."""
+    problems: list[str] = []
+    meta_parts: list[str] = []
+    if len(raw_bytes) < 33 or raw_bytes[:8] != b"\x89PNG\r\n\x1a\n":
+        return ["invalid PNG signature"], ""
+
+    n = len(raw_bytes)
+    pos = 8
+    chunk_index = 0
+    saw_ihdr = False
+    saw_iend = False
+    idat_chunks: list[bytes] = []
+
+    while pos < n:
+        if saw_iend:
+            problems.append("trailing bytes after IEND")
+            break
+        if pos + 12 > n:
+            problems.append("truncated PNG chunk header")
+            break
+        length = struct.unpack(">I", raw_bytes[pos : pos + 4])[0]
+        ctype = raw_bytes[pos + 4 : pos + 8]
+        if length >= 0x80000000 or pos + 12 + length > n:
+            problems.append("truncated PNG chunk %r" % ctype)
+            break
+        if not all((65 <= b <= 90) or (97 <= b <= 122) for b in ctype):
+            problems.append("invalid PNG chunk type %r" % ctype)
+            break
+        payload = raw_bytes[pos + 8 : pos + 8 + length]
+        expected_crc = struct.unpack(">I", raw_bytes[pos + 8 + length : pos + 12 + length])[0]
+        actual_crc = zlib.crc32(raw_bytes[pos + 4 : pos + 8 + length]) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            problems.append("PNG CRC mismatch in %s" % ctype.decode("ascii"))
+        pos += 12 + length
+
+        if chunk_index == 0:
+            if ctype != b"IHDR" or length != 13:
+                problems.append("first PNG chunk must be 13-byte IHDR")
+            else:
+                width, height = struct.unpack(">II", payload[:8])
+                if width <= 0 or height <= 0:
+                    problems.append("non-positive PNG dimensions")
+                saw_ihdr = True
+        elif ctype == b"IHDR":
+            problems.append("duplicate IHDR chunk")
+        elif ctype == b"IDAT":
+            idat_chunks.append(payload)
+        elif ctype == b"IEND":
+            if length != 0:
+                problems.append("non-empty IEND chunk")
+            saw_iend = True
+        elif ctype == b"tEXt":
+            meta_parts.append(payload.decode("latin-1"))
+        elif ctype == b"zTXt":
+            if b"\x00" in payload:
+                kw, rest = payload.split(b"\x00", 1)
+                meta_parts.append(kw.decode("latin-1"))
+                if len(rest) >= 1 and rest[0] == 0:
+                    try:
+                        meta_parts.append(zlib.decompress(rest[1:]).decode("latin-1"))
+                    except zlib.error:
+                        problems.append("corrupt zTXt compressed stream")
+                        meta_parts.append(rest[1:].decode("latin-1"))
+                else:
+                    problems.append("unsupported zTXt compression method")
+                    meta_parts.append(rest.decode("latin-1"))
+            else:
+                problems.append("malformed zTXt chunk")
+                meta_parts.append(payload.decode("latin-1"))
+        elif ctype == b"iTXt":
+            parts = payload.split(b"\x00", 1)
+            if len(parts) == 2 and len(parts[1]) >= 2:
+                kw, tail = parts
+                meta_parts.append(kw.decode("utf-8", "replace"))
+                comp_flag, comp_method = tail[0], tail[1]
+                rest = tail[2:]
+                sub = rest.split(b"\x00", 2)
+                if len(sub) == 3:
+                    lang, trans_kw, text_bytes = sub
+                    meta_parts.append(lang.decode("utf-8", "replace"))
+                    meta_parts.append(trans_kw.decode("utf-8", "replace"))
+                    if comp_flag == 1:
+                        if comp_method == 0:
+                            try:
+                                meta_parts.append(zlib.decompress(text_bytes).decode("utf-8", "replace"))
+                            except zlib.error:
+                                problems.append("corrupt iTXt compressed stream")
+                                meta_parts.append(text_bytes.decode("utf-8", "replace"))
+                        else:
+                            problems.append("unsupported iTXt compression method")
+                            meta_parts.append(text_bytes.decode("utf-8", "replace"))
+                    else:
+                        meta_parts.append(text_bytes.decode("utf-8", "replace"))
+                else:
+                    problems.append("malformed iTXt chunk")
+                    meta_parts.append(rest.decode("utf-8", "replace"))
+            else:
+                problems.append("malformed iTXt chunk")
+                meta_parts.append(payload.decode("utf-8", "replace"))
+        elif ctype not in _PNG_STD_BINARY_CHUNKS:
+            meta_parts.append(payload.decode("utf-8", "replace"))
+
+        chunk_index += 1
+
+    if not saw_ihdr:
+        problems.append("missing IHDR chunk")
+    if not idat_chunks:
+        problems.append("missing IDAT chunk")
+    else:
+        try:
+            dec = zlib.decompressobj()
+            dec.decompress(b"".join(idat_chunks))
+            dec.flush()
+            if not dec.eof or dec.unused_data:
+                problems.append("incomplete or trailing IDAT zlib stream")
+        except zlib.error:
+            problems.append("corrupt IDAT zlib stream")
+    if not saw_iend:
+        problems.append("missing IEND chunk")
+
+    return problems, "\n".join(meta_parts)
 
 
 def read(rel: str) -> str:
@@ -986,13 +1138,8 @@ def main() -> int:
         if os.path.isfile(png_path):
             with open(png_path, "rb") as fh:
                 png_raw = fh.read()
-            ok_png = (
-                len(png_raw) >= 33
-                and png_raw[:8] == b"\x89PNG\r\n\x1a\n"
-                and png_raw[12:16] == b"IHDR"
-                and all(dim > 0 for dim in struct.unpack(">II", png_raw[16:24]))
-            )
-            check(ok_png, png_name + ": invalid PNG header or dimensions")
+            png_probs, _ = _png_inspect(png_raw)
+            check(not png_probs, "%s: %s" % (png_name, "; ".join(png_probs)))
     if fails:
         for f in fails:
             print("FAIL", f, file=sys.stderr)
@@ -1113,13 +1260,11 @@ def main() -> int:
                 scanned += 1
                 continue
             if name.endswith(".png"):
-                check(len(raw_bytes) >= 33 and raw_bytes[:8] == b"\x89PNG\r\n\x1a\n"
-                      and raw_bytes[12:16] == b"IHDR"
-                      and all(dim > 0 for dim in struct.unpack(">II", raw_bytes[16:24])),
-                      "%s: invalid PNG artifact" % rel)
-                scanned += 1
-                continue
-            data = raw_bytes.decode("utf-8", "replace")
+                png_probs, png_meta = _png_inspect(raw_bytes)
+                check(not png_probs, "%s: %s" % (rel, "; ".join(png_probs)))
+                data = png_meta if not png_probs else raw_bytes.decode("utf-8", "replace") + "\n" + png_meta
+            else:
+                data = raw_bytes.decode("utf-8", "replace")
             data_lower = data.lower()
             no_screening = re.sub(
                 r"<details><summary>Review Panel Screening</summary>.*?</details>", "", data, flags=re.S

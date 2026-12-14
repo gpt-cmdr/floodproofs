@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 REPO = Path(__file__).resolve().parents[1]
 SITE = "https://floodproofs.com"
 PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
 )
 
 
@@ -703,14 +703,85 @@ class SiteBuildTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("vs_svg", self.site / "verify_site.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        clean_svg = (self.site / "src" / "logo.svg").read_text(encoding="utf-8")
-        self.assertEqual(mod._svg_csp_problems(clean_svg), [])
+        for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+            clean_svg = (self.site / "src" / svg_name).read_text(encoding="utf-8")
+            self.assertEqual(mod._svg_csp_problems(clean_svg), [])
+        xml_decl_only = '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg"/>'
+        self.assertEqual(mod._svg_csp_problems(xml_decl_only), [])
         spaced_style = '<svg xmlns="http://www.w3.org/2000/svg"><rect style = "fill:red" width="1" height="1"/></svg>'
         self.assertTrue(mod._svg_csp_problems(spaced_style))
         scheme_rel = '<svg xmlns="http://www.w3.org/2000/svg"><image href="//example.com/a.png"/></svg>'
         self.assertTrue(mod._svg_csp_problems(scheme_rel))
         style_elem = '<svg xmlns="http://www.w3.org/2000/svg"><style>rect{fill:red}</style></svg>'
         self.assertTrue(mod._svg_csp_problems(style_elem))
+        stylesheet_pi = (
+            '<?xml-stylesheet type="text/css" href="https://example.com/a.css"?>'
+            '<svg xmlns="http://www.w3.org/2000/svg"/>'
+        )
+        self.assertTrue(mod._svg_csp_problems(stylesheet_pi))
+        local_stylesheet_pi = '<?xml-stylesheet type="text/css" href="local.css"?><svg xmlns="http://www.w3.org/2000/svg"/>'
+        self.assertTrue(mod._svg_csp_problems(local_stylesheet_pi))
+
+    def test_png_verifier_rejects_truncation_and_scans_metadata_for_forbidden_tokens(self):
+        import importlib.util
+        import struct
+        import zlib
+        spec = importlib.util.spec_from_file_location("vs_png", self.site / "verify_site.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        def _chunk(ctype: bytes, data: bytes) -> bytes:
+            crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+            return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
+        def _make_1x1_png(extra_chunks: list[bytes] = ()) -> bytes:
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+            idat = zlib.compress(b"\x00\x00\x00\x00")
+            return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + b"".join(extra_chunks) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
+
+        # 1) All 7 committed PNG brand assets pass structural inspection cleanly
+        for png_name in (
+            "logo.png", "logo-light.png", "logo-dark.png",
+            "logo-mark-day.png", "logo-mark-night.png",
+            "logo-card-day.png", "logo-card-night.png",
+        ):
+            probs, _ = mod._png_inspect((self.site / "src" / png_name).read_bytes())
+            self.assertEqual(probs, [], msg=f"{png_name}: {probs}")
+
+        # 2) Truncated PNG (signature + IHDR only) is rejected
+        ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+        truncated = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr)
+        probs_trunc, _ = mod._png_inspect(truncated)
+        self.assertTrue(probs_trunc)
+
+        # 3) Trailing garbage after IEND is rejected
+        probs_trail, _ = mod._png_inspect(_make_1x1_png() + b"junk")
+        self.assertTrue(probs_trail)
+
+        # 4) Metadata extraction surfaces tEXt, zTXt, and compressed iTXt chunks for FORBIDDEN scanning
+        secret_tok = "0009-0003-" + "2907-1906"
+        png_text = _make_1x1_png([_chunk(b"tEXt", b"Comment\x00" + secret_tok.encode("ascii"))])
+        probs_t, meta_t = mod._png_inspect(png_text)
+        self.assertEqual(probs_t, [])
+        self.assertIn(secret_tok, meta_t)
+
+        png_ztxt = _make_1x1_png([_chunk(b"zTXt", b"Comment\x00\x00" + zlib.compress(secret_tok.encode("ascii")))])
+        probs_z, meta_z = mod._png_inspect(png_ztxt)
+        self.assertEqual(probs_z, [])
+        self.assertIn(secret_tok, meta_z)
+
+        png_itxt = _make_1x1_png([
+            _chunk(b"iTXt", b"Comment\x00\x01\x00en\x00\x00" + zlib.compress(secret_tok.encode("utf-8")))
+        ])
+        probs_i, meta_i = mod._png_inspect(png_itxt)
+        self.assertEqual(probs_i, [])
+        self.assertIn(secret_tok, meta_i)
+
+        # 5) End-to-end verify_site.py fails when a valid PNG in dist carries a forbidden token in tEXt
+        self.run_python(self.site / "build_site.py")
+        (self.dist / "leak-test.png").write_bytes(png_text)
+        out = self.run_python(self.site / "verify_site.py", expected=1)
+        self.assertIn("leak-test.png: forbidden token [retired ORCID]", out)
 
 
 class DeployWorkflowTests(unittest.TestCase):
