@@ -2492,53 +2492,51 @@ def _scan_indirect_int_objects(raw_pdf: bytes) -> dict[tuple[int, int], list[tup
     return found
 
 
-def _resolve_stream_length(
-    length_val: tuple[str, object] | None,
-    s_start: int,
-    raw_pdf: bytes,
-    objects: dict[tuple[int, int], tuple[str, object]],
-    xref_offsets: dict[tuple[int, int], int],
-    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None],
-) -> int | None:
-    n = len(raw_pdf)
-    if length_val is None:
-        return None
-    kind, inner = length_val
-    if kind == "int" and isinstance(inner, int):
-        return inner
-    if kind != "ref" or not isinstance(inner, tuple):
-        return None
-    target = objects.get(inner)
-    if target and target[0] == "int" and isinstance(target[1], int):
-        return target[1]
-    off = xref_offsets.get(inner)
-    if off is not None and 0 <= off < n:
-        hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, off))
-        if hdr is not None and hdr[0] == inner:
-            v, p_after = _parse_pdf_value(raw_pdf, hdr[1])
-            if v is not None and v[0] == "int" and isinstance(v[1], int):
-                p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
-                if raw_pdf[p_end:p_end + 6] == b"endobj" and v[1] >= 0 and s_start + v[1] <= n:
-                    after = _skip_pdf_ws_comments(raw_pdf, s_start + v[1])
-                    if raw_pdf[after:after + 9] == b"endstream":
-                        return v[1]
-    if int_fallback_box[0] is None:
-        int_fallback_box[0] = _scan_indirect_int_objects(raw_pdf)
-    for cand_pos, cand_len in reversed(int_fallback_box[0].get(inner, [])):
-        if cand_len >= 0 and s_start + cand_len <= n:
-            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand_len)
-            if raw_pdf[after:after + 9] == b"endstream" and cand_pos >= after + 9:
-                return cand_len
-    return None
+def _unpredict_png(data: bytes, columns: int, bpp: int = 1) -> bytes:
+    """Undo ISO 32000-1 §7.4.4.4 / RFC 2083 PNG predictors (10..15)."""
+    row_len = columns * bpp
+    stride = row_len + 1
+    if row_len <= 0 or len(data) < stride:
+        return data
+    out = bytearray()
+    prev = bytes(row_len)
+    pos = 0
+    n = len(data)
+    while pos + stride <= n:
+        flt = data[pos]
+        row = bytearray(data[pos + 1:pos + stride])
+        pos += stride
+        if flt == 1:
+            for i in range(bpp, row_len):
+                row[i] = (row[i] + row[i - bpp]) & 0xFF
+        elif flt == 2:
+            for i in range(row_len):
+                row[i] = (row[i] + prev[i]) & 0xFF
+        elif flt == 3:
+            for i in range(row_len):
+                left = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif flt == 4:
+            for i in range(row_len):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                row[i] = (row[i] + pr) & 0xFF
+        out.extend(row)
+        prev = bytes(row)
+    return bytes(out)
 
 
-def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]]) -> int | None:
+def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]] | None = None) -> int | None:
     if val is None:
         return None
     kind, inner = val
     if kind == "int" and isinstance(inner, int):
         return inner
-    if kind == "ref" and isinstance(inner, tuple):
+    if kind == "ref" and objects and isinstance(inner, tuple):
         target = objects.get(inner)
         if target and target[0] == "int" and isinstance(target[1], int):
             return target[1]
@@ -2554,108 +2552,358 @@ def _decompress_pdf_stream(chunk: bytes, dct: dict[bytes, tuple[str, object]],
         flt = objects.get(flt[1])
     is_flate = False
     if flt is None:
-        return chunk
-    if flt == ("name", b"FlateDecode"):
-        is_flate = True
-    elif flt[0] == "array" and flt[1] == [("name", b"FlateDecode")]:
-        is_flate = True
-    if not is_flate:
+        raw = chunk
+    else:
+        if flt == ("name", b"FlateDecode"):
+            is_flate = True
+        elif flt[0] == "array" and flt[1] == [("name", b"FlateDecode")]:
+            is_flate = True
+        if not is_flate:
+            return None
+        raw = None
+        for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+            try:
+                raw = zlib.decompress(chunk, wbits)
+                break
+            except zlib.error:
+                pass
+        if raw is None:
+            return None
+    dp = dct.get(b"DecodeParms")
+    if dp is not None and dp[0] == "ref" and objects and isinstance(dp[1], tuple):
+        dp = objects.get(dp[1])
+    if dp is not None and dp[0] == "array" and isinstance(dp[1], list) and dp[1]:
+        dp = dp[1][0]
+        if dp[0] == "ref" and objects and isinstance(dp[1], tuple):
+            dp = objects.get(dp[1])
+    if dp is not None and dp[0] == "dict" and isinstance(dp[1], dict):
+        dp_dct = dp[1]
+        pred = _resolve_pdf_int(dp_dct.get(b"Predictor"), objects) or 1
+        if pred >= 10:
+            cols = _resolve_pdf_int(dp_dct.get(b"Columns"), objects) or 1
+            colors = _resolve_pdf_int(dp_dct.get(b"Colors"), objects) or 1
+            bpc = _resolve_pdf_int(dp_dct.get(b"BitsPerComponent"), objects) or 8
+            bpp = max(1, (colors * bpc + 7) // 8)
+            raw = _unpredict_png(raw, cols, bpp)
+    return raw
+
+
+def _extract_objstm_objects(
+    dct: dict[bytes, tuple[str, object]],
+    payload: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]] | None = None,
+) -> dict[tuple[int, int], tuple[str, object]]:
+    """Decompress a single /Type /ObjStm stream and parse its indexed objects."""
+    extracted: dict[tuple[int, int], tuple[str, object]] = {}
+    decompressed = _decompress_pdf_stream(payload, dct, objects)
+    if decompressed is None:
+        return extracted
+    count = _resolve_pdf_int(dct.get(b"N"), objects)
+    first = _resolve_pdf_int(dct.get(b"First"), objects)
+    if count is None or first is None or count <= 0 or first < 0 or first > len(decompressed):
+        return extracted
+    hp = 0
+    pairs: list[tuple[int, int]] = []
+    for _ in range(count):
+        v_num, hp = _parse_pdf_value(decompressed, hp)
+        v_off, hp = _parse_pdf_value(decompressed, hp)
+        if v_num and v_num[0] == "int" and v_off and v_off[0] == "int":
+            pairs.append((int(v_num[1]), int(v_off[1])))
+        else:
+            break
+    for obj_num, rel_off in pairs:
+        if 0 <= first + rel_off < len(decompressed):
+            ov, _ = _parse_pdf_value(decompressed, first + rel_off)
+            if ov is not None:
+                extracted[(obj_num, 0)] = ov
+    return extracted
+
+
+def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dict[tuple[int, int], int]]:
+    """Parse classic xref tables and PDF 1.5+ /XRef streams into (offsets, compressed_objstm_map)."""
+    offsets = _parse_pdf_xref_offsets(raw_pdf)
+    compressed: dict[tuple[int, int], int] = {}
+    n = len(raw_pdf)
+    start_offs: list[int] = []
+    for m in re.finditer(rb"(?:startxref|/XRefStm)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*[\r\n])+(\d+)", raw_pdf):
+        start_offs.append(int(m.group(1)))
+
+    seen_xref_offs: set[int] = set()
+    chain_streams: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+    for sx in start_offs:
+        cur_off: int | None = sx
+        local_chain: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+        for _ in range(16):
+            if cur_off is None or cur_off < 0 or cur_off >= n or cur_off in seen_xref_offs:
+                break
+            seen_xref_offs.add(cur_off)
+            p = _skip_pdf_ws_comments(raw_pdf, cur_off)
+            hdr = _parse_pdf_obj_header_at(raw_pdf, p)
+            if hdr is None:
+                break
+            val, cur = _parse_pdf_value(raw_pdf, hdr[1])
+            if val is None or val[0] != "dict" or not isinstance(val[1], dict):
+                break
+            dct = val[1]
+            if dct.get(b"Type") != ("name", b"XRef"):
+                break
+            cur = _skip_pdf_ws_comments(raw_pdf, cur)
+            if not (raw_pdf[cur:cur + 6] == b"stream" and cur + 6 < n and raw_pdf[cur + 6] in (10, 13)):
+                break
+            s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+            ln_v = dct.get(b"Length")
+            if ln_v and ln_v[0] == "int" and isinstance(ln_v[1], int) and ln_v[1] >= 0 and s_start + ln_v[1] <= n:
+                payload = raw_pdf[s_start:s_start + ln_v[1]]
+            else:
+                em = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
+                if not em:
+                    break
+                payload = raw_pdf[s_start:s_start + em.start()]
+            local_chain.append((dct, payload))
+            prev_v = dct.get(b"Prev")
+            cur_off = prev_v[1] if (prev_v and prev_v[0] == "int" and isinstance(prev_v[1], int)) else None
+        chain_streams.extend(reversed(local_chain))
+
+    for dct, payload in chain_streams:
+        w_node = dct.get(b"W")
+        if not (w_node and w_node[0] == "array" and isinstance(w_node[1], list) and len(w_node[1]) == 3):
+            continue
+        if not all(x[0] == "int" and isinstance(x[1], int) and x[1] >= 0 for x in w_node[1]):
+            continue
+        w0, w1, w2 = int(w_node[1][0][1]), int(w_node[1][1][1]), int(w_node[1][2][1])
+        rec_len = w0 + w1 + w2
+        if rec_len <= 0:
+            continue
+        raw_stream = _decompress_pdf_stream(payload, dct)
+        if raw_stream is None:
+            continue
+        idx_node = dct.get(b"Index")
+        ranges: list[tuple[int, int]] = []
+        if idx_node and idx_node[0] == "array" and isinstance(idx_node[1], list) and len(idx_node[1]) >= 2:
+            arr = idx_node[1]
+            for i in range(0, len(arr) - 1, 2):
+                if arr[i][0] == "int" and arr[i + 1][0] == "int":
+                    ranges.append((int(arr[i][1]), int(arr[i + 1][1])))
+        else:
+            sz_node = dct.get(b"Size")
+            if sz_node and sz_node[0] == "int" and isinstance(sz_node[1], int):
+                ranges.append((0, int(sz_node[1])))
+        off_in_stream = 0
+        sn = len(raw_stream)
+        for first_num, count in ranges:
+            for i in range(count):
+                if off_in_stream + rec_len > sn:
+                    break
+                rec = raw_stream[off_in_stream:off_in_stream + rec_len]
+                off_in_stream += rec_len
+                ftype = int.from_bytes(rec[:w0], "big") if w0 > 0 else 1
+                f1 = int.from_bytes(rec[w0:w0 + w1], "big") if w1 > 0 else 0
+                f2 = int.from_bytes(rec[w0 + w1:rec_len], "big") if w2 > 0 else 0
+                obj_num = first_num + i
+                if ftype == 1:
+                    offsets[(obj_num, f2)] = f1
+                    compressed.pop((obj_num, 0), None)
+                elif ftype == 2:
+                    compressed[(obj_num, 0)] = f1
+                    offsets.pop((obj_num, 0), None)
+    return offsets, compressed
+
+
+def _read_top_level_int_at(raw_pdf: bytes, off: int, expected_key: tuple[int, int]) -> int | None:
+    n = len(raw_pdf)
+    if not (0 <= off < n):
         return None
-    for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
-        try:
-            return zlib.decompress(chunk, wbits)
-        except zlib.error:
-            pass
+    hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, off))
+    if hdr is None or hdr[0] != expected_key:
+        return None
+    v, p_after = _parse_pdf_value(raw_pdf, hdr[1])
+    if v is not None and v[0] == "int" and isinstance(v[1], int):
+        p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
+        if raw_pdf[p_end:p_end + 6] == b"endobj":
+            return v[1]
+    return None
+
+
+def _resolve_stream_length(
+    length_val: tuple[str, object] | None,
+    s_start: int,
+    raw_pdf: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]],
+    xref_offsets: dict[tuple[int, int], int],
+    xref_compressed: dict[tuple[int, int], int],
+    objstm_cache: dict[int, dict[tuple[int, int], tuple[str, object]]],
+    preloaded_ints: dict[tuple[int, int], int],
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None],
+) -> int | None:
+    n = len(raw_pdf)
+    if length_val is None:
+        return None
+    kind, inner = length_val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind != "ref" or not isinstance(inner, tuple):
+        return None
+    target = objects.get(inner)
+    if target and target[0] == "int" and isinstance(target[1], int):
+        return target[1]
+    if inner in preloaded_ints:
+        cand = preloaded_ints[inner]
+        if cand >= 0 and s_start + cand <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+            if raw_pdf[after:after + 9] == b"endstream":
+                return cand
+    # Authoritative xref byte offset (classic xref table or /XRef stream type-1)
+    off = xref_offsets.get(inner)
+    if off is not None:
+        cand = _read_top_level_int_at(raw_pdf, off, inner)
+        if cand is not None and cand >= 0 and s_start + cand <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+            if raw_pdf[after:after + 9] == b"endstream":
+                return cand
+    # Authoritative /XRef stream type-2 compressed object inside an /ObjStm
+    objstm_num = xref_compressed.get(inner)
+    if objstm_num is not None:
+        if objstm_num not in objstm_cache:
+            objstm_cache[objstm_num] = {}
+            os_off = xref_offsets.get((objstm_num, 0))
+            if os_off is not None and 0 <= os_off < n:
+                os_hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, os_off))
+                if os_hdr is not None and os_hdr[0] == (objstm_num, 0):
+                    os_val, os_cur = _parse_pdf_value(raw_pdf, os_hdr[1])
+                    os_cur = _skip_pdf_ws_comments(raw_pdf, os_cur)
+                    if (
+                        os_val is not None
+                        and os_val[0] == "dict"
+                        and isinstance(os_val[1], dict)
+                        and os_val[1].get(b"Type") == ("name", b"ObjStm")
+                        and raw_pdf[os_cur:os_cur + 6] == b"stream"
+                        and os_cur + 6 < n
+                        and raw_pdf[os_cur + 6] in (10, 13)
+                    ):
+                        os_dct = os_val[1]
+                        os_start = os_cur + 8 if raw_pdf[os_cur + 6:os_cur + 8] == b"\r\n" else os_cur + 7
+                        os_len = _resolve_pdf_int(os_dct.get(b"Length"), objects)
+                        if os_len is None:
+                            ln_v = os_dct.get(b"Length")
+                            if ln_v and ln_v[0] == "ref" and isinstance(ln_v[1], tuple) and ln_v[1] in xref_offsets:
+                                os_len = _read_top_level_int_at(raw_pdf, xref_offsets[ln_v[1]], ln_v[1])
+                        if os_len is not None and os_len >= 0 and os_start + os_len <= n:
+                            os_payload = raw_pdf[os_start:os_start + os_len]
+                        else:
+                            os_em = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[os_start:])
+                            os_payload = raw_pdf[os_start:os_start + os_em.start()] if os_em else b""
+                        # Resolve indirect /N and /First via xref_offsets if needed
+                        os_aux = dict(objects)
+                        for k_name in (b"N", b"First"):
+                            kv = os_dct.get(k_name)
+                            if kv and kv[0] == "ref" and isinstance(kv[1], tuple) and kv[1] not in os_aux and kv[1] in xref_offsets:
+                                iv = _read_top_level_int_at(raw_pdf, xref_offsets[kv[1]], kv[1])
+                                if iv is not None:
+                                    os_aux[kv[1]] = ("int", iv)
+                        objstm_cache[objstm_num] = _extract_objstm_objects(os_dct, os_payload, os_aux)
+        os_target = objstm_cache[objstm_num].get(inner)
+        if os_target and os_target[0] == "int" and isinstance(os_target[1], int):
+            cand = os_target[1]
+            if cand >= 0 and s_start + cand <= n:
+                after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+                if raw_pdf[after:after + 9] == b"endstream":
+                    return cand
+    if int_fallback_box[0] is None:
+        int_fallback_box[0] = _scan_indirect_int_objects(raw_pdf)
+    for cand_pos, cand_len in reversed(int_fallback_box[0].get(inner, [])):
+        if cand_len >= 0 and s_start + cand_len <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand_len)
+            if raw_pdf[after:after + 9] == b"endstream" and cand_pos >= after + 9:
+                return cand_len
     return None
 
 
 def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
     """True if any direct, escaped, hex, compressed /ObjStm, or indirect PDF /URI action resolves to a file: URI."""
-    xref_offsets = _parse_pdf_xref_offsets(raw_pdf)
+    xref_offsets, xref_compressed = _parse_pdf_xref_all(raw_pdf)
+    objstm_cache: dict[int, dict[tuple[int, int], tuple[str, object]]] = {}
     int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None] = [None]
-    objects: dict[tuple[int, int], tuple[str, object]] = {}
-    objstm_queue: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+    preloaded_ints: dict[tuple[int, int], int] = {}
     n = len(raw_pdf)
-    pos = 0
+    objects: dict[tuple[int, int], tuple[str, object]] = {}
 
-    # 1) Linearly parse top-level PDF tokens/objects in O(N), skipping comments (CR/LF/CRLF) directly
-    #    and advancing past every stream by its resolved /Length so page-content payloads are never misparsed.
-    while pos < n:
-        pos = _skip_pdf_ws_comments(raw_pdf, pos)
-        if pos >= n:
-            break
-        hdr = _parse_pdf_obj_header_at(raw_pdf, pos)
-        if hdr is not None:
-            obj_key, after_hdr = hdr
-            val, cur = _parse_pdf_value(raw_pdf, after_hdr)
-            if val is not None:
-                objects[obj_key] = val
-            cur = _skip_pdf_ws_comments(raw_pdf, cur)
-            if (
-                val is not None
-                and val[0] == "dict"
-                and isinstance(val[1], dict)
-                and raw_pdf[cur:cur + 6] == b"stream"
-                and cur + 6 < n
-                and raw_pdf[cur + 6] in (10, 13)
-            ):
-                s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
-                dct = val[1]
-                length = _resolve_stream_length(
-                    dct.get(b"Length"), s_start, raw_pdf, objects, xref_offsets, int_fallback_box
-                )
-                if length is not None and length >= 0 and s_start + length <= n:
-                    payload = raw_pdf[s_start:s_start + length]
-                    after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
-                    if raw_pdf[after:after + 9] == b"endstream":
-                        cur = after + 9
-                    else:
-                        cur = s_start + length
-                else:
-                    end_m = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
-                    if end_m:
-                        payload = raw_pdf[s_start:s_start + end_m.start()]
-                        cur = s_start + end_m.end()
-                    else:
-                        payload = b""
-                        cur = n
-                if dct.get(b"Type") == ("name", b"ObjStm"):
-                    objstm_queue.append((dct, payload))
-            pos = max(cur, after_hdr)
-            continue
-        ch = raw_pdf[pos]
-        if ch in (40, 60, 91, 47):
-            _, nxt = _parse_pdf_value(raw_pdf, pos)
-            pos = nxt if nxt > pos else pos + 1
-        elif ch in _PDF_DELIMS:
-            pos += 1
-        else:
-            while pos < n and raw_pdf[pos] not in _PDF_DELIMS:
-                pos += 1
-
-    # 2) Decompress and structurally parse ONLY /Type /ObjStm streams
-    for dct, payload in objstm_queue:
-        decompressed = _decompress_pdf_stream(payload, dct, objects)
-        if decompressed is None:
-            continue
-        count = _resolve_pdf_int(dct.get(b"N"), objects)
-        first = _resolve_pdf_int(dct.get(b"First"), objects)
-        if count is None or first is None or count <= 0 or first < 0 or first > len(decompressed):
-            continue
-        hp = 0
-        pairs: list[tuple[int, int]] = []
-        for _ in range(count):
-            v_num, hp = _parse_pdf_value(decompressed, hp)
-            v_off, hp = _parse_pdf_value(decompressed, hp)
-            if v_num and v_num[0] == "int" and v_off and v_off[0] == "int":
-                pairs.append((int(v_num[1]), int(v_off[1])))
-            else:
+    # 1) Linearly parse top-level PDF objects in O(N), skipping comments (CR/LF/CRLF) directly and
+    #    advancing past every stream by its resolved /Length; retry once if a later /ObjStm supplies a
+    #    forward /Length that lacked an xref entry.
+    for _attempt in range(2):
+        objects = {}
+        objstm_queue: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+        unresolved_len_refs: set[tuple[int, int]] = set()
+        pos = 0
+        while pos < n:
+            pos = _skip_pdf_ws_comments(raw_pdf, pos)
+            if pos >= n:
                 break
-        for obj_num, rel_off in pairs:
-            if 0 <= first + rel_off < len(decompressed):
-                ov, _ = _parse_pdf_value(decompressed, first + rel_off)
-                if ov is not None:
-                    objects[(obj_num, 0)] = ov
+            hdr = _parse_pdf_obj_header_at(raw_pdf, pos)
+            if hdr is not None:
+                obj_key, after_hdr = hdr
+                val, cur = _parse_pdf_value(raw_pdf, after_hdr)
+                if val is not None:
+                    objects[obj_key] = val
+                cur = _skip_pdf_ws_comments(raw_pdf, cur)
+                if (
+                    val is not None
+                    and val[0] == "dict"
+                    and isinstance(val[1], dict)
+                    and raw_pdf[cur:cur + 6] == b"stream"
+                    and cur + 6 < n
+                    and raw_pdf[cur + 6] in (10, 13)
+                ):
+                    s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+                    dct = val[1]
+                    len_node = dct.get(b"Length")
+                    length = _resolve_stream_length(
+                        len_node, s_start, raw_pdf, objects, xref_offsets,
+                        xref_compressed, objstm_cache, preloaded_ints, int_fallback_box,
+                    )
+                    if length is not None and length >= 0 and s_start + length <= n:
+                        payload = raw_pdf[s_start:s_start + length]
+                        after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
+                        if raw_pdf[after:after + 9] == b"endstream":
+                            cur = after + 9
+                        else:
+                            cur = s_start + length
+                    else:
+                        if len_node and len_node[0] == "ref" and isinstance(len_node[1], tuple):
+                            unresolved_len_refs.add(len_node[1])
+                        end_m = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
+                        if end_m:
+                            payload = raw_pdf[s_start:s_start + end_m.start()]
+                            cur = s_start + end_m.end()
+                        else:
+                            payload = b""
+                            cur = n
+                    if dct.get(b"Type") == ("name", b"ObjStm"):
+                        objstm_queue.append((dct, payload))
+                pos = max(cur, after_hdr)
+                continue
+            ch = raw_pdf[pos]
+            if ch in (40, 60, 91, 47):
+                _, nxt = _parse_pdf_value(raw_pdf, pos)
+                pos = nxt if nxt > pos else pos + 1
+            elif ch in _PDF_DELIMS:
+                pos += 1
+            else:
+                while pos < n and raw_pdf[pos] not in _PDF_DELIMS:
+                    pos += 1
+
+        # 2) Decompress and structurally parse ONLY /Type /ObjStm streams
+        for dct, payload in objstm_queue:
+            objects.update(_extract_objstm_objects(dct, payload, objects))
+
+        newly_resolved = {
+            k: v[1] for k in unresolved_len_refs
+            if (v := objects.get(k)) is not None and v[0] == "int" and isinstance(v[1], int)
+        }
+        if newly_resolved and _attempt == 0:
+            preloaded_ints.update(newly_resolved)
+            continue
+        break
 
     # 3) Walk every parsed dictionary/array and resolve every /URI value (including indirect ref chains)
     def _resolve_uri_val(node: tuple[str, object]) -> bytes | None:

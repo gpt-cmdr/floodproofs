@@ -621,6 +621,52 @@ class SiteBuildTests(unittest.TestCase):
                 pad + b"1 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
             ))
             self.assertLess(time.monotonic() - t0, 0.5)
+            # Audit 75 R7 cases: forward /Length stored inside a Flate-compressed /ObjStm
+            # (both with a PDF 1.5 PNG-predicted /XRef stream AND without any xref stream)
+            len_objstm_body = f"9 0 {len(prose_with_obj)}".encode("ascii")
+            len_objstm_z = zlib.compress(len_objstm_body)
+            no_xref_pdf = (
+                pad
+                + b"1 0 obj << /Length 9 0 R >> stream\n" + prose_with_obj + b"\nendstream endobj\n"
+                + b"2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+                + f"10 0 obj << /Type /ObjStm /Filter /FlateDecode /Length {len(len_objstm_z)} /N 1 /First 4 >> stream\n".encode("ascii")
+                + len_objstm_z + b"\nendstream endobj\n"
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(no_xref_pdf))
+            # Build exact PDF 1.5 /XRef stream (W=[1 4 1], FlateDecode + PNG Up Predictor 12)
+            p_buf = bytearray(pad)
+            off1 = len(p_buf)
+            p_buf.extend(b"1 0 obj << /Length 9 0 R >> stream\n" + prose_with_obj + b"\nendstream endobj\n")
+            off2 = len(p_buf)
+            p_buf.extend(b"2 0 obj << /URI (https://floodproofs.com/) >> endobj\n")
+            off10 = len(p_buf)
+            p_buf.extend(
+                f"10 0 obj << /Type /ObjStm /Filter /FlateDecode /Length {len(len_objstm_z)} /N 1 /First 4 >> stream\n".encode("ascii")
+                + len_objstm_z + b"\nendstream endobj\n"
+            )
+            off11 = len(p_buf)
+            # XRef entries for objects 1, 2, 9 (type 2 in ObjStm 10 idx 0), 10, 11
+            raw_rows = [
+                b"\x01" + off1.to_bytes(4, "big") + b"\x00",
+                b"\x01" + off2.to_bytes(4, "big") + b"\x00",
+                b"\x02" + (10).to_bytes(4, "big") + b"\x00",
+                b"\x01" + off10.to_bytes(4, "big") + b"\x00",
+                b"\x01" + off11.to_bytes(4, "big") + b"\x00",
+            ]
+            # Encode with PNG Up predictor (filter byte 2 per 6-byte row)
+            pred_rows = bytearray()
+            prev_row = bytes(6)
+            for row in raw_rows:
+                pred_rows.append(2)
+                pred_rows.extend((row[i] - prev_row[i]) & 0xFF for i in range(6))
+                prev_row = row
+            xref_z = zlib.compress(bytes(pred_rows))
+            p_buf.extend(
+                f"11 0 obj << /Type /XRef /Size 12 /Index [1 2 9 3] /W [1 4 1] /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 6 >> /Length {len(xref_z)} >> stream\n".encode("ascii")
+                + xref_z + b"\nendstream endobj\n"
+                + f"startxref\n{off11}\n%%EOF\n".encode("ascii")
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(bytes(p_buf)))
 
 
 class DeployWorkflowTests(unittest.TestCase):
