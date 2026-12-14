@@ -207,7 +207,7 @@ To confirm that the hypothesis bundles (`SlotPipeParams.Valid`, `SurchargedNetwo
 - **Re-confirmed on `main` (`8fd7a5e`):** run `48363088023` (https://github.com/gpt-cmdr/floodlean/actions/runs/48363088023, `GATE PASS`, `GATE_PARANOID=1`, `bubblewrap`), with SLSA Build Provenance attestation `78796992` (https://github.com/gpt-cmdr/floodlean/attestations/78796992).
 - **Frozen-tree integrity (identical across both runs and current `main`):** `FORMAL_TREE_SHA256 = bcb29c0254371ab8076bac250022965386d926e72d7d5527f02914d2d9b87342` and `COMPARATOR_THEOREMS_SHA256 = b835be3200e50c7c8ea6b073b06537c576dd7022b9f2605676272dd9883e1b33`.
 
-**What Lean Does NOT Prove**
+#### What Lean Does NOT Prove
 
 | Aspect | Covered by `L1`? | Scope Note / Companion Evidence |
 | :--- | :---: | :--- |

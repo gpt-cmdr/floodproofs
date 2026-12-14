@@ -12,7 +12,7 @@ import urllib.request
 
 SITE = "https://floodproofs.com"
 PREPRINTS = "https://github.com/gpt-cmdr/floodproofs-preprints"
-FORWARDING_DOMAINS = ("floodlean.com", "floodsciencepapers.com", "floodscienceproofs.com")
+FORWARDING_DOMAINS = ("floodsciencepapers.com", "floodscienceproofs.com")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

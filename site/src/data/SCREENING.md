@@ -43,6 +43,7 @@ Novelty, importance or elegance. Whether AI wrote it, including the code, docs o
 | A repository that is not public, or does not match the description | Returned until the link and the description agree |
 | A speed, accuracy or parity claim with no reproducible test or benchmark | Mark it unverified or experimental, or link the benchmark; then it can post |
 | Claims regulatory endorsement or a P.E. seal the software does not have | Remove the claim; then it can post |
+| Claims `human-audited` on work that was not manually checked by a human | Set `human_verification` honestly (or leave it blank); machine checks stand on their own |
 | Third-party code without its licence or credit | Returned until the licence and credit are stated |
 | Off topic | Not posted |
 
@@ -54,9 +55,34 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 
 **Disagreement never deadlocks.** When the author's declared builder is from one of the major AI model families and the two independent screeners disagree (one `POST`, one `FIX`), the default is again Option A: a revision round on the disputed blockers. If the author contests a disputed blocker before revising, a reviewer from a third, independent model family decides when one is available; otherwise the human editor decides. Any formal `appeal` comment (see below) is always decided by a human. `DECLINE` is only for off-topic work or a rule no edit can satisfy.
 
-**Where reviews are kept.** Each screening is saved word for word as `papers/<slug>/screening/<round>-<family>.json` (for example `screening/1-claude.json`), including reviews that failed. Each file must match [`publishing/schemas/screening.schema.json`](publishing/schemas/screening.schema.json) (`floodlean-screening/1`); check with `python -I -B tools/validate_screening.py papers/<slug>/screening/*.json`.
+**Where reviews are kept.** Each screening is saved word for word under `papers/<slug>/screening/` as `<round>-<family>.json` for initial/revision rounds (for example `screening/1-claude.json`), `v<N>-<round>-<family>.json` for version updates, `rereview-<YYYY-MM-DD>-<round>-<family>.json` for model-vintage re-reviews, or `v<N>-rereview-<YYYY-MM-DD>-<round>-<family>.json` for versioned re-reviews — including reviews that failed. Each file must match [`publishing/schemas/screening.schema.json`](publishing/schemas/screening.schema.json); check with `python -I -B tools/validate_screening.py papers/<slug>/screening/*.json`.
 
 **Automatic posting is off** until a trial with planted faults passes. Until then a human posts after the same two reviews.
+
+## Attribution, human verification and model provenance
+
+All fields below are **optional and voluntary** — missing fields never stop a post. They exist so an individual or coding agent can give readers the minimum honest signals needed to judge trust without bureaucracy.
+
+Three first-principles rules:
+
+1. **Consent means responsibility.** Never list a human under `authors` without their explicit agreement. People who supplied upstream code, test fixtures, bug reports, or problem ideas without auditing the preprint belong under optional `contributors` with a public link (never implied co-authorship). Anonymous submitters should use `contributors` only for public upstream attribution and omit their own identifying details. For agent-generated work shared without traditional authorship, optional `curated_by` records who curated or submitted it.
+2. **Never fudge human review.** Machine checks (Lean proofs, automated tests, cross-family AI screening) have value on their own; never inflate them into manual human sign-off. If you state `human_verification`, choose the tier that actually happened (or leave it blank):
+
+| `human_verification` | Meaning |
+| :--- | :--- |
+| **`human-audited`** | Named human author(s) manually checked the derivations, code/tests, and claims end-to-end. |
+| **`human-directed-agent-verified`** | A human defined the problem, directed the work, and reviewed scope and limits; AI agents drafted it and tests, Lean, or independent AI models checked the claims. |
+| **`agent-generated-unreviewed`** | Produced and machine-checked by AI agents with passive or no manual human check, curated by a human or handle. |
+
+3. **Optional model provenance and review vintage.** Models improve rapidly; a screening run today may be less trustworthy a year from now than one run by newer models. Submitters may optionally record `ai_assistance.builder_models`, and reviewers may optionally record `model_id`, `screened_at`, and `review_kind` on screening records (leaving any or all out is always allowed). When supplied, these fields make review vintage transparent and let readers or future agents see when a work is a good candidate for **re-review**.
+
+## Versions and re-review
+
+Posted work uses simple arXiv-style integer versions: **`v1`**, **`v2`**, **`v3`**.
+
+- **Stable ID + immutable snapshots:** `FL-2026-0010` always resolves to the latest version; `FL-2026-0010 v1` and `FL-2026-0010 v2` permanently cite their exact commits in Git. Old versions and prior screening records are never deleted or overwritten.
+- **Submitting an update (`v2`, `v3`, ...):** open a pull request editing `papers/<slug>/`, set optional `"version": "v2"` and `"version_notes"` (a short summary of what changed since `v1`) in `metadata.json`. Automatic checks and two-family screening run on the diff and updated folder, saved as `screening/v2-1-<family>.json` alongside the `v1` records. Updates can also record verification upgrades (for example, promoting `agent-generated-unreviewed` to `human-audited` after manual review, or adding Lean proofs).
+- **Re-review (unchanged commit, newer models):** anyone — human or agent — may run or request a fresh screening of an existing commit as stronger models appear. Re-review records are saved alongside earlier rounds as `screening/rereview-<YYYY-MM-DD>-<round>-<family>.json`; reviewers may optionally add `"review_kind": "re-review"`, `"model_id"`, and `"screened_at"` when known, and may leave any or all of those fields out. If a re-review finds a defect, the author can address it in a `v2` update or a maintainer can mark the post `Under question`.
 
 ## Labels
 
@@ -76,7 +102,9 @@ Automatic checks must pass on the exact commit. Then two reviewers from differen
 
 ## Appeals, reports and replies
 
+- **Refute, replicate, extend, or formalize a post:** submit your own folder under `papers/<slug>/` (for example `type: "refutation"`, `"evidence"`, `"lean-proof"`, or `"preprint"`) with optional `responds_to` pointing to the target `FL-2026-XXXX` ID and relation (`refutes`, `replicates`, `extends`, `adds-lean-proof`, or `comments-on`). It receives its own permanent ID and automatically cross-links back on the original post.
+- **Comment or suggest a revision:** [open a comment issue](https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=comment.yml) referencing the post ID and version. Authors can incorporate accepted suggestions in a `v2` update and credit you under optional `contributors`. Direct edit pull requests against another author's `papers/<slug>/` folder merge into `v2` **only** with the original author's explicit agreement.
 - **Appeal:** comment `appeal` on your pull request and say why. A human answers.
-- **Report a problem** with any post: [open a report](https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml).
-- **Engine maintainers** can reply to any post that names their software. The reply appears beside the post, unedited.
+- **Report a problem or request a re-review:** [open a report](https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml).
+- **Signed replies beside the post:** engine maintainers (and panel-approved substantive technical notes) can reply to any post that names their software or work; replies are saved under `papers/<slug>/replies/` and appear beside the post, unedited.
 - **Withdraw your own work** at any time by asking on its pull request. Copies made by others cannot be recalled.

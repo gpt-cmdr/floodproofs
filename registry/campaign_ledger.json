@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "ledger_id": "floodlean-public-campaign-ledger",
+  "ledger_id": "floodproofs-public-campaign-ledger",
   "updated": "2026-12-12",
-  "scope": "Public FloodLean campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
+  "scope": "Public FloodProofs campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
     {
@@ -99,13 +99,13 @@
       "notes": "Ratios come from the Sprint 1 benchmark report, which is not yet published; treat them as non-reproducible from this repository until it is."
     },
     {
-      "id": "floodlean-self-dogfood-2026-12-10",
-      "title": "FloodLean run through its own v2.2 lenses (Stage 0 self-dogfooding and Phase A hardening)",
+      "id": "floodproofs-self-dogfood-2026-12-10",
+      "title": "FloodProofs run through its own v2.2 lenses (Stage 0 self-dogfooding and Phase A hardening)",
       "lane": "core",
       "status": "completed",
       "date": "2026-12-10",
       "visibility": "public",
-      "target": "gpt-cmdr/floodlean (this repository)",
+      "target": "gpt-cmdr/floodproofs (this repository)",
       "denominators": {"candidates": 11, "fixed": 10, "open": 1},
       "records": [
         {"id": "DF-B1", "hypothesis": "The cross-domain DOMAIN= guard fires on sandboxed and Tier A logs.", "outcome": "FIXED", "evidence": "It never fired: runners passed an absolute path, so the parsed domain was None. gate.sh v3 prints the canonical domains/<name>; runners pass a relative path; registry_lib normalises legacy paths and errors on unparseable ones. Confirmed live in runs 48589921937 and 48594415568."},

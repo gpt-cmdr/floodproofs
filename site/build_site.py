@@ -84,11 +84,11 @@ HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better
 THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
 UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
 
-PAPER8_SRC = os.path.join(SRC, "papers", "floodlean-flagship")
-PAPER8_SLUG = "papers/floodlean-flagship.html"
-PAPER8_PDF = "papers/floodlean-flagship.pdf"
-PAPER8_BIB = "papers/floodlean-flagship.bib"
-PAPER8_MD = "papers/floodlean-flagship.md"
+PAPER8_SRC = os.path.join(SRC, "papers", "floodproofs-flagship")
+PAPER8_SLUG = "papers/floodproofs-flagship.html"
+PAPER8_PDF = "papers/floodproofs-flagship.pdf"
+PAPER8_BIB = "papers/floodproofs-flagship.bib"
+PAPER8_MD = "papers/floodproofs-flagship.md"
 PAPER8_HAS_PDF = False
 
 ARTICLES_SRC = os.path.join(SRC, "articles")
@@ -121,6 +121,26 @@ NAV = [
 PREPRINTS = "https://github.com/gpt-cmdr/floodproofs-preprints"
 PREPRINTS_MAIN = PREPRINTS + "/blob/main/"
 REPORT_URL = PREPRINTS + "/issues/new?template=report.yml"
+COMMENT_URL = PREPRINTS + "/issues/new?template=comment.yml"
+HUMAN_VERIFICATION_LABELS = {
+    "human-audited": ("ok", "Human-Audited"),
+    "human-directed-agent-verified": ("info", "Human-Directed · Agent-Verified"),
+    "agent-generated-unreviewed": ("hold", "Agent-Generated · Unreviewed"),
+}
+RESPONSE_RELATION_LABELS = {
+    "refutes": "Refutes",
+    "replicates": "Replicates",
+    "extends": "Extends",
+    "adds-lean-proof": "Adds Lean proof",
+    "comments-on": "Comments on",
+}
+RESPONSE_INVERSE_LABELS = {
+    "refutes": "Challenged / refuted by",
+    "replicates": "Replicated by",
+    "extends": "Extended by",
+    "adds-lean-proof": "Lean proof added by",
+    "comments-on": "Commented on by",
+}
 SCREENING_SRC = os.path.join(SRC, "data", "SCREENING.md")   # copied from floodproofs-preprints; that copy is the original
 AGENT_PROMPT = (
     "Prepare this work for FloodProofs, a preprint service for flood science. Clone " + PREPRINTS + " and follow its AGENTS.md. "
@@ -345,14 +365,14 @@ CAT_LABEL = dict(CATS)
 # tone: ok | info | hold | refute | human (left-rule colour and status family)
 ITEMS = [
     {
-        "id": "paper8-floodlean-flagship", "cat": "method", "tone": "ok",
+        "id": "paper8-floodproofs-flagship", "cat": "method", "tone": "ok",
         "pills": [("ok", "FLAGSHIP REPORT · FL-2026-0001"), ("ok", "LIVING TECHNICAL MONOGRAPH"), ("info", "LEAN 4 + ADVERSARIAL QA")],
         "title": "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
         "desc": "Living technical monograph introducing a staged evidence-governance architecture for machine-checked mathematical proofs, empirical solver probes, and honest negative-result reporting across computational hydraulics, hydrology, and flood-science GIS. Includes line-anchored claim maps, AI-assistance disclosure, verified references, and explicit boundaries on what formal proofs do and do not prove.",
         "meta": "FL-2026-0001 · Living technical report · William M. Katzenmeyer, P.E., C.F.M. · 2026-12-10",
         "href": PAPER8_SLUG, "action": "Read flagship report",
         "links": [("BibTeX", PAPER8_BIB), ("Markdown", PAPER8_MD)],
-        "tags": "paper 8 floodlean flagship monograph living technical report claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science lean 4",
+        "tags": "paper 8 floodproofs flagship monograph living technical report claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science lean 4",
     },
     {
         "id": "proof-registry-overview", "cat": "pack", "tone": "ok",
@@ -478,7 +498,7 @@ FOOT = """
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
@@ -489,7 +509,7 @@ FOOT = """
 <ul>
 <li><a href="__PRE__index.html">Paper Hub</a></li>
 <li><a href="__PRE__articles.html">Articles &amp; Field Notes</a> &middot; <a href="__PRE__feeds/articles.xml">RSS</a></li>
-<li><a href="__PRE__papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="__PRE__papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="__PRE__proofs.html">Proofs</a> &middot; <a href="__PRE__proofs.json">proofs.json</a></li>
 <li><a href="__PRE__ledger.html">Ledger</a></li>
 <li><a href="__PRE__methodology.html">Methodology</a></li>
@@ -668,7 +688,7 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <a class="btn primary" href="methodology.html#factory">Explore the Knowledge Factory</a>
 <a class="btn" href="proofs.html">Formal Proof Registry</a>
 <a class="btn" href="submit.html">Submit your work</a>
-<a class="btn" href="papers/floodlean-flagship.html">Read Flagship Report</a>
+<a class="btn" href="papers/floodproofs-flagship.html">Read Flagship Report</a>
 <a class="btn" href="#shelf">Browse the Paper Hub</a>
 </div>
 <form class="hero-search" role="search" action="index.html#hub-h" method="get">
@@ -1171,7 +1191,7 @@ def _theorem_details_html(pack: dict) -> str:
     items_html = "\n".join(f"<li><code>{e(name)}</code></li>" for name in theorems)
     return (
         f'<details><summary>Inspect all {len(theorems)} frozen theorem names '
-        f'(<code>{e(pack["package"])}</code>)</summary>'
+        f'(<code>{e(pack["path"])}</code>)</summary>'
         f'<ul class="tight">\n{items_html}\n</ul></details>\n'
     )
 
@@ -1282,7 +1302,7 @@ __REG__
 <ul>__RECEIPTS__</ul>
 
 <h2 id="swmm"><code>domains/swmm</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanSwmm</code>: exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
+<p>Exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Suite</th><th>Theorems</th><th>Evidence</th><th>Upstream merged contribution</th></tr></thead>
 <tbody>
@@ -1310,7 +1330,7 @@ __B1D2D_THMS__
 <p><strong>Not proved:</strong> any solver's answer; where a scheme places a jump; weak-solution uniqueness for Ritter and Stoker; Thacker's dry region and volume; discretization error in the reference's trapezoid-rule bed; IEEE-754 behaviour; physical validation.</p>
 
 <h2 id="faer"><code>domains/faer_direct_accel</code> <span class="pill ok">21 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanFaerDirectAccel</code>: <strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through __PR7__ (<a href="__FAERMERGEURL__" rel="noopener noreferrer"><code>__FAERMERGE__</code></a>).</p>
+<p><strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through __PR7__ (<a href="__FAERMERGEURL__" rel="noopener noreferrer"><code>__FAERMERGE__</code></a>).</p>
 <p><span class="pill ok">Tier A SLSA attested on main</span> __FAERRUNLINK__ <span class="pill info">post-merge <code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th><code>L2</code> probes</th></tr></thead>
@@ -1328,7 +1348,7 @@ __FAER_THMS__
 <p><strong>Not proved:</strong> IEEE-754 rounding; guard clamps and fallback thresholds; wetting-front jumps and the outer Newton loop; parallel inner-kernel non-associativity; convergence on real meshes; physical validation. The companion empirical result is on the <a href="ledger.html#refuted">Split Ledger</a>.</p>
 
 <h2 id="ep45"><code>domains/ep45_flow_roughness</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanEp45FlowRoughness</code>: <strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in __EP45VIDEO__. Attested at commit <a href="__EP45COMMITURL__" rel="noopener noreferrer"><code>__EP45COMMIT__</code></a>. __EP45README__</p>
+<p><strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in __EP45VIDEO__. Attested at commit <a href="__EP45COMMITURL__" rel="noopener noreferrer"><code>__EP45COMMIT__</code></a>. __EP45README__</p>
 <p><span class="pill ok">Tier A SLSA attested on main</span> __EP45RUNLINK__ <span class="pill info"><code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th>Probes</th></tr></thead>
@@ -1565,7 +1585,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <p>The same discipline caught real defects in FloodProofs itself: a gate-runner path bug that silently disarmed a cross-domain guard, documentation that advertised a higher evidence rung than the proof supported, and an invalid ORCID check character that an HTTP-200 link checker had missed. In a self-audit across 26 review tracks, fresh-context referees returned a non-accept verdict on the first round for 22 of them. That denominator is the point.</p>
 
 <h2 id="doi-policy">Publication tiers and DOI policy</h2>
-<p>FloodProofs's own Zenodo community DOIs are minted <strong>strictly for Tier A</strong> (verified preprints and tagged domain packs) <strong>and Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until they are promoted. Self-published living technical reports (such as <a href="papers/floodlean-flagship.html">Paper 8</a>) are hosted commit-anchored here; external-venue submissions wait for explicit written consent.</p>
+<p>FloodProofs's own Zenodo community DOIs are minted <strong>strictly for Tier A</strong> (verified preprints and tagged domain packs) <strong>and Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until they are promoted. Self-published living technical reports (such as <a href="papers/floodproofs-flagship.html">Paper 8</a>) are hosted commit-anchored here; external-venue submissions wait for explicit written consent.</p>
 __PUBTIERS__
 
 <h2 id="not-proved">What Lean does NOT prove</h2>
@@ -1727,7 +1747,7 @@ def page_publications(community: list[dict]) -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Ecosystem</p>
 <h1>Ecosystem, publications and attribution</h1>
-<p class="lead">FloodProofs sits inside a small open-source lineage: <strong>HEC-Commander &rarr; ras-commander &rarr; FloodProofs</strong> (formerly FloodLean, floodlean.com). Every link below goes to an open-source repository.</p>
+<p class="lead">FloodProofs sits inside a small open-source lineage: <strong>HEC-Commander &rarr; ras-commander &rarr; FloodProofs</strong>. Every link below goes to an open-source repository.</p>
 
 <h2>Lineage and repositories</h2>
 <div class="grid">
@@ -1743,7 +1763,7 @@ def page_publications(community: list[dict]) -> str:
 <thead><tr><th>Paper</th><th>Status</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 &amp; #1026 merged</span></td><td>Software paper draft updated for upcoming <code>v0.126.0</code> on <code>main</code> (latest tagged release <code>v0.125.1</code>); tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published by JOSS.</td></tr>
-<tr><td><strong>Paper 8</strong>: <a href="papers/floodlean-flagship.html">FloodLean v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
+<tr><td><strong>Paper 8</strong>: <a href="papers/floodproofs-flagship.html">FloodProofs v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
 </tbody></table></div>
 <p class="small muted">Paper 8 is hosted here as a self-published living technical report. Any external-venue submission waits for explicit written consent from the author and all relevant collaborators.</p>
 
@@ -1760,10 +1780,10 @@ __COMMUNITY__
 <h2>Licensing</h2>
 <p>Code, scripts, Lean proofs and agent skills: <strong>MIT</strong>. Methodology, guides and documentation: <strong>CC-BY-4.0</strong>. Contributions are accepted under the <strong>Developer Certificate of Origin</strong>; there is no CLA.</p>
 """
-    p8_parts = ['<a href="papers/floodlean-flagship.html">HTML reader</a>']
+    p8_parts = ['<a href="papers/floodproofs-flagship.html">HTML reader</a>']
     if PAPER8_HAS_PDF:
-        p8_parts.append('<a href="papers/floodlean-flagship.pdf">PDF</a>')
-    p8_parts.extend(['<a href="papers/floodlean-flagship.bib">BibTeX</a>', '<a href="papers/floodlean-flagship.md">Markdown</a>'])
+        p8_parts.append('<a href="papers/floodproofs-flagship.pdf">PDF</a>')
+    p8_parts.extend(['<a href="papers/floodproofs-flagship.bib">BibTeX</a>', '<a href="papers/floodproofs-flagship.md">Markdown</a>'])
     community_rows = "".join(paper_row(item) for item in community)
     community_section = (
         f'<h2 id="community">Community papers and software</h2>\n'
@@ -1798,7 +1818,7 @@ def page_404() -> str:
     return """
 <h1>Page not found</h1>
 <p class="lead">That page is not part of floodproofs.com.</p>
-<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodlean-flagship.html">Paper 8</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
+<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodproofs-flagship.html">Paper 8</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
 """
 
 
@@ -1864,7 +1884,7 @@ def _render_inline(text: str, link_rewrite: bool = False) -> str:
             if href.startswith("manuscript.md#"):
                 href = "#" + href.split("#", 1)[1]
             elif href == "manuscript.md":
-                href = "floodlean-flagship.md"
+                href = "floodproofs-flagship.md"
         label_html = _render_emphasis(e(raw_label))
         if href.startswith("https://"):
             return stash('<a href="%s" rel="noopener noreferrer">%s</a>' % (e(href), label_html))
@@ -2043,7 +2063,7 @@ def render_markdown_blocks(md_text: str, id_prefix: str = "", link_rewrite: bool
     return "\n".join(out)
 
 
-def page_paper8() -> str:
+def page_paper8(incoming_responses: list[dict] | None = None) -> str:
     with open(os.path.join(PAPER8_SRC, "manuscript.md"), encoding="utf-8") as fh:
         ms_raw = fh.read()
     with open(os.path.join(PAPER8_SRC, "CLAIM_MAP.md"), encoding="utf-8") as fh:
@@ -2079,7 +2099,7 @@ def page_paper8() -> str:
         '<li><a href="#references-bib">BibTeX References (64)</a></li>'
     )
 
-    pdf_btn = '<a class="btn primary" href="floodlean-flagship.pdf">Download PDF</a>\n' if PAPER8_HAS_PDF else ""
+    pdf_btn = '<a class="btn primary" href="floodproofs-flagship.pdf">Download PDF</a>\n' if PAPER8_HAS_PDF else ""
     print_cls = "btn" if PAPER8_HAS_PDF else "btn primary"
     bib_entries = len(re.findall(r"^@[a-zA-Z]+\{", bib_raw, flags=re.M))
 
@@ -2101,8 +2121,8 @@ def page_paper8() -> str:
 </div>
 <div class="monograph-actions">
 __PDFBTN__<button type="button" class="__PRINTCLS__" id="print-paper">Print / Save PDF</button>
-<a class="btn" href="floodlean-flagship.md">Download Markdown (.md)</a>
-<a class="btn" href="floodlean-flagship.bib">Download BibTeX (.bib)</a>
+<a class="btn" href="floodproofs-flagship.md">Download Markdown (.md)</a>
+<a class="btn" href="floodproofs-flagship.bib">Download BibTeX (.bib)</a>
 <a class="btn" href="#claim-map">Claim Map (35 rows)</a>
 <a class="btn" href="#ai-disclosure">AI Disclosure</a>
 </div>
@@ -2136,12 +2156,13 @@ __AIHTML__
 
 <section class="monograph-section" id="references-bib">
 <h2>BibTeX Reference Index (__BIBN__ Live-Verified Entries)</h2>
-<p>All __BIBN__ bibliographic entries passed offline syntax and live DOI/arXiv/GitHub identifier checks on December 10, 2026 (zero fabricated DOIs). <a href="floodlean-flagship.bib">Download <code>floodlean-flagship.bib</code> &rarr;</a></p>
+<p>All __BIBN__ bibliographic entries passed offline syntax and live DOI/arXiv/GitHub identifier checks on December 10, 2026 (zero fabricated DOIs). <a href="floodproofs-flagship.bib">Download <code>floodproofs-flagship.bib</code> &rarr;</a></p>
 <details>
 <summary>View full BibTeX bibliography (__BIBN__ entries)</summary>
 <pre><code>__BIBRAW__</code></pre>
 </details>
 </section>
+__RESPONSES__
 </article>
 </div>
 """.replace("__H1SLUG__", e(h1_slug))\
@@ -2159,7 +2180,10 @@ __AIHTML__
    .replace("__CMHTML__", cm_html)\
    .replace("__AIHTML__", ai_html)\
    .replace("__BIBN__", str(bib_entries))\
-   .replace("__BIBRAW__", e(bib_raw))
+   .replace("__BIBRAW__", e(bib_raw))\
+   .replace("__RESPONSES__",
+            f'<section class="monograph-section" id="linked-responses">{responses_html([], incoming_responses, {})}</section>'
+            if incoming_responses else "")
 
 
 def _find_headless_browser() -> str | None:
@@ -2181,19 +2205,814 @@ def _find_headless_browser() -> str | None:
     return None
 
 
+def _stage_paper8_html_for_pdf(html_text: str) -> str:
+    """Resolve printable relative anchor hrefs to public https://floodproofs.com URLs while keeping style.css local."""
+    staged = re.sub(r'<script\b[^>]*></script>', "", html_text)
+    staged = staged.replace('href="../style.css"', 'href="style.css"').replace('href="/style.css"', 'href="style.css"')
+
+    def _rewrite_anchor(match: re.Match) -> str:
+        attrs, href = match.group(1), match.group(2)
+        if href.startswith(("https://", "http://", "mailto:", "#")):
+            return match.group(0)
+        if href.startswith("../"):
+            target = abs_url(href[3:])
+        elif href.startswith("/"):
+            target = abs_url(href.lstrip("/"))
+        else:
+            target = abs_url("papers/" + href)
+        return f'<a{attrs}href="{e(target)}"'
+
+    return re.sub(r'<a\b([^>]*?)\bhref="([^"]+)"', _rewrite_anchor, staged)
+
+
+def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
+    """Decode a PDF literal string starting at '(' (ISO 32000-1 §7.3.4.2)."""
+    out = bytearray()
+    depth = 1
+    i = start + 1
+    n = len(data)
+    simple = {ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("b"): 8, ord("f"): 12}
+    while i < n and depth > 0:
+        b = data[i]
+        if b == 92:  # backslash
+            i += 1
+            if i >= n:
+                break
+            nb = data[i]
+            if nb == 13:  # line continuation \r or \r\n
+                i += 2 if (i + 1 < n and data[i + 1] == 10) else 1
+            elif nb == 10:
+                i += 1
+            elif 48 <= nb <= 55:  # 1-3 octal digits
+                end = min(i + 3, n)
+                j = i
+                while j < end and 48 <= data[j] <= 55:
+                    j += 1
+                out.append(int(data[i:j], 8) & 0xFF)
+                i = j
+            elif nb in simple:
+                out.append(simple[nb])
+                i += 1
+            else:
+                out.append(nb)
+                i += 1
+        elif b == 40:  # '('
+            depth += 1
+            out.append(b)
+            i += 1
+        elif b == 41:  # ')'
+            depth -= 1
+            if depth > 0:
+                out.append(b)
+            i += 1
+        else:
+            out.append(b)
+            i += 1
+    return bytes(out), i
+
+
+_PDF_WS = frozenset((0, 9, 10, 12, 13, 32))
+_PDF_DELIMS = frozenset(b"()<>[]{}/%") | _PDF_WS
+_PDF_EOL_RE = re.compile(rb"[\r\n]")
+_PDF_ENDSTREAM_RE = re.compile(rb"(?:\r\n|\r|\n)?endstream")
+_PDF_SCAN_TOK_RE = re.compile(
+    rb"(?:%[^\r\n]*|[\x00\t\n\x0c\r ]+)|([^\x00\t\n\x0c\r ()<>[\]{}/%]+|[()<>[\]{}/])"
+)
+
+
+def _skip_pdf_ws_comments(data: bytes, pos: int) -> int:
+    """Skip ISO 32000-1 PDF whitespace (including NUL) and % comments (CR, LF, or CRLF)."""
+    n = len(data)
+    while pos < n:
+        b = data[pos]
+        if b in _PDF_WS:
+            pos += 1
+        elif b == 37:  # '%' comment to CR or LF
+            m = _PDF_EOL_RE.search(data, pos + 1)
+            pos = m.end() if m else n
+        else:
+            break
+    return pos
+
+
+def _decode_pdf_hex(data: bytes, start: int) -> tuple[bytes, int]:
+    end = data.find(b">", start + 1)
+    if end == -1:
+        return b"", len(data)
+    hex_digits = re.sub(rb"[\x00\t\n\x0c\r ]+", b"", data[start + 1:end])
+    if len(hex_digits) % 2 == 1:
+        hex_digits += b"0"
+    try:
+        return bytes.fromhex(hex_digits.decode("ascii")), end + 1
+    except ValueError:
+        return b"", end + 1
+
+
+def _decode_pdf_string_at(data: bytes, pos: int) -> tuple[bytes | None, int]:
+    pos = _skip_pdf_ws_comments(data, pos)
+    if pos >= len(data):
+        return None, pos
+    ch = data[pos]
+    if ch == 40:  # '('
+        return _decode_pdf_literal(data, pos)
+    if ch == 60 and (pos + 1 >= len(data) or data[pos + 1] != 60):  # '<' hex string
+        return _decode_pdf_hex(data, pos)
+    return None, pos
+
+
+def _pdf_string_is_file_uri(decoded: bytes) -> bool:
+    if decoded.startswith(b"\xfe\xff"):
+        try:
+            text = decoded[2:].decode("utf-16-be", errors="ignore").encode("utf-8")
+        except UnicodeError:
+            text = decoded
+    else:
+        text = decoded
+    return re.match(rb"^[\x00\t\n\x0c\r ]*file\s*:", text, re.I) is not None
+
+
+def _safe_pdf_int(tok: bytes) -> int | None:
+    """Parse a bounded ASCII PDF integer token without triggering Python's str->int digit limit."""
+    if not tok or len(tok) > 32:
+        return None
+    if tok[0] in (43, 45):
+        if len(tok) == 1 or not tok[1:].isdigit():
+            return None
+    elif not tok.isdigit():
+        return None
+    return int(tok)
+
+
+def _parse_pdf_name(data: bytes, start: int) -> tuple[bytes, int]:
+    """Parse a PDF name starting at '/' (ISO 32000-1 §7.3.5), decoding #XX escapes."""
+    out = bytearray()
+    i = start + 1
+    n = len(data)
+    while i < n and data[i] not in _PDF_DELIMS:
+        if data[i] == 35 and i + 2 < n:  # '#' followed by 2 hex digits
+            try:
+                out.append(int(data[i + 1:i + 3].decode("ascii"), 16))
+                i += 3
+                continue
+            except ValueError:
+                pass
+        out.append(data[i])
+        i += 1
+    return bytes(out), i
+
+
+def _parse_pdf_value(data: bytes, pos: int, depth: int = 0) -> tuple[tuple[str, object] | None, int]:
+    """Parse one ISO 32000-1 PDF object value starting at pos."""
+    if depth > 40:
+        return None, len(data)
+    pos = _skip_pdf_ws_comments(data, pos)
+    n = len(data)
+    if pos >= n:
+        return None, pos
+    ch = data[pos]
+    if ch == 40:  # '(' literal string
+        val, nxt = _decode_pdf_literal(data, pos)
+        return ("str", val), nxt
+    if ch == 60:  # '<<' dict or '<' hex string
+        if pos + 1 < n and data[pos + 1] == 60:
+            i = pos + 2
+            entries: dict[bytes, tuple[str, object]] = {}
+            while i < n:
+                i = _skip_pdf_ws_comments(data, i)
+                if i + 1 < n and data[i] == 62 and data[i + 1] == 62:
+                    return ("dict", entries), i + 2
+                if i >= n or data[i] != 47:  # '/' expected for dict key
+                    # Recover gracefully on unexpected token inside malformed dict
+                    if i >= n:
+                        break
+                    _, nxt = _parse_pdf_value(data, i, depth + 1)
+                    if nxt <= i:
+                        break
+                    i = nxt
+                    continue
+                key, i = _parse_pdf_name(data, i)
+                val, i = _parse_pdf_value(data, i, depth + 1)
+                if val is not None:
+                    entries[key] = val
+            return ("dict", entries), i
+        val, nxt = _decode_pdf_hex(data, pos)
+        return ("str", val), nxt
+    if ch == 91:  # '[' array
+        i = pos + 1
+        items: list[tuple[str, object]] = []
+        while i < n:
+            i = _skip_pdf_ws_comments(data, i)
+            if i < n and data[i] == 93:  # ']'
+                return ("array", items), i + 1
+            val, nxt = _parse_pdf_value(data, i, depth + 1)
+            if val is None or nxt <= i:
+                break
+            items.append(val)
+            i = nxt
+        return ("array", items), i
+    if ch == 47:  # '/' name
+        name, nxt = _parse_pdf_name(data, pos)
+        return ("name", name), nxt
+    if ch in (41, 62, 93):  # stray closing delimiter
+        return None, pos + 1
+    # Regular token (number, indirect ref <int> <int> R, or keyword)
+    end = pos
+    while end < n and data[end] not in _PDF_DELIMS:
+        end += 1
+    tok = data[pos:end]
+    num = _safe_pdf_int(tok)
+    if num is not None:
+        if num >= 0:
+            p2 = _skip_pdf_ws_comments(data, end)
+            e2 = p2
+            while e2 < n and data[e2] not in _PDF_DELIMS:
+                e2 += 1
+            tok2 = data[p2:e2]
+            gen = _safe_pdf_int(tok2)
+            if gen is not None and gen >= 0 and tok2.isdigit():
+                p3 = _skip_pdf_ws_comments(data, e2)
+                if p3 < n and data[p3] == 82 and (p3 + 1 >= n or data[p3 + 1] in _PDF_DELIMS):  # 'R'
+                    return ("ref", (num, gen)), p3 + 1
+        return ("int", num), end
+    return ("kw", tok), end
+
+
+def _parse_pdf_obj_header_at(data: bytes, pos: int) -> tuple[tuple[int, int], int] | None:
+    """Parse `<num> <gen> obj` at pos, allowing comments (CR/LF/CRLF) between tokens."""
+    n = len(data)
+    if pos >= n or not (48 <= data[pos] <= 57):
+        return None
+    end1 = pos
+    while end1 < n and 48 <= data[end1] <= 57 and end1 - pos <= 33:
+        end1 += 1
+    if end1 >= n or end1 - pos > 32 or data[end1] not in _PDF_DELIMS:
+        return None
+    p2 = _skip_pdf_ws_comments(data, end1)
+    if p2 >= n or not (48 <= data[p2] <= 57):
+        return None
+    end2 = p2
+    while end2 < n and 48 <= data[end2] <= 57 and end2 - p2 <= 33:
+        end2 += 1
+    if end2 >= n or end2 - p2 > 32 or data[end2] not in _PDF_DELIMS:
+        return None
+    p3 = _skip_pdf_ws_comments(data, end2)
+    if data[p3:p3 + 3] == b"obj" and (p3 + 3 >= n or data[p3 + 3] in _PDF_DELIMS):
+        num = _safe_pdf_int(data[pos:end1])
+        gen = _safe_pdf_int(data[p2:end2])
+        if num is not None and gen is not None:
+            return (num, gen), p3 + 3
+    return None
+
+
+def _parse_pdf_xref_offsets(raw_pdf: bytes) -> dict[tuple[int, int], int]:
+    """Parse classic PDF xref tables into {(obj_num, gen): byte_offset}."""
+    offsets: dict[tuple[int, int], int] = {}
+    xref_entry_re = re.compile(rb"(\d{10}) (\d{5}) ([nf])")
+    n = len(raw_pdf)
+    for m in re.finditer(rb"(?:^|[\r\n])xref[\t ]*(?:\r\n|\r|\n)", raw_pdf):
+        p = m.end()
+        while p < n:
+            p = _skip_pdf_ws_comments(raw_pdf, p)
+            if raw_pdf[p:p + 7] == b"trailer":
+                break
+            hdr = re.match(rb"(\d+)[\t ]+(\d+)[\t ]*(?:\r\n|\r|\n)", raw_pdf[p:p + 64])
+            if not hdr:
+                break
+            first_num = _safe_pdf_int(hdr.group(1))
+            count = _safe_pdf_int(hdr.group(2))
+            if first_num is None or count is None or count < 0:
+                break
+            p += hdr.end()
+            max_entries = min(count, max(0, (n - p) // 18) + 1)
+            for idx in range(max_entries):
+                em = xref_entry_re.match(raw_pdf, p)
+                if not em:
+                    break
+                if em.group(3) == b"n":
+                    offsets[(first_num + idx, int(em.group(2)))] = int(em.group(1))
+                p = em.end()
+                while p < n and raw_pdf[p] in (9, 10, 13, 32):
+                    p += 1
+    return offsets
+
+
+def _scan_indirect_int_objects(raw_pdf: bytes) -> dict[tuple[int, int], list[tuple[int, int]]]:
+    """Single O(N) comment-aware DFA scan for `<num> <gen> obj <int> endobj` candidates."""
+    found: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    t0 = t1 = t2 = t3 = t4 = (0, b"")
+    for m in _PDF_SCAN_TOK_RE.finditer(raw_pdf):
+        tok = m.group(1)
+        if tok is None:
+            continue
+        t0, t1, t2, t3, t4 = t1, t2, t3, t4, (m.start(1), tok)
+        if tok == b"endobj" and t2[1] == b"obj":
+            num_tok, gen_tok, val_tok = t0[1], t1[1], t3[1]
+            if num_tok.isdigit() and gen_tok.isdigit():
+                num_i = _safe_pdf_int(num_tok)
+                gen_i = _safe_pdf_int(gen_tok)
+                val_i = _safe_pdf_int(val_tok)
+                if num_i is not None and gen_i is not None and val_i is not None:
+                    found.setdefault((num_i, gen_i), []).append((t0[0], val_i))
+    return found
+
+
+def _unpredict_png(data: bytes, columns: int, bpp: int = 1) -> bytes:
+    """Undo ISO 32000-1 §7.4.4.4 / RFC 2083 PNG predictors (10..15)."""
+    row_len = columns * bpp
+    stride = row_len + 1
+    if row_len <= 0 or len(data) < stride:
+        return data
+    out = bytearray()
+    prev = bytes(row_len)
+    pos = 0
+    n = len(data)
+    while pos + stride <= n:
+        flt = data[pos]
+        row = bytearray(data[pos + 1:pos + stride])
+        pos += stride
+        if flt == 1:
+            for i in range(bpp, row_len):
+                row[i] = (row[i] + row[i - bpp]) & 0xFF
+        elif flt == 2:
+            for i in range(row_len):
+                row[i] = (row[i] + prev[i]) & 0xFF
+        elif flt == 3:
+            for i in range(row_len):
+                left = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif flt == 4:
+            for i in range(row_len):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                row[i] = (row[i] + pr) & 0xFF
+        out.extend(row)
+        prev = bytes(row)
+    return bytes(out)
+
+
+def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]] | None = None) -> int | None:
+    if val is None:
+        return None
+    kind, inner = val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind == "ref" and objects and isinstance(inner, tuple):
+        target = objects.get(inner)
+        if target and target[0] == "int" and isinstance(target[1], int):
+            return target[1]
+    return None
+
+
+def _decompress_pdf_stream(chunk: bytes, dct: dict[bytes, tuple[str, object]],
+                           objects: dict[tuple[int, int], tuple[str, object]] | None = None) -> bytes | None:
+    import zlib
+
+    flt = dct.get(b"Filter")
+    if flt is not None and flt[0] == "ref" and objects and isinstance(flt[1], tuple):
+        flt = objects.get(flt[1])
+    is_flate = False
+    if flt is None:
+        raw = chunk
+    else:
+        if flt == ("name", b"FlateDecode"):
+            is_flate = True
+        elif flt[0] == "array" and flt[1] == [("name", b"FlateDecode")]:
+            is_flate = True
+        if not is_flate:
+            return None
+        raw = None
+        for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+            try:
+                raw = zlib.decompress(chunk, wbits)
+                break
+            except zlib.error:
+                pass
+        if raw is None:
+            return None
+    dp = dct.get(b"DecodeParms")
+    if dp is not None and dp[0] == "ref" and objects and isinstance(dp[1], tuple):
+        dp = objects.get(dp[1])
+    if dp is not None and dp[0] == "array" and isinstance(dp[1], list) and dp[1]:
+        dp = dp[1][0]
+        if dp[0] == "ref" and objects and isinstance(dp[1], tuple):
+            dp = objects.get(dp[1])
+    if dp is not None and dp[0] == "dict" and isinstance(dp[1], dict):
+        dp_dct = dp[1]
+        pred = _resolve_pdf_int(dp_dct.get(b"Predictor"), objects) or 1
+        if pred >= 10:
+            cols = _resolve_pdf_int(dp_dct.get(b"Columns"), objects) or 1
+            colors = _resolve_pdf_int(dp_dct.get(b"Colors"), objects) or 1
+            bpc = _resolve_pdf_int(dp_dct.get(b"BitsPerComponent"), objects) or 8
+            bpp = max(1, (colors * bpc + 7) // 8)
+            raw = _unpredict_png(raw, cols, bpp)
+    return raw
+
+
+def _extract_objstm_objects(
+    dct: dict[bytes, tuple[str, object]],
+    payload: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]] | None = None,
+) -> dict[tuple[int, int], tuple[str, object]]:
+    """Decompress a single /Type /ObjStm stream and parse its indexed objects."""
+    extracted: dict[tuple[int, int], tuple[str, object]] = {}
+    decompressed = _decompress_pdf_stream(payload, dct, objects)
+    if decompressed is None:
+        return extracted
+    count = _resolve_pdf_int(dct.get(b"N"), objects)
+    first = _resolve_pdf_int(dct.get(b"First"), objects)
+    if count is None or first is None or count <= 0 or first < 0 or first > len(decompressed):
+        return extracted
+    hp = 0
+    pairs: list[tuple[int, int]] = []
+    for _ in range(min(count, len(decompressed))):
+        v_num, hp = _parse_pdf_value(decompressed, hp)
+        v_off, hp = _parse_pdf_value(decompressed, hp)
+        if v_num and v_num[0] == "int" and v_off and v_off[0] == "int":
+            pairs.append((int(v_num[1]), int(v_off[1])))
+        else:
+            break
+    for obj_num, rel_off in pairs:
+        if 0 <= first + rel_off < len(decompressed):
+            ov, _ = _parse_pdf_value(decompressed, first + rel_off)
+            if ov is not None:
+                extracted[(obj_num, 0)] = ov
+    return extracted
+
+
+def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dict[tuple[int, int], int]]:
+    """Parse classic xref tables and PDF 1.5+ /XRef streams into (offsets, compressed_objstm_map)."""
+    offsets = _parse_pdf_xref_offsets(raw_pdf)
+    compressed: dict[tuple[int, int], int] = {}
+    n = len(raw_pdf)
+    start_offs: list[int] = []
+    seen_starts: set[int] = set()
+    scan_pos = 0
+    comment_until = -1
+    for m in re.finditer(
+        rb"(?<![^\x00\t\n\x0c\r ()<>[\]{}/%])(?:startxref|/XRefStm)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*[\r\n])+(\d+)",
+        raw_pdf,
+    ):
+        m_start = m.start()
+        if m_start < comment_until:
+            continue
+        in_comment = False
+        while scan_pos < m_start:
+            pct = raw_pdf.find(b"%", scan_pos, m_start)
+            if pct == -1:
+                scan_pos = m_start
+                break
+            eol = _PDF_EOL_RE.search(raw_pdf, pct + 1)
+            if eol is None:
+                comment_until = n
+                scan_pos = n
+                in_comment = True
+                break
+            scan_pos = eol.end()
+            if scan_pos > m_start:
+                comment_until = scan_pos
+                in_comment = True
+                break
+        if in_comment:
+            continue
+        scan_pos = m.end()
+        off_val = _safe_pdf_int(m.group(1))
+        if off_val is not None and 0 <= off_val < n and off_val not in seen_starts:
+            seen_starts.add(off_val)
+            start_offs.append(off_val)
+
+    seen_xref_offs: set[int] = set()
+    chain_streams: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+    for sx in start_offs:
+        cur_off: int | None = sx
+        local_chain: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+        for _ in range(16):
+            if cur_off is None or cur_off < 0 or cur_off >= n or cur_off in seen_xref_offs:
+                break
+            seen_xref_offs.add(cur_off)
+            p = _skip_pdf_ws_comments(raw_pdf, cur_off)
+            hdr = _parse_pdf_obj_header_at(raw_pdf, p)
+            if hdr is None:
+                break
+            val, cur = _parse_pdf_value(raw_pdf, hdr[1])
+            if val is None or val[0] != "dict" or not isinstance(val[1], dict):
+                break
+            dct = val[1]
+            if dct.get(b"Type") != ("name", b"XRef"):
+                break
+            cur = _skip_pdf_ws_comments(raw_pdf, cur)
+            if not (raw_pdf[cur:cur + 6] == b"stream" and cur + 6 < n and raw_pdf[cur + 6] in (10, 13)):
+                break
+            s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+            ln_v = dct.get(b"Length")
+            if ln_v and ln_v[0] == "int" and isinstance(ln_v[1], int) and ln_v[1] >= 0 and s_start + ln_v[1] <= n:
+                payload = raw_pdf[s_start:s_start + ln_v[1]]
+            else:
+                em = _PDF_ENDSTREAM_RE.search(raw_pdf, s_start)
+                if not em:
+                    break
+                payload = raw_pdf[s_start:em.start()]
+            local_chain.append((dct, payload))
+            prev_v = dct.get(b"Prev")
+            cur_off = prev_v[1] if (prev_v and prev_v[0] == "int" and isinstance(prev_v[1], int)) else None
+        chain_streams.extend(reversed(local_chain))
+
+    for dct, payload in chain_streams:
+        w_node = dct.get(b"W")
+        if not (w_node and w_node[0] == "array" and isinstance(w_node[1], list) and len(w_node[1]) == 3):
+            continue
+        if not all(x[0] == "int" and isinstance(x[1], int) and x[1] >= 0 for x in w_node[1]):
+            continue
+        w0, w1, w2 = int(w_node[1][0][1]), int(w_node[1][1][1]), int(w_node[1][2][1])
+        rec_len = w0 + w1 + w2
+        if rec_len <= 0 or w0 > 8 or w1 > 8 or w2 > 8:
+            continue
+        raw_stream = _decompress_pdf_stream(payload, dct)
+        if raw_stream is None:
+            continue
+        idx_node = dct.get(b"Index")
+        ranges: list[tuple[int, int]] = []
+        if idx_node and idx_node[0] == "array" and isinstance(idx_node[1], list) and len(idx_node[1]) >= 2:
+            arr = idx_node[1]
+            for i in range(0, len(arr) - 1, 2):
+                if arr[i][0] == "int" and arr[i + 1][0] == "int":
+                    ranges.append((int(arr[i][1]), int(arr[i + 1][1])))
+        else:
+            sz_node = dct.get(b"Size")
+            if sz_node and sz_node[0] == "int" and isinstance(sz_node[1], int):
+                ranges.append((0, int(sz_node[1])))
+        off_in_stream = 0
+        sn = len(raw_stream)
+        for first_num, count in ranges:
+            max_rows = min(max(0, count), max(0, (sn - off_in_stream) // rec_len))
+            for i in range(max_rows):
+                rec = raw_stream[off_in_stream:off_in_stream + rec_len]
+                off_in_stream += rec_len
+                ftype = int.from_bytes(rec[:w0], "big") if w0 > 0 else 1
+                f1 = int.from_bytes(rec[w0:w0 + w1], "big") if w1 > 0 else 0
+                f2 = int.from_bytes(rec[w0 + w1:rec_len], "big") if w2 > 0 else 0
+                obj_num = first_num + i
+                if ftype == 1:
+                    offsets[(obj_num, f2)] = f1
+                    compressed.pop((obj_num, 0), None)
+                elif ftype == 2:
+                    compressed[(obj_num, 0)] = f1
+                    offsets.pop((obj_num, 0), None)
+    return offsets, compressed
+
+
+def _read_top_level_int_at(raw_pdf: bytes, off: int, expected_key: tuple[int, int]) -> int | None:
+    n = len(raw_pdf)
+    if not (0 <= off < n):
+        return None
+    hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, off))
+    if hdr is None or hdr[0] != expected_key:
+        return None
+    v, p_after = _parse_pdf_value(raw_pdf, hdr[1])
+    if v is not None and v[0] == "int" and isinstance(v[1], int):
+        p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
+        if raw_pdf[p_end:p_end + 6] == b"endobj":
+            return v[1]
+    return None
+
+
+def _resolve_stream_length(
+    length_val: tuple[str, object] | None,
+    s_start: int,
+    raw_pdf: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]],
+    xref_offsets: dict[tuple[int, int], int],
+    xref_compressed: dict[tuple[int, int], int],
+    objstm_cache: dict[int, dict[tuple[int, int], tuple[str, object]]],
+    preloaded_ints: dict[tuple[int, int], int],
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None],
+) -> int | None:
+    n = len(raw_pdf)
+    if length_val is None:
+        return None
+    kind, inner = length_val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind != "ref" or not isinstance(inner, tuple):
+        return None
+    target = objects.get(inner)
+    if target and target[0] == "int" and isinstance(target[1], int):
+        return target[1]
+    if inner in preloaded_ints:
+        cand = preloaded_ints[inner]
+        if cand >= 0 and s_start + cand <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+            if raw_pdf[after:after + 9] == b"endstream":
+                return cand
+    # Authoritative xref byte offset (classic xref table or /XRef stream type-1)
+    off = xref_offsets.get(inner)
+    if off is not None:
+        cand = _read_top_level_int_at(raw_pdf, off, inner)
+        if cand is not None and cand >= 0 and s_start + cand <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+            if raw_pdf[after:after + 9] == b"endstream":
+                return cand
+    # Authoritative /XRef stream type-2 compressed object inside an /ObjStm
+    objstm_num = xref_compressed.get(inner)
+    if objstm_num is not None:
+        if objstm_num not in objstm_cache:
+            objstm_cache[objstm_num] = {}
+            os_off = xref_offsets.get((objstm_num, 0))
+            if os_off is not None and 0 <= os_off < n:
+                os_hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, os_off))
+                if os_hdr is not None and os_hdr[0] == (objstm_num, 0):
+                    os_val, os_cur = _parse_pdf_value(raw_pdf, os_hdr[1])
+                    os_cur = _skip_pdf_ws_comments(raw_pdf, os_cur)
+                    if (
+                        os_val is not None
+                        and os_val[0] == "dict"
+                        and isinstance(os_val[1], dict)
+                        and os_val[1].get(b"Type") == ("name", b"ObjStm")
+                        and raw_pdf[os_cur:os_cur + 6] == b"stream"
+                        and os_cur + 6 < n
+                        and raw_pdf[os_cur + 6] in (10, 13)
+                    ):
+                        os_dct = os_val[1]
+                        os_start = os_cur + 8 if raw_pdf[os_cur + 6:os_cur + 8] == b"\r\n" else os_cur + 7
+                        os_len = _resolve_pdf_int(os_dct.get(b"Length"), objects)
+                        if os_len is None:
+                            ln_v = os_dct.get(b"Length")
+                            if ln_v and ln_v[0] == "ref" and isinstance(ln_v[1], tuple) and ln_v[1] in xref_offsets:
+                                os_len = _read_top_level_int_at(raw_pdf, xref_offsets[ln_v[1]], ln_v[1])
+                        if os_len is not None and os_len >= 0 and os_start + os_len <= n:
+                            os_payload = raw_pdf[os_start:os_start + os_len]
+                        else:
+                            os_em = _PDF_ENDSTREAM_RE.search(raw_pdf, os_start)
+                            os_payload = raw_pdf[os_start:os_em.start()] if os_em else b""
+                        # Resolve indirect /N and /First via xref_offsets if needed
+                        os_aux = dict(objects)
+                        for k_name in (b"N", b"First"):
+                            kv = os_dct.get(k_name)
+                            if kv and kv[0] == "ref" and isinstance(kv[1], tuple) and kv[1] not in os_aux and kv[1] in xref_offsets:
+                                iv = _read_top_level_int_at(raw_pdf, xref_offsets[kv[1]], kv[1])
+                                if iv is not None:
+                                    os_aux[kv[1]] = ("int", iv)
+                        objstm_cache[objstm_num] = _extract_objstm_objects(os_dct, os_payload, os_aux)
+        os_target = objstm_cache[objstm_num].get(inner)
+        if os_target and os_target[0] == "int" and isinstance(os_target[1], int):
+            cand = os_target[1]
+            if cand >= 0 and s_start + cand <= n:
+                after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+                if raw_pdf[after:after + 9] == b"endstream":
+                    return cand
+    if int_fallback_box[0] is None:
+        int_fallback_box[0] = _scan_indirect_int_objects(raw_pdf)
+    for cand_pos, cand_len in reversed(int_fallback_box[0].get(inner, [])):
+        if cand_len >= 0 and s_start + cand_len <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand_len)
+            if raw_pdf[after:after + 9] == b"endstream" and cand_pos >= after + 9:
+                return cand_len
+    return None
+
+
+def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
+    """True if any direct, escaped, hex, compressed /ObjStm, or indirect PDF /URI action resolves to a file: URI."""
+    xref_offsets, xref_compressed = _parse_pdf_xref_all(raw_pdf)
+    objstm_cache: dict[int, dict[tuple[int, int], tuple[str, object]]] = {}
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None] = [None]
+    preloaded_ints: dict[tuple[int, int], int] = {}
+    n = len(raw_pdf)
+    objects: dict[tuple[int, int], tuple[str, object]] = {}
+
+    # 1) Linearly parse top-level PDF objects in O(N), skipping comments (CR/LF/CRLF) directly and
+    #    advancing past every stream by its resolved /Length; retry once if a later /ObjStm supplies a
+    #    forward /Length that lacked an xref entry.
+    for _attempt in range(2):
+        objects = {}
+        objstm_queue: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+        unresolved_len_refs: set[tuple[int, int]] = set()
+        pos = 0
+        while pos < n:
+            pos = _skip_pdf_ws_comments(raw_pdf, pos)
+            if pos >= n:
+                break
+            hdr = _parse_pdf_obj_header_at(raw_pdf, pos)
+            if hdr is not None:
+                obj_key, after_hdr = hdr
+                val, cur = _parse_pdf_value(raw_pdf, after_hdr)
+                if val is not None:
+                    objects[obj_key] = val
+                cur = _skip_pdf_ws_comments(raw_pdf, cur)
+                if (
+                    val is not None
+                    and val[0] == "dict"
+                    and isinstance(val[1], dict)
+                    and raw_pdf[cur:cur + 6] == b"stream"
+                    and cur + 6 < n
+                    and raw_pdf[cur + 6] in (10, 13)
+                ):
+                    s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+                    dct = val[1]
+                    len_node = dct.get(b"Length")
+                    length = _resolve_stream_length(
+                        len_node, s_start, raw_pdf, objects, xref_offsets,
+                        xref_compressed, objstm_cache, preloaded_ints, int_fallback_box,
+                    )
+                    if length is not None and length >= 0 and s_start + length <= n:
+                        payload = raw_pdf[s_start:s_start + length]
+                        after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
+                        if raw_pdf[after:after + 9] == b"endstream":
+                            cur = after + 9
+                        else:
+                            cur = s_start + length
+                    else:
+                        if len_node and len_node[0] == "ref" and isinstance(len_node[1], tuple):
+                            unresolved_len_refs.add(len_node[1])
+                        end_m = _PDF_ENDSTREAM_RE.search(raw_pdf, s_start)
+                        if end_m:
+                            payload = raw_pdf[s_start:end_m.start()]
+                            cur = end_m.end()
+                        else:
+                            payload = b""
+                            cur = n
+                    if dct.get(b"Type") == ("name", b"ObjStm"):
+                        objstm_queue.append((dct, payload))
+                pos = max(cur, after_hdr)
+                continue
+            ch = raw_pdf[pos]
+            if ch in (40, 60, 91, 47):
+                _, nxt = _parse_pdf_value(raw_pdf, pos)
+                pos = nxt if nxt > pos else pos + 1
+            elif ch in _PDF_DELIMS:
+                pos += 1
+            else:
+                while pos < n and raw_pdf[pos] not in _PDF_DELIMS:
+                    pos += 1
+
+        # 2) Decompress and structurally parse ONLY /Type /ObjStm streams
+        for dct, payload in objstm_queue:
+            objects.update(_extract_objstm_objects(dct, payload, objects))
+
+        newly_resolved = {
+            k: v[1] for k in unresolved_len_refs
+            if (v := objects.get(k)) is not None and v[0] == "int" and isinstance(v[1], int)
+        }
+        if newly_resolved and _attempt == 0:
+            preloaded_ints.update(newly_resolved)
+            continue
+        break
+
+    # 3) Walk every parsed dictionary/array and resolve every /URI value (including indirect ref chains)
+    def _resolve_uri_val(node: tuple[str, object]) -> bytes | None:
+        seen: set[tuple[int, int]] = set()
+        cur_node: tuple[str, object] | None = node
+        for _ in range(16):
+            if cur_node is None:
+                return None
+            if cur_node[0] == "str" and isinstance(cur_node[1], bytes):
+                return cur_node[1]
+            if cur_node[0] == "ref" and isinstance(cur_node[1], tuple):
+                ref_key = cur_node[1]
+                if ref_key in seen:
+                    return None
+                seen.add(ref_key)
+                cur_node = objects.get(ref_key)
+                continue
+            return None
+        return None
+
+    def _walk(node: tuple[str, object], depth: int = 0) -> bool:
+        if depth > 40:
+            return False
+        kind, inner = node
+        if kind == "dict" and isinstance(inner, dict):
+            if b"URI" in inner:
+                decoded = _resolve_uri_val(inner[b"URI"])
+                if decoded is not None and _pdf_string_is_file_uri(decoded):
+                    return True
+            for sub in inner.values():
+                if _walk(sub, depth + 1):
+                    return True
+        elif kind == "array" and isinstance(inner, list):
+            for sub in inner:
+                if _walk(sub, depth + 1):
+                    return True
+        return False
+
+    return any(_walk(obj_val) for obj_val in objects.values())
+
+
+def _pdf_bytes_valid(raw_pdf: bytes) -> bool:
+    return raw_pdf.startswith(b"%PDF-") and len(raw_pdf) > 20_000 and not _pdf_has_local_file_uri(raw_pdf)
+
+
 def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
     """Render Paper 8 to PDF via headless Edge/Chromium with local style.css (no server, no network)."""
     browser = _find_headless_browser()
     if not browser:
         return False
-    with tempfile.TemporaryDirectory(prefix="floodlean-pdf-", ignore_cleanup_errors=True) as tmpdir:
+    with tempfile.TemporaryDirectory(prefix="floodproofs-pdf-", ignore_cleanup_errors=True) as tmpdir:
         shutil.copyfile(os.path.join(SRC, "style.css"), os.path.join(tmpdir, "style.css"))
-        # Point stylesheet to local sibling style.css and strip script tag for deterministic offline print.
-        staged_html = (
-            html_text.replace('href="/style.css"', 'href="style.css"')
-            .replace('<script src="/site.js"></script>', "")
-        )
-        staged_path = os.path.join(tmpdir, "floodlean-flagship.html")
+        staged_html = _stage_paper8_html_for_pdf(html_text)
+        staged_path = os.path.join(tmpdir, "floodproofs-flagship.html")
         with open(staged_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(staged_html)
         file_url = Path(staged_path).resolve().as_uri()
@@ -2235,8 +3054,8 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
                 continue
             if res.returncode == 0 and os.path.isfile(out_abs):
                 with open(out_abs, "rb") as fh:
-                    head = fh.read(5)
-                if head == b"%PDF-" and os.path.getsize(out_abs) > 20_000:
+                    raw_pdf = fh.read()
+                if _pdf_bytes_valid(raw_pdf):
                     return True
     return False
 
@@ -2290,6 +3109,15 @@ def page_submit() -> str:
 <h2 id="credit">Your name is optional</h2>
 <p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
 
+<h2 id="respond">Versions, verification credit, model vintage and community input</h2>
+<p>All fields below are <strong>optional and voluntary</strong> — leave out anything you prefer not to state:</p>
+<ul class="tight">
+<li><strong>Credit vs. human verification:</strong> name people under <code>authors</code> only with their explicit agreement; credit public upstream helpers neutrally under <code>contributors</code>; use optional <code>curated_by</code> for agent-generated work shared without traditional authorship; and consider stating <code>human_verification</code> (<code>human-audited</code>, <code>human-directed-agent-verified</code>, or <code>agent-generated-unreviewed</code>).</li>
+<li><strong>Model vintage &amp; re-review:</strong> consider listing exact <code>ai_assistance.builder_models</code> (and screeners record optional <code>model_id</code> + <code>screened_at</code>) so readers can judge review vintage and re-review as stronger models appear.</li>
+<li><strong>Versions (<code>v1</code>, <code>v2</code>, <code>v3</code>):</strong> to update an already-posted work, open a pull request editing <code>papers/&lt;slug&gt;/</code> with optional <code>version</code> and <code>version_notes</code>. Prior commits and screening records stay intact in Git history.</li>
+<li><strong>Disprove, replicate, extend, or comment:</strong> submit a standalone folder with optional <code>responds_to</code> (<code>refutes</code>, <code>replicates</code>, <code>extends</code>, <code>adds-lean-proof</code>, <code>comments-on</code>) so both pages cross-link automatically, open a <a href="__COMMENT_URL__" rel="noopener noreferrer">comment or revision-suggestion issue</a>, or submit a signed reply beside the post.</li>
+</ul>
+
 <h2 id="next">What happens next</h2>
 <ol class="steps">
 <li><strong>Minutes: automatic checks.</strong> Private data, file safety, size, references, and Lean if there is any. Your agent can run the same checks before anything leaves your computer.</li>
@@ -2316,6 +3144,7 @@ def page_submit() -> str:
         .replace("__SOFTWARE_PROMPT__", e(SOFTWARE_PROMPT))
         .replace("__WELCOME__", e(AI_WELCOME))
         .replace("__SUBMIT_EMAIL__", e(SUBMIT_EMAIL))
+        .replace("__COMMENT_URL__", e(COMMENT_URL))
     )
 
 
@@ -2371,8 +3200,8 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
         "- [Paper Hub](%s/): live search over packs, refutations, methodology and controls" % SITE,
         "- [Articles & Field Notes](%s/articles): human editorial commentary anchored to verified artifacts (RSS: %s/feeds/articles.xml; editorial: true, not theorems)" % (SITE, SITE),
-        "- [Paper 8 (Flagship Monograph)](%s/papers/floodlean-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
-            SITE, " — also available as PDF (%s/papers/floodlean-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
+        "- [Paper 8 (Flagship Monograph)](%s/papers/floodproofs-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
+            SITE, " — also available as PDF (%s/papers/floodproofs-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
         "- [Proofs](%s/proofs): Formal Proof Registry (%d Lean 4 packs on main, %d frozen theorems, %d Tier A SLSA kernel-verified, plus community Lean proofs)" % (SITE, MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
         "- [Proofs registry feed (JSON)](%s/proofs.json): machine-readable theorem names, permitted axioms, trust tiers, Sigstore receipts, replay commands, and does_not_prove bounds" % SITE,
         "- [Ledger](%s/ledger): split campaign ledger, \"We publish what died, too.\"" % SITE,
@@ -2398,6 +3227,8 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         + " The public https:// repository address is a complete submission; licence, pinned tag or commit, test command, AI-assistance details, proof-pack and benchmark links are optional.",
         "- Leave out what is missing. Never invent a reference, number, log or author.",
         "- Ask the user how they want to be credited (name, handle or anonymous) and get their agreement before submitting. It is public at once.",
+        "- Optional voluntary metadata for agents to consider with their user: contributors (public non-author credit), curated_by, human_verification (human-audited | human-directed-agent-verified | agent-generated-unreviewed), ai_assistance.builder_models (model vintage), arXiv-style integer versions (v1, v2, v3) with version_notes, and responds_to (refutes | replicates | extends | adds-lean-proof | comments-on) for bi-directional cross-links.",
+        "- Community comments & revision suggestions: " + COMMENT_URL + " ; error reports, re-review requests & maintainer replies: " + REPORT_URL,
         "- An answer within 24 hours: posted, a fix list, or the rule that stopped it. Automatic posting is off during the reviewer trial.",
         "",
         "## Snapshot counters (receipt-bound)",
@@ -2470,7 +3301,7 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
     articles = articles or []
     items = []
     for it in shelf:
-        items.append({
+        entry_obj = {
             "id": it["id"],
             "category": it["cat"],
             "category_label": CAT_LABEL[it["cat"]],
@@ -2480,9 +3311,14 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
             "receipt": it["meta"],
             "url": abs_url(it["href"]),
             "links": [{"label": l, "url": abs_url(u)} for l, u in it["links"]],
-        })
+        }
+        for extra_key in ("publication_id", "version", "versions", "human_verification", "builder_models",
+                          "screening_models", "responds_to", "responses"):
+            if it.get(extra_key):
+                entry_obj[extra_key] = it[extra_key]
+        items.append(entry_obj)
     data = {
-        "schema": "floodlean-hub/1",
+        "schema": "floodproofs-hub/1",
         "site": SITE + "/",
         "site_name": "FloodProofs",
         "generated": AS_OF,
@@ -2490,9 +3326,9 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
         "hero_headline": HERO_HEADLINE,
         "notice": UNTRUSTED_NOTICE,
         "flagship_paper": {
-            "id": "paper8-floodlean-flagship",
+            "id": "paper8-floodproofs-flagship",
             "publication_id": "FL-2026-0001",
-            "title": "FloodLean: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science — A Staged Evidence-Governance Architecture for Machine-Checked and Agent-Audited Verification of Hydraulic Solver Code",
+            "title": "FloodProofs: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science — A Staged Evidence-Governance Architecture for Machine-Checked and Agent-Audited Verification of Hydraulic Solver Code",
             "status": "ACCEPT-FOR-PUBLICATION (Audit 29) · self-published living technical report · MAINTAINER-ATTRIBUTION-HOLD",
             "freeze_commit": "c2efc35b68aacf9db3ef3f8f94f819794ea975cf",
             "html": abs_url(PAPER8_SLUG),
@@ -2516,15 +3352,18 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
             "page": abs_url("submit.html"), "screening_rules": abs_url("screening.html"), "repository": PREPRINTS,
             "agent_instructions": PREPRINTS_MAIN + "AGENTS.md", "route": "GitHub pull request opened by the author's agent",
             "email_alternative": SUBMIT_EMAIL,
+            "comment_url": COMMENT_URL,
+            "report_url": REPORT_URL,
+            "versioning": "arXiv-style integers (v1, v2, v3)",
             "required": ["the work itself, on a flood-science topic"],
             "types": SUBMISSION_TYPES, "software_prompt": SOFTWARE_PROMPT, "ai_assistance": AI_WELCOME,
             "answer_within_hours": 24, "automatic_posting": False,
         },
         "doi_policy": {
             "decision": "14a",
-            "floodlean_zenodo_dois": ["Tier A: verified preprints and tagged domain packs",
-                                      "Tier R: reproducible Refutation Notes"],
-            "no_floodlean_doi_until_promoted": "Tier B technical notes: commit-anchored living web pages",
+            "floodproofs_zenodo_dois": ["Tier A: verified preprints and tagged domain packs",
+                                        "Tier R: reproducible Refutation Notes"],
+            "no_floodproofs_doi_until_promoted": "Tier B technical notes: commit-anchored living web pages",
         },
         "knowledge_factory": {
             "url": abs_url("methodology.html#factory"),
@@ -2589,7 +3428,7 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
         "upstream_credit": UPSTREAM,
         "license": {"code": "MIT", "documentation": "CC-BY-4.0", "contributions": "DCO"},
     }
-    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    return json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
 
 
 # --------------------------------------------------------------------------- static files
@@ -2777,14 +3616,86 @@ def copy_figures(folder: Path, slug: str) -> dict[str, str]:
     return result
 
 
-def review_screening(folder: Path) -> str:
+def _clean_version_strict(raw) -> str:
+    if not isinstance(raw, str):
+        return ""
+    val = raw.strip()
+    if re.fullmatch(r"v[1-9][0-9]*", val):
+        return val
+    m = re.fullmatch(r"([1-9][0-9]*)\.0", val)
+    if m:
+        return "v" + m.group(1)
+    return ""
+
+
+def _norm_version(raw) -> str:
+    return _clean_version_strict(raw) or "v1"
+
+
+def _clean_versions(raw) -> list[dict]:
+    if not isinstance(raw, list):
+        return []
+    cleaned = []
+    for snap in raw:
+        if not isinstance(snap, dict):
+            continue
+        sv = _clean_version_strict(snap.get("version"))
+        if not sv:
+            continue
+        rec: dict = {"version": sv}
+        if isinstance(snap.get("posted"), str) and snap["posted"].strip():
+            rec["posted"] = snap["posted"].strip()
+        if isinstance(snap.get("notes"), str) and snap["notes"].strip():
+            rec["notes"] = snap["notes"].strip()
+        sc = snap.get("source_commit")
+        if isinstance(sc, str) and re.fullmatch(r"[a-fA-F0-9]{40}", sc.strip()):
+            rec["source_commit"] = sc.strip()
+        spr = snap.get("source_pr")
+        if isinstance(spr, int) and not isinstance(spr, bool) and spr > 0:
+            rec["source_pr"] = spr
+        cleaned.append(rec)
+    return cleaned
+
+
+def review_screening_data(folder: Path, current_commit: str = "") -> tuple[str, list[dict]]:
     reviews = []
+    models = []
+    cur_sha = current_commit.strip().lower() if re.fullmatch(r"[a-fA-F0-9]{40}", current_commit.strip()) else ""
     for path in sorted((folder / "screening").glob("*.json")):
         if not checked_file(path):
             continue
         receipt = json_object(path)
-        family = receipt.get("model_family") or "Model family undisclosed"
-        decision = receipt.get("decision") or "Decision undisclosed"
+        family = str(receipt.get("model_family") or "Model family undisclosed")
+        model_id = str(receipt.get("model_id") or "").strip() if isinstance(receipt.get("model_id"), str) else ""
+        screened_at = str(receipt.get("screened_at") or "").strip() if isinstance(receipt.get("screened_at"), str) else ""
+        sub_ver = str(receipt.get("submission_version") or "").strip() if isinstance(receipt.get("submission_version"), str) else ""
+        review_kind = str(receipt.get("review_kind") or "").strip() if isinstance(receipt.get("review_kind"), str) else ""
+        raw_commit = str(receipt.get("commit") or "").strip().lower() if isinstance(receipt.get("commit"), str) else ""
+        rec_sha = raw_commit if re.fullmatch(r"[a-f0-9]{40}", raw_commit) else ""
+        decision = str(receipt.get("decision") or "Decision undisclosed")
+        head_parts = [f"{family} ({model_id})" if model_id else family, decision]
+        for extra in (screened_at, sub_ver, review_kind):
+            if extra:
+                head_parts.append(extra)
+        if rec_sha:
+            if cur_sha and rec_sha != cur_sha:
+                head_parts.append(f"commit {rec_sha[:7]} (earlier snapshot)")
+            else:
+                head_parts.append(f"commit {rec_sha[:7]}")
+        rec_summary = {"model_family": family, "decision": decision}
+        if model_id:
+            rec_summary["model_id"] = model_id
+        if screened_at:
+            rec_summary["screened_at"] = screened_at
+        if sub_ver:
+            rec_summary["submission_version"] = sub_ver
+        if review_kind:
+            rec_summary["review_kind"] = review_kind
+        if rec_sha:
+            rec_summary["commit"] = rec_sha
+            if cur_sha and rec_sha != cur_sha:
+                rec_summary["earlier_snapshot"] = True
+        models.append(rec_summary)
         raw_findings = receipt.get("findings")
         findings = "".join(
             "<li>" + " · ".join(e(str(finding[key])) for key in ("severity", "rule", "file", "line", "problem", "fix")
@@ -2792,10 +3703,37 @@ def review_screening(folder: Path) -> str:
             for finding in (raw_findings if isinstance(raw_findings, list) else []) if isinstance(finding, dict)
         )
         findings_html = f"<ul>{findings}</ul>" if findings else "<p>No findings listed.</p>"
-        reviews.append(f"<h3>{e(str(family))} · {e(str(decision))}</h3>{findings_html}")
+        reviews.append(f"<h3>{' · '.join(e(p) for p in head_parts)}</h3>{findings_html}")
     if not reviews:
+        return "", models
+    return "<details><summary>Review Panel Screening</summary>" + "".join(reviews) + "</details>", models
+
+
+def review_screening(folder: Path, current_commit: str = "") -> str:
+    return review_screening_data(folder, current_commit)[0]
+
+
+def review_replies(folder: Path) -> str:
+    replies_dir = folder / "replies"
+    if not replies_dir.is_dir():
         return ""
-    return "<details><summary>Review Panel Screening</summary>" + "".join(reviews) + "</details>"
+    blocks = []
+    idx = 0
+    for path in sorted(replies_dir.glob("*.md")):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md", path.name) or not checked_file(path):
+            continue
+        idx += 1
+        raw_text = path.read_text(encoding="utf-8")
+        # render_markdown_blocks with a non-empty id_prefix already demotes every heading one level (no extra <h1>),
+        # so passing raw_text keeps code fences and prose completely unedited.
+        rendered = render_markdown_blocks(
+            raw_text, id_prefix=f"reply-{idx}-", skip_h1=False,
+            inline=lambda text: community_inline(text, {}),
+        )
+        blocks.append(f"<h3>{e(path.stem.replace('-', ' '))}</h3>{rendered}")
+    if not blocks:
+        return ""
+    return f"<details><summary>Replies ({len(blocks)})</summary>" + "".join(blocks) + "</details>"
 
 
 def community_authors(meta: dict) -> list[tuple[str, str]]:
@@ -2813,21 +3751,143 @@ def community_authors(meta: dict) -> list[tuple[str, str]]:
     return [("Anonymous", "")]
 
 
-def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
+def community_contributors_html(meta: dict) -> str:
+    raw = meta.get("contributors")
+    if not isinstance(raw, list) or not raw:
+        return ""
+    parts = []
+    for item in raw:
+        if not isinstance(item, dict) or not item.get("name"):
+            continue
+        name = str(item["name"]).strip()
+        if not name:
+            continue
+        url = public_https(str(item.get("url") or ""))
+        label = ext(url, e(name)) if url else e(name)
+        gh = str(item.get("github") or "").strip().lstrip("@")
+        if gh:
+            label += f" (@{e(gh)})"
+        contrib = str(item.get("contribution") or "").strip()
+        if contrib:
+            label += f" — {e(contrib)}"
+        parts.append(label)
+    if not parts:
+        return ""
+    return '<p class="small muted"><strong>Contributors (non-author credit):</strong> ' + "; ".join(parts) + "</p>"
+
+
+def version_history_html(entry: dict, meta: dict, repo_base_url: str, commit: str, version: str,
+                         prior: list[dict] | None = None) -> str:
+    prior = prior if prior is not None else _clean_versions(entry.get("versions"))
+    notes = str(meta.get("version_notes") or "").strip() if isinstance(meta.get("version_notes"), str) else ""
+    if not prior and not notes and version == "v1":
+        return ""
+    posted = str(entry.get("posted") or "").strip()
+    cur_line = f"<strong>{e(version)} (current" + (f" · {e(posted)}" if posted else "") + ")</strong>"
+    if notes:
+        cur_line += f": {e(notes)}"
+    rows = [f"<li>{cur_line}</li>"]
+    for snap in prior:
+        sv = snap["version"]
+        sp = snap.get("posted", "")
+        sn = snap.get("notes", "")
+        sc = snap.get("source_commit", "")
+        line = f"<strong>{e(sv)}</strong>" + (f" · {e(sp)}" if sp else "")
+        if sn:
+            line += f": {e(sn)}"
+        snap_links = []
+        if repo_base_url and sc:
+            snap_links.append(ext(repo_base_url.rstrip("/") + "/tree/" + sc, "Git snapshot"))
+            if re.fullmatch(r"[a-fA-F0-9]{40}", commit) and sc != commit:
+                snap_links.append(ext(repo_base_url.rstrip("/") + f"/compare/{sc}...{commit}", f"Diff {sv}→{version}"))
+        if snap_links:
+            line += " (" + " · ".join(snap_links) + ")"
+        rows.append(f"<li>{line}</li>")
+    return '<aside class="card"><h2>Version history</h2><ul class="tight">' + "".join(rows) + "</ul></aside>"
+
+
+def responses_html(outgoing: list[dict], incoming: list[dict], by_id: dict[str, dict]) -> str:
+    if not outgoing and not incoming:
+        return ""
+    blocks = []
+    if outgoing:
+        items = []
+        for resp in outgoing:
+            tid = str(resp.get("id") or "")
+            rel = RESPONSE_RELATION_LABELS.get(str(resp.get("relation") or ""), "Responds to")
+            ver = str(resp.get("version") or "").strip()
+            note = str(resp.get("note") or "").strip()
+            target = by_id.get(tid)
+            if target:
+                tlink = f'<a href="{e(target["slug"])}.html">{e(tid)}{" " + e(ver) if ver else ""} · {e(target["title"])}</a>'
+            else:
+                tlink = e(tid + (" " + ver if ver else ""))
+            items.append(f"<li><strong>{e(rel)}:</strong> {tlink}" + (f" — {e(note)}" if note else "") + "</li>")
+        blocks.append("<h3>This submission responds to</h3><ul class=\"tight\">" + "".join(items) + "</ul>")
+    if incoming:
+        items = []
+        for resp in incoming:
+            rel = RESPONSE_INVERSE_LABELS.get(str(resp.get("relation") or ""), "Responded to by")
+            sid = str(resp.get("source_id") or resp.get("source_slug") or "")
+            sver = str(resp.get("source_version") or "").strip()
+            tver = str(resp.get("target_version") or "").strip()
+            note = str(resp.get("note") or "").strip()
+            slink = f'<a href="{e(resp["source_slug"])}.html">{e(sid)}{" " + e(sver) if sver else ""} · {e(resp["source_title"])}</a>'
+            tver_str = f" (on {e(tver)})" if tver else ""
+            items.append(f"<li><strong>{e(rel)}:</strong> {slink}{tver_str}" + (f" — {e(note)}" if note else "") + "</li>")
+        blocks.append("<h3>Responses &amp; follow-on work</h3><ul class=\"tight\">" + "".join(items) + "</ul>")
+    return '<aside class="card"><h2>Linked responses</h2>' + "".join(blocks) + "</aside>"
+
+
+def respond_bar_html(entry: dict, version: str) -> str:
+    pub_id = str(entry.get("id") or entry.get("slug") or "")
+    ref_label = f"{pub_id} {version}".strip()
+    comment_href = COMMENT_URL + "&title=" + quote(f"[comment] {ref_label}: ", safe="")
+    report_href = REPORT_URL + "&title=" + quote(f"[report] {ref_label}: ", safe="")
+    return (
+        '<aside class="card"><h2>Respond to this work</h2>'
+        '<p class="small muted">Suggest revisions, flag an error, request a model-vintage re-review with newer models, '
+        'or publish a linked refutation, replication, or Lean proof.</p>'
+        '<div class="btn-row">'
+        f'<a class="btn" href="{e(comment_href)}" rel="noopener noreferrer">Comment / suggest revision</a>'
+        f'<a class="btn" href="{e(report_href)}" rel="noopener noreferrer">Report error / request re-review</a>'
+        '<a class="btn" href="../submit.html#respond">Refute, replicate, or extend</a>'
+        f'<a class="btn" href="{e(REPORT_URL)}" rel="noopener noreferrer">Maintainer reply</a>'
+        "</div></aside>"
+    )
+
+
+def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
+                   screening_html: str = "", repo_base_url: str = "", commit: str = "",
+                   version: str = "v1", clean_versions: list[dict] | None = None,
+                   outgoing: list[dict] | None = None,
+                   incoming: list[dict] | None = None, by_id: dict[str, dict] | None = None) -> str:
     title = item["title"]
     slug = entry["slug"]
+    withdrawn = entry.get("status") == "withdrawn"
     authors = community_authors(meta)
     author_line = ", ".join(
         f"{e(name)} ({ext('https://orcid.org/' + orcid, 'ORCID ' + orcid)})"
         if re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid) else e(name)
         for name, orcid in authors
     )
+    curated_html = ""
+    contributors_html = ""
+    if not withdrawn:
+        if (
+            meta.get("credit") in ("named", "handle")
+            and authors != [("Anonymous", "")]
+            and isinstance(meta.get("curated_by"), str)
+            and meta["curated_by"].strip()
+        ):
+            curated_html = f'<p class="small muted"><strong>Curated by:</strong> {e(meta["curated_by"].strip())}</p>'
+        contributors_html = community_contributors_html(meta)
     header = (
         '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p>'
-        f"<h1>{e(title)}</h1><p>{author_line}</p>"
+        f"<h1>{e(title)}</h1><p>{author_line}</p>{curated_html}{contributors_html}"
         + "".join(f'<span class="pill {tone}">{e(label)}</span> ' for tone, label in item["pills"])
     )
-    if entry.get("status") == "withdrawn":
+    if withdrawn:
         reason = entry.get("status_reason") or "No reason supplied."
         date = entry.get("posted") or "Posting date unavailable"
         return header + f"<p>Withdrawn · {e(str(date))}. {e(str(reason))}</p>"
@@ -2840,6 +3900,15 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
     disclosure = ai.get("statement") or {True: "AI assistance disclosed.", False: "No AI assistance disclosed."}.get(
         ai.get("used"), "No statement supplied."
     )
+    builder_models = item.get("builder_models") or []
+    models_html = (
+        f'<p class="small muted"><strong>Builder models (vintage):</strong> {e(", ".join(builder_models))}</p>'
+        if builder_models else ""
+    )
+    hv = item.get("human_verification")
+    hv_note = ""
+    if hv in HUMAN_VERIFICATION_LABELS:
+        hv_note = f'<p class="small muted"><strong>Human verification depth:</strong> {e(HUMAN_VERIFICATION_LABELS[hv][1])}</p>'
     figures = copy_figures(folder, slug)
     md = folder / "manuscript.md"
     manuscript = render_markdown_blocks(
@@ -2862,27 +3931,40 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict) -> str:
         bib = "@misc{" + slug + ",\n" + ",\n".join(f"  {k} = {{{bib_value(v)}}}" for k, v in fields) + "\n}"
     source_links = " · ".join(ext(url, e(label)) for label, url in item["links"])
     summary = f'<p class="lead">{e(item["desc"])}</p>' if item["desc"] else ""
+    ver_html = version_history_html(entry, meta, repo_base_url, commit, version, prior=clean_versions)
+    resp_html = responses_html(outgoing or [], incoming or [], by_id or {})
     return (
-        header + summary + f"<p>{source_links}</p>"
-        '<aside class="card"><h2>What This Does NOT Show</h2>'
+        header + summary + f"<p>{source_links}</p>" + ver_html + resp_html
+        + '<aside class="card"><h2>What This Does NOT Show</h2>'
         f'<p>{e(str(scope or "No scope statement supplied."))}</p></aside>'
-        f"{manuscript}<h2>AI-assistance disclosure</h2><p>{e(str(disclosure))}</p>"
+        f"{manuscript}<h2>AI-assistance disclosure</h2><p>{e(str(disclosure))}</p>{models_html}{hv_note}"
         f"<h2>BibTeX</h2><pre><code>{e(bib)}</code></pre>"
-        + review_screening(folder)
+        + (screening_html or review_screening(folder, commit))
+        + review_replies(folder)
+        + respond_bar_html(entry, version)
     )
 
 
-def community_publications(root: Path, write) -> list[dict]:
+def community_publications(root: Path, write, flagship_responses_out: list[dict] | None = None) -> list[dict]:
     root = root.resolve()
     index = root / "publishing" / "publications.json"
     if not checked_file(index):
         raise ValueError("Expected publishing/publications.json in the preprints checkout")
-    items = []
+    records = []
+    by_id: dict[str, dict] = {
+        "FL-2026-0001": {
+            "id": "FL-2026-0001",
+            "slug": "floodproofs-flagship",
+            "title": ITEMS[0]["title"],
+            "version": "v1",
+        }
+    }
+    incoming: dict[str, list[dict]] = {}
     seen = set()
     for entry in json_object(index)["publications"]:
         slug = entry["slug"]
         status = entry.get("status")
-        if slug == "floodlean-flagship" or status not in {
+        if slug in {"floodlean-flagship", "floodproofs-flagship"} or status not in {
             None, "current", "published", "under-question", "superseded", "withdrawn",
         }:
             continue
@@ -2902,6 +3984,55 @@ def community_publications(root: Path, write) -> list[dict]:
         kind = entry.get("type") or meta.get("type") or "preprint"
         if kind not in SUBMISSION_TYPES:
             raise ValueError(f"Unknown submission type for {slug}: {kind!r}")
+        pub_id = str(entry.get("id") or "").strip()
+        version = _norm_version(entry.get("version") or meta.get("version"))
+        title = str(entry.get("title") or meta.get("title") or slug)
+        hv = meta.get("human_verification")
+        if status == "withdrawn" or not isinstance(hv, str) or hv not in HUMAN_VERIFICATION_LABELS:
+            hv = None
+        ai_obj = meta.get("ai_assistance") if isinstance(meta.get("ai_assistance"), dict) else {}
+        raw_bm = ai_obj.get("builder_models")
+        builder_models = [str(m).strip() for m in raw_bm if isinstance(m, str) and m.strip()] if isinstance(raw_bm, list) else []
+        raw_resp = meta.get("responds_to")
+        outgoing = []
+        if isinstance(raw_resp, list) and status != "withdrawn":
+            for r in raw_resp:
+                if not isinstance(r, dict):
+                    continue
+                tid = str(r.get("id") or "").strip()
+                if not re.fullmatch(r"FL-20[0-9]{2}-[0-9]{4}", tid):
+                    continue
+                rel = str(r.get("relation") or "").strip()
+                if rel not in RESPONSE_RELATION_LABELS:
+                    rel = "comments-on"
+                ver_ref = str(r.get("version") or "").strip()
+                if ver_ref and not re.fullmatch(r"v[1-9][0-9]*", ver_ref):
+                    ver_ref = ""
+                note = str(r.get("note") or "").strip()
+                rec = {"id": tid, "relation": rel}
+                if ver_ref:
+                    rec["version"] = ver_ref
+                if note:
+                    rec["note"] = note
+                outgoing.append(rec)
+                incoming.setdefault(tid, []).append({
+                    "source_id": pub_id or slug,
+                    "source_slug": slug,
+                    "source_title": title,
+                    "source_version": version,
+                    "target_version": ver_ref,
+                    "relation": rel,
+                    "note": note,
+                })
+        if pub_id and status != "withdrawn":
+            by_id[pub_id] = {"id": pub_id, "slug": slug, "title": title, "version": version}
+        records.append((entry, meta, folder, slug, status, kind, pub_id, version, title, hv, builder_models, outgoing))
+
+    if flagship_responses_out is not None:
+        flagship_responses_out.extend(incoming.get("FL-2026-0001", []))
+
+    items = []
+    for entry, meta, folder, slug, status, kind, pub_id, version, title, hv, builder_models, outgoing in records:
         lean = str(entry.get("lean_label") or "No Lean label")
         review = str(entry.get("review_label") or "Review label unavailable")
         withdrawn = status == "withdrawn"
@@ -2909,11 +4040,12 @@ def community_publications(root: Path, write) -> list[dict]:
             review = status.replace("-", " ").capitalize()
         repo = str(entry.get("source_repo") or "")
         commit = str(entry.get("source_commit") or "")
-        repo_url = "https://github.com/" + repo if re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII) else public_https(repo)
+        repo_base_url = "https://github.com/" + repo if re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII) else public_https(repo)
+        repo_url = repo_base_url
         pr = entry.get("source_pr") or meta.get("source_pr")
         pr_url = public_https(str(pr or ""))
-        if not pr_url and re.fullmatch(r"[1-9]\d*", str(pr)) and repo_url:
-            pr_url = repo_url.rstrip("/") + "/pull/" + str(pr)
+        if not pr_url and re.fullmatch(r"[1-9]\d*", str(pr)) and repo_base_url:
+            pr_url = repo_base_url.rstrip("/") + "/pull/" + str(pr)
         project_url = public_https(str((meta.get("software") or {}).get("repository_url") or ""))
         if repo_url and re.fullmatch(r"[a-fA-F0-9]{40}", commit):
             repo_url = repo_url.rstrip("/") + "/tree/" + commit
@@ -2926,15 +4058,41 @@ def community_publications(root: Path, write) -> list[dict]:
         if withdrawn:
             desc = str(entry.get("status_reason") or "Withdrawn.")
             links = []
+        pills = [("info", kind), ("info", version), ("info", lean), ("info", review)]
+        if hv and not withdrawn:
+            pills.append(HUMAN_VERIFICATION_LABELS[hv])
+        screening_html, screening_models = ("", []) if withdrawn else review_screening_data(folder, commit)
+        inc = [] if withdrawn else incoming.get(pub_id, [])
+        clean_vers = [] if withdrawn else _clean_versions(entry.get("versions"))
         item = {
-            "id": "community-" + slug, "title": str(entry.get("title") or meta.get("title") or slug),
+            "id": "community-" + slug, "title": title,
             "desc": desc, "cat": {"lean-proof": "pack", "refutation": "refutation"}.get(kind, "method"),
             "tone": "info", "href": f"papers/{slug}.html", "action": "Read submission", "links": links,
-            "pills": [("info", kind), ("info", lean), ("info", review)], "tags": f"{slug} {kind} {lean}",
+            "pills": pills, "tags": f"{slug} {pub_id} {version} {kind} {lean} {hv or ''}".strip(),
             "meta": str(entry.get("posted") or ""),
+            "publication_id": pub_id or None,
+            "version": version,
+            "versions": clean_vers if clean_vers else None,
+            "human_verification": hv,
+            "builder_models": builder_models if (builder_models and not withdrawn) else None,
+            "screening_models": screening_models if screening_models else None,
+            "responds_to": outgoing if outgoing else None,
+            "responses": [
+                {k: v for k, v in (
+                    ("id", r["source_id"]), ("slug", r["source_slug"]), ("version", r["source_version"]),
+                    ("target_version", r.get("target_version") or None), ("relation", r["relation"]),
+                    ("url", abs_url(f'papers/{r["source_slug"]}.html')),
+                ) if v}
+                for r in inc
+            ] if inc else None,
         }
-        write(item["href"], render(item["href"], item["title"] + " | FloodProofs", desc,
-                                   community_page(entry, meta, folder, item), narrow=True))
+        write(item["href"], render(
+            item["href"], item["title"] + " | FloodProofs", desc,
+            community_page(entry, meta, folder, item, screening_html=screening_html,
+                           repo_base_url=repo_base_url, commit=commit, version=version,
+                           clean_versions=clean_vers, outgoing=outgoing, incoming=inc, by_id=by_id),
+            narrow=True,
+        ))
         items.append(item)
     return items
 
@@ -3289,9 +4447,9 @@ def main() -> int:
         with open(os.path.join(DIST, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
 
-    paper8_title = "Paper 8: FloodLean Flagship Living Technical Report | FloodProofs"
+    paper8_title = "Paper 8: FloodProofs Flagship Living Technical Report | FloodProofs"
     paper8_desc = (
-        "FloodLean v2.2 flagship living technical report: machine-validated mathematical exploration in pursuit "
+        "FloodProofs v2.2 flagship living technical report: machine-validated mathematical exploration in pursuit "
         "of better flood science, 113 Tier-A SLSA theorems, self-dogfooding audit, Sprint 1-2 refutations, "
         "CLAIM_MAP, AI_DISCLOSURE, and 64 verified references."
     )
@@ -3309,25 +4467,28 @@ def main() -> int:
             expected_html = render(PAPER8_SLUG, paper8_title, paper8_desc, page_paper8(), narrow=False)
             PAPER8_HAS_PDF = False
             prev_html_path = previous / PAPER8_SLUG
+            prev_html_norm = (
+                re.sub(r'<section class="monograph-section" id="linked-responses">.*?</section>', "",
+                       prev_html_path.read_text(encoding="utf-8"), flags=re.S)
+                if prev_html_path.is_file() else ""
+            )
             if (
                 pdf.is_file()
-                and prev_html_path.is_file()
-                and prev_html_path.read_text(encoding="utf-8") == expected_html
+                and prev_html_norm == expected_html
                 and all(
                     (previous / name).is_file()
                     and (previous / name).read_text(encoding="utf-8") == Path(DIST, name).read_text(encoding="utf-8")
                     for name in sources
                 )
             ):
-                with pdf.open("rb") as stream:
-                    if stream.read(5) == b"%PDF-" and pdf.stat().st_size > 20_000:
-                        shutil.copyfile(pdf, pdf_out)
-                        PAPER8_HAS_PDF = True
+                if _pdf_bytes_valid(pdf.read_bytes()):
+                    shutil.copyfile(pdf, pdf_out)
+                    PAPER8_HAS_PDF = True
         if not PAPER8_HAS_PDF:
             PAPER8_HAS_PDF = generate_paper8_pdf(prelim_html, pdf_out)
         if not PAPER8_HAS_PDF:
             parser.exit(1, "Could not generate the requested Paper 8 PDF with local Chromium.\n")
-    p8_item = next(i for i in ITEMS if i["id"] == "paper8-floodlean-flagship")
+    p8_item = next(i for i in ITEMS if i["id"] == "paper8-floodproofs-flagship")
     if PAPER8_HAS_PDF:
         p8_item["links"] = [("PDF", PAPER8_PDF), ("BibTeX", PAPER8_BIB), ("Markdown", PAPER8_MD)]
         print("Paper 8 PDF: %s (%d bytes)" % (pdf_out, os.path.getsize(pdf_out)))
@@ -3348,10 +4509,14 @@ def main() -> int:
         write(art["href"], render(art["href"], art["title"] + " | FloodProofs", art["summary"],
                                   page_article(art, articles), narrow=False))
 
+    flagship_responses: list[dict] = []
     try:
-        community = community_publications(args.preprints_dir, write) if args.preprints_dir else []
+        community = community_publications(args.preprints_dir, write, flagship_responses) if args.preprints_dir else []
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         parser.exit(1, f"Cannot build community publications: {exc}\n")
+    if flagship_responses:
+        write(PAPER8_SLUG, render(PAPER8_SLUG, paper8_title, paper8_desc,
+                                  page_paper8(incoming_responses=flagship_responses), narrow=False))
     core_packs = load_core_proof_packs()
     community_proofs = collect_community_proofs(args.preprints_dir, community)
     # Feature Flagship first, then community papers/proofs/refutations (newest first), then open software,
@@ -3363,7 +4528,17 @@ def main() -> int:
     software_community = [item for item in community if item not in research_community]
     research_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
     software_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
-    shelf = [ITEMS[0]] + research_community + software_community + ITEMS[1:]
+    flagship_hub_item = dict(ITEMS[0])
+    if flagship_responses:
+        flagship_hub_item["responses"] = [
+            {k: v for k, v in (
+                ("id", r["source_id"]), ("slug", r["source_slug"]), ("version", r["source_version"]),
+                ("target_version", r.get("target_version") or None), ("relation", r["relation"]),
+                ("url", abs_url(f'papers/{r["source_slug"]}.html')),
+            ) if v}
+            for r in flagship_responses
+        ]
+    shelf = [flagship_hub_item] + research_community + software_community + ITEMS[1:]
     renderers = {
         page_index: partial(page_index, shelf, articles),
         page_proofs: partial(page_proofs, core_packs, community_proofs),

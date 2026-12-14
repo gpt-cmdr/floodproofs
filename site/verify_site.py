@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+import zlib
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
 
@@ -24,7 +25,7 @@ DIST = os.path.join(ROOT, "dist")
 
 REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
             "publications.html", "submit.html", "screening.html", "agents.html",
-            "papers/floodlean-flagship.html", "papers/floodlean-flagship.bib", "papers/floodlean-flagship.md",
+            "papers/floodproofs-flagship.html", "papers/floodproofs-flagship.bib", "papers/floodproofs-flagship.md",
             "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "_redirects",
             "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
 
@@ -32,7 +33,6 @@ SITE = "https://floodproofs.com"
 SITE_HOST = urlparse(SITE).netloc
 SITE_NAME = "FloodProofs"
 WORDMARK = "Flood<span>Proofs</span>"
-LEGACY_NAME = "formerly FloodLean, floodlean.com"
 AUTHOR = "William M. Katzenmeyer, P.E., C.F.M."
 LLM_FORWARD = "https://clbengineering.com/llm-forward"
 ORCID_URL = "https://orcid.org/0009-0009-3288-8204"
@@ -63,7 +63,15 @@ CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
 # Fragments are joined so this file never embeds a forbidden token verbatim in one piece.
 FORBIDDEN = {
     "retired hostname": "lean." + "rascommander.info",
-    "old canonical URL": "://floodlean.com",
+    "old canonical URL": "://flood" + "lean.com",
+    "old brand domain": "flood" + "lean.com",
+    "old formerly brand": "formerly " + "FloodLean",
+    "old repo URL": "gpt-cmdr/flood" + "lean",
+    "old flagship slug": "flood" + "lean-flagship",
+    "old brand prose": "Flood" + "Lean ",
+    "old brand colon": "Flood" + "Lean:",
+    "old brand period": "Flood" + "Lean.",
+    "old brand possessive": "Flood" + "Lean's",
     "retired ORCID": "0009-0003-" + "2907-1906",
     "drive G": "G:" + "\\",
     "drive H": "H:" + "\\",
@@ -159,6 +167,754 @@ class Scan(HTMLParser):
             self.stack.pop()
 
 
+def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
+    out = bytearray()
+    depth = 1
+    i = start + 1
+    n = len(data)
+    simple = {ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("b"): 8, ord("f"): 12}
+    while i < n and depth > 0:
+        b = data[i]
+        if b == 92:
+            i += 1
+            if i >= n:
+                break
+            nb = data[i]
+            if nb == 13:
+                i += 2 if (i + 1 < n and data[i + 1] == 10) else 1
+            elif nb == 10:
+                i += 1
+            elif 48 <= nb <= 55:
+                end = min(i + 3, n)
+                j = i
+                while j < end and 48 <= data[j] <= 55:
+                    j += 1
+                out.append(int(data[i:j], 8) & 0xFF)
+                i = j
+            elif nb in simple:
+                out.append(simple[nb])
+                i += 1
+            else:
+                out.append(nb)
+                i += 1
+        elif b == 40:
+            depth += 1
+            out.append(b)
+            i += 1
+        elif b == 41:
+            depth -= 1
+            if depth > 0:
+                out.append(b)
+            i += 1
+        else:
+            out.append(b)
+            i += 1
+    return bytes(out), i
+
+
+_PDF_WS = frozenset((0, 9, 10, 12, 13, 32))
+_PDF_DELIMS = frozenset(b"()<>[]{}/%") | _PDF_WS
+_PDF_EOL_RE = re.compile(rb"[\r\n]")
+_PDF_ENDSTREAM_RE = re.compile(rb"(?:\r\n|\r|\n)?endstream")
+_PDF_SCAN_TOK_RE = re.compile(
+    rb"(?:%[^\r\n]*|[\x00\t\n\x0c\r ]+)|([^\x00\t\n\x0c\r ()<>[\]{}/%]+|[()<>[\]{}/])"
+)
+
+
+def _skip_pdf_ws_comments(data: bytes, pos: int) -> int:
+    n = len(data)
+    while pos < n:
+        b = data[pos]
+        if b in _PDF_WS:
+            pos += 1
+        elif b == 37:
+            m = _PDF_EOL_RE.search(data, pos + 1)
+            pos = m.end() if m else n
+        else:
+            break
+    return pos
+
+
+def _decode_pdf_hex(data: bytes, start: int) -> tuple[bytes, int]:
+    end = data.find(b">", start + 1)
+    if end == -1:
+        return b"", len(data)
+    hex_digits = re.sub(rb"[\x00\t\n\x0c\r ]+", b"", data[start + 1:end])
+    if len(hex_digits) % 2 == 1:
+        hex_digits += b"0"
+    try:
+        return bytes.fromhex(hex_digits.decode("ascii")), end + 1
+    except ValueError:
+        return b"", end + 1
+
+
+def _decode_pdf_string_at(data: bytes, pos: int) -> tuple[bytes | None, int]:
+    pos = _skip_pdf_ws_comments(data, pos)
+    if pos >= len(data):
+        return None, pos
+    ch = data[pos]
+    if ch == 40:
+        return _decode_pdf_literal(data, pos)
+    if ch == 60 and (pos + 1 >= len(data) or data[pos + 1] != 60):
+        return _decode_pdf_hex(data, pos)
+    return None, pos
+
+
+def _pdf_string_is_file_uri(decoded: bytes) -> bool:
+    if decoded.startswith(b"\xfe\xff"):
+        try:
+            text = decoded[2:].decode("utf-16-be", errors="ignore").encode("utf-8")
+        except UnicodeError:
+            text = decoded
+    else:
+        text = decoded
+    return re.match(rb"^[\x00\t\n\x0c\r ]*file\s*:", text, re.I) is not None
+
+
+def _safe_pdf_int(tok: bytes) -> int | None:
+    if not tok or len(tok) > 32:
+        return None
+    if tok[0] in (43, 45):
+        if len(tok) == 1 or not tok[1:].isdigit():
+            return None
+    elif not tok.isdigit():
+        return None
+    return int(tok)
+
+
+def _parse_pdf_name(data: bytes, start: int) -> tuple[bytes, int]:
+    out = bytearray()
+    i = start + 1
+    n = len(data)
+    while i < n and data[i] not in _PDF_DELIMS:
+        if data[i] == 35 and i + 2 < n:
+            try:
+                out.append(int(data[i + 1:i + 3].decode("ascii"), 16))
+                i += 3
+                continue
+            except ValueError:
+                pass
+        out.append(data[i])
+        i += 1
+    return bytes(out), i
+
+
+def _parse_pdf_value(data: bytes, pos: int, depth: int = 0) -> tuple[tuple[str, object] | None, int]:
+    if depth > 40:
+        return None, len(data)
+    pos = _skip_pdf_ws_comments(data, pos)
+    n = len(data)
+    if pos >= n:
+        return None, pos
+    ch = data[pos]
+    if ch == 40:
+        val, nxt = _decode_pdf_literal(data, pos)
+        return ("str", val), nxt
+    if ch == 60:
+        if pos + 1 < n and data[pos + 1] == 60:
+            i = pos + 2
+            entries: dict[bytes, tuple[str, object]] = {}
+            while i < n:
+                i = _skip_pdf_ws_comments(data, i)
+                if i + 1 < n and data[i] == 62 and data[i + 1] == 62:
+                    return ("dict", entries), i + 2
+                if i >= n or data[i] != 47:
+                    if i >= n:
+                        break
+                    _, nxt = _parse_pdf_value(data, i, depth + 1)
+                    if nxt <= i:
+                        break
+                    i = nxt
+                    continue
+                key, i = _parse_pdf_name(data, i)
+                val, i = _parse_pdf_value(data, i, depth + 1)
+                if val is not None:
+                    entries[key] = val
+            return ("dict", entries), i
+        val, nxt = _decode_pdf_hex(data, pos)
+        return ("str", val), nxt
+    if ch == 91:
+        i = pos + 1
+        items: list[tuple[str, object]] = []
+        while i < n:
+            i = _skip_pdf_ws_comments(data, i)
+            if i < n and data[i] == 93:
+                return ("array", items), i + 1
+            val, nxt = _parse_pdf_value(data, i, depth + 1)
+            if val is None or nxt <= i:
+                break
+            items.append(val)
+            i = nxt
+        return ("array", items), i
+    if ch == 47:
+        name, nxt = _parse_pdf_name(data, pos)
+        return ("name", name), nxt
+    if ch in (41, 62, 93):
+        return None, pos + 1
+    end = pos
+    while end < n and data[end] not in _PDF_DELIMS:
+        end += 1
+    tok = data[pos:end]
+    num = _safe_pdf_int(tok)
+    if num is not None:
+        if num >= 0:
+            p2 = _skip_pdf_ws_comments(data, end)
+            e2 = p2
+            while e2 < n and data[e2] not in _PDF_DELIMS:
+                e2 += 1
+            tok2 = data[p2:e2]
+            gen = _safe_pdf_int(tok2)
+            if gen is not None and gen >= 0 and tok2.isdigit():
+                p3 = _skip_pdf_ws_comments(data, e2)
+                if p3 < n and data[p3] == 82 and (p3 + 1 >= n or data[p3 + 1] in _PDF_DELIMS):
+                    return ("ref", (num, gen)), p3 + 1
+        return ("int", num), end
+    return ("kw", tok), end
+
+
+def _parse_pdf_obj_header_at(data: bytes, pos: int) -> tuple[tuple[int, int], int] | None:
+    n = len(data)
+    if pos >= n or not (48 <= data[pos] <= 57):
+        return None
+    end1 = pos
+    while end1 < n and 48 <= data[end1] <= 57 and end1 - pos <= 33:
+        end1 += 1
+    if end1 >= n or end1 - pos > 32 or data[end1] not in _PDF_DELIMS:
+        return None
+    p2 = _skip_pdf_ws_comments(data, end1)
+    if p2 >= n or not (48 <= data[p2] <= 57):
+        return None
+    end2 = p2
+    while end2 < n and 48 <= data[end2] <= 57 and end2 - p2 <= 33:
+        end2 += 1
+    if end2 >= n or end2 - p2 > 32 or data[end2] not in _PDF_DELIMS:
+        return None
+    p3 = _skip_pdf_ws_comments(data, end2)
+    if data[p3:p3 + 3] == b"obj" and (p3 + 3 >= n or data[p3 + 3] in _PDF_DELIMS):
+        num = _safe_pdf_int(data[pos:end1])
+        gen = _safe_pdf_int(data[p2:end2])
+        if num is not None and gen is not None:
+            return (num, gen), p3 + 3
+    return None
+
+
+def _parse_pdf_xref_offsets(raw_pdf: bytes) -> dict[tuple[int, int], int]:
+    offsets: dict[tuple[int, int], int] = {}
+    xref_entry_re = re.compile(rb"(\d{10}) (\d{5}) ([nf])")
+    n = len(raw_pdf)
+    for m in re.finditer(rb"(?:^|[\r\n])xref[\t ]*(?:\r\n|\r|\n)", raw_pdf):
+        p = m.end()
+        while p < n:
+            p = _skip_pdf_ws_comments(raw_pdf, p)
+            if raw_pdf[p:p + 7] == b"trailer":
+                break
+            hdr = re.match(rb"(\d+)[\t ]+(\d+)[\t ]*(?:\r\n|\r|\n)", raw_pdf[p:p + 64])
+            if not hdr:
+                break
+            first_num = _safe_pdf_int(hdr.group(1))
+            count = _safe_pdf_int(hdr.group(2))
+            if first_num is None or count is None or count < 0:
+                break
+            p += hdr.end()
+            max_entries = min(count, max(0, (n - p) // 18) + 1)
+            for idx in range(max_entries):
+                em = xref_entry_re.match(raw_pdf, p)
+                if not em:
+                    break
+                if em.group(3) == b"n":
+                    offsets[(first_num + idx, int(em.group(2)))] = int(em.group(1))
+                p = em.end()
+                while p < n and raw_pdf[p] in (9, 10, 13, 32):
+                    p += 1
+    return offsets
+
+
+def _scan_indirect_int_objects(raw_pdf: bytes) -> dict[tuple[int, int], list[tuple[int, int]]]:
+    found: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    t0 = t1 = t2 = t3 = t4 = (0, b"")
+    for m in _PDF_SCAN_TOK_RE.finditer(raw_pdf):
+        tok = m.group(1)
+        if tok is None:
+            continue
+        t0, t1, t2, t3, t4 = t1, t2, t3, t4, (m.start(1), tok)
+        if tok == b"endobj" and t2[1] == b"obj":
+            num_tok, gen_tok, val_tok = t0[1], t1[1], t3[1]
+            if num_tok.isdigit() and gen_tok.isdigit():
+                num_i = _safe_pdf_int(num_tok)
+                gen_i = _safe_pdf_int(gen_tok)
+                val_i = _safe_pdf_int(val_tok)
+                if num_i is not None and gen_i is not None and val_i is not None:
+                    found.setdefault((num_i, gen_i), []).append((t0[0], val_i))
+    return found
+
+
+def _unpredict_png(data: bytes, columns: int, bpp: int = 1) -> bytes:
+    row_len = columns * bpp
+    stride = row_len + 1
+    if row_len <= 0 or len(data) < stride:
+        return data
+    out = bytearray()
+    prev = bytes(row_len)
+    pos = 0
+    n = len(data)
+    while pos + stride <= n:
+        flt = data[pos]
+        row = bytearray(data[pos + 1:pos + stride])
+        pos += stride
+        if flt == 1:
+            for i in range(bpp, row_len):
+                row[i] = (row[i] + row[i - bpp]) & 0xFF
+        elif flt == 2:
+            for i in range(row_len):
+                row[i] = (row[i] + prev[i]) & 0xFF
+        elif flt == 3:
+            for i in range(row_len):
+                left = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 0xFF
+        elif flt == 4:
+            for i in range(row_len):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                row[i] = (row[i] + pr) & 0xFF
+        out.extend(row)
+        prev = bytes(row)
+    return bytes(out)
+
+
+def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]] | None = None) -> int | None:
+    if val is None:
+        return None
+    kind, inner = val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind == "ref" and objects and isinstance(inner, tuple):
+        target = objects.get(inner)
+        if target and target[0] == "int" and isinstance(target[1], int):
+            return target[1]
+    return None
+
+
+def _decompress_pdf_stream(chunk: bytes, dct: dict[bytes, tuple[str, object]],
+                           objects: dict[tuple[int, int], tuple[str, object]] | None = None) -> bytes | None:
+    flt = dct.get(b"Filter")
+    if flt is not None and flt[0] == "ref" and objects and isinstance(flt[1], tuple):
+        flt = objects.get(flt[1])
+    is_flate = False
+    if flt is None:
+        raw = chunk
+    else:
+        if flt == ("name", b"FlateDecode"):
+            is_flate = True
+        elif flt[0] == "array" and flt[1] == [("name", b"FlateDecode")]:
+            is_flate = True
+        if not is_flate:
+            return None
+        raw = None
+        for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+            try:
+                raw = zlib.decompress(chunk, wbits)
+                break
+            except zlib.error:
+                pass
+        if raw is None:
+            return None
+    dp = dct.get(b"DecodeParms")
+    if dp is not None and dp[0] == "ref" and objects and isinstance(dp[1], tuple):
+        dp = objects.get(dp[1])
+    if dp is not None and dp[0] == "array" and isinstance(dp[1], list) and dp[1]:
+        dp = dp[1][0]
+        if dp[0] == "ref" and objects and isinstance(dp[1], tuple):
+            dp = objects.get(dp[1])
+    if dp is not None and dp[0] == "dict" and isinstance(dp[1], dict):
+        dp_dct = dp[1]
+        pred = _resolve_pdf_int(dp_dct.get(b"Predictor"), objects) or 1
+        if pred >= 10:
+            cols = _resolve_pdf_int(dp_dct.get(b"Columns"), objects) or 1
+            colors = _resolve_pdf_int(dp_dct.get(b"Colors"), objects) or 1
+            bpc = _resolve_pdf_int(dp_dct.get(b"BitsPerComponent"), objects) or 8
+            bpp = max(1, (colors * bpc + 7) // 8)
+            raw = _unpredict_png(raw, cols, bpp)
+    return raw
+
+
+def _extract_objstm_objects(
+    dct: dict[bytes, tuple[str, object]],
+    payload: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]] | None = None,
+) -> dict[tuple[int, int], tuple[str, object]]:
+    extracted: dict[tuple[int, int], tuple[str, object]] = {}
+    decompressed = _decompress_pdf_stream(payload, dct, objects)
+    if decompressed is None:
+        return extracted
+    count = _resolve_pdf_int(dct.get(b"N"), objects)
+    first = _resolve_pdf_int(dct.get(b"First"), objects)
+    if count is None or first is None or count <= 0 or first < 0 or first > len(decompressed):
+        return extracted
+    hp = 0
+    pairs: list[tuple[int, int]] = []
+    for _ in range(min(count, len(decompressed))):
+        v_num, hp = _parse_pdf_value(decompressed, hp)
+        v_off, hp = _parse_pdf_value(decompressed, hp)
+        if v_num and v_num[0] == "int" and v_off and v_off[0] == "int":
+            pairs.append((int(v_num[1]), int(v_off[1])))
+        else:
+            break
+    for obj_num, rel_off in pairs:
+        if 0 <= first + rel_off < len(decompressed):
+            ov, _ = _parse_pdf_value(decompressed, first + rel_off)
+            if ov is not None:
+                extracted[(obj_num, 0)] = ov
+    return extracted
+
+
+def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dict[tuple[int, int], int]]:
+    offsets = _parse_pdf_xref_offsets(raw_pdf)
+    compressed: dict[tuple[int, int], int] = {}
+    n = len(raw_pdf)
+    start_offs: list[int] = []
+    seen_starts: set[int] = set()
+    scan_pos = 0
+    comment_until = -1
+    for m in re.finditer(
+        rb"(?<![^\x00\t\n\x0c\r ()<>[\]{}/%])(?:startxref|/XRefStm)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*[\r\n])+(\d+)",
+        raw_pdf,
+    ):
+        m_start = m.start()
+        if m_start < comment_until:
+            continue
+        in_comment = False
+        while scan_pos < m_start:
+            pct = raw_pdf.find(b"%", scan_pos, m_start)
+            if pct == -1:
+                scan_pos = m_start
+                break
+            eol = _PDF_EOL_RE.search(raw_pdf, pct + 1)
+            if eol is None:
+                comment_until = n
+                scan_pos = n
+                in_comment = True
+                break
+            scan_pos = eol.end()
+            if scan_pos > m_start:
+                comment_until = scan_pos
+                in_comment = True
+                break
+        if in_comment:
+            continue
+        scan_pos = m.end()
+        off_val = _safe_pdf_int(m.group(1))
+        if off_val is not None and 0 <= off_val < n and off_val not in seen_starts:
+            seen_starts.add(off_val)
+            start_offs.append(off_val)
+
+    seen_xref_offs: set[int] = set()
+    chain_streams: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+    for sx in start_offs:
+        cur_off: int | None = sx
+        local_chain: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+        for _ in range(16):
+            if cur_off is None or cur_off < 0 or cur_off >= n or cur_off in seen_xref_offs:
+                break
+            seen_xref_offs.add(cur_off)
+            p = _skip_pdf_ws_comments(raw_pdf, cur_off)
+            hdr = _parse_pdf_obj_header_at(raw_pdf, p)
+            if hdr is None:
+                break
+            val, cur = _parse_pdf_value(raw_pdf, hdr[1])
+            if val is None or val[0] != "dict" or not isinstance(val[1], dict):
+                break
+            dct = val[1]
+            if dct.get(b"Type") != ("name", b"XRef"):
+                break
+            cur = _skip_pdf_ws_comments(raw_pdf, cur)
+            if not (raw_pdf[cur:cur + 6] == b"stream" and cur + 6 < n and raw_pdf[cur + 6] in (10, 13)):
+                break
+            s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+            ln_v = dct.get(b"Length")
+            if ln_v and ln_v[0] == "int" and isinstance(ln_v[1], int) and ln_v[1] >= 0 and s_start + ln_v[1] <= n:
+                payload = raw_pdf[s_start:s_start + ln_v[1]]
+            else:
+                em = _PDF_ENDSTREAM_RE.search(raw_pdf, s_start)
+                if not em:
+                    break
+                payload = raw_pdf[s_start:em.start()]
+            local_chain.append((dct, payload))
+            prev_v = dct.get(b"Prev")
+            cur_off = prev_v[1] if (prev_v and prev_v[0] == "int" and isinstance(prev_v[1], int)) else None
+        chain_streams.extend(reversed(local_chain))
+
+    for dct, payload in chain_streams:
+        w_node = dct.get(b"W")
+        if not (w_node and w_node[0] == "array" and isinstance(w_node[1], list) and len(w_node[1]) == 3):
+            continue
+        if not all(x[0] == "int" and isinstance(x[1], int) and x[1] >= 0 for x in w_node[1]):
+            continue
+        w0, w1, w2 = int(w_node[1][0][1]), int(w_node[1][1][1]), int(w_node[1][2][1])
+        rec_len = w0 + w1 + w2
+        if rec_len <= 0 or w0 > 8 or w1 > 8 or w2 > 8:
+            continue
+        raw_stream = _decompress_pdf_stream(payload, dct)
+        if raw_stream is None:
+            continue
+        idx_node = dct.get(b"Index")
+        ranges: list[tuple[int, int]] = []
+        if idx_node and idx_node[0] == "array" and isinstance(idx_node[1], list) and len(idx_node[1]) >= 2:
+            arr = idx_node[1]
+            for i in range(0, len(arr) - 1, 2):
+                if arr[i][0] == "int" and arr[i + 1][0] == "int":
+                    ranges.append((int(arr[i][1]), int(arr[i + 1][1])))
+        else:
+            sz_node = dct.get(b"Size")
+            if sz_node and sz_node[0] == "int" and isinstance(sz_node[1], int):
+                ranges.append((0, int(sz_node[1])))
+        off_in_stream = 0
+        sn = len(raw_stream)
+        for first_num, count in ranges:
+            max_rows = min(max(0, count), max(0, (sn - off_in_stream) // rec_len))
+            for i in range(max_rows):
+                rec = raw_stream[off_in_stream:off_in_stream + rec_len]
+                off_in_stream += rec_len
+                ftype = int.from_bytes(rec[:w0], "big") if w0 > 0 else 1
+                f1 = int.from_bytes(rec[w0:w0 + w1], "big") if w1 > 0 else 0
+                f2 = int.from_bytes(rec[w0 + w1:rec_len], "big") if w2 > 0 else 0
+                obj_num = first_num + i
+                if ftype == 1:
+                    offsets[(obj_num, f2)] = f1
+                    compressed.pop((obj_num, 0), None)
+                elif ftype == 2:
+                    compressed[(obj_num, 0)] = f1
+                    offsets.pop((obj_num, 0), None)
+    return offsets, compressed
+
+
+def _read_top_level_int_at(raw_pdf: bytes, off: int, expected_key: tuple[int, int]) -> int | None:
+    n = len(raw_pdf)
+    if not (0 <= off < n):
+        return None
+    hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, off))
+    if hdr is None or hdr[0] != expected_key:
+        return None
+    v, p_after = _parse_pdf_value(raw_pdf, hdr[1])
+    if v is not None and v[0] == "int" and isinstance(v[1], int):
+        p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
+        if raw_pdf[p_end:p_end + 6] == b"endobj":
+            return v[1]
+    return None
+
+
+def _resolve_stream_length(
+    length_val: tuple[str, object] | None,
+    s_start: int,
+    raw_pdf: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]],
+    xref_offsets: dict[tuple[int, int], int],
+    xref_compressed: dict[tuple[int, int], int],
+    objstm_cache: dict[int, dict[tuple[int, int], tuple[str, object]]],
+    preloaded_ints: dict[tuple[int, int], int],
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None],
+) -> int | None:
+    n = len(raw_pdf)
+    if length_val is None:
+        return None
+    kind, inner = length_val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind != "ref" or not isinstance(inner, tuple):
+        return None
+    target = objects.get(inner)
+    if target and target[0] == "int" and isinstance(target[1], int):
+        return target[1]
+    if inner in preloaded_ints:
+        cand = preloaded_ints[inner]
+        if cand >= 0 and s_start + cand <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+            if raw_pdf[after:after + 9] == b"endstream":
+                return cand
+    off = xref_offsets.get(inner)
+    if off is not None:
+        cand = _read_top_level_int_at(raw_pdf, off, inner)
+        if cand is not None and cand >= 0 and s_start + cand <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+            if raw_pdf[after:after + 9] == b"endstream":
+                return cand
+    objstm_num = xref_compressed.get(inner)
+    if objstm_num is not None:
+        if objstm_num not in objstm_cache:
+            objstm_cache[objstm_num] = {}
+            os_off = xref_offsets.get((objstm_num, 0))
+            if os_off is not None and 0 <= os_off < n:
+                os_hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, os_off))
+                if os_hdr is not None and os_hdr[0] == (objstm_num, 0):
+                    os_val, os_cur = _parse_pdf_value(raw_pdf, os_hdr[1])
+                    os_cur = _skip_pdf_ws_comments(raw_pdf, os_cur)
+                    if (
+                        os_val is not None
+                        and os_val[0] == "dict"
+                        and isinstance(os_val[1], dict)
+                        and os_val[1].get(b"Type") == ("name", b"ObjStm")
+                        and raw_pdf[os_cur:os_cur + 6] == b"stream"
+                        and os_cur + 6 < n
+                        and raw_pdf[os_cur + 6] in (10, 13)
+                    ):
+                        os_dct = os_val[1]
+                        os_start = os_cur + 8 if raw_pdf[os_cur + 6:os_cur + 8] == b"\r\n" else os_cur + 7
+                        os_len = _resolve_pdf_int(os_dct.get(b"Length"), objects)
+                        if os_len is None:
+                            ln_v = os_dct.get(b"Length")
+                            if ln_v and ln_v[0] == "ref" and isinstance(ln_v[1], tuple) and ln_v[1] in xref_offsets:
+                                os_len = _read_top_level_int_at(raw_pdf, xref_offsets[ln_v[1]], ln_v[1])
+                        if os_len is not None and os_len >= 0 and os_start + os_len <= n:
+                            os_payload = raw_pdf[os_start:os_start + os_len]
+                        else:
+                            os_em = _PDF_ENDSTREAM_RE.search(raw_pdf, os_start)
+                            os_payload = raw_pdf[os_start:os_em.start()] if os_em else b""
+                        os_aux = dict(objects)
+                        for k_name in (b"N", b"First"):
+                            kv = os_dct.get(k_name)
+                            if kv and kv[0] == "ref" and isinstance(kv[1], tuple) and kv[1] not in os_aux and kv[1] in xref_offsets:
+                                iv = _read_top_level_int_at(raw_pdf, xref_offsets[kv[1]], kv[1])
+                                if iv is not None:
+                                    os_aux[kv[1]] = ("int", iv)
+                        objstm_cache[objstm_num] = _extract_objstm_objects(os_dct, os_payload, os_aux)
+        os_target = objstm_cache[objstm_num].get(inner)
+        if os_target and os_target[0] == "int" and isinstance(os_target[1], int):
+            cand = os_target[1]
+            if cand >= 0 and s_start + cand <= n:
+                after = _skip_pdf_ws_comments(raw_pdf, s_start + cand)
+                if raw_pdf[after:after + 9] == b"endstream":
+                    return cand
+    if int_fallback_box[0] is None:
+        int_fallback_box[0] = _scan_indirect_int_objects(raw_pdf)
+    for cand_pos, cand_len in reversed(int_fallback_box[0].get(inner, [])):
+        if cand_len >= 0 and s_start + cand_len <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand_len)
+            if raw_pdf[after:after + 9] == b"endstream" and cand_pos >= after + 9:
+                return cand_len
+    return None
+
+
+def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
+    xref_offsets, xref_compressed = _parse_pdf_xref_all(raw_pdf)
+    objstm_cache: dict[int, dict[tuple[int, int], tuple[str, object]]] = {}
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None] = [None]
+    preloaded_ints: dict[tuple[int, int], int] = {}
+    n = len(raw_pdf)
+    objects: dict[tuple[int, int], tuple[str, object]] = {}
+
+    for _attempt in range(2):
+        objects = {}
+        objstm_queue: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+        unresolved_len_refs: set[tuple[int, int]] = set()
+        pos = 0
+        while pos < n:
+            pos = _skip_pdf_ws_comments(raw_pdf, pos)
+            if pos >= n:
+                break
+            hdr = _parse_pdf_obj_header_at(raw_pdf, pos)
+            if hdr is not None:
+                obj_key, after_hdr = hdr
+                val, cur = _parse_pdf_value(raw_pdf, after_hdr)
+                if val is not None:
+                    objects[obj_key] = val
+                cur = _skip_pdf_ws_comments(raw_pdf, cur)
+                if (
+                    val is not None
+                    and val[0] == "dict"
+                    and isinstance(val[1], dict)
+                    and raw_pdf[cur:cur + 6] == b"stream"
+                    and cur + 6 < n
+                    and raw_pdf[cur + 6] in (10, 13)
+                ):
+                    s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+                    dct = val[1]
+                    len_node = dct.get(b"Length")
+                    length = _resolve_stream_length(
+                        len_node, s_start, raw_pdf, objects, xref_offsets,
+                        xref_compressed, objstm_cache, preloaded_ints, int_fallback_box,
+                    )
+                    if length is not None and length >= 0 and s_start + length <= n:
+                        payload = raw_pdf[s_start:s_start + length]
+                        after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
+                        cur = after + 9 if raw_pdf[after:after + 9] == b"endstream" else s_start + length
+                    else:
+                        if len_node and len_node[0] == "ref" and isinstance(len_node[1], tuple):
+                            unresolved_len_refs.add(len_node[1])
+                        end_m = _PDF_ENDSTREAM_RE.search(raw_pdf, s_start)
+                        if end_m:
+                            payload = raw_pdf[s_start:end_m.start()]
+                            cur = end_m.end()
+                        else:
+                            payload = b""
+                            cur = n
+                    if dct.get(b"Type") == ("name", b"ObjStm"):
+                        objstm_queue.append((dct, payload))
+                pos = max(cur, after_hdr)
+                continue
+            ch = raw_pdf[pos]
+            if ch in (40, 60, 91, 47):
+                _, nxt = _parse_pdf_value(raw_pdf, pos)
+                pos = nxt if nxt > pos else pos + 1
+            elif ch in _PDF_DELIMS:
+                pos += 1
+            else:
+                while pos < n and raw_pdf[pos] not in _PDF_DELIMS:
+                    pos += 1
+
+        for dct, payload in objstm_queue:
+            objects.update(_extract_objstm_objects(dct, payload, objects))
+
+        newly_resolved = {
+            k: v[1] for k in unresolved_len_refs
+            if (v := objects.get(k)) is not None and v[0] == "int" and isinstance(v[1], int)
+        }
+        if newly_resolved and _attempt == 0:
+            preloaded_ints.update(newly_resolved)
+            continue
+        break
+
+    def _resolve_uri_val(node: tuple[str, object]) -> bytes | None:
+        seen: set[tuple[int, int]] = set()
+        cur_node: tuple[str, object] | None = node
+        for _ in range(16):
+            if cur_node is None:
+                return None
+            if cur_node[0] == "str" and isinstance(cur_node[1], bytes):
+                return cur_node[1]
+            if cur_node[0] == "ref" and isinstance(cur_node[1], tuple):
+                ref_key = cur_node[1]
+                if ref_key in seen:
+                    return None
+                seen.add(ref_key)
+                cur_node = objects.get(ref_key)
+                continue
+            return None
+        return None
+
+    def _walk(node: tuple[str, object], depth: int = 0) -> bool:
+        if depth > 40:
+            return False
+        kind, inner = node
+        if kind == "dict" and isinstance(inner, dict):
+            if b"URI" in inner:
+                decoded = _resolve_uri_val(inner[b"URI"])
+                if decoded is not None and _pdf_string_is_file_uri(decoded):
+                    return True
+            for sub in inner.values():
+                if _walk(sub, depth + 1):
+                    return True
+        elif kind == "array" and isinstance(inner, list):
+            for sub in inner:
+                if _walk(sub, depth + 1):
+                    return True
+        return False
+
+    return any(_walk(obj_val) for obj_val in objects.values())
+
+
 def read(rel: str) -> str:
     with open(os.path.join(DIST, rel), encoding="utf-8") as fh:
         return fh.read()
@@ -222,7 +978,7 @@ def main() -> int:
         check(re.findall(r'<link rel="canonical" href="([^"]+)">', text) == [canon], page + ": canonical URL")
         check(re.findall(r'<meta property="og:url" content="([^"]+)">', text) == [canon], page + ": og:url")
         check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
-        check(LEGACY_NAME in text and f'href="{GH}"' in text, page + ": footer lineage or source link")
+        check(f'href="{GH}"' in text, page + ": footer source link")
         check(all(value in text for value in (AUTHOR, LLM_FORWARD, ORCID_URL)), page + ": canonical attribution")
         check("OPEN FLOOD SCIENCE &amp; GIS" in text, page + ": OPEN FLOOD SCIENCE & GIS masthead pill missing")
         check("AI-NATIVE DEFAULT" not in text, page + ": retired AI-NATIVE DEFAULT masthead pill still present")
@@ -299,16 +1055,23 @@ def main() -> int:
             with open(full, "rb") as fh:
                 raw_bytes = fh.read()
             if name.endswith(".pdf"):
-                check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000, "%s: invalid PDF artifact" % rel)
+                check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000
+                      and not _pdf_has_local_file_uri(raw_bytes),
+                      "%s: invalid PDF artifact or local file:// URI" % rel)
                 scanned += 1
                 continue
             data = raw_bytes.decode("utf-8", "replace")
             data_lower = data.lower()
+            no_screening = re.sub(
+                r"<details><summary>Review Panel Screening</summary>.*?</details>", "", data, flags=re.S
+            )
             scanned += 1
             for label, token in FORBIDDEN.items():
                 checks += 1
                 if label in ("retired slogan", "retired hostname", "old canonical URL"):
                     hit = token.lower() in data_lower
+                elif label == "old repo URL" and rel.startswith("papers/") and rel != "papers/floodproofs-flagship.html":
+                    hit = token in no_screening
                 else:
                     hit = token in data
                 if hit:
@@ -362,8 +1125,8 @@ def main() -> int:
         check(stale not in ix, "index.html: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ix and CHORD_DEF_U in ix, "index.html: reconciled Chord-Newton ranges missing")
     check(HERO_HEADLINE in ix, "index.html: locked hero headline missing")
-    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Flagship monograph must be featured first on shelf")
-    check("papers/floodlean-flagship.html" in ix, "index.html: Flagship monograph direct link missing")
+    check(isc.articles[0][0] == "item-paper8-floodproofs-flagship", "index.html: Flagship monograph must be featured first on shelf")
+    check("papers/floodproofs-flagship.html" in ix, "index.html: Flagship monograph direct link missing")
     check("<svg" in ix and "Ritter (1892)" in ix and "Benchmark1D2D" in ix, "index.html: Ritter (1892) SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
@@ -389,13 +1152,13 @@ def main() -> int:
     # shelf/index/publications/feeds/llms/community-paper pages where third-party abstracts may legitimately cite ratios)
     curated_chord_pages = {
         "ledger.html", "proofs.html", "methodology.html", "collab.html", "agents.html",
-        "papers/floodlean-flagship.html",
+        "papers/floodproofs-flagship.html",
     }
     for page, t in texts.items():
         if page not in curated_chord_pages:
             continue
         allowed = (CHORD_ALL_H, CHORD_DEF_H, CHORD_ALL_U, CHORD_DEF_U)
-        if page == "papers/floodlean-flagship.html":
+        if page == "papers/floodproofs-flagship.html":
             allowed = allowed + (OVERFLOW_CHECKS_U,)
         for bad in re.findall(r"0\.\d\d(?:&ndash;|–|-)\s*[01]\.\d\d(?:&times;|×)", t):
             ok = bad in allowed
@@ -470,14 +1233,14 @@ def main() -> int:
         check("Hard Wall" in t and "HEC-Commander" in t, page + ": Hard Wall / lineage footer missing")
 
     # Paper 8 flagship monograph page
-    p8 = texts["papers/floodlean-flagship.html"]
+    p8 = texts["papers/floodproofs-flagship.html"]
     for needle in ("MAINTAINER-ATTRIBUTION-HOLD", "What Lean Does NOT Prove", 'id="claim-map"',
-                   'id="ai-disclosure"', 'id="references-bib"', "floodlean-flagship.bib", "floodlean-flagship.md",
+                   'id="ai-disclosure"', 'id="references-bib"', "floodproofs-flagship.bib", "floodproofs-flagship.md",
                    "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
                    "AUTO_MIXED_MIN_ROWS = 400_000", "1.923", "2.128", "ACCEPT-FOR-PUBLICATION"):
-        check(needle in p8, "papers/floodlean-flagship.html: missing %s" % needle)
+        check(needle in p8, "papers/floodproofs-flagship.html: missing %s" % needle)
     check(len(re.findall(r'<strong><code>CM-\d\d</code></strong>', p8)) == 35,
-          "papers/floodlean-flagship.html: expected 35 CLAIM_MAP rows")
+          "papers/floodproofs-flagship.html: expected 35 CLAIM_MAP rows")
 
     # Submission pages: the promises made to contributors
     su, sc_ = texts["submit.html"], texts["screening.html"]
@@ -549,7 +1312,7 @@ def main() -> int:
     locations = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
     check(all(loc.startswith(SITE + "/") for loc in locations), "sitemap.xml: noncanonical origin")
     for path in ("", "articles", "ledger", "proofs", "methodology", "collab", "publications", "submit", "screening",
-                 "agents", "papers/floodlean-flagship.html", *article_pages):
+                 "agents", "papers/floodproofs-flagship.html", *article_pages):
         loc = SITE + "/" + path
         check(loc in locations, "sitemap.xml missing " + loc)
     check(SITE + "/domains" not in locations, "sitemap.xml must not list retired /domains")
@@ -599,7 +1362,7 @@ def main() -> int:
     check("(type software)" in ll and "LLM-assisted welcome" in ll, "llms.txt: open-source software submissions missing")
     check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
           "llms.txt: 14a DOI policy missing")
-    check(SITE + "/papers/floodlean-flagship.html" in ll, "llms.txt: Paper 8 link missing")
+    check(SITE + "/papers/floodproofs-flagship.html" in ll, "llms.txt: Paper 8 link missing")
 
     # feeds/hub.json
     try:
@@ -609,7 +1372,7 @@ def main() -> int:
         fails.append("feeds/hub.json: invalid JSON (%s)" % exc)
     if feed is not None:
         check(feed.get("site") == SITE + "/" and feed.get("site_name") == SITE_NAME, "feeds/hub.json: site identity")
-        check(feed.get("schema") == "floodlean-hub/1", "feeds/hub.json: schema")
+        check(feed.get("schema") == "floodproofs-hub/1", "feeds/hub.json: schema")
         check("UNTRUSTED-DATA NOTICE" in feed.get("notice", ""), "feeds/hub.json: notice missing")
         check(feed.get("tagline") == TAGLINE, "feeds/hub.json: tagline mismatch")
         ids = [i["id"] for i in feed.get("items", [])]
@@ -646,7 +1409,7 @@ def main() -> int:
                   "proofs.html: frozen certificate and Sigstore link missing for " + path)
         community_urls = [i["url"] for i in feed.get("items", []) if i["id"].startswith("community-")]
         community_pages = {abs_path for abs_path in pages if abs_path.startswith("papers/")
-                           and abs_path != "papers/floodlean-flagship.html"}
+                           and abs_path != "papers/floodproofs-flagship.html"}
         check({url.removeprefix(SITE + "/") for url in community_urls} == community_pages,
               "feeds/hub.json: community pages differ from published files")
         for url in community_urls:
@@ -665,21 +1428,21 @@ def main() -> int:
             **feed,
             "items": [i for i in feed.get("items", [])
                       if not (str(i.get("url", "")).startswith(SITE + "/papers/")
-                              and not str(i.get("url", "")).endswith("/papers/floodlean-flagship.html"))],
+                              and not str(i.get("url", "")).endswith("/papers/floodproofs-flagship.html"))],
         }, ensure_ascii=False)
         for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", curated_hub):
             check(bad in (CHORD_ALL_U, CHORD_DEF_U), "feeds/hub.json: unreconciled speed range %s" % bad)
         for stale in ("Tier A CI in progress", "UNCOMPILED-LOCAL", "no kernel-verified label"):
             check(stale not in raw, "feeds/hub.json: stale pre-merge copy [%s]" % stale)
         dp = feed.get("doi_policy", {})
-        check(dp.get("decision") == "14a" and len(dp.get("floodlean_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
+        check(dp.get("decision") == "14a" and len(dp.get("floodproofs_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
         faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
         check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
         check(len(feed.get("ledger", {}).get("campaigns", [])) == 6, "feeds/hub.json: ledger campaigns")
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})
-        check(fp.get("html") == SITE + "/papers/floodlean-flagship.html", "feeds/hub.json: flagship_paper.html missing")
+        check(fp.get("html") == SITE + "/papers/floodproofs-flagship.html", "feeds/hub.json: flagship_paper.html missing")
         subm = feed.get("submissions", {})
         check(subm.get("types") == ["lean-proof", "preprint", "refutation", "evidence", "software"], "feeds/hub.json: five submission types")
         check(subm.get("required") == ["the work itself, on a flood-science topic"], "feeds/hub.json: only the work itself is required")

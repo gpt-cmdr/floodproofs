@@ -84,7 +84,7 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertEqual(data["domain"], domain)
                 self.assertEqual(receipt["sha256"], hashlib.sha256(raw).hexdigest())
                 self.assertTrue(receipt["actions_run"].endswith("/" + str(data["job_id"])))
-        self.assertEqual([p.name for p in (self.dist / "papers").glob("*.html")], ["floodlean-flagship.html"])
+        self.assertEqual([p.name for p in (self.dist / "papers").glob("*.html")], ["floodproofs-flagship.html"])
         disk_skills = sorted(p.name for p in (REPO / ".agents" / "skills").iterdir() if p.is_dir())
         self.assertEqual(sorted(feed["knowledge_factory"]["skills"]), disk_skills)
         self.assertEqual(feed["knowledge_factory"]["skill_count"], len(disk_skills))
@@ -105,7 +105,7 @@ class SiteBuildTests(unittest.TestCase):
         withdrawn = "withdrawn-note"
         attack = "<script>alert(1)</script>"
         self.put("publishing/publications.json", {"publications": [
-            {"slug": "floodlean-flagship", "title": "Never replace the built-in flagship"},
+            {"slug": "floodproofs-flagship", "title": "Never replace the built-in flagship"},
             {"slug": "unavailable"},
             {"slug": slug, "type": "preprint", "title": "Runoff <Study> __NAV__",
              "source_repo": "example/rainfall", "source_pr": 7, "posted": "2026-12-11",
@@ -379,7 +379,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(dp["status_reason"], "Boundary assumption challenged in issue #12.")
         # Community research items appear immediately after flagship monograph, ahead of platform overview cards
         hub_ids = [i["id"] for i in json.loads(self.read("feeds/hub.json"))["items"]]
-        self.assertEqual(hub_ids[0], "paper8-floodlean-flagship")
+        self.assertEqual(hub_ids[0], "paper8-floodproofs-flagship")
         self.assertIn("community-" + slug, hub_ids[1:3])
         self.assertLess(hub_ids.index("community-" + slug), hub_ids.index("proof-registry-overview"))
         self.assertNotIn("faer Sprint 1", self.read("index.html"))
@@ -388,6 +388,300 @@ class SiteBuildTests(unittest.TestCase):
         (self.root / "domains" / "hechms" / "comparator.json").unlink()
         out_missing = self.run_python(self.site / "build_site.py", expected=1)
         self.assertIn("Missing frozen comparator manifest", out_missing)
+
+    def test_credit_model_vintage_versions_responses_and_replies(self):
+        orig = "weir-study"
+        followup = "weir-replication"
+        c1 = "a" * 40
+        c2 = "b" * 40
+        attack = "<script>alert(7)</script>"
+        self.put("publishing/publications.json", {"publications": [
+            {
+                "id": "FL-2026-0101", "slug": orig, "version": "v2", "type": "preprint",
+                "title": "Weir Discharge Study", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                "source_pr": 41, "source_commit": c2, "posted": "2026-12-13",
+                "review_label": "posted", "lean_label": "No Lean", "status": "current",
+                "versions": [
+                    {"version": "v1", "posted": "2026-12-10", "source_pr": 39,
+                     "source_commit": c1, "notes": "Initial posting."},
+                ],
+            },
+            {
+                "id": "FL-2026-0102", "slug": followup, "version": "v1", "type": "evidence",
+                "title": "Independent Weir Replication", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                "source_pr": 42, "source_commit": c2, "posted": "2026-12-13",
+                "review_label": "posted", "lean_label": "No Lean", "status": "current",
+            },
+        ]})
+        self.put(f"papers/{orig}/metadata.json", {
+            "version": "v2",
+            "version_notes": "Clarified submergence limit and added benchmark table.",
+            "credit": "named",
+            "authors": [{"name": "Jane Engineer"}],
+            "contributors": [{"name": "Upstream Helper " + attack, "github": "helper",
+                              "contribution": "Reported edge case", "url": "https://github.com/example/repo/issues/5"}],
+            "curated_by": "Jane Engineer",
+            "human_verification": "human-directed-agent-verified",
+            "does_not_show": "Submerged tailwater conditions.",
+            "ai_assistance": {"used": True, "builder_families": ["anthropic-claude"],
+                              "builder_models": ["claude-sonnet-5-5"],
+                              "statement": "Drafted with Claude; checked against tests."},
+        })
+        self.put(f"papers/{orig}/manuscript.md", "# Weir Discharge Study\n\nDry-tailwater test.\n")
+        self.put(f"papers/{orig}/screening/v2-1-openai-gpt.json", {
+            "schema": "floodlean-screening/1", "commit": c2, "model_family": "openai-gpt",
+            "model_id": "gpt-6.2-sol", "screened_at": "2026-12-13", "submission_version": "v2",
+            "review_kind": "version-update", "decision": "POST", "on_topic": True,
+            "claims": [], "findings": [], "lean_in_words": [], "does_not_show": "Submerged flow.", "not_checked": [],
+        })
+        self.put(f"papers/{orig}/screening/1-anthropic-claude.json", {
+            "schema": "floodlean-screening/1", "commit": c1, "model_family": "anthropic-claude",
+            "decision": "POST", "on_topic": True,
+            "claims": [], "findings": [], "lean_in_words": [], "does_not_show": "Submerged flow.", "not_checked": [],
+        })
+        self.put(f"papers/{orig}/replies/maintainer-reply.md",
+                 "# Maintainer Note\n\nConfirmed in release 2.1 " + attack + "\n\n```bash\n# install first\n## then run\n```\n\n##\n\nPreserved paragraph.\n")
+        self.put(f"papers/{followup}/metadata.json", {
+            "version": "v1", "credit": "handle", "credit_name": "hydro-bot",
+            "human_verification": "agent-generated-unreviewed",
+            "responds_to": [
+                {"id": "FL-2026-0101", "version": "v2", "relation": "replicates", "note": "Matches within 1e-12."},
+                {"id": "FL-2026-0001", "version": "v1", "relation": "extends", "note": "Tests flagship workflow."},
+            ],
+            "does_not_show": "Manual human audit.",
+        })
+        self.put(f"papers/{followup}/manuscript.md", "# Independent Weir Replication\n\nMatched.\n")
+
+        # Audit 74 edge-case fixtures: non-string human_verification (M2), withdrawn hygiene (m2),
+        # hostile versions[] filtering (m3), anonymous+curated_by guard (m1), software builder_models fallback (m4)
+        edge = "edge-cases"
+        gone = "withdrawn-rich"
+        pubs = json.loads((self.preprints / "publishing/publications.json").read_text(encoding="utf-8"))["publications"]
+        pubs.extend([
+            {
+                "id": "FL-2026-0103", "slug": edge, "version": "v2", "type": "software",
+                "title": "Edge Case Software", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                "source_commit": c2, "posted": "2026-12-13", "review_label": "posted", "lean_label": "No Lean",
+                "status": "current",
+                "versions": [
+                    {"version": "v1", "posted": "2026-12-10", "source_commit": c1, "url": "javascript:alert(1)", "extra": [1, 2]},
+                    {"version": "bad-ver", "posted": "2026-12-09"},
+                    "not-a-dict",
+                ],
+            },
+            {
+                "id": "FL-2026-0104", "slug": gone, "version": "v2", "type": "preprint",
+                "title": "Withdrawn Rich", "status": "withdrawn", "status_reason": "Retracted.",
+                "versions": [{"version": "v1", "posted": "2026-12-01", "notes": "Secret prior note"}],
+            },
+        ])
+        self.put("publishing/publications.json", {"publications": pubs})
+        self.put(f"papers/{edge}/metadata.json", {
+            "credit": "named", "authors": [], "curated_by": "Hidden Curator",
+            "human_verification": ["human-audited"],
+            "ai_assistance": {"builder_models": ["gpt-6.2-sol"]},
+            "software": {
+                "repository_url": "https://github.com/example/edge",
+                "llm_assistance": {"statement": "Software AI disclosure preserved."},
+            },
+        })
+        self.put(f"papers/{gone}/metadata.json", {
+            "credit": "named", "authors": [{"name": "Withdrawn Author"}],
+            "curated_by": "Withdrawn Curator",
+            "contributors": [{"name": "Withdrawn Contributor", "url": "https://github.com/example/w"}],
+            "human_verification": "human-audited",
+        })
+
+        feed = self.build_and_verify("--preprints-dir", self.preprints)
+        orig_html = self.read(f"papers/{orig}.html")
+        follow_html = self.read(f"papers/{followup}.html")
+        flagship_html = self.read("papers/floodproofs-flagship.html")
+        edge_html = self.read(f"papers/{edge}.html")
+        gone_html = self.read(f"papers/{gone}.html")
+        index_html = self.read("index.html")
+
+        self.assertNotIn(attack, orig_html)
+        self.assertIn("Human-Directed · Agent-Verified", orig_html)
+        self.assertIn("Curated by:", orig_html)
+        self.assertIn("Contributors (non-author credit):", orig_html)
+        self.assertIn("claude-sonnet-5-5", orig_html)
+        self.assertIn("gpt-6.2-sol", orig_html)
+        self.assertIn("2026-12-13", orig_html)
+        self.assertIn("version-update", orig_html)
+        self.assertIn(f"commit {c1[:7]} (earlier snapshot)", orig_html)
+        self.assertIn("Version history", orig_html)
+        self.assertIn(f"/compare/{c1}...{c2}", orig_html)
+        self.assertIn("Replies (1)", orig_html)
+        self.assertNotIn("Signed Replies", orig_html)
+        self.assertIn("Confirmed in release 2.1", orig_html)
+        self.assertIn("# install first", orig_html)
+        self.assertIn("## then run", orig_html)
+        self.assertIn("<p>Preserved paragraph.</p>", orig_html)
+        self.assertEqual(orig_html.count("<h1"), 1)
+        self.assertIn("Respond to this work", orig_html)
+        self.assertIn("template=comment.yml", orig_html)
+        # Bi-directional cross-links (community <-> community AND community <-> flagship FL-2026-0001)
+        self.assertIn(f'href="{followup}.html"', orig_html)
+        self.assertIn("Replicated by:", orig_html)
+        self.assertIn(f'href="{orig}.html"', follow_html)
+        self.assertIn('href="floodproofs-flagship.html"', follow_html)
+        self.assertIn(f'href="{followup}.html"', flagship_html)
+        self.assertIn("Replicates:", follow_html)
+        self.assertIn("Agent-Generated · Unreviewed", follow_html)
+        # Audit 74 M2, m1, m2, m3, m4 assertions
+        self.assertNotIn("Hidden Curator", edge_html)
+        self.assertIn("Software AI disclosure preserved.", edge_html)
+        self.assertNotIn("Withdrawn Curator", gone_html)
+        self.assertNotIn("Withdrawn Contributor", gone_html)
+        self.assertNotIn("human-audited", index_html)
+        # Hub JSON carries structured, allow-listed metadata for agents
+        by_hub = {i["id"]: i for i in feed["items"]}
+        o_hub = by_hub["community-" + orig]
+        f_hub = by_hub["community-" + followup]
+        e_hub = by_hub["community-" + edge]
+        g_hub = by_hub["community-" + gone]
+        p8_hub = by_hub["paper8-floodproofs-flagship"]
+        self.assertEqual(o_hub["publication_id"], "FL-2026-0101")
+        self.assertEqual(o_hub["version"], "v2")
+        self.assertEqual(o_hub["human_verification"], "human-directed-agent-verified")
+        self.assertEqual(o_hub["builder_models"], ["claude-sonnet-5-5"])
+        self.assertEqual(o_hub["screening_models"][1]["model_id"], "gpt-6.2-sol")
+        self.assertTrue(o_hub["screening_models"][0]["earlier_snapshot"])
+        self.assertEqual(o_hub["responses"][0]["slug"], followup)
+        self.assertEqual(o_hub["responses"][0]["target_version"], "v2")
+        self.assertIn("(on v2)", orig_html)
+        self.assertEqual(f_hub["responds_to"][0]["id"], "FL-2026-0101")
+        self.assertEqual(p8_hub["responses"][0]["slug"], followup)
+        self.assertEqual(p8_hub["responses"][0]["target_version"], "v1")
+        self.assertEqual(e_hub["versions"], [{"version": "v1", "posted": "2026-12-10", "source_commit": c1}])
+        self.assertNotIn("versions", g_hub)
+        self.assertNotIn("human_verification", g_hub)
+        self.assertEqual(feed["submissions"]["versioning"], "arXiv-style integers (v1, v2, v3)")
+
+    def test_pdf_local_file_uri_detection_covers_escapes_hex_and_streams(self):
+        import importlib.util
+        import zlib
+        for mod_name, path in (("bs_pdf", self.site / "build_site.py"), ("vs_pdf", self.site / "verify_site.py")):
+            spec = importlib.util.spec_from_file_location(mod_name, path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            pad = b"%PDF-1.4\n%" + (b"0" * 21000) + b"\n"
+            local_scheme = b"fi" + b"le://"
+            self.assertFalse(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI (https://floodproofs.com/papers/floodproofs-flagship.md) >> endobj\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI (" + local_scheme + b"/tmp/x.html) >> endobj\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"1 0 obj << /URI (\146ile\072///tmp/x.html) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"1 0 obj << /URI (f\ile://localhost/x) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI <66696c653a2f2f2f746d702f78> >> endobj\n"))
+            # Audit 75 R3 cases: comment, NUL whitespace, indirect reference
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"1 0 obj << /URI % comment" + b"\n" + rb"(\146ile\072///tmp/x.html) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI\x00" + rb"(\146ile\072///tmp/x.html) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(
+                pad + b"7 0 obj " + rb"(\146ile\072///tmp/x.html)" + b" endobj\n8 0 obj << /URI 7 0 R >> endobj\n"
+            ))
+            # Audit 75 R4 + R5 cases: compressed & uncompressed page text quoting endstream + /URI example (no FP)
+            prose_raw = b"BT /F1 10 Tf (endstream and /URI (" + local_scheme + b"/audit/example.pdf)) Tj ET"
+            prose_z = zlib.compress(prose_raw)
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + f"1 0 obj << /Filter /FlateDecode /Length {len(prose_z)} >> stream\n".encode("ascii")
+                + prose_z + b"\nendstream endobj\n2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+            ))
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + f"1 0 obj << /Length {len(prose_raw)} >> stream\n".encode("ascii")
+                + prose_raw + b"\nendstream endobj\n2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+            ))
+            # Audit 75 R4 + R5 case: /ObjStm with a 2 KB comment between /Type and /ObjStm
+            objstm_body = b"11 0 " + b"(" + local_scheme + b"/tmp/objstm.pdf)"
+            objstm_z = zlib.compress(objstm_body)
+            long_comment = b"% " + (b"x" * 2048) + b"\n"
+            self.assertTrue(mod._pdf_has_local_file_uri(
+                pad + b"10 0 obj << /Type " + long_comment
+                + f"/ObjStm /Filter /FlateDecode /Length {len(objstm_z)} /N 1 /First 5 >> stream\n".encode("ascii")
+                + objstm_z + b"\nendstream endobj\n12 0 obj << /URI 11 0 R >> endobj\n"
+            ))
+            # Audit 75 R6 cases:
+            # 1) Uncompressed page stream with commented forward indirect /Length quoting a complete object + endstream
+            prose_with_obj = (
+                b"BT /F1 10 Tf (endstream\n5 0 obj << /URI (" + local_scheme
+                + b"/audit/example.pdf) >> endobj) Tj ET"
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + b"1 0 obj << /Length 9 0 R >> stream\n" + prose_with_obj + b"\nendstream endobj\n"
+                + b"2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+                + f"9 % cr-comment\r 0 % lf-comment\n obj {len(prose_with_obj)} endobj\n".encode("ascii")
+            ))
+            # 2) Indirect /URI string whose object header uses CR-terminated comments
+            self.assertTrue(mod._pdf_has_local_file_uri(
+                pad + b"7 % cr1\r 0 % cr2\r obj (" + local_scheme + b"/tmp/cr.html) endobj\n"
+                + b"8 % cr3\r 0 % cr4\r obj << /URI 7 0 R >> endobj\n"
+            ))
+            # 3) Linear-time guarantee on a 21,000-digit numeric PDF comment (no quadratic backtracking)
+            import time
+            t0 = time.monotonic()
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + b"1 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+            ))
+            self.assertLess(time.monotonic() - t0, 0.5)
+            # Audit 75 R7 cases: forward /Length stored inside a Flate-compressed /ObjStm
+            # (both with a PDF 1.5 PNG-predicted /XRef stream AND without any xref stream)
+            len_objstm_body = f"9 0 {len(prose_with_obj)}".encode("ascii")
+            len_objstm_z = zlib.compress(len_objstm_body)
+            no_xref_pdf = (
+                pad
+                + b"1 0 obj << /Length 9 0 R >> stream\n" + prose_with_obj + b"\nendstream endobj\n"
+                + b"2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+                + f"10 0 obj << /Type /ObjStm /Filter /FlateDecode /Length {len(len_objstm_z)} /N 1 /First 4 >> stream\n".encode("ascii")
+                + len_objstm_z + b"\nendstream endobj\n"
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(no_xref_pdf))
+            # Build exact PDF 1.5 /XRef stream (W=[1 4 1], FlateDecode + PNG Up Predictor 12)
+            p_buf = bytearray(pad)
+            off1 = len(p_buf)
+            p_buf.extend(b"1 0 obj << /Length 9 0 R >> stream\n" + prose_with_obj + b"\nendstream endobj\n")
+            off2 = len(p_buf)
+            p_buf.extend(b"2 0 obj << /URI (https://floodproofs.com/) >> endobj\n")
+            off10 = len(p_buf)
+            p_buf.extend(
+                f"10 0 obj << /Type /ObjStm /Filter /FlateDecode /Length {len(len_objstm_z)} /N 1 /First 4 >> stream\n".encode("ascii")
+                + len_objstm_z + b"\nendstream endobj\n"
+            )
+            off11 = len(p_buf)
+            # XRef entries for objects 1, 2, 9 (type 2 in ObjStm 10 idx 0), 10, 11
+            raw_rows = [
+                b"\x01" + off1.to_bytes(4, "big") + b"\x00",
+                b"\x01" + off2.to_bytes(4, "big") + b"\x00",
+                b"\x02" + (10).to_bytes(4, "big") + b"\x00",
+                b"\x01" + off10.to_bytes(4, "big") + b"\x00",
+                b"\x01" + off11.to_bytes(4, "big") + b"\x00",
+            ]
+            # Encode with PNG Up predictor (filter byte 2 per 6-byte row)
+            pred_rows = bytearray()
+            prev_row = bytes(6)
+            for row in raw_rows:
+                pred_rows.append(2)
+                pred_rows.extend((row[i] - prev_row[i]) & 0xFF for i in range(6))
+                prev_row = row
+            xref_z = zlib.compress(bytes(pred_rows))
+            p_buf.extend(
+                f"11 0 obj << /Type /XRef /Size 12 /Index [1 2 9 3] /W [1 4 1] /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 6 >> /Length {len(xref_z)} >> stream\n".encode("ascii")
+                + xref_z + b"\nendstream endobj\n"
+                + f"startxref\n{off11}\n%%EOF\n".encode("ascii")
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(bytes(p_buf)))
+            # Audit 75 R8 cases: comment containing `startxref` + 21k zeros, and huge integer tokens (>4300 digits)
+            sx_comment_pdf = (
+                b"%PDF-1.4\n% startxref " + (b"0" * 21000) + b"\n"
+                + b"1 0 obj << /URI (https://floodproofs.com/) /BigNum " + (b"9" * 5000) + b" >> endobj\n"
+                + b"startxref\n" + (b"0" * 5000) + b"\n%%EOF\n"
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(sx_comment_pdf))
+            # Audit 75 R9 case: 680 KB single non-comment line with repeated startxref markers stays linear O(N)
+            long_line_pdf = (
+                b"%PDF-1.4\n1 0 obj << /Contents (" + (b"startxref 0 " * 56000)
+                + b") /URI (https://floodproofs.com/) >> endobj\n"
+            )
+            t1 = time.monotonic()
+            self.assertFalse(mod._pdf_has_local_file_uri(long_line_pdf))
+            self.assertLess(time.monotonic() - t1, 0.5)
 
 
 class DeployWorkflowTests(unittest.TestCase):
