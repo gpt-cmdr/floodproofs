@@ -306,7 +306,9 @@ def main() -> int:
             with open(full, "rb") as fh:
                 raw_bytes = fh.read()
             if name.endswith(".pdf"):
-                check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000, "%s: invalid PDF artifact" % rel)
+                check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000
+                      and re.search(rb"file://", raw_bytes, re.I) is None,
+                      "%s: invalid PDF artifact or local file:// URI" % rel)
                 scanned += 1
                 continue
             data = raw_bytes.decode("utf-8", "replace")

@@ -2205,6 +2205,30 @@ def _find_headless_browser() -> str | None:
     return None
 
 
+def _stage_paper8_html_for_pdf(html_text: str) -> str:
+    """Resolve printable relative anchor hrefs to public https://floodproofs.com URLs while keeping style.css local."""
+    staged = re.sub(r'<script\b[^>]*></script>', "", html_text)
+    staged = staged.replace('href="../style.css"', 'href="style.css"').replace('href="/style.css"', 'href="style.css"')
+
+    def _rewrite_anchor(match: re.Match) -> str:
+        attrs, href = match.group(1), match.group(2)
+        if href.startswith(("https://", "http://", "mailto:", "#")):
+            return match.group(0)
+        if href.startswith("../"):
+            target = abs_url(href[3:])
+        elif href.startswith("/"):
+            target = abs_url(href.lstrip("/"))
+        else:
+            target = abs_url("papers/" + href)
+        return f'<a{attrs}href="{e(target)}"'
+
+    return re.sub(r'<a\b([^>]*?)\bhref="([^"]+)"', _rewrite_anchor, staged)
+
+
+def _pdf_bytes_valid(raw_pdf: bytes) -> bool:
+    return raw_pdf.startswith(b"%PDF-") and len(raw_pdf) > 20_000 and re.search(rb"file://", raw_pdf, re.I) is None
+
+
 def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
     """Render Paper 8 to PDF via headless Edge/Chromium with local style.css (no server, no network)."""
     browser = _find_headless_browser()
@@ -2212,11 +2236,7 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
         return False
     with tempfile.TemporaryDirectory(prefix="floodproofs-pdf-", ignore_cleanup_errors=True) as tmpdir:
         shutil.copyfile(os.path.join(SRC, "style.css"), os.path.join(tmpdir, "style.css"))
-        # Point stylesheet to local sibling style.css and strip script tag for deterministic offline print.
-        staged_html = (
-            html_text.replace('href="/style.css"', 'href="style.css"')
-            .replace('<script src="/site.js"></script>', "")
-        )
+        staged_html = _stage_paper8_html_for_pdf(html_text)
         staged_path = os.path.join(tmpdir, "floodproofs-flagship.html")
         with open(staged_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(staged_html)
@@ -2259,8 +2279,8 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
                 continue
             if res.returncode == 0 and os.path.isfile(out_abs):
                 with open(out_abs, "rb") as fh:
-                    head = fh.read(5)
-                if head == b"%PDF-" and os.path.getsize(out_abs) > 20_000:
+                    raw_pdf = fh.read()
+                if _pdf_bytes_valid(raw_pdf):
                     return True
     return False
 
@@ -3686,10 +3706,9 @@ def main() -> int:
                     for name in sources
                 )
             ):
-                with pdf.open("rb") as stream:
-                    if stream.read(5) == b"%PDF-" and pdf.stat().st_size > 20_000:
-                        shutil.copyfile(pdf, pdf_out)
-                        PAPER8_HAS_PDF = True
+                if _pdf_bytes_valid(pdf.read_bytes()):
+                    shutil.copyfile(pdf, pdf_out)
+                    PAPER8_HAS_PDF = True
         if not PAPER8_HAS_PDF:
             PAPER8_HAS_PDF = generate_paper8_pdf(prelim_html, pdf_out)
         if not PAPER8_HAS_PDF:
