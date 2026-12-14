@@ -214,6 +214,10 @@ def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
 
 _PDF_WS = frozenset((0, 9, 10, 12, 13, 32))
 _PDF_DELIMS = frozenset(b"()<>[]{}/%") | _PDF_WS
+_PDF_EOL_RE = re.compile(rb"[\r\n]")
+_PDF_SCAN_TOK_RE = re.compile(
+    rb"(?:%[^\r\n]*|[\x00\t\n\x0c\r ]+)|([^\x00\t\n\x0c\r ()<>[\]{}/%]+|[()<>[\]{}/])"
+)
 
 
 def _skip_pdf_ws_comments(data: bytes, pos: int) -> int:
@@ -223,8 +227,8 @@ def _skip_pdf_ws_comments(data: bytes, pos: int) -> int:
         if b in _PDF_WS:
             pos += 1
         elif b == 37:
-            while pos < n and data[pos] not in (10, 13):
-                pos += 1
+            m = _PDF_EOL_RE.search(data, pos + 1)
+            pos = m.end() if m else n
         else:
             break
     return pos
@@ -355,8 +359,113 @@ def _parse_pdf_value(data: bytes, pos: int, depth: int = 0) -> tuple[tuple[str, 
     return ("kw", tok), end
 
 
-def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]],
-                     int_fallback: dict[tuple[int, int], int]) -> int | None:
+def _parse_pdf_obj_header_at(data: bytes, pos: int) -> tuple[tuple[int, int], int] | None:
+    n = len(data)
+    if pos >= n or not (48 <= data[pos] <= 57):
+        return None
+    end1 = pos
+    while end1 < n and 48 <= data[end1] <= 57:
+        end1 += 1
+    if end1 >= n or data[end1] not in _PDF_DELIMS:
+        return None
+    p2 = _skip_pdf_ws_comments(data, end1)
+    if p2 >= n or not (48 <= data[p2] <= 57):
+        return None
+    end2 = p2
+    while end2 < n and 48 <= data[end2] <= 57:
+        end2 += 1
+    if end2 >= n or data[end2] not in _PDF_DELIMS:
+        return None
+    p3 = _skip_pdf_ws_comments(data, end2)
+    if data[p3:p3 + 3] == b"obj" and (p3 + 3 >= n or data[p3 + 3] in _PDF_DELIMS):
+        return (int(data[pos:end1]), int(data[p2:end2])), p3 + 3
+    return None
+
+
+def _parse_pdf_xref_offsets(raw_pdf: bytes) -> dict[tuple[int, int], int]:
+    offsets: dict[tuple[int, int], int] = {}
+    xref_entry_re = re.compile(rb"(\d{10}) (\d{5}) ([nf])")
+    n = len(raw_pdf)
+    for m in re.finditer(rb"(?:^|[\r\n])xref[\t ]*(?:\r\n|\r|\n)", raw_pdf):
+        p = m.end()
+        while p < n:
+            p = _skip_pdf_ws_comments(raw_pdf, p)
+            if raw_pdf[p:p + 7] == b"trailer":
+                break
+            hdr = re.match(rb"(\d+)[\t ]+(\d+)[\t ]*(?:\r\n|\r|\n)", raw_pdf[p:p + 64])
+            if not hdr:
+                break
+            first_num, count = int(hdr.group(1)), int(hdr.group(2))
+            p += hdr.end()
+            for idx in range(count):
+                em = xref_entry_re.match(raw_pdf, p)
+                if not em:
+                    break
+                if em.group(3) == b"n":
+                    offsets[(first_num + idx, int(em.group(2)))] = int(em.group(1))
+                p = em.end()
+                while p < n and raw_pdf[p] in (9, 10, 13, 32):
+                    p += 1
+    return offsets
+
+
+def _scan_indirect_int_objects(raw_pdf: bytes) -> dict[tuple[int, int], list[tuple[int, int]]]:
+    found: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    t0 = t1 = t2 = t3 = t4 = (0, b"")
+    for m in _PDF_SCAN_TOK_RE.finditer(raw_pdf):
+        tok = m.group(1)
+        if tok is None:
+            continue
+        t0, t1, t2, t3, t4 = t1, t2, t3, t4, (m.start(1), tok)
+        if tok == b"endobj" and t2[1] == b"obj":
+            num_tok, gen_tok, val_tok = t0[1], t1[1], t3[1]
+            if num_tok.isdigit() and gen_tok.isdigit():
+                if val_tok.isdigit() or (len(val_tok) > 1 and val_tok[0] in (43, 45) and val_tok[1:].isdigit()):
+                    found.setdefault((int(num_tok), int(gen_tok)), []).append((t0[0], int(val_tok)))
+    return found
+
+
+def _resolve_stream_length(
+    length_val: tuple[str, object] | None,
+    s_start: int,
+    raw_pdf: bytes,
+    objects: dict[tuple[int, int], tuple[str, object]],
+    xref_offsets: dict[tuple[int, int], int],
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None],
+) -> int | None:
+    n = len(raw_pdf)
+    if length_val is None:
+        return None
+    kind, inner = length_val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind != "ref" or not isinstance(inner, tuple):
+        return None
+    target = objects.get(inner)
+    if target and target[0] == "int" and isinstance(target[1], int):
+        return target[1]
+    off = xref_offsets.get(inner)
+    if off is not None and 0 <= off < n:
+        hdr = _parse_pdf_obj_header_at(raw_pdf, _skip_pdf_ws_comments(raw_pdf, off))
+        if hdr is not None and hdr[0] == inner:
+            v, p_after = _parse_pdf_value(raw_pdf, hdr[1])
+            if v is not None and v[0] == "int" and isinstance(v[1], int):
+                p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
+                if raw_pdf[p_end:p_end + 6] == b"endobj" and v[1] >= 0 and s_start + v[1] <= n:
+                    after = _skip_pdf_ws_comments(raw_pdf, s_start + v[1])
+                    if raw_pdf[after:after + 9] == b"endstream":
+                        return v[1]
+    if int_fallback_box[0] is None:
+        int_fallback_box[0] = _scan_indirect_int_objects(raw_pdf)
+    for cand_pos, cand_len in reversed(int_fallback_box[0].get(inner, [])):
+        if cand_len >= 0 and s_start + cand_len <= n:
+            after = _skip_pdf_ws_comments(raw_pdf, s_start + cand_len)
+            if raw_pdf[after:after + 9] == b"endstream" and cand_pos >= after + 9:
+                return cand_len
+    return None
+
+
+def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]]) -> int | None:
     if val is None:
         return None
     kind, inner = val
@@ -366,7 +475,6 @@ def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, in
         target = objects.get(inner)
         if target and target[0] == "int" and isinstance(target[1], int):
             return target[1]
-        return int_fallback.get(inner)
     return None
 
 
@@ -393,73 +501,69 @@ def _decompress_pdf_stream(chunk: bytes, dct: dict[bytes, tuple[str, object]],
 
 
 def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
-    int_fallback: dict[tuple[int, int], int] = {}
-    for m in re.finditer(rb"(?:^|[\x00\t\n\x0c\r ])(\d+)[\x00\t\n\x0c\r ]+(\d+)[\x00\t\n\x0c\r ]+obj", raw_pdf):
-        v, p_after = _parse_pdf_value(raw_pdf, m.end())
-        if v is not None and v[0] == "int" and isinstance(v[1], int):
-            p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
-            if raw_pdf[p_end:p_end + 6] == b"endobj":
-                int_fallback[(int(m.group(1)), int(m.group(2)))] = v[1]
-
+    xref_offsets = _parse_pdf_xref_offsets(raw_pdf)
+    int_fallback_box: list[dict[tuple[int, int], list[tuple[int, int]]] | None] = [None]
     objects: dict[tuple[int, int], tuple[str, object]] = {}
     objstm_queue: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
     n = len(raw_pdf)
     pos = 0
-    obj_hdr_re = re.compile(rb"(\d+)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*\r?\n)+(\d+)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*\r?\n)+obj(?=[\x00\t\n\x0c\r /(<\[%])")
 
     while pos < n:
-        m = obj_hdr_re.search(raw_pdf, pos)
-        if not m:
+        pos = _skip_pdf_ws_comments(raw_pdf, pos)
+        if pos >= n:
             break
-        if m.start() > 0 and raw_pdf[m.start() - 1] not in _PDF_DELIMS:
-            pos = m.start() + 1
-            continue
-        last_nl = max(raw_pdf.rfind(b"\n", pos, m.start()), raw_pdf.rfind(b"\r", pos, m.start()))
-        line_start = last_nl + 1 if last_nl != -1 else pos
-        if b"%" in raw_pdf[line_start:m.start()]:
-            eol = m.start()
-            while eol < n and raw_pdf[eol] not in (10, 13):
-                eol += 1
-            pos = eol + 1
-            continue
-        obj_key = (int(m.group(1)), int(m.group(2)))
-        val, cur = _parse_pdf_value(raw_pdf, m.end())
-        if val is not None:
-            objects[obj_key] = val
-        cur = _skip_pdf_ws_comments(raw_pdf, cur)
-        if (
-            val is not None
-            and val[0] == "dict"
-            and isinstance(val[1], dict)
-            and raw_pdf[cur:cur + 6] == b"stream"
-            and cur + 6 < n
-            and raw_pdf[cur + 6] in (10, 13)
-        ):
-            s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
-            dct = val[1]
-            length = _resolve_pdf_int(dct.get(b"Length"), objects, int_fallback)
-            if length is not None and length >= 0 and s_start + length <= n:
-                payload = raw_pdf[s_start:s_start + length]
-                after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
-                cur = after + 9 if raw_pdf[after:after + 9] == b"endstream" else s_start + length
-            else:
-                end_m = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
-                if end_m:
-                    payload = raw_pdf[s_start:s_start + end_m.start()]
-                    cur = s_start + end_m.end()
+        hdr = _parse_pdf_obj_header_at(raw_pdf, pos)
+        if hdr is not None:
+            obj_key, after_hdr = hdr
+            val, cur = _parse_pdf_value(raw_pdf, after_hdr)
+            if val is not None:
+                objects[obj_key] = val
+            cur = _skip_pdf_ws_comments(raw_pdf, cur)
+            if (
+                val is not None
+                and val[0] == "dict"
+                and isinstance(val[1], dict)
+                and raw_pdf[cur:cur + 6] == b"stream"
+                and cur + 6 < n
+                and raw_pdf[cur + 6] in (10, 13)
+            ):
+                s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+                dct = val[1]
+                length = _resolve_stream_length(
+                    dct.get(b"Length"), s_start, raw_pdf, objects, xref_offsets, int_fallback_box
+                )
+                if length is not None and length >= 0 and s_start + length <= n:
+                    payload = raw_pdf[s_start:s_start + length]
+                    after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
+                    cur = after + 9 if raw_pdf[after:after + 9] == b"endstream" else s_start + length
                 else:
-                    payload = b""
-                    cur = n
-            if dct.get(b"Type") == ("name", b"ObjStm"):
-                objstm_queue.append((dct, payload))
-        pos = max(cur, m.end())
+                    end_m = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
+                    if end_m:
+                        payload = raw_pdf[s_start:s_start + end_m.start()]
+                        cur = s_start + end_m.end()
+                    else:
+                        payload = b""
+                        cur = n
+                if dct.get(b"Type") == ("name", b"ObjStm"):
+                    objstm_queue.append((dct, payload))
+            pos = max(cur, after_hdr)
+            continue
+        ch = raw_pdf[pos]
+        if ch in (40, 60, 91, 47):
+            _, nxt = _parse_pdf_value(raw_pdf, pos)
+            pos = nxt if nxt > pos else pos + 1
+        elif ch in _PDF_DELIMS:
+            pos += 1
+        else:
+            while pos < n and raw_pdf[pos] not in _PDF_DELIMS:
+                pos += 1
 
     for dct, payload in objstm_queue:
         decompressed = _decompress_pdf_stream(payload, dct, objects)
         if decompressed is None:
             continue
-        count = _resolve_pdf_int(dct.get(b"N"), objects, int_fallback)
-        first = _resolve_pdf_int(dct.get(b"First"), objects, int_fallback)
+        count = _resolve_pdf_int(dct.get(b"N"), objects)
+        first = _resolve_pdf_int(dct.get(b"First"), objects)
         if count is None or first is None or count <= 0 or first < 0 or first > len(decompressed):
             continue
         hp = 0

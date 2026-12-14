@@ -598,6 +598,29 @@ class SiteBuildTests(unittest.TestCase):
                 + f"/ObjStm /Filter /FlateDecode /Length {len(objstm_z)} /N 1 /First 5 >> stream\n".encode("ascii")
                 + objstm_z + b"\nendstream endobj\n12 0 obj << /URI 11 0 R >> endobj\n"
             ))
+            # Audit 75 R6 cases:
+            # 1) Uncompressed page stream with commented forward indirect /Length quoting a complete object + endstream
+            prose_with_obj = (
+                b"BT /F1 10 Tf (endstream\n5 0 obj << /URI (" + local_scheme
+                + b"/audit/example.pdf) >> endobj) Tj ET"
+            )
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + b"1 0 obj << /Length 9 0 R >> stream\n" + prose_with_obj + b"\nendstream endobj\n"
+                + b"2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+                + f"9 % cr-comment\r 0 % lf-comment\n obj {len(prose_with_obj)} endobj\n".encode("ascii")
+            ))
+            # 2) Indirect /URI string whose object header uses CR-terminated comments
+            self.assertTrue(mod._pdf_has_local_file_uri(
+                pad + b"7 % cr1\r 0 % cr2\r obj (" + local_scheme + b"/tmp/cr.html) endobj\n"
+                + b"8 % cr3\r 0 % cr4\r obj << /URI 7 0 R >> endobj\n"
+            ))
+            # 3) Linear-time guarantee on a 21,000-digit numeric PDF comment (no quadratic backtracking)
+            import time
+            t0 = time.monotonic()
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + b"1 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+            ))
+            self.assertLess(time.monotonic() - t0, 0.5)
 
 
 class DeployWorkflowTests(unittest.TestCase):
