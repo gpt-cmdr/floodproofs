@@ -486,7 +486,7 @@ HEAD = """<!doctype html>
 <header class="masthead">
 <div class="brand-block">
 <div class="brand-row">
-<a class="wordmark" href="__PRE__index.html" aria-label="FloodProofs Paper Hub home">Flood<span>Proofs</span></a>
+<a class="wordmark" href="__PRE__index.html" aria-label="FloodProofs Paper Hub home"><svg class="brand-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path class="bm-frame" d="M 14 4 H 50 L 60 14 V 50 L 50 60 H 14 L 4 50 V 14 Z"></path><path class="bm-fill" d="M 12 48 V 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44 V 48 Z"></path><path class="bm-crest" d="M 12 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44"></path><path class="bm-axes" d="M 12 18 V 48 H 52"></path><rect class="bm-qed" x="42" y="16" width="10" height="10"></rect></svg><span class="wm-text">Flood<span>Proofs</span></span></a>
 <span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
 </div>
 <p class="tagline">__TAGLINE__</p>
@@ -3502,6 +3502,18 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
+/logo.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-light.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-dark.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
 /robots.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600
@@ -4478,7 +4490,7 @@ def main() -> int:
     os.makedirs(os.path.join(DIST, "papers"))
     os.makedirs(os.path.join(DIST, "articles"))
 
-    for name in ("style.css", "site.js", "favicon.svg"):
+    for name in ("style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
         shutil.copyfile(os.path.join(SRC, name), os.path.join(DIST, name))
 
     shutil.copyfile(os.path.join(PAPER8_SRC, "manuscript.md"), os.path.join(DIST, PAPER8_MD))
@@ -4503,7 +4515,7 @@ def main() -> int:
         previous = args.paper8_pdf_from
         if previous:
             pdf = previous / PAPER8_PDF
-            sources = (PAPER8_MD, PAPER8_BIB, "style.css")
+            sources = (PAPER8_MD, PAPER8_BIB, "style.css", "logo.svg")
             PAPER8_HAS_PDF = True
             expected_html = render(PAPER8_SLUG, paper8_title, paper8_desc, page_paper8(), narrow=False)
             PAPER8_HAS_PDF = False

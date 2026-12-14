@@ -89,6 +89,14 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(sorted(feed["knowledge_factory"]["skills"]), disk_skills)
         self.assertEqual(feed["knowledge_factory"]["skill_count"], len(disk_skills))
         self.assertIn('id="pillars"', self.read("index.html"))
+        self.assertIn('class="brand-mark"', self.read("index.html"))
+        for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+            self.assertTrue((self.dist / svg_name).is_file(), svg_name)
+        for lockup in ("logo-light.svg", "logo-dark.svg"):
+            svg_txt = self.read(lockup)
+            self.assertIn("OPEN FLOOD SCIENCE", svg_txt)
+            self.assertIn("LLM FORWARD", svg_txt)
+            self.assertNotIn("LEAN 4", svg_txt)
         self.assertIn('id="factory"', self.read("methodology.html"))
         self.assertFalse((self.dist / "domains.html").exists())
         proofs_json = json.loads(self.read("proofs.json"))

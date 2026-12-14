@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>FloodProofs</title>
-  <rect fill="#0e2a4a" width="64" height="64" rx="14"/>
-  <path fill="none" stroke="#8fe3d9" stroke-width="5" stroke-linecap="round" d="M12 42c6-6 12-6 18 0s12 6 22-2"/>
-  <path fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".9" d="M12 28c6-6 12-6 18 0s12 6 22-2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FloodProofs Hydrograph Proof Seal">
+  <title>FloodProofs — Hydrograph Proof Seal</title>
+  <path d="M 14 4 H 50 L 60 14 V 50 L 50 60 H 14 L 4 50 V 14 Z" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="4" stroke-linejoin="miter"/>
+  <path d="M 12 48 V 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44 V 48 Z" fill="#0F6E74"/>
+  <path d="M 12 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44" fill="none" stroke="#094D52" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 12 18 V 48 H 52" fill="none" stroke="#14202B" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="42" y="16" width="10" height="10" fill="#B5651D"/>
 </svg>

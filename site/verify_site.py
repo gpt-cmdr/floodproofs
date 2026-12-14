@@ -26,7 +26,7 @@ DIST = os.path.join(ROOT, "dist")
 REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
             "publications.html", "submit.html", "screening.html", "agents.html",
             "papers/floodproofs-flagship.html", "papers/floodproofs-flagship.bib", "papers/floodproofs-flagship.md",
-            "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "_redirects",
+            "404.html", "style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg", "robots.txt", "_headers", "_redirects",
             "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
 
 SITE = "https://floodproofs.com"
@@ -945,6 +945,20 @@ def main() -> int:
 
     for name in REQUIRED:
         check(os.path.isfile(os.path.join(DIST, name)), "missing required file: " + name)
+    for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+        svg_path = os.path.join(DIST, svg_name)
+        if os.path.isfile(svg_path):
+            svg_raw = read(svg_name)
+            try:
+                ET.fromstring(svg_raw)
+                check(True, svg_name + ": valid XML")
+            except ET.ParseError as exc:
+                check(False, "%s: invalid XML (%s)" % (svg_name, exc))
+            check("<script" not in svg_raw.lower() and "style=" not in svg_raw.lower(),
+                  svg_name + ": must be CSP-safe (no <script> or inline style=)")
+            svg_no_ns = svg_raw.replace("http://www.w3.org/2000/svg", "")
+            check("http://" not in svg_no_ns and "https://" not in svg_no_ns,
+                  svg_name + ": must not reference external URLs")
     if fails:
         for f in fails:
             print("FAIL", f, file=sys.stderr)
@@ -975,6 +989,7 @@ def main() -> int:
         check(text.count("<h1") == 1, page + ": must have exactly one h1")
         # locked masthead
         check(WORDMARK in text, page + ": wordmark missing")
+        check('class="brand-mark"' in text, page + ": Hydrograph Proof Seal brand mark missing")
         canon = SITE + "/"
         if page != "index.html":
             canon += page if page.startswith(("papers/", "articles/")) else page[:-5]

@@ -75,8 +75,21 @@ main.page { max-width: 920px; }
   padding: 16px max(16px, calc((100% - 1088px) / 2)) 12px; border-bottom: 1px solid var(--rule); background: var(--paper); }
 .brand-block { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .brand-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.wordmark { font-family: var(--serif); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: var(--depth); text-decoration: none; }
-.wordmark span { color: var(--stage); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font-family: var(--serif); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: var(--depth); text-decoration: none; }
+.wordmark .wm-text { color: var(--depth); }
+.wordmark .wm-text span { color: var(--stage); }
+.brand-mark { width: 34px; height: 34px; flex: 0 0 auto; display: block; }
+.brand-mark .bm-frame { fill: var(--raised); stroke: var(--depth); stroke-width: 4; stroke-linejoin: miter; }
+.brand-mark .bm-fill { fill: var(--stage); }
+.brand-mark .bm-crest { fill: none; stroke: var(--stage-ink); stroke-width: 2; stroke-linecap: round; }
+.brand-mark .bm-axes { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: square; stroke-linejoin: miter; }
+.brand-mark .bm-qed { fill: var(--gauge); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark .bm-fill { fill-opacity: 0.46; }
+  :root:not([data-theme="light"]) .brand-mark .bm-crest { stroke: var(--stage); stroke-width: 3; }
+}
+:root[data-theme="dark"] .brand-mark .bm-fill { fill-opacity: 0.46; }
+:root[data-theme="dark"] .brand-mark .bm-crest { stroke: var(--stage); stroke-width: 3; }
 .ai-tag { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 2px; background: var(--info-tint); color: var(--info);
   border: 1px solid var(--rule); letter-spacing: 0.06em; white-space: nowrap; }
 .tagline { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); margin: 0; max-width: 62ch; }
@@ -366,13 +379,19 @@ html:not(.js) .article-filter-bar .chips { display: none; }
 }
 @media (max-width: 560px) {
   body { font-size: 15.5px; }
-  .wordmark { font-size: 26px; }
+  .wordmark { font-size: 26px; gap: 7px; }
+  .brand-mark { width: 28px; height: 28px; }
   th, td { padding: 7px 9px; }
 }
 @media print {
   @page { size: letter; margin: 0.65in 0.65in 0.7in; }
   .masthead-controls, .masthead nav, .hero-search, .btn-row, .monograph-actions, .monograph-toc, button.theme, .hub-tools, .crumbs, .skip, footer.site { display: none; }
   .masthead { padding: 0 0 8px; margin-bottom: 12px; border-bottom: 1.5px solid #14202B; }
+  .brand-mark .bm-frame { fill: #FFFFFF; stroke: #1D3A5F; }
+  .brand-mark .bm-fill { fill: #0F6E74; fill-opacity: 1; }
+  .brand-mark .bm-crest { stroke: #094D52; stroke-width: 2; }
+  .brand-mark .bm-axes { stroke: #14202B; }
+  .brand-mark .bm-qed { fill: #B5651D; }
   body { background: #FFFFFF; color: #000000; font-family: var(--serif); font-size: 10pt; line-height: 1.42; }
   main, main.wide, main.page { max-width: none; padding: 0; }
   .monograph-layout { display: block; }
