@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
 import zlib
@@ -26,7 +27,9 @@ DIST = os.path.join(ROOT, "dist")
 REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
             "publications.html", "submit.html", "screening.html", "agents.html",
             "papers/floodproofs-flagship.html", "papers/floodproofs-flagship.bib", "papers/floodproofs-flagship.md",
-            "404.html", "style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg", "robots.txt", "_headers", "_redirects",
+            "404.html", "style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg",
+            "logo.png", "logo-light.png", "logo-dark.png", "logo-mark-day.png", "logo-mark-night.png",
+            "logo-card-day.png", "logo-card-night.png", "robots.txt", "_headers", "_redirects",
             "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
 
 SITE = "https://floodproofs.com"
@@ -918,6 +921,30 @@ def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
     return any(_walk(obj_val) for obj_val in objects.values())
 
 
+def _svg_csp_problems(svg_raw: str) -> list[str]:
+    """Validate an SVG document via parsed XML elements/attributes for strict CSP and zero external URLs."""
+    problems: list[str] = []
+    try:
+        root = ET.fromstring(svg_raw)
+    except ET.ParseError as exc:
+        return ["invalid XML (%s)" % exc]
+    url_re = re.compile(r"(?:https?:|//|javascript:|data:)", re.I)
+    for elem in root.iter():
+        tag = elem.tag.rsplit("}", 1)[-1].lower()
+        if tag in ("script", "style", "foreignobject"):
+            problems.append("disallowed <%s> element" % tag)
+        for attr_key, attr_val in elem.attrib.items():
+            attr = attr_key.rsplit("}", 1)[-1].lower()
+            val = (attr_val or "").strip()
+            if attr == "style":
+                problems.append("inline style attribute on <%s>" % tag)
+            elif attr.startswith("on"):
+                problems.append("inline event handler %s on <%s>" % (attr, tag))
+            elif url_re.search(val):
+                problems.append("external or unsafe URL in %s on <%s>" % (attr, tag))
+    return problems
+
+
 def read(rel: str) -> str:
     with open(os.path.join(DIST, rel), encoding="utf-8") as fh:
         return fh.read()
@@ -948,17 +975,24 @@ def main() -> int:
     for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
         svg_path = os.path.join(DIST, svg_name)
         if os.path.isfile(svg_path):
-            svg_raw = read(svg_name)
-            try:
-                ET.fromstring(svg_raw)
-                check(True, svg_name + ": valid XML")
-            except ET.ParseError as exc:
-                check(False, "%s: invalid XML (%s)" % (svg_name, exc))
-            check("<script" not in svg_raw.lower() and "style=" not in svg_raw.lower(),
-                  svg_name + ": must be CSP-safe (no <script> or inline style=)")
-            svg_no_ns = svg_raw.replace("http://www.w3.org/2000/svg", "")
-            check("http://" not in svg_no_ns and "https://" not in svg_no_ns,
-                  svg_name + ": must not reference external URLs")
+            svg_probs = _svg_csp_problems(read(svg_name))
+            check(not svg_probs, "%s: %s" % (svg_name, "; ".join(svg_probs)))
+    for png_name in (
+        "logo.png", "logo-light.png", "logo-dark.png",
+        "logo-mark-day.png", "logo-mark-night.png",
+        "logo-card-day.png", "logo-card-night.png",
+    ):
+        png_path = os.path.join(DIST, png_name)
+        if os.path.isfile(png_path):
+            with open(png_path, "rb") as fh:
+                png_raw = fh.read()
+            ok_png = (
+                len(png_raw) >= 33
+                and png_raw[:8] == b"\x89PNG\r\n\x1a\n"
+                and png_raw[12:16] == b"IHDR"
+                and all(dim > 0 for dim in struct.unpack(">II", png_raw[16:24]))
+            )
+            check(ok_png, png_name + ": invalid PNG header or dimensions")
     if fails:
         for f in fails:
             print("FAIL", f, file=sys.stderr)
@@ -1076,6 +1110,13 @@ def main() -> int:
                 check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000
                       and not _pdf_has_local_file_uri(raw_bytes),
                       "%s: invalid PDF artifact or local file:// URI" % rel)
+                scanned += 1
+                continue
+            if name.endswith(".png"):
+                check(len(raw_bytes) >= 33 and raw_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+                      and raw_bytes[12:16] == b"IHDR"
+                      and all(dim > 0 for dim in struct.unpack(">II", raw_bytes[16:24])),
+                      "%s: invalid PNG artifact" % rel)
                 scanned += 1
                 continue
             data = raw_bytes.decode("utf-8", "replace")

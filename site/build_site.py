@@ -3514,6 +3514,34 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
+/logo.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-light.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-dark.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-mark-day.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-mark-night.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-card-day.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-card-night.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
 /robots.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600
@@ -4490,7 +4518,13 @@ def main() -> int:
     os.makedirs(os.path.join(DIST, "papers"))
     os.makedirs(os.path.join(DIST, "articles"))
 
-    for name in ("style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+    for name in (
+        "style.css", "site.js", "favicon.svg",
+        "logo.svg", "logo-light.svg", "logo-dark.svg",
+        "logo.png", "logo-light.png", "logo-dark.png",
+        "logo-mark-day.png", "logo-mark-night.png",
+        "logo-card-day.png", "logo-card-night.png",
+    ):
         shutil.copyfile(os.path.join(SRC, name), os.path.join(DIST, name))
 
     shutil.copyfile(os.path.join(PAPER8_SRC, "manuscript.md"), os.path.join(DIST, PAPER8_MD))

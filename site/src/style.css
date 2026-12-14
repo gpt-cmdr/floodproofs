@@ -84,12 +84,14 @@ main.page { max-width: 920px; }
 .brand-mark .bm-crest { fill: none; stroke: var(--stage-ink); stroke-width: 2; stroke-linecap: round; }
 .brand-mark .bm-axes { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: square; stroke-linejoin: miter; }
 .brand-mark .bm-qed { fill: var(--gauge); }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .brand-mark .bm-fill { fill-opacity: 0.46; }
   :root:not([data-theme="light"]) .brand-mark .bm-crest { stroke: var(--stage); stroke-width: 3; }
 }
-:root[data-theme="dark"] .brand-mark .bm-fill { fill-opacity: 0.46; }
-:root[data-theme="dark"] .brand-mark .bm-crest { stroke: var(--stage); stroke-width: 3; }
+@media screen {
+  :root[data-theme="dark"] .brand-mark .bm-fill { fill-opacity: 0.46; }
+  :root[data-theme="dark"] .brand-mark .bm-crest { stroke: var(--stage); stroke-width: 3; }
+}
 .ai-tag { font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 2px; background: var(--info-tint); color: var(--info);
   border: 1px solid var(--rule); letter-spacing: 0.06em; white-space: nowrap; }
 .tagline { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--ink-2); margin: 0; max-width: 62ch; }

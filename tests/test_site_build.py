@@ -92,6 +92,13 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('class="brand-mark"', self.read("index.html"))
         for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
             self.assertTrue((self.dist / svg_name).is_file(), svg_name)
+        for png_name in (
+            "logo.png", "logo-light.png", "logo-dark.png",
+            "logo-mark-day.png", "logo-mark-night.png",
+            "logo-card-day.png", "logo-card-night.png",
+        ):
+            png_bytes = (self.dist / png_name).read_bytes()
+            self.assertTrue(png_bytes.startswith(b"\x89PNG\r\n\x1a\n"), png_name)
         for lockup in ("logo-light.svg", "logo-dark.svg"):
             svg_txt = self.read(lockup)
             self.assertIn("OPEN FLOOD SCIENCE", svg_txt)
@@ -690,6 +697,20 @@ class SiteBuildTests(unittest.TestCase):
             t1 = time.monotonic()
             self.assertFalse(mod._pdf_has_local_file_uri(long_line_pdf))
             self.assertLess(time.monotonic() - t1, 0.5)
+
+    def test_svg_csp_verifier_catches_spaced_style_and_scheme_relative_urls(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("vs_svg", self.site / "verify_site.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        clean_svg = (self.site / "src" / "logo.svg").read_text(encoding="utf-8")
+        self.assertEqual(mod._svg_csp_problems(clean_svg), [])
+        spaced_style = '<svg xmlns="http://www.w3.org/2000/svg"><rect style = "fill:red" width="1" height="1"/></svg>'
+        self.assertTrue(mod._svg_csp_problems(spaced_style))
+        scheme_rel = '<svg xmlns="http://www.w3.org/2000/svg"><image href="//example.com/a.png"/></svg>'
+        self.assertTrue(mod._svg_csp_problems(scheme_rel))
+        style_elem = '<svg xmlns="http://www.w3.org/2000/svg"><style>rect{fill:red}</style></svg>'
+        self.assertTrue(mod._svg_csp_problems(style_elem))
 
 
 class DeployWorkflowTests(unittest.TestCase):
