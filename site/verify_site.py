@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import xml.etree.ElementTree as ET
+import zlib
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
 
@@ -166,6 +167,88 @@ class Scan(HTMLParser):
             self.stack.pop()
 
 
+def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
+    out = bytearray()
+    depth = 1
+    i = start + 1
+    n = len(data)
+    simple = {ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("b"): 8, ord("f"): 12}
+    while i < n and depth > 0:
+        b = data[i]
+        if b == 92:
+            i += 1
+            if i >= n:
+                break
+            nb = data[i]
+            if nb == 13:
+                i += 2 if (i + 1 < n and data[i + 1] == 10) else 1
+            elif nb == 10:
+                i += 1
+            elif 48 <= nb <= 55:
+                end = min(i + 3, n)
+                j = i
+                while j < end and 48 <= data[j] <= 55:
+                    j += 1
+                out.append(int(data[i:j], 8) & 0xFF)
+                i = j
+            elif nb in simple:
+                out.append(simple[nb])
+                i += 1
+            else:
+                out.append(nb)
+                i += 1
+        elif b == 40:
+            depth += 1
+            out.append(b)
+            i += 1
+        elif b == 41:
+            depth -= 1
+            if depth > 0:
+                out.append(b)
+            i += 1
+        else:
+            out.append(b)
+            i += 1
+    return bytes(out), i
+
+
+def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
+    buffers = [raw_pdf]
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw_pdf, re.S):
+        chunk = m.group(1)
+        for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+            try:
+                buffers.append(zlib.decompress(chunk, wbits))
+                break
+            except zlib.error:
+                pass
+    uri_key_re = re.compile(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)\s*", re.I)
+    for buf in buffers:
+        if re.search(rb"file://", buf, re.I):
+            return True
+        for m in uri_key_re.finditer(buf):
+            pos = m.end()
+            if pos >= len(buf):
+                continue
+            ch = buf[pos]
+            decoded = b""
+            if ch == 40:
+                decoded, _ = _decode_pdf_literal(buf, pos)
+            elif ch == 60 and (pos + 1 >= len(buf) or buf[pos + 1] != 60):
+                end = buf.find(b">", pos + 1)
+                if end != -1:
+                    hex_digits = re.sub(rb"\s+", b"", buf[pos + 1:end])
+                    if len(hex_digits) % 2 == 1:
+                        hex_digits += b"0"
+                    try:
+                        decoded = bytes.fromhex(hex_digits.decode("ascii"))
+                    except ValueError:
+                        decoded = b""
+            if decoded and (re.match(rb"^\s*file\s*:", decoded, re.I) or re.search(rb"file://", decoded, re.I)):
+                return True
+    return False
+
+
 def read(rel: str) -> str:
     with open(os.path.join(DIST, rel), encoding="utf-8") as fh:
         return fh.read()
@@ -307,7 +390,7 @@ def main() -> int:
                 raw_bytes = fh.read()
             if name.endswith(".pdf"):
                 check(raw_bytes.startswith(b"%PDF-") and len(raw_bytes) > 20_000
-                      and re.search(rb"file://", raw_bytes, re.I) is None,
+                      and not _pdf_has_local_file_uri(raw_bytes),
                       "%s: invalid PDF artifact or local file:// URI" % rel)
                 scanned += 1
                 continue

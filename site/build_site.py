@@ -2225,8 +2225,94 @@ def _stage_paper8_html_for_pdf(html_text: str) -> str:
     return re.sub(r'<a\b([^>]*?)\bhref="([^"]+)"', _rewrite_anchor, staged)
 
 
+def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
+    """Decode a PDF literal string starting at '(' (ISO 32000-1 §7.3.4.2)."""
+    out = bytearray()
+    depth = 1
+    i = start + 1
+    n = len(data)
+    simple = {ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("b"): 8, ord("f"): 12}
+    while i < n and depth > 0:
+        b = data[i]
+        if b == 92:  # backslash
+            i += 1
+            if i >= n:
+                break
+            nb = data[i]
+            if nb == 13:  # line continuation \r or \r\n
+                i += 2 if (i + 1 < n and data[i + 1] == 10) else 1
+            elif nb == 10:
+                i += 1
+            elif 48 <= nb <= 55:  # 1-3 octal digits
+                end = min(i + 3, n)
+                j = i
+                while j < end and 48 <= data[j] <= 55:
+                    j += 1
+                out.append(int(data[i:j], 8) & 0xFF)
+                i = j
+            elif nb in simple:
+                out.append(simple[nb])
+                i += 1
+            else:
+                out.append(nb)
+                i += 1
+        elif b == 40:  # '('
+            depth += 1
+            out.append(b)
+            i += 1
+        elif b == 41:  # ')'
+            depth -= 1
+            if depth > 0:
+                out.append(b)
+            i += 1
+        else:
+            out.append(b)
+            i += 1
+    return bytes(out), i
+
+
+def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
+    """True if raw or FlateDecode-compressed PDF objects contain a raw, escaped, or hex-encoded file: URI."""
+    import zlib
+
+    buffers = [raw_pdf]
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw_pdf, re.S):
+        chunk = m.group(1)
+        for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+            try:
+                buffers.append(zlib.decompress(chunk, wbits))
+                break
+            except zlib.error:
+                pass
+    uri_key_re = re.compile(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)\s*", re.I)
+    for buf in buffers:
+        if re.search(rb"file://", buf, re.I):
+            return True
+        for m in uri_key_re.finditer(buf):
+            pos = m.end()
+            if pos >= len(buf):
+                continue
+            ch = buf[pos]
+            decoded = b""
+            if ch == 40:  # '(' literal string
+                decoded, _ = _decode_pdf_literal(buf, pos)
+            elif ch == 60 and (pos + 1 >= len(buf) or buf[pos + 1] != 60):  # '<' hex string
+                end = buf.find(b">", pos + 1)
+                if end != -1:
+                    hex_digits = re.sub(rb"\s+", b"", buf[pos + 1:end])
+                    if len(hex_digits) % 2 == 1:
+                        hex_digits += b"0"
+                    try:
+                        decoded = bytes.fromhex(hex_digits.decode("ascii"))
+                    except ValueError:
+                        decoded = b""
+            if decoded and (re.match(rb"^\s*file\s*:", decoded, re.I) or re.search(rb"file://", decoded, re.I)):
+                return True
+    return False
+
+
 def _pdf_bytes_valid(raw_pdf: bytes) -> bool:
-    return raw_pdf.startswith(b"%PDF-") and len(raw_pdf) > 20_000 and re.search(rb"file://", raw_pdf, re.I) is None
+    return raw_pdf.startswith(b"%PDF-") and len(raw_pdf) > 20_000 and not _pdf_has_local_file_uri(raw_pdf)
 
 
 def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:

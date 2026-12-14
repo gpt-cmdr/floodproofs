@@ -558,6 +558,23 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotIn("human_verification", g_hub)
         self.assertEqual(feed["submissions"]["versioning"], "arXiv-style integers (v1, v2, v3)")
 
+    def test_pdf_local_file_uri_detection_covers_escapes_hex_and_streams(self):
+        import importlib.util
+        import zlib
+        for mod_name, path in (("bs_pdf", self.site / "build_site.py"), ("vs_pdf", self.site / "verify_site.py")):
+            spec = importlib.util.spec_from_file_location(mod_name, path)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            pad = b"%PDF-1.4\n" + (b"0" * 21000) + b"\n"
+            local_scheme = b"fi" + b"le://"
+            self.assertFalse(mod._pdf_has_local_file_uri(pad + b"/URI (https://floodproofs.com/papers/floodproofs-flagship.md)"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI (" + local_scheme + b"/tmp/x.html)"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI (\146ile\072///tmp/x.html)"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI (f\ile://localhost/x)"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI <66696c653a2f2f2f746d702f78>"))
+            compressed = zlib.compress(b"/URI (" + local_scheme + b"/tmp/nested/x.html)")
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"stream\n" + compressed + b"\nendstream"))
+
 
 class DeployWorkflowTests(unittest.TestCase):
     def test_checkout_is_pinned_and_pull_request_target_is_absent(self):
