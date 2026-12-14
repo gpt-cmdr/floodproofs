@@ -573,7 +573,17 @@ class SiteBuildTests(unittest.TestCase):
             self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI (f\ile://localhost/x)"))
             self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI <66696c653a2f2f2f746d702f78>"))
             compressed = zlib.compress(b"/URI (" + local_scheme + b"/tmp/nested/x.html)")
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"stream\n" + compressed + b"\nendstream"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"<</Type /ObjStm /N 1 /First 4>>stream\n" + compressed + b"\nendstream"))
+            # Audit 75 R3 cases: comment, NUL whitespace, indirect reference, and prose mention (no false positive)
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI % comment" + b"\n" + rb"(\146ile\072///tmp/x.html)"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI\x00" + rb"(\146ile\072///tmp/x.html)"))
+            self.assertTrue(mod._pdf_has_local_file_uri(
+                pad + b"7 0 obj " + rb"(\146ile\072///tmp/x.html)" + b" endobj\n8 0 obj << /URI 7 0 R >> endobj\n"
+            ))
+            prose_stream = zlib.compress(b"BT /F1 10 Tf (Check zero " + local_scheme + b" URIs) Tj ET")
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + b"<</Length 1>>stream\n" + prose_stream + b"\nendstream\n/URI (https://floodproofs.com/)"
+            ))
 
 
 class DeployWorkflowTests(unittest.TestCase):

@@ -212,39 +212,116 @@ def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
     return bytes(out), i
 
 
+_PDF_WS = frozenset((0, 9, 10, 12, 13, 32))
+_PDF_DELIMS = frozenset(b"()<>[]{}/%") | _PDF_WS
+
+
+def _skip_pdf_ws_comments(data: bytes, pos: int) -> int:
+    n = len(data)
+    while pos < n:
+        b = data[pos]
+        if b in _PDF_WS:
+            pos += 1
+        elif b == 37:
+            while pos < n and data[pos] not in (10, 13):
+                pos += 1
+        else:
+            break
+    return pos
+
+
+def _decode_pdf_hex(data: bytes, start: int) -> tuple[bytes, int]:
+    end = data.find(b">", start + 1)
+    if end == -1:
+        return b"", len(data)
+    hex_digits = re.sub(rb"[\x00\t\n\x0c\r ]+", b"", data[start + 1:end])
+    if len(hex_digits) % 2 == 1:
+        hex_digits += b"0"
+    try:
+        return bytes.fromhex(hex_digits.decode("ascii")), end + 1
+    except ValueError:
+        return b"", end + 1
+
+
+def _decode_pdf_string_at(data: bytes, pos: int) -> tuple[bytes | None, int]:
+    pos = _skip_pdf_ws_comments(data, pos)
+    if pos >= len(data):
+        return None, pos
+    ch = data[pos]
+    if ch == 40:
+        return _decode_pdf_literal(data, pos)
+    if ch == 60 and (pos + 1 >= len(data) or data[pos + 1] != 60):
+        return _decode_pdf_hex(data, pos)
+    return None, pos
+
+
+def _pdf_string_is_file_uri(decoded: bytes) -> bool:
+    if decoded.startswith(b"\xfe\xff"):
+        try:
+            text = decoded[2:].decode("utf-16-be", errors="ignore").encode("utf-8")
+        except UnicodeError:
+            text = decoded
+    else:
+        text = decoded
+    return re.match(rb"^[\x00\t\n\x0c\r ]*file\s*:", text, re.I) is not None
+
+
 def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
     buffers = [raw_pdf]
-    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw_pdf, re.S):
+    indirect_strings: dict[tuple[int, int], bytes] = {}
+    for m in re.finditer(rb"(?:^|[\x00\t\n\x0c\r %])(\d+)[\x00\t\n\x0c\r ]+(\d+)[\x00\t\n\x0c\r ]+obj(?=[\x00\t\n\x0c\r /(<\[%])", raw_pdf):
+        val, _ = _decode_pdf_string_at(raw_pdf, m.end())
+        if val is not None:
+            indirect_strings[(int(m.group(1)), int(m.group(2)))] = val
+    for m in re.finditer(rb"stream(?:\r\n|\n)(.*?)(?:\r\n|\r|\n)?endstream", raw_pdf, re.S):
+        hdr = raw_pdf[max(0, m.start() - 512):m.start()]
         chunk = m.group(1)
+        decompressed = None
         for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
             try:
-                buffers.append(zlib.decompress(chunk, wbits))
+                decompressed = zlib.decompress(chunk, wbits)
                 break
             except zlib.error:
                 pass
-    uri_key_re = re.compile(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)\s*", re.I)
+        if decompressed is None:
+            continue
+        is_objstm = re.search(rb"/Type[\x00\t\n\x0c\r ]*/ObjStm\b", hdr) is not None
+        if is_objstm:
+            buffers.append(decompressed)
+            n_m = re.search(rb"/N[\x00\t\n\x0c\r ]+(\d+)", hdr)
+            f_m = re.search(rb"/First[\x00\t\n\x0c\r ]+(\d+)", hdr)
+            if n_m and f_m:
+                count, first = int(n_m.group(1)), int(f_m.group(1))
+                nums = re.findall(rb"\d+", decompressed[:first])
+                for idx in range(min(count, len(nums) // 2)):
+                    obj_num = int(nums[2 * idx])
+                    rel_off = int(nums[2 * idx + 1])
+                    val, _ = _decode_pdf_string_at(decompressed, first + rel_off)
+                    if val is not None:
+                        indirect_strings[(obj_num, 0)] = val
+        elif re.search(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)", decompressed, re.I):
+            buffers.append(decompressed)
+    uri_key_re = re.compile(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)", re.I)
     for buf in buffers:
-        if re.search(rb"file://", buf, re.I):
-            return True
+        n = len(buf)
         for m in uri_key_re.finditer(buf):
-            pos = m.end()
-            if pos >= len(buf):
+            end = m.end()
+            if end < n and buf[end] not in _PDF_DELIMS:
                 continue
-            ch = buf[pos]
-            decoded = b""
-            if ch == 40:
-                decoded, _ = _decode_pdf_literal(buf, pos)
-            elif ch == 60 and (pos + 1 >= len(buf) or buf[pos + 1] != 60):
-                end = buf.find(b">", pos + 1)
-                if end != -1:
-                    hex_digits = re.sub(rb"\s+", b"", buf[pos + 1:end])
-                    if len(hex_digits) % 2 == 1:
-                        hex_digits += b"0"
-                    try:
-                        decoded = bytes.fromhex(hex_digits.decode("ascii"))
-                    except ValueError:
-                        decoded = b""
-            if decoded and (re.match(rb"^\s*file\s*:", decoded, re.I) or re.search(rb"file://", decoded, re.I)):
+            pos = _skip_pdf_ws_comments(buf, end)
+            if pos >= n:
+                continue
+            decoded, _ = _decode_pdf_string_at(buf, pos)
+            if decoded is None:
+                num_m = re.match(rb"(\d+)", buf[pos:])
+                if num_m:
+                    p2 = _skip_pdf_ws_comments(buf, pos + num_m.end())
+                    gen_m = re.match(rb"(\d+)", buf[p2:])
+                    if gen_m:
+                        p3 = _skip_pdf_ws_comments(buf, p2 + gen_m.end())
+                        if p3 < n and buf[p3] == ord("R") and (p3 + 1 >= n or buf[p3 + 1] in _PDF_DELIMS):
+                            decoded = indirect_strings.get((int(num_m.group(1)), int(gen_m.group(1))))
+            if decoded is not None and _pdf_string_is_file_uri(decoded):
                 return True
     return False
 
