@@ -14,8 +14,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import struct
 import sys
 import xml.etree.ElementTree as ET
+import xml.parsers.expat as expat
 import zlib
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
@@ -26,7 +28,9 @@ DIST = os.path.join(ROOT, "dist")
 REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
             "publications.html", "submit.html", "screening.html", "agents.html",
             "papers/floodproofs-flagship.html", "papers/floodproofs-flagship.bib", "papers/floodproofs-flagship.md",
-            "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "_redirects",
+            "404.html", "style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg",
+            "logo.png", "logo-light.png", "logo-dark.png", "logo-mark-day.png", "logo-mark-night.png",
+            "logo-card-day.png", "logo-card-night.png", "robots.txt", "_headers", "_redirects",
             "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
 
 SITE = "https://floodproofs.com"
@@ -93,8 +97,12 @@ FORBIDDEN = {
 #   FLOODLEAN_PRIVATE_DENYLIST=<path to a JSON object {label: text}>. Force loading it with --require-private.
 PRIVATE_DENYLIST = os.environ.get("FLOODLEAN_PRIVATE_DENYLIST", "")
 
-RETIRED_CERT_RE = re.compile(r"\b" + "certi" + "fied\b", re.I)
-RETIRED_CERT_ALLOW = re.compile(r"\b" + "Certi" + r"fied\s+Programs\s+and\s+Proofs\b", re.I)
+RETIRED_CERT_RE = re.compile(r"\b" + "certi" + r"fied\b", re.I)
+RETIRED_CERT_ALLOW = re.compile(
+    r"\b" + "Certi" + r"fied\s+Programs\s+and\s+Proofs\b"
+    r"|\bRigorously\s+" + "Certi" + r"fied\s+Neural-Network\s+Computation\s+of\s+Nonlinear\s+Water\s+Waves\s+at\s+Near-Machine\s+Precision\b",
+    re.I,
+)
 OVERFLOW_CHECKS_U = "0.91–1.26×"
 
 
@@ -918,6 +926,345 @@ def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
     return any(_walk(obj_val) for obj_val in objects.values())
 
 
+def _svg_csp_problems(svg_raw: str) -> list[str]:
+    """Validate an SVG document via parsed XML elements, attributes, and processing instructions."""
+    problems: list[str] = []
+    url_re = re.compile(r"(?:https?:|//|javascript:|data:)", re.I)
+
+    def _on_pi(target: str, data: str) -> None:
+        if target.lower() == "xml-stylesheet":
+            problems.append("disallowed <?xml-stylesheet?> processing instruction")
+        elif url_re.search(data or ""):
+            problems.append("external or unsafe URL in <?%s?> processing instruction" % target)
+
+    def _on_doctype(_name: str, system_id: str | None, public_id: str | None, _has_internal: bool) -> None:
+        if system_id or public_id:
+            problems.append("external DOCTYPE declaration")
+
+    try:
+        parser = expat.ParserCreate()
+        parser.ProcessingInstructionHandler = _on_pi
+        parser.StartDoctypeDeclHandler = _on_doctype
+        parser.Parse(svg_raw.encode("utf-8"), True)
+    except expat.ExpatError as exc:
+        return ["invalid XML (%s)" % exc]
+
+    try:
+        root = ET.fromstring(svg_raw)
+    except ET.ParseError as exc:
+        return ["invalid XML (%s)" % exc]
+    if root.tag.rsplit("}", 1)[-1].lower() != "svg":
+        problems.append("root element is <%s>, expected <svg>" % root.tag.rsplit("}", 1)[-1])
+    for elem in root.iter():
+        tag = elem.tag.rsplit("}", 1)[-1].lower()
+        if tag in ("script", "style", "foreignobject"):
+            problems.append("disallowed <%s> element" % tag)
+        for attr_key, attr_val in elem.attrib.items():
+            attr = attr_key.rsplit("}", 1)[-1].lower()
+            val = (attr_val or "").strip()
+            if attr == "style":
+                problems.append("inline style attribute on <%s>" % tag)
+            elif attr.startswith("on"):
+                problems.append("inline event handler %s on <%s>" % (attr, tag))
+            elif url_re.search(val):
+                problems.append("external or unsafe URL in %s on <%s>" % (attr, tag))
+    return problems
+
+
+_PNG_STD_BINARY_CHUNKS = frozenset({
+    b"IHDR", b"IDAT", b"IEND", b"PLTE", b"tRNS", b"gAMA", b"cHRM",
+    b"sRGB", b"pHYs", b"bKGD", b"sBIT", b"hIST", b"tIME",
+})
+_PNG_MAX_META_BYTES = 1 * 1024 * 1024
+_PNG_MAX_IMAGE_BYTES = 64 * 1024 * 1024
+_PNG_COLOR_CHANNELS = {
+    0: (1, (1, 2, 4, 8, 16)),
+    2: (3, (8, 16)),
+    3: (1, (1, 2, 4, 8)),
+    4: (2, (8, 16)),
+    6: (4, (8, 16)),
+}
+_PNG_ADAM7_PASSES = (
+    (0, 0, 8, 8),
+    (4, 0, 8, 8),
+    (0, 4, 4, 8),
+    (2, 0, 4, 4),
+    (0, 2, 2, 4),
+    (1, 0, 2, 2),
+    (0, 1, 1, 2),
+)
+
+
+_BCP47_RE = re.compile(
+    r"\A(?:"
+    r"(?:[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3}|[A-Za-z]{4}|[A-Za-z]{5,8})"
+    r"(?:-[A-Za-z]{4})?"
+    r"(?:-(?:[A-Za-z]{2}|[0-9]{3}))?"
+    r"(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*"
+    r"(?:-[0-9A-WY-Za-wy-z](?:-[A-Za-z0-9]{2,8})+)*"
+    r"(?:-x(?:-[A-Za-z0-9]{1,8})+)?"
+    r"|x(?:-[A-Za-z0-9]{1,8})+"
+    r"|en-GB-oed|i-(?:ami|bnn|default|enochian|hak|klingon|lux|mingo|navajo|pwn|tao|tay|tsu)"
+    r"|sgn-(?:BE-FR|BE-NL|CH-DE)"
+    r")\Z",
+    re.I,
+)
+
+
+def _valid_png_keyword(kw: bytes) -> bool:
+    if not (1 <= len(kw) <= 79):
+        return False
+    if kw[0] == 0x20 or kw[-1] == 0x20 or b"  " in kw:
+        return False
+    return all((0x20 <= b <= 0x7E) or (0xA1 <= b <= 0xFF) for b in kw)
+
+
+def _bounded_zlib_decompress(chunks: list[bytes], max_bytes: int) -> tuple[bytes, str | None]:
+    """Decompress zlib stream incrementally with a strict output byte cap (never passing max_length=0)."""
+    if max_bytes < 0:
+        return b"", "decompression budget exceeded"
+    dec = zlib.decompressobj()
+    out_parts: list[bytes] = []
+    total = 0
+    try:
+        for chunk in chunks:
+            if not chunk:
+                continue
+            if dec.eof:
+                return b"".join(out_parts), "trailing data after zlib stream"
+            limit = max_bytes + 1 - total
+            piece = dec.decompress(chunk, limit)
+            total += len(piece)
+            out_parts.append(piece)
+            if total > max_bytes or dec.unconsumed_tail:
+                return b"".join(out_parts)[:max_bytes], "decompressed payload exceeds %d-byte limit" % max_bytes
+        tail = dec.flush()
+        total += len(tail)
+        out_parts.append(tail)
+        if total > max_bytes:
+            return b"".join(out_parts)[:max_bytes], "decompressed payload exceeds %d-byte limit" % max_bytes
+    except zlib.error:
+        return b"".join(out_parts)[:max_bytes], "corrupt zlib stream"
+    if not dec.eof or dec.unused_data:
+        return b"".join(out_parts), "incomplete or trailing zlib stream"
+    return b"".join(out_parts), None
+
+
+def _png_scanline_layout(ihdr: bytes) -> tuple[list[tuple[int, int]] | None, int | None, str | None]:
+    """Validate 13-byte IHDR and return ([(rows, row_bytes_with_filter), ...], total_bytes, error)."""
+    width, height, bit_depth, color_type, compression, filter_method, interlace = struct.unpack(">IIBBBBB", ihdr)
+    if not (0 < width < 0x80000000 and 0 < height < 0x80000000):
+        return None, None, "non-positive or out-of-range PNG dimensions"
+    if compression != 0:
+        return None, None, "unsupported PNG compression method %d" % compression
+    if filter_method != 0:
+        return None, None, "unsupported PNG filter method %d" % filter_method
+    if interlace not in (0, 1):
+        return None, None, "unsupported PNG interlace method %d" % interlace
+    spec = _PNG_COLOR_CHANNELS.get(color_type)
+    if spec is None or bit_depth not in spec[1]:
+        return None, None, "invalid PNG color_type=%d / bit_depth=%d" % (color_type, bit_depth)
+    channels = spec[0]
+    passes: list[tuple[int, int]] = []
+    if interlace == 0:
+        stride = 1 + (width * channels * bit_depth + 7) // 8
+        passes.append((height, stride))
+    else:
+        for x0, y0, dx, dy in _PNG_ADAM7_PASSES:
+            if width > x0 and height > y0:
+                pw = (width - x0 + dx - 1) // dx
+                ph = (height - y0 + dy - 1) // dy
+                stride = 1 + (pw * channels * bit_depth + 7) // 8
+                passes.append((ph, stride))
+    total_bytes = sum(rows * stride for rows, stride in passes)
+    return passes, total_bytes, None
+
+
+def _png_inspect(raw_bytes: bytes) -> tuple[list[str], str]:
+    """Validate PNG structure (signature, chunk CRCs, IHDR layout, bounded IDAT/text inflation, IEND) and extract metadata."""
+    problems: list[str] = []
+    meta_parts: list[str] = []
+    if len(raw_bytes) < 33 or raw_bytes[:8] != b"\x89PNG\r\n\x1a\n":
+        return ["invalid PNG signature"], ""
+
+    n = len(raw_bytes)
+    pos = 8
+    chunk_index = 0
+    saw_ihdr = False
+    saw_iend = False
+    ihdr_passes: list[tuple[int, int]] | None = None
+    expected_idat_len: int | None = None
+    idat_chunks: list[bytes] = []
+    meta_remaining = _PNG_MAX_META_BYTES
+
+    while pos < n:
+        if saw_iend:
+            problems.append("trailing bytes after IEND")
+            break
+        if pos + 12 > n:
+            problems.append("truncated PNG chunk header")
+            break
+        length = struct.unpack(">I", raw_bytes[pos : pos + 4])[0]
+        ctype = raw_bytes[pos + 4 : pos + 8]
+        if length >= 0x80000000 or pos + 12 + length > n:
+            problems.append("truncated PNG chunk %r" % ctype)
+            break
+        if not all((65 <= b <= 90) or (97 <= b <= 122) for b in ctype):
+            problems.append("invalid PNG chunk type %r" % ctype)
+            break
+        payload = raw_bytes[pos + 8 : pos + 8 + length]
+        expected_crc = struct.unpack(">I", raw_bytes[pos + 8 + length : pos + 12 + length])[0]
+        actual_crc = zlib.crc32(raw_bytes[pos + 4 : pos + 8 + length]) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            problems.append("PNG CRC mismatch in %s" % ctype.decode("ascii"))
+        pos += 12 + length
+
+        if chunk_index == 0:
+            if ctype != b"IHDR" or length != 13:
+                problems.append("first PNG chunk must be 13-byte IHDR")
+            else:
+                saw_ihdr = True
+                ihdr_passes, expected_idat_len, ihdr_err = _png_scanline_layout(payload)
+                if ihdr_err:
+                    problems.append(ihdr_err)
+        elif ctype == b"IHDR":
+            problems.append("duplicate IHDR chunk")
+        elif ctype == b"IDAT":
+            idat_chunks.append(payload)
+        elif ctype == b"IEND":
+            if length != 0:
+                problems.append("non-empty IEND chunk")
+            saw_iend = True
+        elif ctype == b"tEXt":
+            if b"\x00" in payload:
+                kw, text_bytes = payload.split(b"\x00", 1)
+                if not _valid_png_keyword(kw):
+                    problems.append("invalid tEXt keyword")
+                if b"\x00" in text_bytes:
+                    problems.append("embedded NUL in tEXt text")
+                meta_parts.append(kw.decode("latin-1"))
+                meta_parts.append(text_bytes.decode("latin-1"))
+            else:
+                problems.append("malformed tEXt chunk (missing NUL separator)")
+                meta_parts.append(payload.decode("latin-1"))
+        elif ctype == b"zTXt":
+            if b"\x00" in payload:
+                kw, rest = payload.split(b"\x00", 1)
+                if not _valid_png_keyword(kw):
+                    problems.append("invalid zTXt keyword")
+                meta_parts.append(kw.decode("latin-1"))
+                if len(rest) >= 1 and rest[0] == 0:
+                    dec_bytes, dec_err = _bounded_zlib_decompress([rest[1:]], meta_remaining)
+                    meta_remaining = max(0, meta_remaining - len(dec_bytes))
+                    if dec_err:
+                        problems.append("zTXt: " + dec_err)
+                        meta_parts.append(dec_bytes.decode("latin-1"))
+                        meta_parts.append(rest[1:].decode("latin-1"))
+                    else:
+                        if b"\x00" in dec_bytes:
+                            problems.append("embedded NUL in zTXt text")
+                        meta_parts.append(dec_bytes.decode("latin-1"))
+                else:
+                    problems.append("unsupported zTXt compression method")
+                    meta_parts.append(rest.decode("latin-1"))
+            else:
+                problems.append("malformed zTXt chunk")
+                meta_parts.append(payload.decode("latin-1"))
+        elif ctype == b"iTXt":
+            parts = payload.split(b"\x00", 1)
+            if len(parts) == 2 and len(parts[1]) >= 2:
+                kw, tail = parts
+                if not _valid_png_keyword(kw):
+                    problems.append("invalid iTXt keyword")
+                meta_parts.append(kw.decode("latin-1"))
+                comp_flag, comp_method = tail[0], tail[1]
+                if comp_flag not in (0, 1):
+                    problems.append("invalid iTXt compression flag %d" % comp_flag)
+                if comp_method != 0:
+                    problems.append("unsupported iTXt compression method %d" % comp_method)
+                rest = tail[2:]
+                sub = rest.split(b"\x00", 2)
+                if len(sub) == 3:
+                    lang, trans_kw, text_bytes = sub
+                    try:
+                        lang_str = lang.decode("ascii")
+                        if lang_str and not _BCP47_RE.match(lang_str):
+                            problems.append("invalid BCP 47 iTXt language tag %r" % lang_str)
+                        meta_parts.append(lang_str)
+                    except UnicodeDecodeError:
+                        problems.append("invalid ASCII in iTXt language tag")
+                        meta_parts.append(lang.decode("utf-8", "replace"))
+                    try:
+                        meta_parts.append(trans_kw.decode("utf-8"))
+                    except UnicodeDecodeError:
+                        problems.append("invalid UTF-8 in iTXt translated keyword")
+                        meta_parts.append(trans_kw.decode("utf-8", "replace"))
+                    if comp_flag == 1 and comp_method == 0:
+                        dec_bytes, dec_err = _bounded_zlib_decompress([text_bytes], meta_remaining)
+                        meta_remaining = max(0, meta_remaining - len(dec_bytes))
+                        if dec_err:
+                            problems.append("iTXt: " + dec_err)
+                            meta_parts.append(dec_bytes.decode("utf-8", "replace"))
+                            meta_parts.append(text_bytes.decode("utf-8", "replace"))
+                        else:
+                            if b"\x00" in dec_bytes:
+                                problems.append("embedded NUL in iTXt text")
+                            try:
+                                meta_parts.append(dec_bytes.decode("utf-8"))
+                            except UnicodeDecodeError:
+                                problems.append("invalid UTF-8 in iTXt text")
+                                meta_parts.append(dec_bytes.decode("utf-8", "replace"))
+                    else:
+                        if b"\x00" in text_bytes:
+                            problems.append("embedded NUL in iTXt text")
+                        try:
+                            meta_parts.append(text_bytes.decode("utf-8"))
+                        except UnicodeDecodeError:
+                            problems.append("invalid UTF-8 in iTXt text")
+                            meta_parts.append(text_bytes.decode("utf-8", "replace"))
+                else:
+                    problems.append("malformed iTXt chunk")
+                    meta_parts.append(rest.decode("utf-8", "replace"))
+            else:
+                problems.append("malformed iTXt chunk")
+                meta_parts.append(payload.decode("utf-8", "replace"))
+        elif ctype not in _PNG_STD_BINARY_CHUNKS:
+            meta_parts.append(payload.decode("utf-8", "replace"))
+
+        chunk_index += 1
+
+    if not saw_ihdr:
+        problems.append("missing IHDR chunk")
+    if not idat_chunks:
+        problems.append("missing IDAT chunk")
+    elif expected_idat_len is not None and ihdr_passes is not None:
+        if expected_idat_len > _PNG_MAX_IMAGE_BYTES:
+            problems.append("PNG decoded image size (%d bytes) exceeds %d-byte limit" % (expected_idat_len, _PNG_MAX_IMAGE_BYTES))
+        else:
+            decoded_idat, idat_err = _bounded_zlib_decompress(idat_chunks, expected_idat_len)
+            if idat_err:
+                problems.append("IDAT: " + idat_err)
+            elif len(decoded_idat) != expected_idat_len:
+                problems.append("decoded IDAT length %d does not match IHDR layout %d" % (len(decoded_idat), expected_idat_len))
+            else:
+                off = 0
+                bad_filter = False
+                for rows, stride in ihdr_passes:
+                    for _ in range(rows):
+                        if decoded_idat[off] > 4:
+                            bad_filter = True
+                            break
+                        off += stride
+                    if bad_filter:
+                        break
+                if bad_filter:
+                    problems.append("invalid PNG scanline filter type")
+    if not saw_iend:
+        problems.append("missing IEND chunk")
+
+    return problems, "\n".join(meta_parts)
+
+
 def read(rel: str) -> str:
     with open(os.path.join(DIST, rel), encoding="utf-8") as fh:
         return fh.read()
@@ -949,6 +1296,11 @@ def main() -> int:
         for f in fails:
             print("FAIL", f, file=sys.stderr)
         return 1
+    for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+        svg_path = os.path.join(DIST, svg_name)
+        if os.path.isfile(svg_path):
+            svg_probs = _svg_csp_problems(read(svg_name))
+            check(not svg_probs, "%s: %s" % (svg_name, "; ".join(svg_probs)))
 
     pages = []
     for folder, _, files in os.walk(DIST):
@@ -975,6 +1327,7 @@ def main() -> int:
         check(text.count("<h1") == 1, page + ": must have exactly one h1")
         # locked masthead
         check(WORDMARK in text, page + ": wordmark missing")
+        check('class="brand-mark"' in text, page + ": Hydrograph Proof Seal brand mark missing")
         canon = SITE + "/"
         if page != "index.html":
             canon += page if page.startswith(("papers/", "articles/")) else page[:-5]
@@ -1063,7 +1416,12 @@ def main() -> int:
                       "%s: invalid PDF artifact or local file:// URI" % rel)
                 scanned += 1
                 continue
-            data = raw_bytes.decode("utf-8", "replace")
+            if name.endswith(".png"):
+                png_probs, png_meta = _png_inspect(raw_bytes)
+                check(not png_probs, "%s: %s" % (rel, "; ".join(png_probs)))
+                data = png_meta if not png_probs else raw_bytes.decode("utf-8", "replace") + "\n" + png_meta
+            else:
+                data = raw_bytes.decode("utf-8", "replace")
             data_lower = data.lower()
             no_screening = re.sub(
                 r"<details><summary>Review Panel Screening</summary>.*?</details>", "", data, flags=re.S

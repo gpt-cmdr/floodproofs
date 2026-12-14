@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 REPO = Path(__file__).resolve().parents[1]
 SITE = "https://floodproofs.com"
 PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII="
 )
 
 
@@ -89,6 +89,21 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(sorted(feed["knowledge_factory"]["skills"]), disk_skills)
         self.assertEqual(feed["knowledge_factory"]["skill_count"], len(disk_skills))
         self.assertIn('id="pillars"', self.read("index.html"))
+        self.assertIn('class="brand-mark"', self.read("index.html"))
+        for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+            self.assertTrue((self.dist / svg_name).is_file(), svg_name)
+        for png_name in (
+            "logo.png", "logo-light.png", "logo-dark.png",
+            "logo-mark-day.png", "logo-mark-night.png",
+            "logo-card-day.png", "logo-card-night.png",
+        ):
+            png_bytes = (self.dist / png_name).read_bytes()
+            self.assertTrue(png_bytes.startswith(b"\x89PNG\r\n\x1a\n"), png_name)
+        for lockup in ("logo-light.svg", "logo-dark.svg"):
+            svg_txt = self.read(lockup)
+            self.assertIn("OPEN FLOOD SCIENCE", svg_txt)
+            self.assertIn("LLM FORWARD", svg_txt)
+            self.assertNotIn("LEAN 4", svg_txt)
         self.assertIn('id="factory"', self.read("methodology.html"))
         self.assertFalse((self.dist / "domains.html").exists())
         proofs_json = json.loads(self.read("proofs.json"))
@@ -682,6 +697,185 @@ class SiteBuildTests(unittest.TestCase):
             t1 = time.monotonic()
             self.assertFalse(mod._pdf_has_local_file_uri(long_line_pdf))
             self.assertLess(time.monotonic() - t1, 0.5)
+
+    def test_svg_csp_verifier_catches_spaced_style_and_scheme_relative_urls(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("vs_svg", self.site / "verify_site.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        for svg_name in ("favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg"):
+            clean_svg = (self.site / "src" / svg_name).read_text(encoding="utf-8")
+            self.assertEqual(mod._svg_csp_problems(clean_svg), [])
+        xml_decl_only = '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg"/>'
+        self.assertEqual(mod._svg_csp_problems(xml_decl_only), [])
+        spaced_style = '<svg xmlns="http://www.w3.org/2000/svg"><rect style = "fill:red" width="1" height="1"/></svg>'
+        self.assertTrue(mod._svg_csp_problems(spaced_style))
+        scheme_rel = '<svg xmlns="http://www.w3.org/2000/svg"><image href="//example.com/a.png"/></svg>'
+        self.assertTrue(mod._svg_csp_problems(scheme_rel))
+        style_elem = '<svg xmlns="http://www.w3.org/2000/svg"><style>rect{fill:red}</style></svg>'
+        self.assertTrue(mod._svg_csp_problems(style_elem))
+        stylesheet_pi = (
+            '<?xml-stylesheet type="text/css" href="https://example.com/a.css"?>'
+            '<svg xmlns="http://www.w3.org/2000/svg"/>'
+        )
+        self.assertTrue(mod._svg_csp_problems(stylesheet_pi))
+        local_stylesheet_pi = '<?xml-stylesheet type="text/css" href="local.css"?><svg xmlns="http://www.w3.org/2000/svg"/>'
+        self.assertTrue(mod._svg_csp_problems(local_stylesheet_pi))
+
+    def test_png_verifier_rejects_truncation_and_scans_metadata_for_forbidden_tokens(self):
+        import importlib.util
+        import struct
+        import zlib
+        spec = importlib.util.spec_from_file_location("vs_png", self.site / "verify_site.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        def _chunk(ctype: bytes, data: bytes) -> bytes:
+            crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+            return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
+        def _make_1x1_png(extra_chunks: list[bytes] = ()) -> bytes:
+            ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+            idat = zlib.compress(b"\x00\x00\x00\x00")
+            return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + b"".join(extra_chunks) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
+
+        # 1) All 7 committed PNG brand assets pass structural inspection cleanly
+        for png_name in (
+            "logo.png", "logo-light.png", "logo-dark.png",
+            "logo-mark-day.png", "logo-mark-night.png",
+            "logo-card-day.png", "logo-card-night.png",
+        ):
+            probs, _ = mod._png_inspect((self.site / "src" / png_name).read_bytes())
+            self.assertEqual(probs, [], msg=f"{png_name}: {probs}")
+
+        # 2) Truncated PNG (signature + IHDR only) is rejected
+        ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)
+        truncated = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr)
+        probs_trunc, _ = mod._png_inspect(truncated)
+        self.assertTrue(probs_trunc)
+
+        # 3) Trailing garbage after IEND is rejected
+        probs_trail, _ = mod._png_inspect(_make_1x1_png() + b"junk")
+        self.assertTrue(probs_trail)
+
+        # 4) Bounded decompression & IHDR scanline layout checks
+        bomb_2m = zlib.compress(b"\x00" * (2 * 1024 * 1024))
+        # 4a) zTXt zlib bomb exceeds 1 MiB cap cleanly
+        probs_zbomb, _ = mod._png_inspect(_make_1x1_png([_chunk(b"zTXt", b"Comment\x00\x00" + bomb_2m)]))
+        self.assertTrue(any("limit" in p for p in probs_zbomb), msg=probs_zbomb)
+        # 4b) Cumulative compressed metadata across two chunks exceeds 1 MiB cap
+        half_plus = zlib.compress(b"A" * (600 * 1024))
+        probs_cum, _ = mod._png_inspect(_make_1x1_png([
+            _chunk(b"zTXt", b"A\x00\x00" + half_plus),
+            _chunk(b"iTXt", b"B\x00\x01\x00en\x00\x00" + half_plus),
+        ]))
+        self.assertTrue(any("limit" in p for p in probs_cum), msg=probs_cum)
+        # 4c) IDAT zlib bomb exceeding IHDR scanline budget is rejected
+        idat_bomb_png = (
+            b"\x89PNG\r\n\x1a\n"
+            + _chunk(b"IHDR", ihdr)
+            + _chunk(b"IDAT", bomb_2m)
+            + _chunk(b"IEND", b"")
+        )
+        probs_ibomb, _ = mod._png_inspect(idat_bomb_png)
+        self.assertTrue(any("limit" in p for p in probs_ibomb), msg=probs_ibomb)
+        # 4d) Oversized IHDR dimensions (> 64 MiB ceiling) rejected without inflation
+        huge_ihdr = struct.pack(">IIBBBBB", 10000, 10000, 8, 6, 0, 0, 0)
+        probs_huge, _ = mod._png_inspect(
+            b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", huge_ihdr) + _chunk(b"IDAT", zlib.compress(b"\x00")) + _chunk(b"IEND", b"")
+        )
+        self.assertTrue(any("exceeds" in p for p in probs_huge), msg=probs_huge)
+        # 4e) Complete zlib stream with incomplete scanline data (2 bytes instead of 4 for 1x1 RGB) is rejected
+        short_scanline_png = (
+            b"\x89PNG\r\n\x1a\n"
+            + _chunk(b"IHDR", ihdr)
+            + _chunk(b"IDAT", zlib.compress(b"\x00\x00"))
+            + _chunk(b"IEND", b"")
+        )
+        probs_short, _ = mod._png_inspect(short_scanline_png)
+        self.assertTrue(any("IHDR layout" in p for p in probs_short), msg=probs_short)
+        # 4f) Invalid scanline filter type (> 4) is rejected
+        bad_filter_png = (
+            b"\x89PNG\r\n\x1a\n"
+            + _chunk(b"IHDR", ihdr)
+            + _chunk(b"IDAT", zlib.compress(b"\x05\x00\x00\x00"))
+            + _chunk(b"IEND", b"")
+        )
+        probs_flt, _ = mod._png_inspect(bad_filter_png)
+        self.assertTrue(any("filter type" in p for p in probs_flt), msg=probs_flt)
+
+        # 5) Malformed text chunks fail structurally while still surfacing metadata tokens
+        secret_tok = "0009-0003-" + "2907-1906"
+        probs_nonul, meta_nonul = mod._png_inspect(_make_1x1_png([_chunk(b"tEXt", secret_tok.encode("ascii"))]))
+        self.assertTrue(any("NUL" in p for p in probs_nonul), msg=probs_nonul)
+        self.assertIn(secret_tok, meta_nonul)
+
+        probs_flag, meta_flag = mod._png_inspect(
+            _make_1x1_png([_chunk(b"iTXt", b"Comment\x00\x02\x00en\x00\x00" + secret_tok.encode("ascii"))])
+        )
+        self.assertTrue(any("compression flag" in p for p in probs_flag), msg=probs_flag)
+        self.assertIn(secret_tok, meta_flag)
+
+        probs_utf8, meta_utf8 = mod._png_inspect(
+            _make_1x1_png([_chunk(b"iTXt", b"Comment\x00\x00\x00en\x00\x00\xff\xfe" + secret_tok.encode("ascii"))])
+        )
+        self.assertTrue(any("UTF-8" in p for p in probs_utf8), msg=probs_utf8)
+        self.assertIn(secret_tok, meta_utf8)
+
+        # 5b) Malformed BCP 47 language tags and embedded NULs in tEXt/zTXt/iTXt fail while preserving tokens
+        probs_bcp, meta_bcp = mod._png_inspect(
+            _make_1x1_png([_chunk(b"iTXt", b"Comment\x00\x00\x00en--US\x00\x00" + secret_tok.encode("ascii"))])
+        )
+        self.assertTrue(any("BCP 47" in p for p in probs_bcp), msg=probs_bcp)
+        self.assertIn(secret_tok, meta_bcp)
+
+        for label, chunk_bytes in (
+            ("tEXt", _chunk(b"tEXt", b"Comment\x00abc\x00" + secret_tok.encode("ascii"))),
+            ("zTXt", _chunk(b"zTXt", b"Comment\x00\x00" + zlib.compress(b"abc\x00" + secret_tok.encode("ascii")))),
+            ("iTXt-raw", _chunk(b"iTXt", b"Comment\x00\x00\x00en-US\x00\x00abc\x00" + secret_tok.encode("ascii"))),
+            ("iTXt-z", _chunk(b"iTXt", b"Comment\x00\x01\x00en-US\x00\x00" + zlib.compress(b"abc\x00" + secret_tok.encode("ascii")))),
+        ):
+            probs_nul, meta_nul = mod._png_inspect(_make_1x1_png([chunk_bytes]))
+            self.assertTrue(any("embedded NUL" in p for p in probs_nul), msg=f"{label}: {probs_nul}")
+            self.assertIn(secret_tok, meta_nul, msg=label)
+
+        # 5c) Citation allow-list requires the complete title (not just the prefix)
+        retired_word = "certi" + "fied"
+        prefix_only = "Rigorously " + retired_word.capitalize() + " Neural-Network Computation of Nonlinear Water Waves"
+        full_title = prefix_only + " at Near-Machine Precision"
+        self.assertTrue(mod.RETIRED_CERT_RE.search(mod.RETIRED_CERT_ALLOW.sub("", prefix_only)))
+        self.assertIsNone(mod.RETIRED_CERT_RE.search(mod.RETIRED_CERT_ALLOW.sub("", full_title)))
+
+        # 6) Valid metadata extraction surfaces tEXt, zTXt, and compressed iTXt chunks for FORBIDDEN scanning
+        png_text = _make_1x1_png([
+            _chunk(b"tEXt", b"Comment\x00" + (secret_tok + " " + retired_word).encode("ascii"))
+        ])
+        probs_t, meta_t = mod._png_inspect(png_text)
+        self.assertEqual(probs_t, [])
+        self.assertIn(secret_tok, meta_t)
+
+        png_ztxt = _make_1x1_png([_chunk(b"zTXt", b"Comment\x00\x00" + zlib.compress(secret_tok.encode("ascii")))])
+        probs_z, meta_z = mod._png_inspect(png_ztxt)
+        self.assertEqual(probs_z, [])
+        self.assertIn(secret_tok, meta_z)
+
+        png_itxt = _make_1x1_png([
+            _chunk(b"iTXt", b"Comment\x00\x01\x00en\x00\x00" + zlib.compress(secret_tok.encode("utf-8")))
+        ])
+        probs_i, meta_i = mod._png_inspect(png_itxt)
+        self.assertEqual(probs_i, [])
+        self.assertIn(secret_tok, meta_i)
+
+        # 7) End-to-end verify_site.py catches FORBIDDEN + retired term on valid PNG AND both structural + token errors on corrupt logo.png
+        self.run_python(self.site / "build_site.py")
+        (self.dist / "leak-test.png").write_bytes(png_text)
+        corrupt_logo = truncated + secret_tok.encode("ascii")
+        (self.dist / "logo.png").write_bytes(corrupt_logo)
+        out = self.run_python(self.site / "verify_site.py", expected=1)
+        self.assertIn("leak-test.png: forbidden token [retired ORCID]", out)
+        self.assertIn("leak-test.png: forbidden token [retired term]", out)
+        self.assertIn("logo.png: ", out)
+        self.assertIn("logo.png: forbidden token [retired ORCID]", out)
 
 
 class DeployWorkflowTests(unittest.TestCase):

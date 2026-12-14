@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336 64" width="336" height="64" role="img" aria-label="FloodProofs — Open Flood Science | LLM Forward">
+  <title>FloodProofs — Hydrograph Proof Seal Lockup (Night Survey)</title>
+  <g>
+    <path d="M 14 4 H 50 L 60 14 V 50 L 50 60 H 14 L 4 50 V 14 Z" fill="#151D25" stroke="#9DB9DD" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M 12 48 V 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44 V 48 Z" fill="#5CC3C9" fill-opacity="0.46"/>
+    <path d="M 12 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44" fill="none" stroke="#5CC3C9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 12 18 V 48 H 52" fill="none" stroke="#E7ECEF" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="42" y="16" width="10" height="10" fill="#E3A45F"/>
+  </g>
+  <text x="76" y="37" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif" font-size="33" font-weight="700" letter-spacing="-0.6"><tspan fill="#E7ECEF">Flood</tspan><tspan fill="#5CC3C9">Proofs</tspan></text>
+  <text x="77" y="54" font-family="'SFMono-Regular', 'Cascadia Mono', Consolas, 'Liberation Mono', Menlo, monospace" font-size="9" font-weight="600" letter-spacing="1.0" fill="#9DB9DD">OPEN FLOOD SCIENCE <tspan fill="#E3A45F">|</tspan> LLM FORWARD</text>
+</svg>
