@@ -358,9 +358,9 @@ class HygieneAndLiveRepoTests(unittest.TestCase):
         out_dir = tempfile.mkdtemp(prefix="floodlean-portal-")
         self.addCleanup(shutil.rmtree, out_dir, True)
         res = build_portal_manifest.build(REPO, out_dir, timestamp=STAMP, audience="public")
-        # 2 public SWMM + 3 public faer_direct_accel + 2 public ep45_flow_roughness items
+        # 2 public SWMM + 3 public faer_direct_accel + 2 public ep45_flow_roughness + 3 public subgrid_htab_bias items
         # (10 benchmark1d2d items are collaborator visibility)
-        self.assertEqual(res["manifest"]["counts"]["items"], 7)
+        self.assertEqual(res["manifest"]["counts"]["items"], 10)
 
 
 if __name__ == "__main__":

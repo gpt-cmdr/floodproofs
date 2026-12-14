@@ -7,7 +7,7 @@ read_minutes: 7
 badge: L1-CODE
 summary: Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.
 pull_quote: An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.
-anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; proofs.html | All 11 Lean 4 Proof Packs | 4 Tier A SLSA + 7 additional isolated packages on main | ok
+anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; proofs.html | All 11 Lean 4 Proof Packs | 5 Tier A SLSA + 6 additional isolated packages on main | ok
 ---
 
 One of the sharpest criticisms of formal verification in scientific computing is the **transcription gap**: you can prove a gorgeous Lean 4 theorem about a shallow-water formula or an orifice rating curve, yet still ship a subtle integer overflow, sign flip, or boundary clamp bug in the production C, Fortran, or Rust implementation.

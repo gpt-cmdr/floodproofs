@@ -56,7 +56,10 @@ FAER_MERGE_SHA = "d89c7c09fd48f675785abab6fcacd8de1f622185"
 FAER_MERGE = FAER_MERGE_SHA[:7]
 EP45_RUN_ID = "48704074437"
 EP45_COMMIT_SHA = "e6e41b53b05be1945ed25878cca10b8f6c58c17c"
-TIER_A_THEOREMS = 142
+SUBGRID_RUN_ID = "48991902645"
+SUBGRID_COMMIT_SHA = "923f795fa440f1fc29e1cd2c95107d07176216fc"
+SUBGRID_ATTEST_ID = "80293610"
+TIER_A_THEOREMS = 160
 CHORD_ALL_U, CHORD_DEF_U = "0.73–1.07×", "0.74–0.97×"
 CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
 
@@ -1097,10 +1100,13 @@ def main() -> int:
           "proofs.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
     for stale in ("Tier A CI in progress", "awaiting Tier A CI", "UNCOMPILED-LOCAL", "not yet on public", "not counted until Tier A"):
         check(stale not in d, "proofs.html: stale pre-merge copy [%s]" % stale)
-    check("142 kernel-verified theorems" in d and "4 domains" in d, "proofs.html: 142 theorems / 4 domains missing")
+    check("160 kernel-verified theorems" in d and "5 domains" in d, "proofs.html: 160 theorems / 5 domains missing")
     check('id="ep45"' in d and "29 theorems" in d and EP45_RUN_ID in d and EP45_COMMIT_SHA in d
           and GH + "/actions/runs/" + EP45_RUN_ID in d,
           "proofs.html: ep45_flow_roughness Tier A SLSA run %s missing" % EP45_RUN_ID)
+    check('id="subgrid_htab_bias"' in d and "18 theorems" in d and SUBGRID_RUN_ID in d and SUBGRID_COMMIT_SHA in d
+          and GH + "/actions/runs/" + SUBGRID_RUN_ID in d and GH + "/attestations/" + SUBGRID_ATTEST_ID in d,
+          "proofs.html: subgrid_htab_bias Tier A SLSA run %s missing" % SUBGRID_RUN_ID)
 
     # Paper Hub (index.html)
     ix, isc = texts["index.html"], scans["index.html"]
@@ -1117,8 +1123,8 @@ def main() -> int:
         check(re.search(r'data-cat="%s"[^>]*>[^<]*\(%d\)' % (cat, n), ix) is not None, "index.html: chip count for %s != %d" % (cat, n))
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
-    for needle in ("<span class=\"stat-num\">142</span>", "<span class=\"stat-num\">11</span>", "C1–C8", "Chord-Newton",
-                   "SWMM, Benchmark1D2D, Roughness &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
+    for needle in ("<span class=\"stat-num\">160</span>", "<span class=\"stat-num\">11</span>", "C1–C8", "Chord-Newton",
+                   "SWMM, Benchmark1D2D, Roughness, Subgrid &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
                   "UNCOMPILED-LOCAL", "no kernel-verified label"):
@@ -1340,11 +1346,11 @@ def main() -> int:
     check("UNTRUSTED-DATA NOTICE" in ll and "prompt-injection" in ll, "llms.txt: untrusted-data / prompt-injection notice missing")
     check(ll.startswith("# " + SITE_NAME + "\n") and SITE + "/" in ll and GH in ll, "llms.txt: site identity")
     check(TAGLINE in ll and UPSTREAM in ll, "llms.txt: tagline or upstream credit missing")
-    check("feeds/hub.json" in ll and "proofs.json" in ll and SITE + "/proofs" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll, "llms.txt: feed/proofs pointer or run ids missing")
+    check("feeds/hub.json" in ll and "proofs.json" in ll and SITE + "/proofs" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll and SUBGRID_RUN_ID in ll, "llms.txt: feed/proofs pointer or run ids missing")
     check(SITE + "/domains" not in ll, "llms.txt: retired /domains URL still present")
-    check("142 kernel-verified Lean v4.36.0 theorems on main across 4 domains" in ll
-          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness" in ll, "llms.txt: 142 / 4-domain counter missing")
-    check("4 Tier A SLSA-attested domains on main" in ll, "llms.txt: 4 Tier A domains line missing")
+    check("160 kernel-verified Lean v4.36.0 theorems on main across 5 domains" in ll
+          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness + 18 subgrid_htab_bias" in ll, "llms.txt: 160 / 5-domain counter missing")
+    check("5 Tier A SLSA-attested domains on main" in ll, "llms.txt: 5 Tier A domains line missing")
     for stale in ("92 kernel-verified", "Tier A CI in progress", "no kernel-verified label", "2 Tier A SLSA-attested"):
         check(stale not in ll, "llms.txt: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ll and CHORD_DEF_U in ll, "llms.txt: reconciled Chord-Newton ranges missing")
@@ -1379,16 +1385,19 @@ def main() -> int:
         html_ids = ["item-" + i for i in ids]
         check(html_ids == [i for i, _ in isc.articles], "feeds/hub.json: items differ from index.html shelf")
         tam = feed.get("tier_a_main", {})
-        check(tam.get("theorems") == TIER_A_THEOREMS, "feeds/hub.json: 142 theorems counter")
+        check(tam.get("theorems") == TIER_A_THEOREMS, "feeds/hub.json: 160 theorems counter")
         check(tam.get("domains") == ["domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
-                                     "domains/ep45_flow_roughness"],
-              "feeds/hub.json: tier_a_main.domains must list all 4 domains")
+                                     "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"],
+              "feeds/hub.json: tier_a_main.domains must list all 5 domains")
         check(tam.get("ep45_flow_roughness_actions_run", "").endswith("/actions/runs/" + EP45_RUN_ID), "feeds/hub.json: ep45 run")
+        check(tam.get("subgrid_htab_bias_actions_run", "").endswith("/actions/runs/" + SUBGRID_RUN_ID), "feeds/hub.json: subgrid run")
+        check(tam.get("subgrid_htab_bias_commit", "").endswith("/commit/" + SUBGRID_COMMIT_SHA), "feeds/hub.json: subgrid commit")
+        check(tam.get("subgrid_htab_bias_attestation", "").endswith("/attestations/" + SUBGRID_ATTEST_ID), "feeds/hub.json: subgrid attestation")
         check(tam.get("benchmark1d2d_actions_run", "").endswith("/actions/runs/" + B1D2D_RUN_ID), "feeds/hub.json: benchmark1d2d run")
         check(tam.get("faer_direct_accel_actions_run", "").endswith("/actions/runs/" + FAER_RUN_ID), "feeds/hub.json: faer run")
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
-        check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "142", "feeds/hub.json: Tier A theorem count")
+        check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "160", "feeds/hub.json: Tier A theorem count")
         check(counters.get("Lean 4 proof packs on main", {}).get("value") == "11", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
@@ -1438,7 +1447,7 @@ def main() -> int:
         check(dp.get("decision") == "14a" and len(dp.get("floodproofs_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
         faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
         check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
-        check(len(feed.get("ledger", {}).get("campaigns", [])) == 6, "feeds/hub.json: ledger campaigns")
+        check(len(feed.get("ledger", {}).get("campaigns", [])) == 7, "feeds/hub.json: ledger campaigns")
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})
@@ -1476,7 +1485,7 @@ def main() -> int:
         check("UNTRUSTED-DATA NOTICE" in proofs_feed.get("notice", ""), "proofs.json: untrusted-data notice missing")
         ps = proofs_feed.get("summary", {})
         check(ps.get("core_packs") == 11 and ps.get("core_frozen_theorems") == 341
-              and ps.get("tier_a_slsa_packs") == 4 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
+              and ps.get("tier_a_slsa_packs") == 5 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "proofs.json: summary counts mismatch")
         cpacks = proofs_feed.get("core_packs", [])
         check(len(cpacks) == 11, "proofs.json: expected 11 core_packs")

@@ -1,0 +1,200 @@
+[meta] host=github-actions-ubuntu-24.04 job=48991902645 cpus=4
+[meta] commit=923f795fa440f1fc29e1cd2c95107d07176216fc source=git-archive archive_sha256=c9009eeb7645e92677ccf44076b881cf92c327a4cd449a3ddad59b8a0507d337
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/subgrid_htab_bias
+FORMAL_TREE_SHA256=ed54c782ef7a158e80862f0dda38255f3ae8ed95276e88763d6b700022635144
+COMPARATOR_THEOREMS_SHA256=c62124920f2ba6eba52a99c7741a6bc8e9b757a5ac88a1f1f121102d5b2c00ff
+COMPARATOR_THEOREMS=FloodLeanSubgridHtabBias.storage_convexOn FloodLeanSubgridHtabBias.storage_mono_lipschitz FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le FloodLeanSubgridHtabBias.storage_additive_equal_wse FloodLeanSubgridHtabBias.chord_dominates FloodLeanSubgridHtabBias.chord_error_le_quarter FloodLeanSubgridHtabBias.filter_bias_le_tau_area FloodLeanSubgridHtabBias.f32_perturbation_bound FloodLeanSubgridHtabBias.gradz_lipschitz_bound FloodLeanSubgridHtabBias.gradz_not_signed FloodLeanSubgridHtabBias.conveyance_subadditive FloodLeanSubgridHtabBias.conveyance_subadditive_finset FloodLeanSubgridHtabBias.conveyance_subadditive_HE FloodLeanSubgridHtabBias.conveyance_not_subadditive_linear_nP FloodLeanSubgridHtabBias.conveyance_not_subadditive_interior_perimeter FloodLeanSubgridHtabBias.storage_error_budget FloodLeanSubgridHtabBias.storage_error_budget_wired FloodLeanSubgridHtabBias.storage_error_not_signed
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanSubgridHtabBias (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [5/62] Built Cache.Cli (291ms)
+✔ [7/62] Built Cache.Lean (407ms)
+✔ [9/62] Built Cache.Env (359ms)
+✔ [11/62] Built Cache.Cli:c.o (229ms)
+✔ [12/62] Built Cache.Lean:c.o (219ms)
+✔ [13/62] Built Cache.Env:c.o (200ms)
+✔ [14/62] Built Cache.Infra (331ms)
+✔ [16/62] Built Cache.Infra:c.o (174ms)
+✔ [17/62] Built Batteries.Tactic.OpenPrivate (1.0s)
+✔ [19/62] Built Cache.Location (343ms)
+✔ [21/62] Built Cache.Location:c.o (290ms)
+✔ [22/62] Built Batteries.Tactic.OpenPrivate:c.o (1.0s)
+✔ [23/62] Built Cache.IO (1.2s)
+✔ [25/62] Built Cache.Hashing (426ms)
+✔ [27/62] Built Cache.Hashing:c.o (762ms)
+✔ [28/62] Built Cache.IO:c.o (1.7s)
+✔ [29/62] Built Cache.Requests (1.6s)
+✔ [31/62] Built Cache.Marker (248ms)
+✔ [33/62] Built Cache.Marker:c.o (197ms)
+✔ [34/62] Built Cache.Upload.Curl (451ms)
+✔ [36/62] Built Cache.Upload.Rclone (521ms)
+✔ [38/62] Built Cache.Upload.Curl:c.o (246ms)
+✔ [39/62] Built Cache.Query (631ms)
+✔ [41/62] Built Cache.Upload.Azure (396ms)
+✔ [43/62] Built Cache.Upload.Rclone:c.o (343ms)
+✔ [44/62] Built Cache.Query:c.o (380ms)
+✔ [45/62] Built Cache.Upload.S3 (576ms)
+✔ [47/62] Built Cache.Upload.Azure:c.o (157ms)
+✔ [48/62] Built Cache.Warning (525ms)
+✔ [50/62] Built Cache.Upload.Defs (387ms)
+✔ [52/62] Built Cache.Upload.S3:c.o (397ms)
+✔ [53/62] Built Cache.Upload.Defs:c.o (189ms)
+✔ [54/62] Built Cache.Warning:c.o (430ms)
+✔ [55/62] Built Cache.Upload (314ms)
+✔ [57/62] Built Cache.Upload:c.o (120ms)
+✔ [58/62] Built Cache.Main (710ms)
+✔ [60/62] Built Cache.Requests:c.o (3.4s)
+✔ [61/62] Built Cache.Main:c.o (821ms)
+✔ [62/62] Built cache:exe (571ms)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 645 KB/s]Downloaded: 86 file(s) [attempted 86/9117 = 0%, 142 KB/s]Downloaded: 235 file(s) [attempted 235/9117 = 2%, 5995 KB/s]Downloaded: 364 file(s) [attempted 364/9117 = 3%, 1065 KB/s]Downloaded: 498 file(s) [attempted 498/9117 = 5%, 1859 KB/s]Downloaded: 648 file(s) [attempted 648/9117 = 7%, 4439 KB/s]Downloaded: 797 file(s) [attempted 797/9117 = 8%, 1474 KB/s]Downloaded: 952 file(s) [attempted 952/9117 = 10%, 5214 KB/s]Downloaded: 1086 file(s) [attempted 1086/9117 = 11%, 138 KB/s]Downloaded: 1217 file(s) [attempted 1217/9117 = 13%, 657 KB/s]Downloaded: 1377 file(s) [attempted 1377/9117 = 15%, 2699 KB/s]Downloaded: 1499 file(s) [attempted 1499/9117 = 16%, 500 KB/s]Downloaded: 1616 file(s) [attempted 1616/9117 = 17%, 858 KB/s]Downloaded: 1778 file(s) [attempted 1778/9117 = 19%, 998 KB/s]Downloaded: 1922 file(s) [attempted 1922/9117 = 21%, 5661 KB/s]Downloaded: 2068 file(s) [attempted 2068/9117 = 22%, 2142 KB/s]Downloaded: 2194 file(s) [attempted 2194/9117 = 24%, 3568 KB/s]Downloaded: 2321 file(s) [attempted 2321/9117 = 25%, 762 KB/s]Downloaded: 2472 file(s) [attempted 2472/9117 = 27%, 3372 KB/s]Downloaded: 2610 file(s) [attempted 2610/9117 = 28%, 1249 KB/s]Downloaded: 2739 file(s) [attempted 2739/9117 = 30%, 1093 KB/s]Downloaded: 2823 file(s) [attempted 2823/9117 = 30%, 406 KB/s]Downloaded: 2945 file(s) [attempted 2945/9117 = 32%, 551 KB/s]Downloaded: 3076 file(s) [attempted 3076/9117 = 33%, 939 KB/s]Downloaded: 3234 file(s) [attempted 3234/9117 = 35%, 1262 KB/s]Downloaded: 3382 file(s) [attempted 3382/9117 = 37%, 382 KB/s]Downloaded: 3535 file(s) [attempted 3535/9117 = 38%, 3215 KB/s]Downloaded: 3673 file(s) [attempted 3673/9117 = 40%, 1354 KB/s]Downloaded: 3804 file(s) [attempted 3804/9117 = 41%, 289 KB/s]Downloaded: 3850 file(s) [attempted 3850/9117 = 42%, 991 KB/s]Downloaded: 3950 file(s) [attempted 3950/9117 = 43%, 1040 KB/s]Downloaded: 3996 file(s) [attempted 3996/9117 = 43%, 1803 KB/s]Downloaded: 4108 file(s) [attempted 4108/9117 = 45%, 483 KB/s]Downloaded: 4222 file(s) [attempted 4222/9117 = 46%, 77 KB/s]Downloaded: 4297 file(s) [attempted 4297/9117 = 47%, 656 KB/s]Downloaded: 4402 file(s) [attempted 4402/9117 = 48%, 1050 KB/s]Downloaded: 4519 file(s) [attempted 4519/9117 = 49%, 2468 KB/s]Downloaded: 4636 file(s) [attempted 4636/9117 = 50%, 2740 KB/s]Downloaded: 4743 file(s) [attempted 4743/9117 = 52%, 512 KB/s]Downloaded: 4848 file(s) [attempted 4848/9117 = 53%, 742 KB/s]Downloaded: 4951 file(s) [attempted 4951/9117 = 54%, 1776 KB/s]Downloaded: 5052 file(s) [attempted 5052/9117 = 55%, 1192 KB/s]Downloaded: 5078 file(s) [attempted 5078/9117 = 55%, 807 KB/s]Downloaded: 5185 file(s) [attempted 5185/9117 = 56%, 938 KB/s]Downloaded: 5293 file(s) [attempted 5293/9117 = 58%, 4556 KB/s]Downloaded: 5412 file(s) [attempted 5412/9117 = 59%, 825 KB/s]Downloaded: 5522 file(s) [attempted 5522/9117 = 60%, 279 KB/s]Downloaded: 5620 file(s) [attempted 5620/9117 = 61%, 99 KB/s]Downloaded: 5701 file(s) [attempted 5701/9117 = 62%, 940 KB/s]Downloaded: 5814 file(s) [attempted 5814/9117 = 63%, 3533 KB/s]Downloaded: 5933 file(s) [attempted 5933/9117 = 65%, 314 KB/s]Downloaded: 6054 file(s) [attempted 6054/9117 = 66%, 1159 KB/s]Downloaded: 6167 file(s) [attempted 6167/9117 = 67%, 1400 KB/s]Downloaded: 6294 file(s) [attempted 6294/9117 = 69%, 257 KB/s]Downloaded: 6411 file(s) [attempted 6411/9117 = 70%, 695 KB/s]Downloaded: 6528 file(s) [attempted 6528/9117 = 71%, 2949 KB/s]Downloaded: 6650 file(s) [attempted 6650/9117 = 72%, 2259 KB/s]Downloaded: 6758 file(s) [attempted 6758/9117 = 74%, 282 KB/s]Downloaded: 6834 file(s) [attempted 6834/9117 = 74%, 50 KB/s]Downloaded: 6943 file(s) [attempted 6943/9117 = 76%, 665 KB/s]Downloaded: 7037 file(s) [attempted 7037/9117 = 77%, 838 KB/s]Downloaded: 7109 file(s) [attempted 7109/9117 = 77%, 182 KB/s]Downloaded: 7212 file(s) [attempted 7212/9117 = 79%, 3401 KB/s]Downloaded: 7321 file(s) [attempted 7321/9117 = 80%, 197 KB/s]Downloaded: 7443 file(s) [attempted 7443/9117 = 81%, 295 KB/s]Downloaded: 7551 file(s) [attempted 7551/9117 = 82%, 63 KB/s]Downloaded: 7668 file(s) [attempted 7668/9117 = 84%, 972 KB/s]Downloaded: 7780 file(s) [attempted 7780/9117 = 85%, 484 KB/s]Downloaded: 7892 file(s) [attempted 7892/9117 = 86%, 579 KB/s]Downloaded: 8007 file(s) [attempted 8007/9117 = 87%, 1032 KB/s]Downloaded: 8110 file(s) [attempted 8110/9117 = 88%, 1202 KB/s]Downloaded: 8217 file(s) [attempted 8217/9117 = 90%, 400 KB/s]Downloaded: 8325 file(s) [attempted 8325/9117 = 91%, 1077 KB/s]Downloaded: 8423 file(s) [attempted 8423/9117 = 92%, 536 KB/s]Downloaded: 8504 file(s) [attempted 8504/9117 = 93%, 1659 KB/s]Downloaded: 8559 file(s) [attempted 8559/9117 = 93%, 333 KB/s]Downloaded: 8655 file(s) [attempted 8655/9117 = 94%, 120 KB/s]Downloaded: 8731 file(s) [attempted 8731/9117 = 95%, 1930 KB/s]Downloaded: 8851 file(s) [attempted 8851/9117 = 97%, 98 KB/s]Downloaded: 8958 file(s) [attempted 8958/9117 = 98%, 1574 KB/s]Downloaded: 9058 file(s) [attempted 9058/9117 = 99%, 2657 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 2657 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [6802/6842] Built FloodLeanSubgridHtabBias.Spec.Table (1.6s)
+✔ [6804/6842] Built FloodLeanSubgridHtabBias.Spec.Conveyance (1.9s)
+✔ [6806/6842] Built FloodLeanSubgridHtabBias.Spec.Storage (2.0s)
+✔ [6808/6842] Built FloodLeanSubgridHtabBias.Spec.Filter (1.8s)
+✔ [6810/6842] Built FloodLeanSubgridHtabBias.Proof.GradZ (2.8s)
+✔ [6811/6842] Built FloodLeanSubgridHtabBias.Proof.Convexity (3.1s)
+✔ [6814/6842] Built FloodLeanSubgridHtabBias.Spec.Budget (2.2s)
+✔ [6816/6842] Built FloodLeanSubgridHtabBias.Proof.Conveyance (3.6s)
+✔ [6818/6842] Built FloodLeanSubgridHtabBias.Witness.Convexity (2.4s)
+✔ [6820/6842] Built FloodLeanSubgridHtabBias.Proof.TabV (3.9s)
+✔ [6822/6842] Built FloodLeanSubgridHtabBias.Witness.Conveyance (3.5s)
+✔ [6824/6842] Built FloodLeanSubgridHtabBias.Proof.Quantisation (1.9s)
+✔ [6826/6842] Built FloodLeanSubgridHtabBias.Proof.Chord (2.9s)
+✔ [6828/6842] Built FloodLeanSubgridHtabBias.Proof.Filter (1.9s)
+✔ [6830/6842] Built FloodLeanSubgridHtabBias.Witness.Chord (2.0s)
+✔ [6832/6842] Built FloodLeanSubgridHtabBias.Witness.Quantisation (2.1s)
+✔ [6834/6842] Built FloodLeanSubgridHtabBias.Proof.Budget (1.0s)
+✔ [6836/6842] Built FloodLeanSubgridHtabBias.Witness.Filter (2.4s)
+✔ [6838/6842] Built FloodLeanSubgridHtabBias.Witness.GradZ (1.5s)
+✔ [6840/6842] Built FloodLeanSubgridHtabBias.Witness.Budget (1.4s)
+Build completed successfully (6842 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 314 declarations in FloodLeanSubgridHtabBias, 13 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 20 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [6802/6828] Built FloodLeanSubgridHtabBias.Spec.Conveyance (1.3s)
+✔ [6804/6828] Built FloodLeanSubgridHtabBias.Spec.Storage (1.7s)
+✔ [6806/6828] Built FloodLeanSubgridHtabBias.Spec.Table (1.7s)
+⚠ [6808/6828] Built Challenge.Conveyance (1.7s)
+warning: Challenge/Conveyance.lean:18:8: declaration uses `sorry`
+warning: Challenge/Conveyance.lean:22:8: declaration uses `sorry`
+warning: Challenge/Conveyance.lean:27:8: declaration uses `sorry`
+warning: Challenge/Conveyance.lean:34:8: declaration uses `sorry`
+warning: Challenge/Conveyance.lean:44:8: declaration uses `sorry`
+⚠ [6809/6828] Built Challenge.Chord (1.8s)
+warning: Challenge/Chord.lean:19:8: declaration uses `sorry`
+warning: Challenge/Chord.lean:25:8: declaration uses `sorry`
+✔ [6812/6828] Built FloodLeanSubgridHtabBias.Spec.Filter (1.8s)
+⚠ [6814/6828] Built Challenge.GradZ (1.0s)
+warning: Challenge/GradZ.lean:18:8: declaration uses `sorry`
+warning: Challenge/GradZ.lean:24:8: declaration uses `sorry`
+⚠ [6816/6828] Built Challenge.Convexity (1.8s)
+warning: Challenge/Convexity.lean:18:8: declaration uses `sorry`
+warning: Challenge/Convexity.lean:23:8: declaration uses `sorry`
+warning: Challenge/Convexity.lean:29:8: declaration uses `sorry`
+warning: Challenge/Convexity.lean:34:8: declaration uses `sorry`
+⚠ [6818/6828] Built Challenge.Quantisation (1.6s)
+warning: Challenge/Quantisation.lean:19:8: declaration uses `sorry`
+⚠ [6820/6828] Built Challenge.Filter (1.6s)
+warning: Challenge/Filter.lean:19:8: declaration uses `sorry`
+✔ [6822/6828] Built FloodLeanSubgridHtabBias.Spec.Budget (1.9s)
+⚠ [6824/6828] Built Challenge.Budget (1.1s)
+warning: Challenge/Budget.lean:19:8: declaration uses `sorry`
+warning: Challenge/Budget.lean:27:8: declaration uses `sorry`
+warning: Challenge/Budget.lean:40:8: declaration uses `sorry`
+✔ [6826/6828] Built Challenge (1.1s)
+Build completed successfully (6828 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanSubgridHtabBias.storage_convexOn, FloodLeanSubgridHtabBias.storage_mono_lipschitz, FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le, FloodLeanSubgridHtabBias.storage_additive_equal_wse, FloodLeanSubgridHtabBias.chord_dominates, FloodLeanSubgridHtabBias.chord_error_le_quarter, FloodLeanSubgridHtabBias.filter_bias_le_tau_area, FloodLeanSubgridHtabBias.f32_perturbation_bound, FloodLeanSubgridHtabBias.gradz_lipschitz_bound, FloodLeanSubgridHtabBias.gradz_not_signed, FloodLeanSubgridHtabBias.conveyance_subadditive, FloodLeanSubgridHtabBias.conveyance_subadditive_finset, FloodLeanSubgridHtabBias.conveyance_subadditive_HE, FloodLeanSubgridHtabBias.conveyance_not_subadditive_linear_nP, FloodLeanSubgridHtabBias.conveyance_not_subadditive_interior_perimeter, FloodLeanSubgridHtabBias.storage_error_budget, FloodLeanSubgridHtabBias.storage_error_budget_wired, FloodLeanSubgridHtabBias.storage_error_not_signed, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [6812/6844] Built FloodLeanSubgridHtabBias.Proof.GradZ (3.1s)
+✔ [6814/6844] Built FloodLeanSubgridHtabBias.Proof.Convexity (3.2s)
+✔ [6816/6844] Built FloodLeanSubgridHtabBias.Proof.Conveyance (3.6s)
+✔ [6818/6844] Built FloodLeanSubgridHtabBias.Proof.TabV (4.1s)
+✔ [6820/6844] Built FloodLeanSubgridHtabBias.Witness.Convexity (2.5s)
+✔ [6822/6844] Built FloodLeanSubgridHtabBias.Proof.Quantisation (2.8s)
+✔ [6824/6844] Built FloodLeanSubgridHtabBias.Witness.Conveyance (4.0s)
+✔ [6826/6844] Built FloodLeanSubgridHtabBias.Proof.Chord (3.8s)
+✔ [6828/6844] Built FloodLeanSubgridHtabBias.Proof.Filter (1.4s)
+✔ [6830/6844] Built FloodLeanSubgridHtabBias.Witness.Quantisation (2.2s)
+✔ [6832/6844] Built FloodLeanSubgridHtabBias.Witness.Chord (2.4s)
+✔ [6834/6844] Built FloodLeanSubgridHtabBias.Proof.Budget (2.0s)
+✔ [6836/6844] Built FloodLeanSubgridHtabBias.Witness.Filter (2.5s)
+✔ [6838/6844] Built FloodLeanSubgridHtabBias.Witness.GradZ (1.5s)
+✔ [6840/6844] Built FloodLeanSubgridHtabBias.Witness.Budget (1.3s)
+✔ [6842/6844] Built Solution (1.2s)
+Build completed successfully (6844 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanSubgridHtabBias.storage_convexOn, FloodLeanSubgridHtabBias.storage_mono_lipschitz, FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le, FloodLeanSubgridHtabBias.storage_additive_equal_wse, FloodLeanSubgridHtabBias.chord_dominates, FloodLeanSubgridHtabBias.chord_error_le_quarter, FloodLeanSubgridHtabBias.filter_bias_le_tau_area, FloodLeanSubgridHtabBias.f32_perturbation_bound, FloodLeanSubgridHtabBias.gradz_lipschitz_bound, FloodLeanSubgridHtabBias.gradz_not_signed, FloodLeanSubgridHtabBias.conveyance_subadditive, FloodLeanSubgridHtabBias.conveyance_subadditive_finset, FloodLeanSubgridHtabBias.conveyance_subadditive_HE, FloodLeanSubgridHtabBias.conveyance_not_subadditive_linear_nP, FloodLeanSubgridHtabBias.conveyance_not_subadditive_interior_perimeter, FloodLeanSubgridHtabBias.storage_error_budget, FloodLeanSubgridHtabBias.storage_error_budget_wired, FloodLeanSubgridHtabBias.storage_error_not_signed, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 26518 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 26517 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 26517 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=ed54c782ef7a158e80862f0dda38255f3ae8ed95276e88763d6b700022635144
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=343712 exit_code=0
