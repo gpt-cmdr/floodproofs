@@ -565,30 +565,37 @@ class SiteBuildTests(unittest.TestCase):
             spec = importlib.util.spec_from_file_location(mod_name, path)
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
-            pad = b"%PDF-1.4\n" + (b"0" * 21000) + b"\n"
+            pad = b"%PDF-1.4\n%" + (b"0" * 21000) + b"\n"
             local_scheme = b"fi" + b"le://"
-            self.assertFalse(mod._pdf_has_local_file_uri(pad + b"/URI (https://floodproofs.com/papers/floodproofs-flagship.md)"))
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI (" + local_scheme + b"/tmp/x.html)"))
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI (\146ile\072///tmp/x.html)"))
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI (f\ile://localhost/x)"))
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI <66696c653a2f2f2f746d702f78>"))
-            compressed = zlib.compress(b"/URI (" + local_scheme + b"/tmp/nested/x.html)")
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"<</Type /ObjStm /N 1 /First 4>>stream\n" + compressed + b"\nendstream"))
-            # Audit 75 R3 cases: comment, NUL whitespace, indirect reference, and prose mention (no false positive)
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"/URI % comment" + b"\n" + rb"(\146ile\072///tmp/x.html)"))
-            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"/URI\x00" + rb"(\146ile\072///tmp/x.html)"))
+            self.assertFalse(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI (https://floodproofs.com/papers/floodproofs-flagship.md) >> endobj\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI (" + local_scheme + b"/tmp/x.html) >> endobj\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"1 0 obj << /URI (\146ile\072///tmp/x.html) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"1 0 obj << /URI (f\ile://localhost/x) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI <66696c653a2f2f2f746d702f78> >> endobj\n"))
+            # Audit 75 R3 cases: comment, NUL whitespace, indirect reference
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + rb"1 0 obj << /URI % comment" + b"\n" + rb"(\146ile\072///tmp/x.html) >> endobj" + b"\n"))
+            self.assertTrue(mod._pdf_has_local_file_uri(pad + b"1 0 obj << /URI\x00" + rb"(\146ile\072///tmp/x.html) >> endobj" + b"\n"))
             self.assertTrue(mod._pdf_has_local_file_uri(
                 pad + b"7 0 obj " + rb"(\146ile\072///tmp/x.html)" + b" endobj\n8 0 obj << /URI 7 0 R >> endobj\n"
             ))
-            prose_stream = zlib.compress(b"BT /F1 10 Tf (Check zero " + local_scheme + b" URIs and /URI (" + local_scheme + b"/audit/example.pdf)) Tj ET")
+            # Audit 75 R4 + R5 cases: compressed & uncompressed page text quoting endstream + /URI example (no FP)
+            prose_raw = b"BT /F1 10 Tf (endstream and /URI (" + local_scheme + b"/audit/example.pdf)) Tj ET"
+            prose_z = zlib.compress(prose_raw)
             self.assertFalse(mod._pdf_has_local_file_uri(
-                pad + b"<</Length 1>>stream\n" + prose_stream + b"\nendstream\n/URI (https://floodproofs.com/)"
+                pad + f"1 0 obj << /Filter /FlateDecode /Length {len(prose_z)} >> stream\n".encode("ascii")
+                + prose_z + b"\nendstream endobj\n2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
             ))
-            # Audit 75 R4 case: /ObjStm dictionary with a PDF comment between /Type and /ObjStm
+            self.assertFalse(mod._pdf_has_local_file_uri(
+                pad + f"1 0 obj << /Length {len(prose_raw)} >> stream\n".encode("ascii")
+                + prose_raw + b"\nendstream endobj\n2 0 obj << /URI (https://floodproofs.com/) >> endobj\n"
+            ))
+            # Audit 75 R4 + R5 case: /ObjStm with a 2 KB comment between /Type and /ObjStm
             objstm_body = b"11 0 " + b"(" + local_scheme + b"/tmp/objstm.pdf)"
             objstm_z = zlib.compress(objstm_body)
+            long_comment = b"% " + (b"x" * 2048) + b"\n"
             self.assertTrue(mod._pdf_has_local_file_uri(
-                pad + b"10 0 obj << /Type % comment\n /ObjStm /N 1 /First 5 >> stream\n"
+                pad + b"10 0 obj << /Type " + long_comment
+                + f"/ObjStm /Filter /FlateDecode /Length {len(objstm_z)} /N 1 /First 5 >> stream\n".encode("ascii")
                 + objstm_z + b"\nendstream endobj\n12 0 obj << /URI 11 0 R >> endobj\n"
             ))
 

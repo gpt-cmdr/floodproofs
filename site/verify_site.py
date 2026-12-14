@@ -266,71 +266,254 @@ def _pdf_string_is_file_uri(decoded: bytes) -> bool:
     return re.match(rb"^[\x00\t\n\x0c\r ]*file\s*:", text, re.I) is not None
 
 
-def _clean_pdf_dict_hdr(hdr: bytes) -> bytes:
-    no_comments = re.sub(rb"%[^\r\n]*", b" ", hdr)
-    return re.sub(rb"#([0-9A-Fa-f]{2})", lambda m: bytes([int(m.group(1), 16)]), no_comments)
+def _parse_pdf_name(data: bytes, start: int) -> tuple[bytes, int]:
+    out = bytearray()
+    i = start + 1
+    n = len(data)
+    while i < n and data[i] not in _PDF_DELIMS:
+        if data[i] == 35 and i + 2 < n:
+            try:
+                out.append(int(data[i + 1:i + 3].decode("ascii"), 16))
+                i += 3
+                continue
+            except ValueError:
+                pass
+        out.append(data[i])
+        i += 1
+    return bytes(out), i
+
+
+def _parse_pdf_value(data: bytes, pos: int, depth: int = 0) -> tuple[tuple[str, object] | None, int]:
+    if depth > 40:
+        return None, len(data)
+    pos = _skip_pdf_ws_comments(data, pos)
+    n = len(data)
+    if pos >= n:
+        return None, pos
+    ch = data[pos]
+    if ch == 40:
+        val, nxt = _decode_pdf_literal(data, pos)
+        return ("str", val), nxt
+    if ch == 60:
+        if pos + 1 < n and data[pos + 1] == 60:
+            i = pos + 2
+            entries: dict[bytes, tuple[str, object]] = {}
+            while i < n:
+                i = _skip_pdf_ws_comments(data, i)
+                if i + 1 < n and data[i] == 62 and data[i + 1] == 62:
+                    return ("dict", entries), i + 2
+                if i >= n or data[i] != 47:
+                    if i >= n:
+                        break
+                    _, nxt = _parse_pdf_value(data, i, depth + 1)
+                    if nxt <= i:
+                        break
+                    i = nxt
+                    continue
+                key, i = _parse_pdf_name(data, i)
+                val, i = _parse_pdf_value(data, i, depth + 1)
+                if val is not None:
+                    entries[key] = val
+            return ("dict", entries), i
+        val, nxt = _decode_pdf_hex(data, pos)
+        return ("str", val), nxt
+    if ch == 91:
+        i = pos + 1
+        items: list[tuple[str, object]] = []
+        while i < n:
+            i = _skip_pdf_ws_comments(data, i)
+            if i < n and data[i] == 93:
+                return ("array", items), i + 1
+            val, nxt = _parse_pdf_value(data, i, depth + 1)
+            if val is None or nxt <= i:
+                break
+            items.append(val)
+            i = nxt
+        return ("array", items), i
+    if ch == 47:
+        name, nxt = _parse_pdf_name(data, pos)
+        return ("name", name), nxt
+    if ch in (41, 62, 93):
+        return None, pos + 1
+    end = pos
+    while end < n and data[end] not in _PDF_DELIMS:
+        end += 1
+    tok = data[pos:end]
+    if re.fullmatch(rb"[+-]?\d+", tok):
+        num = int(tok)
+        if num >= 0:
+            p2 = _skip_pdf_ws_comments(data, end)
+            e2 = p2
+            while e2 < n and data[e2] not in _PDF_DELIMS:
+                e2 += 1
+            tok2 = data[p2:e2]
+            if re.fullmatch(rb"\d+", tok2):
+                p3 = _skip_pdf_ws_comments(data, e2)
+                if p3 < n and data[p3] == 82 and (p3 + 1 >= n or data[p3 + 1] in _PDF_DELIMS):
+                    return ("ref", (num, int(tok2))), p3 + 1
+        return ("int", num), end
+    return ("kw", tok), end
+
+
+def _resolve_pdf_int(val: tuple[str, object] | None, objects: dict[tuple[int, int], tuple[str, object]],
+                     int_fallback: dict[tuple[int, int], int]) -> int | None:
+    if val is None:
+        return None
+    kind, inner = val
+    if kind == "int" and isinstance(inner, int):
+        return inner
+    if kind == "ref" and isinstance(inner, tuple):
+        target = objects.get(inner)
+        if target and target[0] == "int" and isinstance(target[1], int):
+            return target[1]
+        return int_fallback.get(inner)
+    return None
+
+
+def _decompress_pdf_stream(chunk: bytes, dct: dict[bytes, tuple[str, object]],
+                           objects: dict[tuple[int, int], tuple[str, object]] | None = None) -> bytes | None:
+    flt = dct.get(b"Filter")
+    if flt is not None and flt[0] == "ref" and objects and isinstance(flt[1], tuple):
+        flt = objects.get(flt[1])
+    is_flate = False
+    if flt is None:
+        return chunk
+    if flt == ("name", b"FlateDecode"):
+        is_flate = True
+    elif flt[0] == "array" and flt[1] == [("name", b"FlateDecode")]:
+        is_flate = True
+    if not is_flate:
+        return None
+    for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
+        try:
+            return zlib.decompress(chunk, wbits)
+        except zlib.error:
+            pass
+    return None
 
 
 def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
-    stream_re = re.compile(rb"stream(?:\r\n|\n)(.*?)(?:\r\n|\r|\n)?endstream", re.S)
-    top_level = stream_re.sub(b" ", raw_pdf)
-    buffers = [top_level]
-    indirect_strings: dict[tuple[int, int], bytes] = {}
-    top_no_comments = re.sub(rb"%[^\r\n]*", b" ", top_level)
-    for m in re.finditer(rb"(?:^|[\x00\t\n\x0c\r ])(\d+)[\x00\t\n\x0c\r ]+(\d+)[\x00\t\n\x0c\r ]+obj(?=[\x00\t\n\x0c\r /(<\[%])", top_no_comments):
-        val, _ = _decode_pdf_string_at(top_no_comments, m.end())
-        if val is not None:
-            indirect_strings[(int(m.group(1)), int(m.group(2)))] = val
-    for m in stream_re.finditer(raw_pdf):
-        hdr = _clean_pdf_dict_hdr(raw_pdf[max(0, m.start() - 1024):m.start()])
-        if re.search(rb"/Type[\x00\t\n\x0c\r ]*/ObjStm(?=[\x00\t\n\x0c\r /(<\[>])", hdr) is None:
+    int_fallback: dict[tuple[int, int], int] = {}
+    for m in re.finditer(rb"(?:^|[\x00\t\n\x0c\r ])(\d+)[\x00\t\n\x0c\r ]+(\d+)[\x00\t\n\x0c\r ]+obj", raw_pdf):
+        v, p_after = _parse_pdf_value(raw_pdf, m.end())
+        if v is not None and v[0] == "int" and isinstance(v[1], int):
+            p_end = _skip_pdf_ws_comments(raw_pdf, p_after)
+            if raw_pdf[p_end:p_end + 6] == b"endobj":
+                int_fallback[(int(m.group(1)), int(m.group(2)))] = v[1]
+
+    objects: dict[tuple[int, int], tuple[str, object]] = {}
+    objstm_queue: list[tuple[dict[bytes, tuple[str, object]], bytes]] = []
+    n = len(raw_pdf)
+    pos = 0
+    obj_hdr_re = re.compile(rb"(\d+)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*\r?\n)+(\d+)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*\r?\n)+obj(?=[\x00\t\n\x0c\r /(<\[%])")
+
+    while pos < n:
+        m = obj_hdr_re.search(raw_pdf, pos)
+        if not m:
+            break
+        if m.start() > 0 and raw_pdf[m.start() - 1] not in _PDF_DELIMS:
+            pos = m.start() + 1
             continue
-        chunk = m.group(1)
-        decompressed = None
-        for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
-            try:
-                decompressed = zlib.decompress(chunk, wbits)
-                break
-            except zlib.error:
-                pass
+        last_nl = max(raw_pdf.rfind(b"\n", pos, m.start()), raw_pdf.rfind(b"\r", pos, m.start()))
+        line_start = last_nl + 1 if last_nl != -1 else pos
+        if b"%" in raw_pdf[line_start:m.start()]:
+            eol = m.start()
+            while eol < n and raw_pdf[eol] not in (10, 13):
+                eol += 1
+            pos = eol + 1
+            continue
+        obj_key = (int(m.group(1)), int(m.group(2)))
+        val, cur = _parse_pdf_value(raw_pdf, m.end())
+        if val is not None:
+            objects[obj_key] = val
+        cur = _skip_pdf_ws_comments(raw_pdf, cur)
+        if (
+            val is not None
+            and val[0] == "dict"
+            and isinstance(val[1], dict)
+            and raw_pdf[cur:cur + 6] == b"stream"
+            and cur + 6 < n
+            and raw_pdf[cur + 6] in (10, 13)
+        ):
+            s_start = cur + 8 if raw_pdf[cur + 6:cur + 8] == b"\r\n" else cur + 7
+            dct = val[1]
+            length = _resolve_pdf_int(dct.get(b"Length"), objects, int_fallback)
+            if length is not None and length >= 0 and s_start + length <= n:
+                payload = raw_pdf[s_start:s_start + length]
+                after = _skip_pdf_ws_comments(raw_pdf, s_start + length)
+                cur = after + 9 if raw_pdf[after:after + 9] == b"endstream" else s_start + length
+            else:
+                end_m = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
+                if end_m:
+                    payload = raw_pdf[s_start:s_start + end_m.start()]
+                    cur = s_start + end_m.end()
+                else:
+                    payload = b""
+                    cur = n
+            if dct.get(b"Type") == ("name", b"ObjStm"):
+                objstm_queue.append((dct, payload))
+        pos = max(cur, m.end())
+
+    for dct, payload in objstm_queue:
+        decompressed = _decompress_pdf_stream(payload, dct, objects)
         if decompressed is None:
             continue
-        buffers.append(decompressed)
-        n_m = re.search(rb"/N[\x00\t\n\x0c\r ]+(\d+)", hdr)
-        f_m = re.search(rb"/First[\x00\t\n\x0c\r ]+(\d+)", hdr)
-        if n_m and f_m:
-            count, first = int(n_m.group(1)), int(f_m.group(1))
-            header_clean = re.sub(rb"%[^\r\n]*", b" ", decompressed[:first])
-            nums = re.findall(rb"\d+", header_clean)
-            for idx in range(min(count, len(nums) // 2)):
-                obj_num = int(nums[2 * idx])
-                rel_off = int(nums[2 * idx + 1])
-                val, _ = _decode_pdf_string_at(decompressed, first + rel_off)
-                if val is not None:
-                    indirect_strings[(obj_num, 0)] = val
-    uri_key_re = re.compile(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)", re.I)
-    for buf in buffers:
-        n = len(buf)
-        for m in uri_key_re.finditer(buf):
-            end = m.end()
-            if end < n and buf[end] not in _PDF_DELIMS:
+        count = _resolve_pdf_int(dct.get(b"N"), objects, int_fallback)
+        first = _resolve_pdf_int(dct.get(b"First"), objects, int_fallback)
+        if count is None or first is None or count <= 0 or first < 0 or first > len(decompressed):
+            continue
+        hp = 0
+        pairs: list[tuple[int, int]] = []
+        for _ in range(count):
+            v_num, hp = _parse_pdf_value(decompressed, hp)
+            v_off, hp = _parse_pdf_value(decompressed, hp)
+            if v_num and v_num[0] == "int" and v_off and v_off[0] == "int":
+                pairs.append((int(v_num[1]), int(v_off[1])))
+            else:
+                break
+        for obj_num, rel_off in pairs:
+            if 0 <= first + rel_off < len(decompressed):
+                ov, _ = _parse_pdf_value(decompressed, first + rel_off)
+                if ov is not None:
+                    objects[(obj_num, 0)] = ov
+
+    def _resolve_uri_val(node: tuple[str, object]) -> bytes | None:
+        seen: set[tuple[int, int]] = set()
+        cur_node: tuple[str, object] | None = node
+        for _ in range(16):
+            if cur_node is None:
+                return None
+            if cur_node[0] == "str" and isinstance(cur_node[1], bytes):
+                return cur_node[1]
+            if cur_node[0] == "ref" and isinstance(cur_node[1], tuple):
+                ref_key = cur_node[1]
+                if ref_key in seen:
+                    return None
+                seen.add(ref_key)
+                cur_node = objects.get(ref_key)
                 continue
-            pos = _skip_pdf_ws_comments(buf, end)
-            if pos >= n:
-                continue
-            decoded, _ = _decode_pdf_string_at(buf, pos)
-            if decoded is None:
-                num_m = re.match(rb"(\d+)", buf[pos:])
-                if num_m:
-                    p2 = _skip_pdf_ws_comments(buf, pos + num_m.end())
-                    gen_m = re.match(rb"(\d+)", buf[p2:])
-                    if gen_m:
-                        p3 = _skip_pdf_ws_comments(buf, p2 + gen_m.end())
-                        if p3 < n and buf[p3] == ord("R") and (p3 + 1 >= n or buf[p3 + 1] in _PDF_DELIMS):
-                            decoded = indirect_strings.get((int(num_m.group(1)), int(gen_m.group(1))))
-            if decoded is not None and _pdf_string_is_file_uri(decoded):
-                return True
-    return False
+            return None
+        return None
+
+    def _walk(node: tuple[str, object], depth: int = 0) -> bool:
+        if depth > 40:
+            return False
+        kind, inner = node
+        if kind == "dict" and isinstance(inner, dict):
+            if b"URI" in inner:
+                decoded = _resolve_uri_val(inner[b"URI"])
+                if decoded is not None and _pdf_string_is_file_uri(decoded):
+                    return True
+            for sub in inner.values():
+                if _walk(sub, depth + 1):
+                    return True
+        elif kind == "array" and isinstance(inner, list):
+            for sub in inner:
+                if _walk(sub, depth + 1):
+                    return True
+        return False
+
+    return any(_walk(obj_val) for obj_val in objects.values())
 
 
 def read(rel: str) -> str:
