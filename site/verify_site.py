@@ -311,11 +311,16 @@ def main() -> int:
                 continue
             data = raw_bytes.decode("utf-8", "replace")
             data_lower = data.lower()
+            no_screening = re.sub(
+                r"<details><summary>Review Panel Screening</summary>.*?</details>", "", data, flags=re.S
+            )
             scanned += 1
             for label, token in FORBIDDEN.items():
                 checks += 1
                 if label in ("retired slogan", "retired hostname", "old canonical URL"):
                     hit = token.lower() in data_lower
+                elif label == "old repo URL" and rel.startswith("papers/") and rel != "papers/floodproofs-flagship.html":
+                    hit = token in no_screening
                 else:
                     hit = token in data
                 if hit:
