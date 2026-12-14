@@ -84,11 +84,11 @@ HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better
 THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
 UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
 
-PAPER8_SRC = os.path.join(SRC, "papers", "floodlean-flagship")
-PAPER8_SLUG = "papers/floodlean-flagship.html"
-PAPER8_PDF = "papers/floodlean-flagship.pdf"
-PAPER8_BIB = "papers/floodlean-flagship.bib"
-PAPER8_MD = "papers/floodlean-flagship.md"
+PAPER8_SRC = os.path.join(SRC, "papers", "floodproofs-flagship")
+PAPER8_SLUG = "papers/floodproofs-flagship.html"
+PAPER8_PDF = "papers/floodproofs-flagship.pdf"
+PAPER8_BIB = "papers/floodproofs-flagship.bib"
+PAPER8_MD = "papers/floodproofs-flagship.md"
 PAPER8_HAS_PDF = False
 
 ARTICLES_SRC = os.path.join(SRC, "articles")
@@ -365,14 +365,14 @@ CAT_LABEL = dict(CATS)
 # tone: ok | info | hold | refute | human (left-rule colour and status family)
 ITEMS = [
     {
-        "id": "paper8-floodlean-flagship", "cat": "method", "tone": "ok",
+        "id": "paper8-floodproofs-flagship", "cat": "method", "tone": "ok",
         "pills": [("ok", "FLAGSHIP REPORT · FL-2026-0001"), ("ok", "LIVING TECHNICAL MONOGRAPH"), ("info", "LEAN 4 + ADVERSARIAL QA")],
         "title": "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
         "desc": "Living technical monograph introducing a staged evidence-governance architecture for machine-checked mathematical proofs, empirical solver probes, and honest negative-result reporting across computational hydraulics, hydrology, and flood-science GIS. Includes line-anchored claim maps, AI-assistance disclosure, verified references, and explicit boundaries on what formal proofs do and do not prove.",
         "meta": "FL-2026-0001 · Living technical report · William M. Katzenmeyer, P.E., C.F.M. · 2026-12-10",
         "href": PAPER8_SLUG, "action": "Read flagship report",
         "links": [("BibTeX", PAPER8_BIB), ("Markdown", PAPER8_MD)],
-        "tags": "paper 8 floodlean flagship monograph living technical report claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science lean 4",
+        "tags": "paper 8 floodproofs flagship monograph living technical report claim_map ai_disclosure bibtex pdf machine-validated mathematical exploration flood science lean 4",
     },
     {
         "id": "proof-registry-overview", "cat": "pack", "tone": "ok",
@@ -498,7 +498,7 @@ FOOT = """
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
@@ -509,7 +509,7 @@ FOOT = """
 <ul>
 <li><a href="__PRE__index.html">Paper Hub</a></li>
 <li><a href="__PRE__articles.html">Articles &amp; Field Notes</a> &middot; <a href="__PRE__feeds/articles.xml">RSS</a></li>
-<li><a href="__PRE__papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="__PRE__papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="__PRE__proofs.html">Proofs</a> &middot; <a href="__PRE__proofs.json">proofs.json</a></li>
 <li><a href="__PRE__ledger.html">Ledger</a></li>
 <li><a href="__PRE__methodology.html">Methodology</a></li>
@@ -688,7 +688,7 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <a class="btn primary" href="methodology.html#factory">Explore the Knowledge Factory</a>
 <a class="btn" href="proofs.html">Formal Proof Registry</a>
 <a class="btn" href="submit.html">Submit your work</a>
-<a class="btn" href="papers/floodlean-flagship.html">Read Flagship Report</a>
+<a class="btn" href="papers/floodproofs-flagship.html">Read Flagship Report</a>
 <a class="btn" href="#shelf">Browse the Paper Hub</a>
 </div>
 <form class="hero-search" role="search" action="index.html#hub-h" method="get">
@@ -1191,7 +1191,7 @@ def _theorem_details_html(pack: dict) -> str:
     items_html = "\n".join(f"<li><code>{e(name)}</code></li>" for name in theorems)
     return (
         f'<details><summary>Inspect all {len(theorems)} frozen theorem names '
-        f'(<code>{e(pack["package"])}</code>)</summary>'
+        f'(<code>{e(pack["path"])}</code>)</summary>'
         f'<ul class="tight">\n{items_html}\n</ul></details>\n'
     )
 
@@ -1302,7 +1302,7 @@ __REG__
 <ul>__RECEIPTS__</ul>
 
 <h2 id="swmm"><code>domains/swmm</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanSwmm</code>: exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
+<p>Exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Suite</th><th>Theorems</th><th>Evidence</th><th>Upstream merged contribution</th></tr></thead>
 <tbody>
@@ -1330,7 +1330,7 @@ __B1D2D_THMS__
 <p><strong>Not proved:</strong> any solver's answer; where a scheme places a jump; weak-solution uniqueness for Ritter and Stoker; Thacker's dry region and volume; discretization error in the reference's trapezoid-rule bed; IEEE-754 behaviour; physical validation.</p>
 
 <h2 id="faer"><code>domains/faer_direct_accel</code> <span class="pill ok">21 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanFaerDirectAccel</code>: <strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through __PR7__ (<a href="__FAERMERGEURL__" rel="noopener noreferrer"><code>__FAERMERGE__</code></a>).</p>
+<p><strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through __PR7__ (<a href="__FAERMERGEURL__" rel="noopener noreferrer"><code>__FAERMERGE__</code></a>).</p>
 <p><span class="pill ok">Tier A SLSA attested on main</span> __FAERRUNLINK__ <span class="pill info">post-merge <code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th><code>L2</code> probes</th></tr></thead>
@@ -1348,7 +1348,7 @@ __FAER_THMS__
 <p><strong>Not proved:</strong> IEEE-754 rounding; guard clamps and fallback thresholds; wetting-front jumps and the outer Newton loop; parallel inner-kernel non-associativity; convergence on real meshes; physical validation. The companion empirical result is on the <a href="ledger.html#refuted">Split Ledger</a>.</p>
 
 <h2 id="ep45"><code>domains/ep45_flow_roughness</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanEp45FlowRoughness</code>: <strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in __EP45VIDEO__. Attested at commit <a href="__EP45COMMITURL__" rel="noopener noreferrer"><code>__EP45COMMIT__</code></a>. __EP45README__</p>
+<p><strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in __EP45VIDEO__. Attested at commit <a href="__EP45COMMITURL__" rel="noopener noreferrer"><code>__EP45COMMIT__</code></a>. __EP45README__</p>
 <p><span class="pill ok">Tier A SLSA attested on main</span> __EP45RUNLINK__ <span class="pill info"><code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th>Probes</th></tr></thead>
@@ -1585,7 +1585,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <p>The same discipline caught real defects in FloodProofs itself: a gate-runner path bug that silently disarmed a cross-domain guard, documentation that advertised a higher evidence rung than the proof supported, and an invalid ORCID check character that an HTTP-200 link checker had missed. In a self-audit across 26 review tracks, fresh-context referees returned a non-accept verdict on the first round for 22 of them. That denominator is the point.</p>
 
 <h2 id="doi-policy">Publication tiers and DOI policy</h2>
-<p>FloodProofs's own Zenodo community DOIs are minted <strong>strictly for Tier A</strong> (verified preprints and tagged domain packs) <strong>and Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until they are promoted. Self-published living technical reports (such as <a href="papers/floodlean-flagship.html">Paper 8</a>) are hosted commit-anchored here; external-venue submissions wait for explicit written consent.</p>
+<p>FloodProofs's own Zenodo community DOIs are minted <strong>strictly for Tier A</strong> (verified preprints and tagged domain packs) <strong>and Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until they are promoted. Self-published living technical reports (such as <a href="papers/floodproofs-flagship.html">Paper 8</a>) are hosted commit-anchored here; external-venue submissions wait for explicit written consent.</p>
 __PUBTIERS__
 
 <h2 id="not-proved">What Lean does NOT prove</h2>
@@ -1747,7 +1747,7 @@ def page_publications(community: list[dict]) -> str:
     body = """
 <p class="crumbs"><a href="index.html">Paper Hub</a> / Ecosystem</p>
 <h1>Ecosystem, publications and attribution</h1>
-<p class="lead">FloodProofs sits inside a small open-source lineage: <strong>HEC-Commander &rarr; ras-commander &rarr; FloodProofs</strong> (formerly FloodLean, floodlean.com). Every link below goes to an open-source repository.</p>
+<p class="lead">FloodProofs sits inside a small open-source lineage: <strong>HEC-Commander &rarr; ras-commander &rarr; FloodProofs</strong>. Every link below goes to an open-source repository.</p>
 
 <h2>Lineage and repositories</h2>
 <div class="grid">
@@ -1763,7 +1763,7 @@ def page_publications(community: list[dict]) -> str:
 <thead><tr><th>Paper</th><th>Status</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 &amp; #1026 merged</span></td><td>Software paper draft updated for upcoming <code>v0.126.0</code> on <code>main</code> (latest tagged release <code>v0.125.1</code>); tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published by JOSS.</td></tr>
-<tr><td><strong>Paper 8</strong>: <a href="papers/floodlean-flagship.html">FloodLean v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
+<tr><td><strong>Paper 8</strong>: <a href="papers/floodproofs-flagship.html">FloodProofs v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
 </tbody></table></div>
 <p class="small muted">Paper 8 is hosted here as a self-published living technical report. Any external-venue submission waits for explicit written consent from the author and all relevant collaborators.</p>
 
@@ -1780,10 +1780,10 @@ __COMMUNITY__
 <h2>Licensing</h2>
 <p>Code, scripts, Lean proofs and agent skills: <strong>MIT</strong>. Methodology, guides and documentation: <strong>CC-BY-4.0</strong>. Contributions are accepted under the <strong>Developer Certificate of Origin</strong>; there is no CLA.</p>
 """
-    p8_parts = ['<a href="papers/floodlean-flagship.html">HTML reader</a>']
+    p8_parts = ['<a href="papers/floodproofs-flagship.html">HTML reader</a>']
     if PAPER8_HAS_PDF:
-        p8_parts.append('<a href="papers/floodlean-flagship.pdf">PDF</a>')
-    p8_parts.extend(['<a href="papers/floodlean-flagship.bib">BibTeX</a>', '<a href="papers/floodlean-flagship.md">Markdown</a>'])
+        p8_parts.append('<a href="papers/floodproofs-flagship.pdf">PDF</a>')
+    p8_parts.extend(['<a href="papers/floodproofs-flagship.bib">BibTeX</a>', '<a href="papers/floodproofs-flagship.md">Markdown</a>'])
     community_rows = "".join(paper_row(item) for item in community)
     community_section = (
         f'<h2 id="community">Community papers and software</h2>\n'
@@ -1818,7 +1818,7 @@ def page_404() -> str:
     return """
 <h1>Page not found</h1>
 <p class="lead">That page is not part of floodproofs.com.</p>
-<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodlean-flagship.html">Paper 8</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
+<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodproofs-flagship.html">Paper 8</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
 """
 
 
@@ -1884,7 +1884,7 @@ def _render_inline(text: str, link_rewrite: bool = False) -> str:
             if href.startswith("manuscript.md#"):
                 href = "#" + href.split("#", 1)[1]
             elif href == "manuscript.md":
-                href = "floodlean-flagship.md"
+                href = "floodproofs-flagship.md"
         label_html = _render_emphasis(e(raw_label))
         if href.startswith("https://"):
             return stash('<a href="%s" rel="noopener noreferrer">%s</a>' % (e(href), label_html))
@@ -2099,7 +2099,7 @@ def page_paper8(incoming_responses: list[dict] | None = None) -> str:
         '<li><a href="#references-bib">BibTeX References (64)</a></li>'
     )
 
-    pdf_btn = '<a class="btn primary" href="floodlean-flagship.pdf">Download PDF</a>\n' if PAPER8_HAS_PDF else ""
+    pdf_btn = '<a class="btn primary" href="floodproofs-flagship.pdf">Download PDF</a>\n' if PAPER8_HAS_PDF else ""
     print_cls = "btn" if PAPER8_HAS_PDF else "btn primary"
     bib_entries = len(re.findall(r"^@[a-zA-Z]+\{", bib_raw, flags=re.M))
 
@@ -2121,8 +2121,8 @@ def page_paper8(incoming_responses: list[dict] | None = None) -> str:
 </div>
 <div class="monograph-actions">
 __PDFBTN__<button type="button" class="__PRINTCLS__" id="print-paper">Print / Save PDF</button>
-<a class="btn" href="floodlean-flagship.md">Download Markdown (.md)</a>
-<a class="btn" href="floodlean-flagship.bib">Download BibTeX (.bib)</a>
+<a class="btn" href="floodproofs-flagship.md">Download Markdown (.md)</a>
+<a class="btn" href="floodproofs-flagship.bib">Download BibTeX (.bib)</a>
 <a class="btn" href="#claim-map">Claim Map (35 rows)</a>
 <a class="btn" href="#ai-disclosure">AI Disclosure</a>
 </div>
@@ -2156,7 +2156,7 @@ __AIHTML__
 
 <section class="monograph-section" id="references-bib">
 <h2>BibTeX Reference Index (__BIBN__ Live-Verified Entries)</h2>
-<p>All __BIBN__ bibliographic entries passed offline syntax and live DOI/arXiv/GitHub identifier checks on December 10, 2026 (zero fabricated DOIs). <a href="floodlean-flagship.bib">Download <code>floodlean-flagship.bib</code> &rarr;</a></p>
+<p>All __BIBN__ bibliographic entries passed offline syntax and live DOI/arXiv/GitHub identifier checks on December 10, 2026 (zero fabricated DOIs). <a href="floodproofs-flagship.bib">Download <code>floodproofs-flagship.bib</code> &rarr;</a></p>
 <details>
 <summary>View full BibTeX bibliography (__BIBN__ entries)</summary>
 <pre><code>__BIBRAW__</code></pre>
@@ -2210,14 +2210,14 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
     browser = _find_headless_browser()
     if not browser:
         return False
-    with tempfile.TemporaryDirectory(prefix="floodlean-pdf-", ignore_cleanup_errors=True) as tmpdir:
+    with tempfile.TemporaryDirectory(prefix="floodproofs-pdf-", ignore_cleanup_errors=True) as tmpdir:
         shutil.copyfile(os.path.join(SRC, "style.css"), os.path.join(tmpdir, "style.css"))
         # Point stylesheet to local sibling style.css and strip script tag for deterministic offline print.
         staged_html = (
             html_text.replace('href="/style.css"', 'href="style.css"')
             .replace('<script src="/site.js"></script>', "")
         )
-        staged_path = os.path.join(tmpdir, "floodlean-flagship.html")
+        staged_path = os.path.join(tmpdir, "floodproofs-flagship.html")
         with open(staged_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(staged_html)
         file_url = Path(staged_path).resolve().as_uri()
@@ -2405,8 +2405,8 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
         "- [Paper Hub](%s/): live search over packs, refutations, methodology and controls" % SITE,
         "- [Articles & Field Notes](%s/articles): human editorial commentary anchored to verified artifacts (RSS: %s/feeds/articles.xml; editorial: true, not theorems)" % (SITE, SITE),
-        "- [Paper 8 (Flagship Monograph)](%s/papers/floodlean-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
-            SITE, " — also available as PDF (%s/papers/floodlean-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
+        "- [Paper 8 (Flagship Monograph)](%s/papers/floodproofs-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
+            SITE, " — also available as PDF (%s/papers/floodproofs-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
         "- [Proofs](%s/proofs): Formal Proof Registry (%d Lean 4 packs on main, %d frozen theorems, %d Tier A SLSA kernel-verified, plus community Lean proofs)" % (SITE, MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
         "- [Proofs registry feed (JSON)](%s/proofs.json): machine-readable theorem names, permitted axioms, trust tiers, Sigstore receipts, replay commands, and does_not_prove bounds" % SITE,
         "- [Ledger](%s/ledger): split campaign ledger, \"We publish what died, too.\"" % SITE,
@@ -2523,7 +2523,7 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
                 entry_obj[extra_key] = it[extra_key]
         items.append(entry_obj)
     data = {
-        "schema": "floodlean-hub/1",
+        "schema": "floodproofs-hub/1",
         "site": SITE + "/",
         "site_name": "FloodProofs",
         "generated": AS_OF,
@@ -2531,9 +2531,9 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
         "hero_headline": HERO_HEADLINE,
         "notice": UNTRUSTED_NOTICE,
         "flagship_paper": {
-            "id": "paper8-floodlean-flagship",
+            "id": "paper8-floodproofs-flagship",
             "publication_id": "FL-2026-0001",
-            "title": "FloodLean: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science — A Staged Evidence-Governance Architecture for Machine-Checked and Agent-Audited Verification of Hydraulic Solver Code",
+            "title": "FloodProofs: Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science — A Staged Evidence-Governance Architecture for Machine-Checked and Agent-Audited Verification of Hydraulic Solver Code",
             "status": "ACCEPT-FOR-PUBLICATION (Audit 29) · self-published living technical report · MAINTAINER-ATTRIBUTION-HOLD",
             "freeze_commit": "c2efc35b68aacf9db3ef3f8f94f819794ea975cf",
             "html": abs_url(PAPER8_SLUG),
@@ -2566,9 +2566,9 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
         },
         "doi_policy": {
             "decision": "14a",
-            "floodlean_zenodo_dois": ["Tier A: verified preprints and tagged domain packs",
-                                      "Tier R: reproducible Refutation Notes"],
-            "no_floodlean_doi_until_promoted": "Tier B technical notes: commit-anchored living web pages",
+            "floodproofs_zenodo_dois": ["Tier A: verified preprints and tagged domain packs",
+                                        "Tier R: reproducible Refutation Notes"],
+            "no_floodproofs_doi_until_promoted": "Tier B technical notes: commit-anchored living web pages",
         },
         "knowledge_factory": {
             "url": abs_url("methodology.html#factory"),
@@ -3159,7 +3159,7 @@ def community_publications(root: Path, write, flagship_responses_out: list[dict]
     by_id: dict[str, dict] = {
         "FL-2026-0001": {
             "id": "FL-2026-0001",
-            "slug": "floodlean-flagship",
+            "slug": "floodproofs-flagship",
             "title": ITEMS[0]["title"],
             "version": "v1",
         }
@@ -3169,7 +3169,7 @@ def community_publications(root: Path, write, flagship_responses_out: list[dict]
     for entry in json_object(index)["publications"]:
         slug = entry["slug"]
         status = entry.get("status")
-        if slug == "floodlean-flagship" or status not in {
+        if slug in {"floodlean-flagship", "floodproofs-flagship"} or status not in {
             None, "current", "published", "under-question", "superseded", "withdrawn",
         }:
             continue
@@ -3652,9 +3652,9 @@ def main() -> int:
         with open(os.path.join(DIST, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
 
-    paper8_title = "Paper 8: FloodLean Flagship Living Technical Report | FloodProofs"
+    paper8_title = "Paper 8: FloodProofs Flagship Living Technical Report | FloodProofs"
     paper8_desc = (
-        "FloodLean v2.2 flagship living technical report: machine-validated mathematical exploration in pursuit "
+        "FloodProofs v2.2 flagship living technical report: machine-validated mathematical exploration in pursuit "
         "of better flood science, 113 Tier-A SLSA theorems, self-dogfooding audit, Sprint 1-2 refutations, "
         "CLAIM_MAP, AI_DISCLOSURE, and 64 verified references."
     )
@@ -3694,7 +3694,7 @@ def main() -> int:
             PAPER8_HAS_PDF = generate_paper8_pdf(prelim_html, pdf_out)
         if not PAPER8_HAS_PDF:
             parser.exit(1, "Could not generate the requested Paper 8 PDF with local Chromium.\n")
-    p8_item = next(i for i in ITEMS if i["id"] == "paper8-floodlean-flagship")
+    p8_item = next(i for i in ITEMS if i["id"] == "paper8-floodproofs-flagship")
     if PAPER8_HAS_PDF:
         p8_item["links"] = [("PDF", PAPER8_PDF), ("BibTeX", PAPER8_BIB), ("Markdown", PAPER8_MD)]
         print("Paper 8 PDF: %s (%d bytes)" % (pdf_out, os.path.getsize(pdf_out)))

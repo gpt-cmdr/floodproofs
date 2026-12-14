@@ -8,7 +8,7 @@ featured: true
 badge: LAUNCH DISPATCH
 summary: Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.
 pull_quote: Root equivalence at convergence is not contraction across a dry-to-wet jump. That is why the proof and the empirical probe must never share a courtroom.
-anchored: ledger.html#refuted | Split Ledger: Chord-Newton Refuted | 0.73–1.07× wall time · decided by C2 + C8 | refute ; papers/floodlean-flagship.html | Paper 8: Flagship Technical Report | 113 Tier A SLSA theorems · 35-row CLAIM_MAP | ok ; https://github.com/gpt-cmdr/floodproofs/blob/main/AGENTS.md | Wide-Funnel Skills 8–10 | idea-intake · funnel-harvester · wave-director | info
+anchored: ledger.html#refuted | Split Ledger: Chord-Newton Refuted | 0.73–1.07× wall time · decided by C2 + C8 | refute ; papers/floodproofs-flagship.html | Paper 8: Flagship Technical Report | 113 Tier A SLSA theorems · 35-row CLAIM_MAP | ok ; https://github.com/gpt-cmdr/floodproofs/blob/main/AGENTS.md | Wide-Funnel Skills 8–10 | idea-intake · funnel-harvester · wave-director | info
 ---
 
 Modern coding agents have changed the bottleneck in computational hydraulics. Generating a plausible sparse-solver shortcut, a clever wet/dry clamp, or a vectorized loop rewrite no longer takes a month; an agent can propose five of them in an afternoon and write a benchmark script where every single one looks promising.

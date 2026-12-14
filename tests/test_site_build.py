@@ -84,7 +84,7 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertEqual(data["domain"], domain)
                 self.assertEqual(receipt["sha256"], hashlib.sha256(raw).hexdigest())
                 self.assertTrue(receipt["actions_run"].endswith("/" + str(data["job_id"])))
-        self.assertEqual([p.name for p in (self.dist / "papers").glob("*.html")], ["floodlean-flagship.html"])
+        self.assertEqual([p.name for p in (self.dist / "papers").glob("*.html")], ["floodproofs-flagship.html"])
         disk_skills = sorted(p.name for p in (REPO / ".agents" / "skills").iterdir() if p.is_dir())
         self.assertEqual(sorted(feed["knowledge_factory"]["skills"]), disk_skills)
         self.assertEqual(feed["knowledge_factory"]["skill_count"], len(disk_skills))
@@ -105,7 +105,7 @@ class SiteBuildTests(unittest.TestCase):
         withdrawn = "withdrawn-note"
         attack = "<script>alert(1)</script>"
         self.put("publishing/publications.json", {"publications": [
-            {"slug": "floodlean-flagship", "title": "Never replace the built-in flagship"},
+            {"slug": "floodproofs-flagship", "title": "Never replace the built-in flagship"},
             {"slug": "unavailable"},
             {"slug": slug, "type": "preprint", "title": "Runoff <Study> __NAV__",
              "source_repo": "example/rainfall", "source_pr": 7, "posted": "2026-12-11",
@@ -379,7 +379,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(dp["status_reason"], "Boundary assumption challenged in issue #12.")
         # Community research items appear immediately after flagship monograph, ahead of platform overview cards
         hub_ids = [i["id"] for i in json.loads(self.read("feeds/hub.json"))["items"]]
-        self.assertEqual(hub_ids[0], "paper8-floodlean-flagship")
+        self.assertEqual(hub_ids[0], "paper8-floodproofs-flagship")
         self.assertIn("community-" + slug, hub_ids[1:3])
         self.assertLess(hub_ids.index("community-" + slug), hub_ids.index("proof-registry-overview"))
         self.assertNotIn("faer Sprint 1", self.read("index.html"))
@@ -495,7 +495,7 @@ class SiteBuildTests(unittest.TestCase):
         feed = self.build_and_verify("--preprints-dir", self.preprints)
         orig_html = self.read(f"papers/{orig}.html")
         follow_html = self.read(f"papers/{followup}.html")
-        flagship_html = self.read("papers/floodlean-flagship.html")
+        flagship_html = self.read("papers/floodproofs-flagship.html")
         edge_html = self.read(f"papers/{edge}.html")
         gone_html = self.read(f"papers/{gone}.html")
         index_html = self.read("index.html")
@@ -524,7 +524,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn(f'href="{followup}.html"', orig_html)
         self.assertIn("Replicated by:", orig_html)
         self.assertIn(f'href="{orig}.html"', follow_html)
-        self.assertIn('href="floodlean-flagship.html"', follow_html)
+        self.assertIn('href="floodproofs-flagship.html"', follow_html)
         self.assertIn(f'href="{followup}.html"', flagship_html)
         self.assertIn("Replicates:", follow_html)
         self.assertIn("Agent-Generated · Unreviewed", follow_html)
@@ -540,7 +540,7 @@ class SiteBuildTests(unittest.TestCase):
         f_hub = by_hub["community-" + followup]
         e_hub = by_hub["community-" + edge]
         g_hub = by_hub["community-" + gone]
-        p8_hub = by_hub["paper8-floodlean-flagship"]
+        p8_hub = by_hub["paper8-floodproofs-flagship"]
         self.assertEqual(o_hub["publication_id"], "FL-2026-0101")
         self.assertEqual(o_hub["version"], "v2")
         self.assertEqual(o_hub["human_verification"], "human-directed-agent-verified")

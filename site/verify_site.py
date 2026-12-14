@@ -24,7 +24,7 @@ DIST = os.path.join(ROOT, "dist")
 
 REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
             "publications.html", "submit.html", "screening.html", "agents.html",
-            "papers/floodlean-flagship.html", "papers/floodlean-flagship.bib", "papers/floodlean-flagship.md",
+            "papers/floodproofs-flagship.html", "papers/floodproofs-flagship.bib", "papers/floodproofs-flagship.md",
             "404.html", "style.css", "site.js", "favicon.svg", "robots.txt", "_headers", "_redirects",
             "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
 
@@ -32,7 +32,6 @@ SITE = "https://floodproofs.com"
 SITE_HOST = urlparse(SITE).netloc
 SITE_NAME = "FloodProofs"
 WORDMARK = "Flood<span>Proofs</span>"
-LEGACY_NAME = "formerly FloodLean, floodlean.com"
 AUTHOR = "William M. Katzenmeyer, P.E., C.F.M."
 LLM_FORWARD = "https://clbengineering.com/llm-forward"
 ORCID_URL = "https://orcid.org/0009-0009-3288-8204"
@@ -63,7 +62,15 @@ CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
 # Fragments are joined so this file never embeds a forbidden token verbatim in one piece.
 FORBIDDEN = {
     "retired hostname": "lean." + "rascommander.info",
-    "old canonical URL": "://floodlean.com",
+    "old canonical URL": "://flood" + "lean.com",
+    "old brand domain": "flood" + "lean.com",
+    "old formerly brand": "formerly " + "FloodLean",
+    "old repo URL": "gpt-cmdr/flood" + "lean",
+    "old flagship slug": "flood" + "lean-flagship",
+    "old brand prose": "Flood" + "Lean ",
+    "old brand colon": "Flood" + "Lean:",
+    "old brand period": "Flood" + "Lean.",
+    "old brand possessive": "Flood" + "Lean's",
     "retired ORCID": "0009-0003-" + "2907-1906",
     "drive G": "G:" + "\\",
     "drive H": "H:" + "\\",
@@ -222,7 +229,7 @@ def main() -> int:
         check(re.findall(r'<link rel="canonical" href="([^"]+)">', text) == [canon], page + ": canonical URL")
         check(re.findall(r'<meta property="og:url" content="([^"]+)">', text) == [canon], page + ": og:url")
         check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
-        check(LEGACY_NAME in text and f'href="{GH}"' in text, page + ": footer lineage or source link")
+        check(f'href="{GH}"' in text, page + ": footer source link")
         check(all(value in text for value in (AUTHOR, LLM_FORWARD, ORCID_URL)), page + ": canonical attribution")
         check("OPEN FLOOD SCIENCE &amp; GIS" in text, page + ": OPEN FLOOD SCIENCE & GIS masthead pill missing")
         check("AI-NATIVE DEFAULT" not in text, page + ": retired AI-NATIVE DEFAULT masthead pill still present")
@@ -362,8 +369,8 @@ def main() -> int:
         check(stale not in ix, "index.html: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ix and CHORD_DEF_U in ix, "index.html: reconciled Chord-Newton ranges missing")
     check(HERO_HEADLINE in ix, "index.html: locked hero headline missing")
-    check(isc.articles[0][0] == "item-paper8-floodlean-flagship", "index.html: Flagship monograph must be featured first on shelf")
-    check("papers/floodlean-flagship.html" in ix, "index.html: Flagship monograph direct link missing")
+    check(isc.articles[0][0] == "item-paper8-floodproofs-flagship", "index.html: Flagship monograph must be featured first on shelf")
+    check("papers/floodproofs-flagship.html" in ix, "index.html: Flagship monograph direct link missing")
     check("<svg" in ix and "Ritter (1892)" in ix and "Benchmark1D2D" in ix, "index.html: Ritter (1892) SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
@@ -389,13 +396,13 @@ def main() -> int:
     # shelf/index/publications/feeds/llms/community-paper pages where third-party abstracts may legitimately cite ratios)
     curated_chord_pages = {
         "ledger.html", "proofs.html", "methodology.html", "collab.html", "agents.html",
-        "papers/floodlean-flagship.html",
+        "papers/floodproofs-flagship.html",
     }
     for page, t in texts.items():
         if page not in curated_chord_pages:
             continue
         allowed = (CHORD_ALL_H, CHORD_DEF_H, CHORD_ALL_U, CHORD_DEF_U)
-        if page == "papers/floodlean-flagship.html":
+        if page == "papers/floodproofs-flagship.html":
             allowed = allowed + (OVERFLOW_CHECKS_U,)
         for bad in re.findall(r"0\.\d\d(?:&ndash;|–|-)\s*[01]\.\d\d(?:&times;|×)", t):
             ok = bad in allowed
@@ -470,14 +477,14 @@ def main() -> int:
         check("Hard Wall" in t and "HEC-Commander" in t, page + ": Hard Wall / lineage footer missing")
 
     # Paper 8 flagship monograph page
-    p8 = texts["papers/floodlean-flagship.html"]
+    p8 = texts["papers/floodproofs-flagship.html"]
     for needle in ("MAINTAINER-ATTRIBUTION-HOLD", "What Lean Does NOT Prove", 'id="claim-map"',
-                   'id="ai-disclosure"', 'id="references-bib"', "floodlean-flagship.bib", "floodlean-flagship.md",
+                   'id="ai-disclosure"', 'id="references-bib"', "floodproofs-flagship.bib", "floodproofs-flagship.md",
                    "Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science",
                    "AUTO_MIXED_MIN_ROWS = 400_000", "1.923", "2.128", "ACCEPT-FOR-PUBLICATION"):
-        check(needle in p8, "papers/floodlean-flagship.html: missing %s" % needle)
+        check(needle in p8, "papers/floodproofs-flagship.html: missing %s" % needle)
     check(len(re.findall(r'<strong><code>CM-\d\d</code></strong>', p8)) == 35,
-          "papers/floodlean-flagship.html: expected 35 CLAIM_MAP rows")
+          "papers/floodproofs-flagship.html: expected 35 CLAIM_MAP rows")
 
     # Submission pages: the promises made to contributors
     su, sc_ = texts["submit.html"], texts["screening.html"]
@@ -549,7 +556,7 @@ def main() -> int:
     locations = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
     check(all(loc.startswith(SITE + "/") for loc in locations), "sitemap.xml: noncanonical origin")
     for path in ("", "articles", "ledger", "proofs", "methodology", "collab", "publications", "submit", "screening",
-                 "agents", "papers/floodlean-flagship.html", *article_pages):
+                 "agents", "papers/floodproofs-flagship.html", *article_pages):
         loc = SITE + "/" + path
         check(loc in locations, "sitemap.xml missing " + loc)
     check(SITE + "/domains" not in locations, "sitemap.xml must not list retired /domains")
@@ -599,7 +606,7 @@ def main() -> int:
     check("(type software)" in ll and "LLM-assisted welcome" in ll, "llms.txt: open-source software submissions missing")
     check("14a" in ll and "Tier A" in ll and "Tier R" in ll and "Tier B" in ll and "commit-anchored" in ll,
           "llms.txt: 14a DOI policy missing")
-    check(SITE + "/papers/floodlean-flagship.html" in ll, "llms.txt: Paper 8 link missing")
+    check(SITE + "/papers/floodproofs-flagship.html" in ll, "llms.txt: Paper 8 link missing")
 
     # feeds/hub.json
     try:
@@ -609,7 +616,7 @@ def main() -> int:
         fails.append("feeds/hub.json: invalid JSON (%s)" % exc)
     if feed is not None:
         check(feed.get("site") == SITE + "/" and feed.get("site_name") == SITE_NAME, "feeds/hub.json: site identity")
-        check(feed.get("schema") == "floodlean-hub/1", "feeds/hub.json: schema")
+        check(feed.get("schema") == "floodproofs-hub/1", "feeds/hub.json: schema")
         check("UNTRUSTED-DATA NOTICE" in feed.get("notice", ""), "feeds/hub.json: notice missing")
         check(feed.get("tagline") == TAGLINE, "feeds/hub.json: tagline mismatch")
         ids = [i["id"] for i in feed.get("items", [])]
@@ -646,7 +653,7 @@ def main() -> int:
                   "proofs.html: frozen certificate and Sigstore link missing for " + path)
         community_urls = [i["url"] for i in feed.get("items", []) if i["id"].startswith("community-")]
         community_pages = {abs_path for abs_path in pages if abs_path.startswith("papers/")
-                           and abs_path != "papers/floodlean-flagship.html"}
+                           and abs_path != "papers/floodproofs-flagship.html"}
         check({url.removeprefix(SITE + "/") for url in community_urls} == community_pages,
               "feeds/hub.json: community pages differ from published files")
         for url in community_urls:
@@ -665,21 +672,21 @@ def main() -> int:
             **feed,
             "items": [i for i in feed.get("items", [])
                       if not (str(i.get("url", "")).startswith(SITE + "/papers/")
-                              and not str(i.get("url", "")).endswith("/papers/floodlean-flagship.html"))],
+                              and not str(i.get("url", "")).endswith("/papers/floodproofs-flagship.html"))],
         }, ensure_ascii=False)
         for bad in re.findall(r"0\.\d\d(?:–|-)\s*[01]\.\d\d×", curated_hub):
             check(bad in (CHORD_ALL_U, CHORD_DEF_U), "feeds/hub.json: unreconciled speed range %s" % bad)
         for stale in ("Tier A CI in progress", "UNCOMPILED-LOCAL", "no kernel-verified label"):
             check(stale not in raw, "feeds/hub.json: stale pre-merge copy [%s]" % stale)
         dp = feed.get("doi_policy", {})
-        check(dp.get("decision") == "14a" and len(dp.get("floodlean_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
+        check(dp.get("decision") == "14a" and len(dp.get("floodproofs_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
         faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
         check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
         check(len(feed.get("ledger", {}).get("campaigns", [])) == 6, "feeds/hub.json: ledger campaigns")
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})
-        check(fp.get("html") == SITE + "/papers/floodlean-flagship.html", "feeds/hub.json: flagship_paper.html missing")
+        check(fp.get("html") == SITE + "/papers/floodproofs-flagship.html", "feeds/hub.json: flagship_paper.html missing")
         subm = feed.get("submissions", {})
         check(subm.get("types") == ["lean-proof", "preprint", "refutation", "evidence", "software"], "feeds/hub.json: five submission types")
         check(subm.get("required") == ["the work itself, on a flood-science topic"], "feeds/hub.json: only the work itself is required")

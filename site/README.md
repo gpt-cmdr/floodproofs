@@ -1,6 +1,6 @@
 # FloodProofs
 
-[FloodProofs](https://floodproofs.com/), formerly FloodLean (floodlean.com), is a static site with no dependencies, no external assets and a strict content security policy.
+[FloodProofs](https://floodproofs.com/) is a static site with no dependencies, no external assets and a strict content security policy.
 
 ```bash
 cd site
