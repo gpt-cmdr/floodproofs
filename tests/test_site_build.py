@@ -75,7 +75,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(len(packs), 11)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
-                                        "domains/ep45_flow_roughness"})
+                                        "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
         for domain, receipt in receipts.items():
             with self.subTest(domain=domain):
                 path = REPO / "registry" / "certificates" / receipt["certificate"].rsplit("/", 1)[1]

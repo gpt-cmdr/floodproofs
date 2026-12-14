@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "thm-subgrid-storage-convexity",
+  "kind": "thm",
+  "title": "Subgrid cell storage: convexity, monotone Lipschitz bounds, dry-bed zero & partition additivity",
+  "summary": "4 Lean 4.36.0 theorems for exact subgrid bathymetry storage V(z) = integral max(0, z - b) dmu over a finite measure space with measurable bounded bed: V is convex on R, monotone with Lipschitz constant mu(univ), identically zero when z <= b a.e., and additive across any finite measurable cell partition at equal water surface elevation.",
+  "owner": "subgrid-htab-bias-domain",
+  "created": "2026-12-14",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/subgrid_htab_bias",
+    "claim_level": "L1",
+    "module": "FloodLeanSubgridHtabBias.Proof.Convexity",
+    "declarations": [
+      "FloodLeanSubgridHtabBias.storage_convexOn",
+      "FloodLeanSubgridHtabBias.storage_mono_lipschitz",
+      "FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le",
+      "FloodLeanSubgridHtabBias.storage_additive_equal_wse"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/subgrid_htab_bias/README.md",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Spec/Storage.lean",
+    "domains/subgrid_htab_bias/Challenge/Convexity.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/Convexity.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/Convexity.lean",
+    "domains/subgrid_htab_bias/probes/probe_subgrid_htab_bias.py",
+    "domains/subgrid_htab_bias/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic over an abstract finite measure space; classical properties formalized as foundations. Does not model preprocessor DEM sampling, wet/dry or minimum-area guards, IEEE-754 rounding, or physical validation. Python probes are standalone model-level L1 checks, not compiled-engine L2 tests."
+}

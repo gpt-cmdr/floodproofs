@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "thm-subgrid-htab-error-budget",
+  "kind": "thm",
+  "title": "Subgrid HTAB chord dominance, filter & knot-quantisation bounds, grad-z & single-surface error budget",
+  "summary": "9 Lean 4.36.0 theorems on piecewise-linear volume-elevation tables (HTAB): chord interpolation overestimates convex storage with sharp (b-a)(m_hi-m_lo)/4 bound; RuleE elevation filtering bounds bias by tau*sa; knot perturbation error is bounded by dV + M*dz; single-WSE grad-z error is bounded by integral |z - z_bar| dmu and unsigned; wired budget combines bounds while total error has no fixed sign.",
+  "owner": "subgrid-htab-bias-domain",
+  "created": "2026-12-14",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/subgrid_htab_bias",
+    "claim_level": "L1",
+    "module": "FloodLeanSubgridHtabBias.Proof.Budget",
+    "extra_modules": [
+      "FloodLeanSubgridHtabBias.Proof.Chord",
+      "FloodLeanSubgridHtabBias.Proof.Filter",
+      "FloodLeanSubgridHtabBias.Proof.Quantisation",
+      "FloodLeanSubgridHtabBias.Proof.GradZ",
+      "FloodLeanSubgridHtabBias.Proof.TabV"
+    ],
+    "declarations": [
+      "FloodLeanSubgridHtabBias.chord_dominates",
+      "FloodLeanSubgridHtabBias.chord_error_le_quarter",
+      "FloodLeanSubgridHtabBias.filter_bias_le_tau_area",
+      "FloodLeanSubgridHtabBias.f32_perturbation_bound",
+      "FloodLeanSubgridHtabBias.gradz_lipschitz_bound",
+      "FloodLeanSubgridHtabBias.gradz_not_signed",
+      "FloodLeanSubgridHtabBias.storage_error_budget",
+      "FloodLeanSubgridHtabBias.storage_error_budget_wired",
+      "FloodLeanSubgridHtabBias.storage_error_not_signed"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/subgrid_htab_bias/README.md",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Spec/Table.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Spec/Filter.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Spec/Budget.lean",
+    "domains/subgrid_htab_bias/Challenge/Chord.lean",
+    "domains/subgrid_htab_bias/Challenge/Filter.lean",
+    "domains/subgrid_htab_bias/Challenge/Quantisation.lean",
+    "domains/subgrid_htab_bias/Challenge/GradZ.lean",
+    "domains/subgrid_htab_bias/Challenge/Budget.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/TabV.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/Chord.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/Filter.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/Quantisation.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/GradZ.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/Budget.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/Chord.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/Filter.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/Quantisation.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/GradZ.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/Budget.lean",
+    "domains/subgrid_htab_bias/probes/probe_subgrid_htab_bias.py",
+    "domains/subgrid_htab_bias/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic; assumes OnCurve knots and RuleE filter hypothesis rather than verifying any preprocessor. Parameterizes float32 knot error by dZ, dV (not L4 IEEE-754); excludes knot collapse, NaN/dry guards, above-table face extrapolation and dynamic time stepping. Python probes are model-level L1."
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ledger_id": "floodproofs-public-campaign-ledger",
-  "updated": "2026-12-12",
+  "updated": "2026-12-14",
   "scope": "Public FloodProofs campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
@@ -78,6 +78,28 @@
       "notes": "The domain README was written before the Tier A run and still reads HYPOTHESIS. It is left unchanged because the gate hashes every file in the domain, README included.",
       "evidence": ["domains/ep45_flow_roughness/README.md", "domains/ep45_flow_roughness/comparator.json", "registry/certificates/20261211T031806Z-fdd9e864.json"],
       "external": ["https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437"]
+    },
+    {
+      "id": "subgrid-htab-bias-l1-pack",
+      "title": "domains/subgrid_htab_bias: subgrid storage convexity, HTAB bias & face conveyance pack (18 frozen L1 theorems)",
+      "lane": "track2",
+      "status": "merged",
+      "date": "2026-12-12",
+      "visibility": "public",
+      "target": "domains/subgrid_htab_bias (FloodLeanSubgridHtabBias, PR #29, commit 923f795f)",
+      "denominators": {"candidates": 6, "pass": 2, "corrected": 2, "confirmed": 1, "open": 1},
+      "records": [
+        {"id": "tier-a-gate", "hypothesis": "The 18 frozen theorems pass the clean-room Tier A gate.", "outcome": "PASS", "evidence": "Tier A push run 48991902645 on main at 923f795f passed GATE_SH_VERSION=3 (bubblewrap --paranoid, 6 kernels, --wfail); 314 declarations audited with 0 axiom failures and 13 witness-audited headlines. SLSA attestation 80293610; receipt committed in registry/certificates/20261212T153836Z-ed54c782.json."},
+        {"id": "model-probes", "hypothesis": "The standalone Python exact-rational probes agree with the model and placeholder boundaries.", "outcome": "PASS", "evidence": "25 of 25 model-level (L1) probes pass; they test exact-rational models and declared placeholder boundaries, not a compiled engine."},
+        {"id": "v1-missing-hypotheses", "hypothesis": "Early v1 drafts of T3-T6 hold without the tightened *Valid hypothesis bundles.", "outcome": "CORRECTED", "evidence": "Four machine-checked counterexamples in Witness/ (v1_chord_dominates_false, v1_filter_bound_false, v1_chord_error_false, v1_perturbation_bound_false) refuted the early drafts and forced explicit hypothesis bundles."},
+        {"id": "conveyance-composite-n", "hypothesis": "Coarse-face Manning conveyance subadditivity holds across composite-roughness and interior-perimeter variants.", "outcome": "CONFIRMED", "evidence": "Holds for uniform and Horton-Einstein composite roughness, while machine-checked counterexamples refute linear perimeter-weighted n_P (coarse K = 605) and dropped interior wetted perimeter."},
+        {"id": "total-storage-error-sign", "hypothesis": "Single-WSE grad-z and total subgrid storage errors carry a fixed sign.", "outcome": "CORRECTED", "evidence": "Refuted by exact two-pixel instances (gradz_not_signed, storage_error_not_signed) giving +1/2 and -1/2 under every wired hypothesis."},
+        {"id": "l2-compiled-engine", "hypothesis": "A compiled engine satisfies the assumed OnCurve knots, RuleE filter, and exact-section conveyance hypotheses.", "outcome": "OPEN", "evidence": "No public compiled-engine L2 differential run is committed in this pack; wet/dry guards, face-table filters and above-table face extrapolation remain outside the Lean model."}
+      ],
+      "first_unjustified_step": "That exact-arithmetic L1 bounds over assumed OnCurve knots and RuleE filtering describe a compiled preprocessor or solver: IEEE-754 rounding, DEM sampling, wet/dry guards, face-table filters, separate radius interpolation and dynamic time stepping are not modelled, and no public compiled-engine L2 differential run is committed in this repository.",
+      "notes": "The domain README was written before the Tier A run and still reads HYPOTHESIS. It is left unchanged because gate.sh hashes every file in the domain, README included.",
+      "evidence": ["domains/subgrid_htab_bias/README.md", "domains/subgrid_htab_bias/comparator.json", "registry/certificates/20261212T153836Z-ed54c782.json"],
+      "external": ["https://github.com/gpt-cmdr/floodproofs/actions/runs/48991902645", "https://github.com/gpt-cmdr/floodproofs/pull/29"]
     },
     {
       "id": "faer-sprint1",

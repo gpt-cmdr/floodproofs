@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "thm-subgrid-face-conveyance",
+  "kind": "thm",
+  "title": "Subgrid Manning face-conveyance subadditivity under Horton-Einstein roughness & counterexamples",
+  "summary": "5 Lean 4.36.0 theorems on exact-section Manning conveyance K = A^(5/3) / (n P^(2/3)) under face merging at equal WSE: subadditive for uniform roughness (two-face and finite family with dry sub-faces) and for Horton-Einstein composite roughness via Holder's inequality, but fails for linear perimeter-weighted roughness n_P (exact coarse K = 605 counterexample) and when interior wetted perimeter is dropped.",
+  "owner": "subgrid-htab-bias-domain",
+  "created": "2026-12-14",
+  "visibility": "public",
+  "lean": {
+    "domain": "domains/subgrid_htab_bias",
+    "claim_level": "L1",
+    "module": "FloodLeanSubgridHtabBias.Proof.Conveyance",
+    "declarations": [
+      "FloodLeanSubgridHtabBias.conveyance_subadditive",
+      "FloodLeanSubgridHtabBias.conveyance_subadditive_finset",
+      "FloodLeanSubgridHtabBias.conveyance_subadditive_HE",
+      "FloodLeanSubgridHtabBias.conveyance_not_subadditive_linear_nP",
+      "FloodLeanSubgridHtabBias.conveyance_not_subadditive_interior_perimeter"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/subgrid_htab_bias/README.md",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Spec/Conveyance.lean",
+    "domains/subgrid_htab_bias/Challenge/Conveyance.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Proof/Conveyance.lean",
+    "domains/subgrid_htab_bias/FloodLeanSubgridHtabBias/Witness/Conveyance.lean",
+    "domains/subgrid_htab_bias/probes/probe_subgrid_htab_bias.py",
+    "domains/subgrid_htab_bias/comparator.json"
+  ],
+  "caveat": "Exact real arithmetic for exact sub-sections at equal WSE; does not characterise equality cases, does not transfer to engines that interpolate A, P, n, or R separately in face tables, and excludes face-table filters, above-table face extrapolation, IEEE-754 rounding and physical validation."
+}
