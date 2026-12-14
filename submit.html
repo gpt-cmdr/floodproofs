@@ -96,6 +96,15 @@
 <h2 id="credit">Your name is optional</h2>
 <p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
 
+<h2 id="respond">Versions, verification credit, model vintage and community input</h2>
+<p>All fields below are <strong>optional and voluntary</strong> — leave out anything you prefer not to state:</p>
+<ul class="tight">
+<li><strong>Credit vs. human verification:</strong> name people under <code>authors</code> only with their explicit agreement; credit public upstream helpers neutrally under <code>contributors</code>; use optional <code>curated_by</code> for agent-generated work shared without traditional authorship; and consider stating <code>human_verification</code> (<code>human-audited</code>, <code>human-directed-agent-verified</code>, or <code>agent-generated-unreviewed</code>).</li>
+<li><strong>Model vintage &amp; re-review:</strong> consider listing exact <code>ai_assistance.builder_models</code> (and screeners record optional <code>model_id</code> + <code>screened_at</code>) so readers can judge review vintage and re-review as stronger models appear.</li>
+<li><strong>Versions (<code>v1</code>, <code>v2</code>, <code>v3</code>):</strong> to update an already-posted work, open a pull request editing <code>papers/&lt;slug&gt;/</code> with optional <code>version</code> and <code>version_notes</code>. Prior commits and screening records stay intact in Git history.</li>
+<li><strong>Disprove, replicate, extend, or comment:</strong> submit a standalone folder with optional <code>responds_to</code> (<code>refutes</code>, <code>replicates</code>, <code>extends</code>, <code>adds-lean-proof</code>, <code>comments-on</code>) so both pages cross-link automatically, open a <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=comment.yml" rel="noopener noreferrer">comment or revision-suggestion issue</a>, or submit a signed reply beside the post.</li>
+</ul>
+
 <h2 id="next">What happens next</h2>
 <ol class="steps">
 <li><strong>Minutes: automatic checks.</strong> Private data, file safety, size, references, and Lean if there is any. Your agent can run the same checks before anything leaves your computer.</li>
@@ -118,7 +127,7 @@
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
@@ -129,7 +138,7 @@
 <ul>
 <li><a href="index.html">Paper Hub</a></li>
 <li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
-<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
 <li><a href="ledger.html">Ledger</a></li>
 <li><a href="methodology.html">Methodology</a></li>

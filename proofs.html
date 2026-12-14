@@ -94,7 +94,7 @@
 <ul><li><code>domains/swmm</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T162104Z-81d92580.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937" rel="noopener noreferrer">Actions run 48589921937</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:11efc7ffb822de7c6f72f9dbe4eb4bf148b1f4fe09bb4683530de7486fe3ada3" rel="noopener noreferrer">Sigstore SLSA bundle</a></li><li><code>domains/benchmark1d2d</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T162438Z-75dd4937.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937" rel="noopener noreferrer">Actions run 48589921937</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:daf5129d6290c936fc69aca96e66579fabfdf4404c309b2010277cf6c6f4e9dc" rel="noopener noreferrer">Sigstore SLSA bundle</a></li><li><code>domains/faer_direct_accel</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T163908Z-117d5feb.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:95543693a3db40ff1ac83dd6e22ae75601a1c360e1f9d66fe367ab3e5c7bb1e3" rel="noopener noreferrer">Sigstore SLSA bundle</a></li><li><code>domains/ep45_flow_roughness</code> · <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261211T031806Z-fdd9e864.json" rel="noopener noreferrer">Frozen certificate</a> · <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437" rel="noopener noreferrer">Actions run 48704074437</a> · <a href="https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:82faa4eab73a09bc7e66cfb93169f4c0f343cea2c39f7f058e3ba9b53b6738ce" rel="noopener noreferrer">Sigstore SLSA bundle</a></li></ul>
 
 <h2 id="swmm"><code>domains/swmm</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanSwmm</code>: exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
+<p>Exact-arithmetic models of two numerical defects found in EPA SWMM 5 and carried into <strong>OpenSWMM Engine, developed by HydroCouple</strong>. Both fixes were contributed upstream and merged by the engine's maintainers.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Suite</th><th>Theorems</th><th>Evidence</th><th>Upstream merged contribution</th></tr></thead>
 <tbody>
@@ -105,7 +105,7 @@
 <h3>Honest disclosure: frozen <code>T13</code> versus merged #245</h3>
 <p>The frozen <code>T13</code> theorems prove the <em>pre-review</em> limiter (a capped, Courant-scaled budget scanning every surcharged node, storage nodes included). The merged upstream code (#245) ships a fixed area-proportional budget and skips storage nodes. <code>T13</code> is therefore a proof about the frozen specification, <strong>not</strong> about the merged code, and reconciling the two (a follow-up <code>T13b</code>) is an open item. FloodProofs found this by running its own retroactive adversarial audit against itself.</p>
 </div>
-<details><summary>Inspect all 29 frozen theorem names (<code>FloodLeanSwmm</code>)</summary><ul class="tight">
+<details><summary>Inspect all 29 frozen theorem names (<code>domains/swmm</code>)</summary><ul class="tight">
 <li><code>FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_drop</code></li>
 <li><code>FloodLeanSwmm.SwmmSideOrifice.unpatched_crown_jump_up</code></li>
 <li><code>FloodLeanSwmm.SwmmSideOrifice.blend_free_flow_exact</code></li>
@@ -157,7 +157,7 @@
 <tr><td><code>A1D-004</code></td><td>Pump on its curve</td><td>3</td><td>Unique equilibrium depth; exact wet-well transient.</td></tr>
 <tr><td colspan="2"><strong>Total</strong></td><td><strong>63</strong></td><td>13 cases, all <code>L1</code> Model-Proved</td></tr>
 </tbody></table></div>
-<details><summary>Inspect all 63 frozen theorem names (<code>FloodLeanBenchmark1d2d</code>)</summary><ul class="tight">
+<details><summary>Inspect all 63 frozen theorem names (<code>domains/benchmark1d2d</code>)</summary><ul class="tight">
 <li><code>FloodLeanBenchmark1d2d.Belanger.upstream_froude</code></li>
 <li><code>FloodLeanBenchmark1d2d.Belanger.sequent_deeper</code></li>
 <li><code>FloodLeanBenchmark1d2d.Belanger.momentum_conserved</code></li>
@@ -227,7 +227,7 @@
 <p><strong>Not proved:</strong> any solver's answer; where a scheme places a jump; weak-solution uniqueness for Ritter and Stoker; Thacker's dry region and volume; discretization error in the reference's trapezoid-rule bed; IEEE-754 behaviour; physical validation.</p>
 
 <h2 id="faer"><code>domains/faer_direct_accel</code> <span class="pill ok">21 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanFaerDirectAccel</code>: <strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through <a href="https://github.com/gpt-cmdr/floodproofs/pull/7" rel="noopener noreferrer">PR #7</a> (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>).</p>
+<p><strong>21</strong> frozen Lean 4 v4.36.0 theorems and paired executable probes for accelerating sparse direct solves in a semi-implicit shallow-water engine, without giving up the parity guarantees that make the speed-up admissible. Merged through <a href="https://github.com/gpt-cmdr/floodproofs/pull/7" rel="noopener noreferrer">PR #7</a> (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>).</p>
 <p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a> <span class="pill info">post-merge <code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th><code>L2</code> probes</th></tr></thead>
@@ -240,7 +240,7 @@
 <div class="callout ok">
 <p><strong>Epistemic status.</strong> The 21 frozen theorems passed the Linux Tier A replay (<code>bubblewrap --paranoid</code>, <code>lake comparator</code>, axiom audit) and the run carries SLSA build provenance, so the <code>KERNEL-VERIFIED (EXACT ARITHMETIC)</code> label applies to the <code>L1</code> statements, which are exact-arithmetic proofs of a stated model. The 10/10 <code>L2</code> probes are the pack's paired Python checks, run locally, and real solver plans were not replayed: no end-to-end or compiled-binary claim is made.</p>
 </div>
-<details><summary>Inspect all 21 frozen theorem names (<code>FloodLeanFaerDirectAccel</code>)</summary><ul class="tight">
+<details><summary>Inspect all 21 frozen theorem names (<code>domains/faer_direct_accel</code>)</summary><ul class="tight">
 <li><code>FloodLeanFaerDirectAccel.SymmetricEquilibration.invSqrtDiag_valid</code></li>
 <li><code>FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_isSymmetric</code></li>
 <li><code>FloodLeanFaerDirectAccel.SymmetricEquilibration.diagCongruence_unit_diag</code></li>
@@ -268,7 +268,7 @@
 <p><strong>Not proved:</strong> IEEE-754 rounding; guard clamps and fallback thresholds; wetting-front jumps and the outer Newton loop; parallel inner-kernel non-associativity; convergence on real meshes; physical validation. The companion empirical result is on the <a href="ledger.html#refuted">Split Ledger</a>.</p>
 
 <h2 id="ep45"><code>domains/ep45_flow_roughness</code> <span class="pill ok">29 theorems &middot; Tier A SLSA on main</span></h2>
-<p>Package <code>FloodLeanEp45FlowRoughness</code>: <strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in <a href="https://www.youtube.com/watch?v=DQQio5ruE4Y" rel="noopener noreferrer"><em>Full Momentum</em> Episode 45</a>. Attested at commit <a href="https://github.com/gpt-cmdr/floodproofs/commit/e6e41b53b05be1945ed25878cca10b8f6c58c17c" rel="noopener noreferrer"><code>e6e41b53</code></a>. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/ep45_flow_roughness/README.md" rel="noopener noreferrer">Package evidence</a></p>
+<p><strong>29</strong> frozen Lean 4 v4.36.0 theorems (<strong>10</strong> witness-audited headlines) on scalar models of the flow-adjusted and depth-varying roughness questions raised in <a href="https://www.youtube.com/watch?v=DQQio5ruE4Y" rel="noopener noreferrer"><em>Full Momentum</em> Episode 45</a>. Attested at commit <a href="https://github.com/gpt-cmdr/floodproofs/commit/e6e41b53b05be1945ed25878cca10b8f6c58c17c" rel="noopener noreferrer"><code>e6e41b53</code></a>. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/ep45_flow_roughness/README.md" rel="noopener noreferrer">Package evidence</a></p>
 <p><span class="pill ok">Tier A SLSA attested on main</span> <a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48704074437" rel="noopener noreferrer">Actions run 48704074437</a> <span class="pill info"><code>main</code> push &middot; <code>verify-domain.yml</code></span></p>
 <div class="table-wrap"><table>
 <thead><tr><th>Module</th><th>Theorems</th><th><code>L1</code> status</th><th>Probes</th></tr></thead>
@@ -280,7 +280,7 @@
 <div class="callout ok">
 <p><strong>Epistemic status.</strong> The 29 frozen theorems passed the Linux Tier A replay (<code>bubblewrap --paranoid</code>, <code>lake comparator</code>, axiom audit over 149 declarations with 0 failures) and the run carries SLSA build provenance, so the <code>KERNEL-VERIFIED (EXACT ARITHMETIC)</code> label applies to the <code>L1</code> statements. The package README was written before that run and still reads <code>HYPOTHESIS</code>; it is part of the hashed tree and is left unchanged so the receipt keeps matching.</p>
 </div>
-<details><summary>Inspect all 29 frozen theorem names (<code>FloodLeanEp45FlowRoughness</code>)</summary><ul class="tight">
+<details><summary>Inspect all 29 frozen theorem names (<code>domains/ep45_flow_roughness</code>)</summary><ul class="tight">
 <li><code>FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_hasDerivAt</code></li>
 <li><code>FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff</code></li>
 <li><code>FloodLeanEp45FlowRoughness.FlowRoughnessElasticity.balanceMap_deriv_pos_iff_elasticity</code></li>
@@ -318,7 +318,7 @@
 <h3 id="fluvial_pluvial">Fluvial-pluvial priority-front order invariance and arrival-time limits <span class="pill info">55 theorems &middot; L1</span></h3>
 <p><code>domains/fluvial_pluvial</code> (FloodLeanFluvialPluvial): Priority-front order invariance, area-filter idempotence and arrival-time inversion limits. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fluvial_pluvial/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fluvial_pluvial/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS). Compiled solver execution, IEEE-754 arithmetic, or site-specific flood validation.</p>
-<details><summary>Inspect all 55 frozen theorem names (<code>FloodLeanFluvialPluvial</code>)</summary><ul class="tight">
+<details><summary>Inspect all 55 frozen theorem names (<code>domains/fluvial_pluvial</code>)</summary><ul class="tight">
 <li><code>FloodLeanFluvialPluvial.PriorityFrontOrderInvariance.join_comm</code></li>
 <li><code>FloodLeanFluvialPluvial.PriorityFrontOrderInvariance.join_assoc</code></li>
 <li><code>FloodLeanFluvialPluvial.PriorityFrontOrderInvariance.join_idem</code></li>
@@ -379,7 +379,7 @@
 <h3 id="orifice_float_l4">Normalized orifice expression IEEE-754 binary64 bounds (L4 Float.Model) <span class="pill info">6 theorems &middot; L4 model</span></h3>
 <p><code>domains/orifice_float_l4</code> (FloodLeanOrificeFloatL4): IEEE-754 binary64 bounds in Lean&#x27;s logical Float.Model for a normalized orifice expression. Compiled SWMM C is outside the model. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/orifice_float_l4/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/orifice_float_l4/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Compiled SWMM C code, compiler optimizations, libm transcendental behavior, or hardware FMA differences outside Lean&#x27;s logical Float.Model. Full Tier A SLSA clean-room attestation.</p>
-<details><summary>Inspect all 6 frozen theorem names (<code>FloodLeanOrificeFloatL4</code>)</summary><ul class="tight">
+<details><summary>Inspect all 6 frozen theorem names (<code>domains/orifice_float_l4</code>)</summary><ul class="tight">
 <li><code>FloodLeanOrificeFloatL4.orifice_fl_mixed_error</code></li>
 <li><code>FloodLeanOrificeFloatL4.orifice_fl_numeric_budget</code></li>
 <li><code>FloodLeanOrificeFloatL4.orifice_fl_tight_relative_error</code></li>
@@ -391,7 +391,7 @@
 <h3 id="subdomain_interface">Subdomain interface flux conservation and Schwarz-overlap contraction <span class="pill info">37 theorems &middot; L1</span></h3>
 <p><code>domains/subdomain_interface</code> (FloodLeanSubdomainInterface): Interface flux conservation, one-way coupling monotonicity and Schwarz-overlap contraction. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subdomain_interface/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subdomain_interface/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS). Discretization error, wetting-front coupling stability in compiled 2D codes, or physical validation.</p>
-<details><summary>Inspect all 37 frozen theorem names (<code>FloodLeanSubdomainInterface</code>)</summary><ul class="tight">
+<details><summary>Inspect all 37 frozen theorem names (<code>domains/subdomain_interface</code>)</summary><ul class="tight">
 <li><code>FloodLeanSubdomainInterface.InterfaceFluxConservation.flux_double_sum_zero</code></li>
 <li><code>FloodLeanSubdomainInterface.InterfaceFluxConservation.global_mass_conservation</code></li>
 <li><code>FloodLeanSubdomainInterface.InterfaceFluxConservation.interfaceFlux_antisymm</code></li>
@@ -434,7 +434,7 @@
 <h3 id="hechms">Hydrologic routing and unit-hydrograph sampling models (Muskingum, UH, ARF) <span class="pill info">44 theorems &middot; L1</span></h3>
 <p><code>domains/hechms</code> (FloodLeanHecHms): Exact-arithmetic models of Muskingum routing, unit-hydrograph sampling, and contributing drainage area and areal reduction factors. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/hechms/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/hechms/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Compiled HEC-HMS execution, IEEE-754 rounding, calibration skill, or regulatory acceptance. Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).</p>
-<details><summary>Inspect all 44 frozen theorem names (<code>FloodLeanHecHms</code>)</summary><ul class="tight">
+<details><summary>Inspect all 44 frozen theorem names (<code>domains/hechms</code>)</summary><ul class="tight">
 <li><code>FloodLeanHecHms.MuskingumPositivityCone.coefficient_sum</code></li>
 <li><code>FloodLeanHecHms.MuskingumPositivityCone.denominator_pos</code></li>
 <li><code>FloodLeanHecHms.MuskingumPositivityCone.c0_nonneg_iff</code></li>
@@ -484,7 +484,7 @@
 <h3 id="h5_limits_l1code">Charon/Aeneas Rust-to-Lean extraction of HDF5 resource-limit guards (L1-code) <span class="pill info">16 theorems &middot; L1-code</span></h3>
 <p><code>domains/h5_limits_l1code</code> (FloodLeanH5Limits): Locally replayed Charon/Aeneas extraction of pinned Rust HDF5 resource-limit functions. The package records HYPOTHESIS pending the upstream, CI and review gates. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/h5_limits_l1code/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/h5_limits_l1code/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Compiled Rust binary, rustc/LLVM codegen, or the Charon/Aeneas extraction toolchain itself; proofs cover only the Aeneas-extracted pure Lean model of the pinned functions. Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).</p>
-<details><summary>Inspect all 16 frozen theorem names (<code>FloodLeanH5Limits</code>)</summary><ul class="tight">
+<details><summary>Inspect all 16 frozen theorem names (<code>domains/h5_limits_l1code</code>)</summary><ul class="tight">
 <li><code>FloodLeanH5Limits.header_body_add_spec</code></li>
 <li><code>FloodLeanH5Limits.heap_objects_add_spec</code></li>
 <li><code>FloodLeanH5Limits.heap_objects_exceed_spec</code></li>
@@ -506,7 +506,7 @@
 <h3 id="calendar_hinnant_l1code">Charon/Aeneas Rust-to-Lean extraction of civil-calendar conversions (L1-code) <span class="pill info">23 theorems &middot; L1-code</span></h3>
 <p><code>domains/calendar_hinnant_l1code</code> (FloodLeanCalendarHinnant): Locally replayed Charon/Aeneas extraction of pinned Rust civil-calendar conversions from fast-dss and fast-hdf. The package records HYPOTHESIS pending CI and review gates. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/calendar_hinnant_l1code/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/calendar_hinnant_l1code/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> Compiled Rust binary, rustc/LLVM codegen, I/O parsing, or the Charon/Aeneas extraction toolchain itself; proofs cover only the Aeneas-extracted pure Lean model of the pinned functions. Full Tier A SLSA clean-room attestation (currently local replay · HYPOTHESIS).</p>
-<details><summary>Inspect all 23 frozen theorem names (<code>FloodLeanCalendarHinnant</code>)</summary><ul class="tight">
+<details><summary>Inspect all 23 frozen theorem names (<code>domains/calendar_hinnant_l1code</code>)</summary><ul class="tight">
 <li><code>FloodLeanCalendarHinnant.civil_from_days_days_from_civil</code></li>
 <li><code>FloodLeanCalendarHinnant.days_from_civil_civil_from_days</code></li>
 <li><code>FloodLeanCalendarHinnant.days_from_civil_strict_mono</code></li>
@@ -535,7 +535,7 @@
 <h3 id="subgrid_htab_bias">Subgrid storage convexity, chord-decimation bias &amp; face-conveyance subadditivity <span class="pill info">18 theorems &middot; L1</span></h3>
 <p><code>domains/subgrid_htab_bias</code> (FloodLeanSubgridHtabBias): Subgrid storage convexity, chord-decimation and elevation-filter bounds, knot-quantisation error, single-surface error budget and face-conveyance subadditivity. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_htab_bias/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_htab_bias/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
 <p class="small muted"><strong>Not proved:</strong> IEEE-754 floating-point rounding (L4), preprocessor DEM sampling bias against physical terrain, engine wet/dry or minimum-area guards, or independent engine interpolation of face hydraulic radius. That any preprocessor satisfies the assumed elevation-filter rule (RuleE) or stores knots exactly on the true storage curve (OnCurve). Compiled-engine L2 parity (standalone Python model probes only) or full post-merge Tier A SLSA attestation (currently HYPOTHESIS).</p>
-<details><summary>Inspect all 18 frozen theorem names (<code>FloodLeanSubgridHtabBias</code>)</summary><ul class="tight">
+<details><summary>Inspect all 18 frozen theorem names (<code>domains/subgrid_htab_bias</code>)</summary><ul class="tight">
 <li><code>FloodLeanSubgridHtabBias.storage_convexOn</code></li>
 <li><code>FloodLeanSubgridHtabBias.storage_mono_lipschitz</code></li>
 <li><code>FloodLeanSubgridHtabBias.storage_eq_zero_of_ae_le</code></li>
@@ -594,7 +594,7 @@ python3 -I -B tools/lean_check.py papers/&lt;slug&gt; --sandbox</code></pre>
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
@@ -605,7 +605,7 @@ python3 -I -B tools/lean_check.py papers/&lt;slug&gt; --sandbox</code></pre>
 <ul>
 <li><a href="index.html">Paper Hub</a></li>
 <li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
-<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
 <li><a href="ledger.html">Ledger</a></li>
 <li><a href="methodology.html">Methodology</a></li>

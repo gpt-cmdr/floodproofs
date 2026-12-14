@@ -90,6 +90,7 @@
 <tr><td>A repository that is not public, or does not match the description</td><td>Returned until the link and the description agree</td></tr>
 <tr><td>A speed, accuracy or parity claim with no reproducible test or benchmark</td><td>Mark it unverified or experimental, or link the benchmark; then it can post</td></tr>
 <tr><td>Claims regulatory endorsement or a P.E. seal the software does not have</td><td>Remove the claim; then it can post</td></tr>
+<tr><td>Claims <code>human-audited</code> on work that was not manually checked by a human</td><td>Set <code>human_verification</code> honestly (or leave it blank); machine checks stand on their own</td></tr>
 <tr><td>Third-party code without its licence or credit</td><td>Returned until the licence and credit are stated</td></tr>
 <tr><td>Off topic</td><td>Not posted</td></tr>
 </tbody></table></div>
@@ -97,8 +98,32 @@
 <p>Automatic checks must pass on the exact commit. Then two reviewers from different model families each read it in a fresh session. Both must say <code>POST</code> with no blocking problem. Every review is published with the work.</p>
 <p><strong>Option A is the default.</strong> Whenever any reviewer returns <code>FIX</code>, the answer is one low-friction revision round, not a rejection. The author gets a concrete checklist built from the blockers&#x27; <code>fix</code> lines, each one something an agent can carry out. Pushing the fixes to the same pull request starts a fresh screening of the new commit. This keeps friction low and quality high.</p>
 <p><strong>Disagreement never deadlocks.</strong> When the author&#x27;s declared builder is from one of the major AI model families and the two independent screeners disagree (one <code>POST</code>, one <code>FIX</code>), the default is again Option A: a revision round on the disputed blockers. If the author contests a disputed blocker before revising, a reviewer from a third, independent model family decides when one is available; otherwise the human editor decides. Any formal <code>appeal</code> comment (see below) is always decided by a human. <code>DECLINE</code> is only for off-topic work or a rule no edit can satisfy.</p>
-<p><strong>Where reviews are kept.</strong> Each screening is saved word for word as <code>papers/&lt;slug&gt;/screening/&lt;round&gt;-&lt;family&gt;.json</code> (for example <code>screening/1-claude.json</code>), including reviews that failed. Each file must match <a href="https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/publishing/schemas/screening.schema.json" rel="noopener noreferrer"><code>publishing/schemas/screening.schema.json</code></a> (<code>floodlean-screening/1</code>); check with <code>python -I -B tools/validate_screening.py papers/&lt;slug&gt;/screening/*.json</code>.</p>
+<p><strong>Where reviews are kept.</strong> Each screening is saved word for word under <code>papers/&lt;slug&gt;/screening/</code> as <code>&lt;round&gt;-&lt;family&gt;.json</code> for initial/revision rounds (for example <code>screening/1-claude.json</code>), <code>v&lt;N&gt;-&lt;round&gt;-&lt;family&gt;.json</code> for version updates, <code>rereview-&lt;YYYY-MM-DD&gt;-&lt;round&gt;-&lt;family&gt;.json</code> for model-vintage re-reviews, or <code>v&lt;N&gt;-rereview-&lt;YYYY-MM-DD&gt;-&lt;round&gt;-&lt;family&gt;.json</code> for versioned re-reviews — including reviews that failed. Each file must match <a href="https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/publishing/schemas/screening.schema.json" rel="noopener noreferrer"><code>publishing/schemas/screening.schema.json</code></a>; check with <code>python -I -B tools/validate_screening.py papers/&lt;slug&gt;/screening/*.json</code>.</p>
 <p><strong>Automatic posting is off</strong> until a trial with planted faults passes. Until then a human posts after the same two reviews.</p>
+<h2 id="attribution-human-verification-and-model-provenance">Attribution, human verification and model provenance</h2>
+<p>All fields below are <strong>optional and voluntary</strong> — missing fields never stop a post. They exist so an individual or coding agent can give readers the minimum honest signals needed to judge trust without bureaucracy.</p>
+<p>Three first-principles rules:</p>
+<ol>
+<li><strong>Consent means responsibility.</strong> Never list a human under <code>authors</code> without their explicit agreement. People who supplied upstream code, test fixtures, bug reports, or problem ideas without auditing the preprint belong under optional <code>contributors</code> with a public link (never implied co-authorship). Anonymous submitters should use <code>contributors</code> only for public upstream attribution and omit their own identifying details. For agent-generated work shared without traditional authorship, optional <code>curated_by</code> records who curated or submitted it.</li>
+<li><strong>Never fudge human review.</strong> Machine checks (Lean proofs, automated tests, cross-family AI screening) have value on their own; never inflate them into manual human sign-off. If you state <code>human_verification</code>, choose the tier that actually happened (or leave it blank):</li>
+</ol>
+<div class="table-wrap"><table>
+<thead><tr><th><code>human_verification</code></th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong><code>human-audited</code></strong></td><td>Named human author(s) manually checked the derivations, code/tests, and claims end-to-end.</td></tr>
+<tr><td><strong><code>human-directed-agent-verified</code></strong></td><td>A human defined the problem, directed the work, and reviewed scope and limits; AI agents drafted it and tests, Lean, or independent AI models checked the claims.</td></tr>
+<tr><td><strong><code>agent-generated-unreviewed</code></strong></td><td>Produced and machine-checked by AI agents with passive or no manual human check, curated by a human or handle.</td></tr>
+</tbody></table></div>
+<ol>
+<li><strong>Optional model provenance and review vintage.</strong> Models improve rapidly; a screening run today may be less trustworthy a year from now than one run by newer models. Submitters may optionally record <code>ai_assistance.builder_models</code>, and reviewers may optionally record <code>model_id</code>, <code>screened_at</code>, and <code>review_kind</code> on screening records (leaving any or all out is always allowed). When supplied, these fields make review vintage transparent and let readers or future agents see when a work is a good candidate for <strong>re-review</strong>.</li>
+</ol>
+<h2 id="versions-and-re-review">Versions and re-review</h2>
+<p>Posted work uses simple arXiv-style integer versions: <strong><code>v1</code></strong>, <strong><code>v2</code></strong>, <strong><code>v3</code></strong>.</p>
+<ul>
+<li><strong>Stable ID + immutable snapshots:</strong> <code>FL-2026-0010</code> always resolves to the latest version; <code>FL-2026-0010 v1</code> and <code>FL-2026-0010 v2</code> permanently cite their exact commits in Git. Old versions and prior screening records are never deleted or overwritten.</li>
+<li><strong>Submitting an update (<code>v2</code>, <code>v3</code>, ...):</strong> open a pull request editing <code>papers/&lt;slug&gt;/</code>, set optional <code>&quot;version&quot;: &quot;v2&quot;</code> and <code>&quot;version_notes&quot;</code> (a short summary of what changed since <code>v1</code>) in <code>metadata.json</code>. Automatic checks and two-family screening run on the diff and updated folder, saved as <code>screening/v2-1-&lt;family&gt;.json</code> alongside the <code>v1</code> records. Updates can also record verification upgrades (for example, promoting <code>agent-generated-unreviewed</code> to <code>human-audited</code> after manual review, or adding Lean proofs).</li>
+<li><strong>Re-review (unchanged commit, newer models):</strong> anyone — human or agent — may run or request a fresh screening of an existing commit as stronger models appear. Re-review records are saved alongside earlier rounds as <code>screening/rereview-&lt;YYYY-MM-DD&gt;-&lt;round&gt;-&lt;family&gt;.json</code>; reviewers may optionally add <code>&quot;review_kind&quot;: &quot;re-review&quot;</code>, <code>&quot;model_id&quot;</code>, and <code>&quot;screened_at&quot;</code> when known, and may leave any or all of those fields out. If a re-review finds a defect, the author can address it in a <code>v2</code> update or a maintainer can mark the post <code>Under question</code>.</li>
+</ul>
 <h2 id="labels">Labels</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
@@ -118,9 +143,11 @@
 </tbody></table></div>
 <h2 id="appeals-reports-and-replies">Appeals, reports and replies</h2>
 <ul>
+<li><strong>Refute, replicate, extend, or formalize a post:</strong> submit your own folder under <code>papers/&lt;slug&gt;/</code> (for example <code>type: &quot;refutation&quot;</code>, <code>&quot;evidence&quot;</code>, <code>&quot;lean-proof&quot;</code>, or <code>&quot;preprint&quot;</code>) with optional <code>responds_to</code> pointing to the target <code>FL-2026-XXXX</code> ID and relation (<code>refutes</code>, <code>replicates</code>, <code>extends</code>, <code>adds-lean-proof</code>, or <code>comments-on</code>). It receives its own permanent ID and automatically cross-links back on the original post.</li>
+<li><strong>Comment or suggest a revision:</strong> <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=comment.yml" rel="noopener noreferrer">open a comment issue</a> referencing the post ID and version. Authors can incorporate accepted suggestions in a <code>v2</code> update and credit you under optional <code>contributors</code>. Direct edit pull requests against another author&#x27;s <code>papers/&lt;slug&gt;/</code> folder merge into <code>v2</code> <strong>only</strong> with the original author&#x27;s explicit agreement.</li>
 <li><strong>Appeal:</strong> comment <code>appeal</code> on your pull request and say why. A human answers.</li>
-<li><strong>Report a problem</strong> with any post: <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">open a report</a>.</li>
-<li><strong>Engine maintainers</strong> can reply to any post that names their software. The reply appears beside the post, unedited.</li>
+<li><strong>Report a problem or request a re-review:</strong> <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">open a report</a>.</li>
+<li><strong>Signed replies beside the post:</strong> engine maintainers (and panel-approved substantive technical notes) can reply to any post that names their software or work; replies are saved under <code>papers/&lt;slug&gt;/replies/</code> and appear beside the post, unedited.</li>
 <li><strong>Withdraw your own work</strong> at any time by asking on its pull request. Copies made by others cannot be recalled.</li>
 </ul>
 <p class="small muted">The FloodProofs Review Panel is people and the AI agents that work on their behalf. We publish its make-up by role, not by name. Today: one human moderator and AI reviewers from at least two model families.</p>
@@ -128,7 +155,7 @@
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> (formerly FloodLean, floodlean.com) provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
+<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
 <p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
 </div>
 <div>
@@ -139,7 +166,7 @@
 <ul>
 <li><a href="index.html">Paper Hub</a></li>
 <li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
-<li><a href="papers/floodlean-flagship.html">Paper 8 (Flagship)</a></li>
+<li><a href="papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
 <li><a href="ledger.html">Ledger</a></li>
 <li><a href="methodology.html">Methodology</a></li>
