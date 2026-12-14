@@ -2326,22 +2326,34 @@ def _pdf_string_is_file_uri(decoded: bytes) -> bool:
     return re.match(rb"^[\x00\t\n\x0c\r ]*file\s*:", text, re.I) is not None
 
 
+def _clean_pdf_dict_hdr(hdr: bytes) -> bytes:
+    """Strip PDF comments and decode #XX name escapes in a stream dictionary header."""
+    no_comments = re.sub(rb"%[^\r\n]*", b" ", hdr)
+    return re.sub(rb"#([0-9A-Fa-f]{2})", lambda m: bytes([int(m.group(1), 16)]), no_comments)
+
+
 def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
-    """True if any direct, escaped, hex, compressed, or indirect PDF /URI value resolves to a file: URI."""
+    """True if any direct, escaped, hex, compressed /ObjStm, or indirect PDF /URI value resolves to a file: URI."""
     import zlib
 
-    buffers = [raw_pdf]
+    stream_re = re.compile(rb"stream(?:\r\n|\n)(.*?)(?:\r\n|\r|\n)?endstream", re.S)
+    # Strip all stream payloads when scanning top-level objects so page-content streams never cause false positives.
+    top_level = stream_re.sub(b" ", raw_pdf)
+    buffers = [top_level]
     indirect_strings: dict[tuple[int, int], bytes] = {}
 
-    # 1) Collect top-level indirect string objects: <num> <gen> obj (...) endobj
-    for m in re.finditer(rb"(?:^|[\x00\t\n\x0c\r %])(\d+)[\x00\t\n\x0c\r ]+(\d+)[\x00\t\n\x0c\r ]+obj(?=[\x00\t\n\x0c\r /(<\[%])", raw_pdf):
-        val, _ = _decode_pdf_string_at(raw_pdf, m.end())
+    # 1) Collect top-level indirect string objects: <num> <gen> obj (...) endobj (allowing comments/NUL ws)
+    top_no_comments = re.sub(rb"%[^\r\n]*", b" ", top_level)
+    for m in re.finditer(rb"(?:^|[\x00\t\n\x0c\r ])(\d+)[\x00\t\n\x0c\r ]+(\d+)[\x00\t\n\x0c\r ]+obj(?=[\x00\t\n\x0c\r /(<\[%])", top_no_comments):
+        val, _ = _decode_pdf_string_at(top_no_comments, m.end())
         if val is not None:
             indirect_strings[(int(m.group(1)), int(m.group(2)))] = val
 
-    # 2) Decompress streams; for /ObjStm streams, also index embedded indirect string objects
-    for m in re.finditer(rb"stream(?:\r\n|\n)(.*?)(?:\r\n|\r|\n)?endstream", raw_pdf, re.S):
-        hdr = raw_pdf[max(0, m.start() - 512):m.start()]
+    # 2) Decompress ONLY /Type /ObjStm object streams (page content streams never carry PDF dictionary objects)
+    for m in stream_re.finditer(raw_pdf):
+        hdr = _clean_pdf_dict_hdr(raw_pdf[max(0, m.start() - 1024):m.start()])
+        if re.search(rb"/Type[\x00\t\n\x0c\r ]*/ObjStm(?=[\x00\t\n\x0c\r /(<\[>])", hdr) is None:
+            continue
         chunk = m.group(1)
         decompressed = None
         for wbits in (zlib.MAX_WBITS, -zlib.MAX_WBITS):
@@ -2352,22 +2364,19 @@ def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
                 pass
         if decompressed is None:
             continue
-        is_objstm = re.search(rb"/Type[\x00\t\n\x0c\r ]*/ObjStm\b", hdr) is not None
-        if is_objstm:
-            buffers.append(decompressed)
-            n_m = re.search(rb"/N[\x00\t\n\x0c\r ]+(\d+)", hdr)
-            f_m = re.search(rb"/First[\x00\t\n\x0c\r ]+(\d+)", hdr)
-            if n_m and f_m:
-                count, first = int(n_m.group(1)), int(f_m.group(1))
-                nums = re.findall(rb"\d+", decompressed[:first])
-                for idx in range(min(count, len(nums) // 2)):
-                    obj_num = int(nums[2 * idx])
-                    rel_off = int(nums[2 * idx + 1])
-                    val, _ = _decode_pdf_string_at(decompressed, first + rel_off)
-                    if val is not None:
-                        indirect_strings[(obj_num, 0)] = val
-        elif re.search(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)", decompressed, re.I):
-            buffers.append(decompressed)
+        buffers.append(decompressed)
+        n_m = re.search(rb"/N[\x00\t\n\x0c\r ]+(\d+)", hdr)
+        f_m = re.search(rb"/First[\x00\t\n\x0c\r ]+(\d+)", hdr)
+        if n_m and f_m:
+            count, first = int(n_m.group(1)), int(f_m.group(1))
+            header_clean = re.sub(rb"%[^\r\n]*", b" ", decompressed[:first])
+            nums = re.findall(rb"\d+", header_clean)
+            for idx in range(min(count, len(nums) // 2)):
+                obj_num = int(nums[2 * idx])
+                rel_off = int(nums[2 * idx + 1])
+                val, _ = _decode_pdf_string_at(decompressed, first + rel_off)
+                if val is not None:
+                    indirect_strings[(obj_num, 0)] = val
 
     # 3) Inspect every /URI dictionary value (skipping PDF whitespace & comments, resolving indirect refs)
     uri_key_re = re.compile(rb"/(?:U|#[57]5)(?:R|#[57]2)(?:I|#[46]9)", re.I)

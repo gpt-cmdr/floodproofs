@@ -580,9 +580,16 @@ class SiteBuildTests(unittest.TestCase):
             self.assertTrue(mod._pdf_has_local_file_uri(
                 pad + b"7 0 obj " + rb"(\146ile\072///tmp/x.html)" + b" endobj\n8 0 obj << /URI 7 0 R >> endobj\n"
             ))
-            prose_stream = zlib.compress(b"BT /F1 10 Tf (Check zero " + local_scheme + b" URIs) Tj ET")
+            prose_stream = zlib.compress(b"BT /F1 10 Tf (Check zero " + local_scheme + b" URIs and /URI (" + local_scheme + b"/audit/example.pdf)) Tj ET")
             self.assertFalse(mod._pdf_has_local_file_uri(
                 pad + b"<</Length 1>>stream\n" + prose_stream + b"\nendstream\n/URI (https://floodproofs.com/)"
+            ))
+            # Audit 75 R4 case: /ObjStm dictionary with a PDF comment between /Type and /ObjStm
+            objstm_body = b"11 0 " + b"(" + local_scheme + b"/tmp/objstm.pdf)"
+            objstm_z = zlib.compress(objstm_body)
+            self.assertTrue(mod._pdf_has_local_file_uri(
+                pad + b"10 0 obj << /Type % comment\n /ObjStm /N 1 /First 5 >> stream\n"
+                + objstm_z + b"\nendstream endobj\n12 0 obj << /URI 11 0 R >> endobj\n"
             ))
 
 
