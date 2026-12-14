@@ -234,7 +234,7 @@ Two analytical inequalities and a direct tailwater-continuity theorem carry the 
 - **Frozen-tree integrity:** `FORMAL_TREE_SHA256 = bcb29c0254371ab8076bac250022965386d926e72d7d5527f02914d2d9b87342` and `COMPARATOR_THEOREMS_SHA256 = b835be3200e50c7c8ea6b073b06537c576dd7022b9f2605676272dd9883e1b33`. The tree hash recomputes to the same value on the current `main`, because the domain tree is unchanged since that run.
 - **SLSA Build Provenance attestation** over the Tier A receipt and gate log (Sigstore, Rekor log index `4304032315`): https://github.com/gpt-cmdr/floodlean/attestations/78464457. The downloaded `tier-a-receipt-swmm.json` passes `gh attestation verify` against `gpt-cmdr/floodlean`.
 
-**What Lean does NOT prove for this note.**
+#### What Lean Does NOT Prove
 
 | Aspect | Covered by `L1`? | Companion evidence in this note |
 | :--- | :---: | :--- |
