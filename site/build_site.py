@@ -2274,6 +2274,7 @@ def _decode_pdf_literal(data: bytes, start: int) -> tuple[bytes, int]:
 _PDF_WS = frozenset((0, 9, 10, 12, 13, 32))
 _PDF_DELIMS = frozenset(b"()<>[]{}/%") | _PDF_WS
 _PDF_EOL_RE = re.compile(rb"[\r\n]")
+_PDF_ENDSTREAM_RE = re.compile(rb"(?:\r\n|\r|\n)?endstream")
 _PDF_SCAN_TOK_RE = re.compile(
     rb"(?:%[^\r\n]*|[\x00\t\n\x0c\r ]+)|([^\x00\t\n\x0c\r ()<>[\]{}/%]+|[()<>[\]{}/])"
 )
@@ -2442,17 +2443,17 @@ def _parse_pdf_obj_header_at(data: bytes, pos: int) -> tuple[tuple[int, int], in
     if pos >= n or not (48 <= data[pos] <= 57):
         return None
     end1 = pos
-    while end1 < n and 48 <= data[end1] <= 57:
+    while end1 < n and 48 <= data[end1] <= 57 and end1 - pos <= 33:
         end1 += 1
-    if end1 >= n or data[end1] not in _PDF_DELIMS:
+    if end1 >= n or end1 - pos > 32 or data[end1] not in _PDF_DELIMS:
         return None
     p2 = _skip_pdf_ws_comments(data, end1)
     if p2 >= n or not (48 <= data[p2] <= 57):
         return None
     end2 = p2
-    while end2 < n and 48 <= data[end2] <= 57:
+    while end2 < n and 48 <= data[end2] <= 57 and end2 - p2 <= 33:
         end2 += 1
-    if end2 >= n or data[end2] not in _PDF_DELIMS:
+    if end2 >= n or end2 - p2 > 32 or data[end2] not in _PDF_DELIMS:
         return None
     p3 = _skip_pdf_ws_comments(data, end2)
     if data[p3:p3 + 3] == b"obj" and (p3 + 3 >= n or data[p3 + 3] in _PDF_DELIMS):
@@ -2648,24 +2649,39 @@ def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dic
     compressed: dict[tuple[int, int], int] = {}
     n = len(raw_pdf)
     start_offs: list[int] = []
-    line_floor = 0
+    seen_starts: set[int] = set()
+    scan_pos = 0
     comment_until = -1
     for m in re.finditer(
         rb"(?<![^\x00\t\n\x0c\r ()<>[\]{}/%])(?:startxref|/XRefStm)(?:[\x00\t\n\x0c\r ]|%[^\r\n]*[\r\n])+(\d+)",
         raw_pdf,
     ):
-        if m.start() < comment_until:
+        m_start = m.start()
+        if m_start < comment_until:
             continue
-        last_nl = max(raw_pdf.rfind(b"\n", line_floor, m.start()), raw_pdf.rfind(b"\r", line_floor, m.start()))
-        line_start = last_nl + 1 if last_nl != -1 else line_floor
-        line_floor = line_start
-        if b"%" in raw_pdf[line_start:m.start()]:
-            eol = _PDF_EOL_RE.search(raw_pdf, m.start())
-            comment_until = eol.end() if eol else n
-            line_floor = comment_until
+        in_comment = False
+        while scan_pos < m_start:
+            pct = raw_pdf.find(b"%", scan_pos, m_start)
+            if pct == -1:
+                scan_pos = m_start
+                break
+            eol = _PDF_EOL_RE.search(raw_pdf, pct + 1)
+            if eol is None:
+                comment_until = n
+                scan_pos = n
+                in_comment = True
+                break
+            scan_pos = eol.end()
+            if scan_pos > m_start:
+                comment_until = scan_pos
+                in_comment = True
+                break
+        if in_comment:
             continue
+        scan_pos = m.end()
         off_val = _safe_pdf_int(m.group(1))
-        if off_val is not None and 0 <= off_val < n:
+        if off_val is not None and 0 <= off_val < n and off_val not in seen_starts:
+            seen_starts.add(off_val)
             start_offs.append(off_val)
 
     seen_xref_offs: set[int] = set()
@@ -2695,10 +2711,10 @@ def _parse_pdf_xref_all(raw_pdf: bytes) -> tuple[dict[tuple[int, int], int], dic
             if ln_v and ln_v[0] == "int" and isinstance(ln_v[1], int) and ln_v[1] >= 0 and s_start + ln_v[1] <= n:
                 payload = raw_pdf[s_start:s_start + ln_v[1]]
             else:
-                em = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
+                em = _PDF_ENDSTREAM_RE.search(raw_pdf, s_start)
                 if not em:
                     break
-                payload = raw_pdf[s_start:s_start + em.start()]
+                payload = raw_pdf[s_start:em.start()]
             local_chain.append((dct, payload))
             prev_v = dct.get(b"Prev")
             cur_off = prev_v[1] if (prev_v and prev_v[0] == "int" and isinstance(prev_v[1], int)) else None
@@ -2829,8 +2845,8 @@ def _resolve_stream_length(
                         if os_len is not None and os_len >= 0 and os_start + os_len <= n:
                             os_payload = raw_pdf[os_start:os_start + os_len]
                         else:
-                            os_em = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[os_start:])
-                            os_payload = raw_pdf[os_start:os_start + os_em.start()] if os_em else b""
+                            os_em = _PDF_ENDSTREAM_RE.search(raw_pdf, os_start)
+                            os_payload = raw_pdf[os_start:os_em.start()] if os_em else b""
                         # Resolve indirect /N and /First via xref_offsets if needed
                         os_aux = dict(objects)
                         for k_name in (b"N", b"First"):
@@ -2910,10 +2926,10 @@ def _pdf_has_local_file_uri(raw_pdf: bytes) -> bool:
                     else:
                         if len_node and len_node[0] == "ref" and isinstance(len_node[1], tuple):
                             unresolved_len_refs.add(len_node[1])
-                        end_m = re.search(rb"(?:\r\n|\r|\n)?endstream", raw_pdf[s_start:])
+                        end_m = _PDF_ENDSTREAM_RE.search(raw_pdf, s_start)
                         if end_m:
-                            payload = raw_pdf[s_start:s_start + end_m.start()]
-                            cur = s_start + end_m.end()
+                            payload = raw_pdf[s_start:end_m.start()]
+                            cur = end_m.end()
                         else:
                             payload = b""
                             cur = n

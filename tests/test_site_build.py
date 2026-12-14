@@ -674,6 +674,14 @@ class SiteBuildTests(unittest.TestCase):
                 + b"startxref\n" + (b"0" * 5000) + b"\n%%EOF\n"
             )
             self.assertFalse(mod._pdf_has_local_file_uri(sx_comment_pdf))
+            # Audit 75 R9 case: 680 KB single non-comment line with repeated startxref markers stays linear O(N)
+            long_line_pdf = (
+                b"%PDF-1.4\n1 0 obj << /Contents (" + (b"startxref 0 " * 56000)
+                + b") /URI (https://floodproofs.com/) >> endobj\n"
+            )
+            t1 = time.monotonic()
+            self.assertFalse(mod._pdf_has_local_file_uri(long_line_pdf))
+            self.assertLess(time.monotonic() - t1, 0.5)
 
 
 class DeployWorkflowTests(unittest.TestCase):
