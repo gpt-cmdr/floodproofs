@@ -22,6 +22,46 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
+/logo.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-light.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-dark.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-light.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-dark.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-mark-day.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-mark-night.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-card-day.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
+/logo-card-night.png
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
 /robots.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600
