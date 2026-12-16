@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation | FloodProofs</title>
+<meta name="description" content="A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.">
+<link rel="canonical" href="https://floodproofs.com/articles/inside-the-floodproofs-knowledge-factory.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation | FloodProofs">
+<meta property="og:description" content="A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.">
+<meta property="og:url" content="https://floodproofs.com/articles/inside-the-floodproofs-knowledge-factory.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home"><svg class="brand-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path class="bm-frame" d="M 14 4 H 50 L 60 14 V 50 L 50 60 H 14 L 4 50 V 14 Z"></path><path class="bm-fill" d="M 12 48 V 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44 V 48 Z"></path><path class="bm-crest" d="M 12 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44"></path><path class="bm-axes" d="M 12 18 V 48 H 52"></path><rect class="bm-qed" x="42" y="16" width="10" height="10"></rect></svg><span class="wm-text">Flood<span>Proofs</span></span></a>
+<span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="../index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
+<nav aria-label="Primary">
+<a href="../index.html">Home</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../preprints.html">Preprints</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../articles.html" aria-current="page">Articles</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../factory.html">Knowledge Factory</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</div>
+</header>
+<main id="main" class="wide">
+<p class="crumbs"><a href="../index.html">Home</a> / <a href="../articles.html">Articles</a> / Explainer</p>
+<header class="article-header">
+<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">EXPLAINER</span><span class="pill">6 MIN READ</span><span class="pill">2026-12-16</span><span class="pill info">10-SKILL KIT</span></div>
+<h1>Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation</h1>
+<p class="lead">A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.</p>
+<p class="article-byline">By FloodProofs.com &middot; 2026-12-16</p>
+</header>
+<div class="article-layout">
+<article class="article-prose">
+<p>Most engineers who put coding agents to work on flood models or geospatial tools run into one of two problems right away. Either the agent moves fast and produces ten plausible pull requests packed with subtle regressions on dry ground or reversing flow, or you pile so much review paperwork onto every change that simple bug fixes stop shipping.</p>
+<p>The <a href="../factory.html">FloodProofs Knowledge Factory</a> is our open-source way out of both traps. It is a cloneable set of ten MIT-licensed instruction files (called <em>skills</em>) under <code>.agents/skills/</code>, paired with lightweight Python scripts that need no third-party packages. Together they organize AI-assisted engineering into four straightforward stages: <strong>collect ideas fast, test them hard on the real program, prove the math in Lean 4 only when it helps, and get a second opinion from a different AI model family before anything ships.</strong></p>
+<blockquote>
+<p>Real practical progress is the goal; a paper is an optional byproduct. Spend AI compute on exploring ideas, and let real compiled programs and deterministic math checkers decide what survives.</p>
+</blockquote>
+<h2 id="stage-01-write-down-ideas-in-30-seconds-without-losing-focus">Stage 01: Write down ideas in 30 seconds without losing focus</h2>
+<p>Good solver improvements rarely start as formal research proposals. They show up mid-afternoon as a suspicious <code>if</code>-statement in a culvert routine, a memory spike in a terrain preprocessor, or a first-step oscillation in a hydrograph.</p>
+<p>Stage 01 (<code>idea-intake</code>, <code>funnel-harvester</code>, and <code>wave-director</code>) turns those observations into simple backlog entries (<code>IDEA-NNNN</code>) via <code>scripts/idea_backlog.py</code>. Each entry answers four practical questions:</p>
+<ul>
+<li><strong>What do you suspect?</strong> One plain sentence tied to a specific repository, marked as an unverified <code>HYPOTHESIS</code>.</li>
+<li><strong>What is the fastest way to disprove it?</strong> A concrete test or boundary check, plus which standard hydraulic stress tests (<code>C1–C8</code>) should be run against it.</li>
+<li><strong>How should it rank?</strong> Three <code>1–5</code> scores for payoff, speed to test, and effort. The script ranks ready ideas automatically by <code>(payoff * speed to test) / effort</code>, so high-value, fast-to-test ideas rise to the top.</li>
+<li><strong>What is the weakest link?</strong> A required field (<code>first_unjustified_step</code>) naming the earliest assumption in your reasoning that has not been checked yet.</li>
+</ul>
+<p>Private rough hunches stay outside git (<code>FLOODPROOFS_IDEAS_FILE</code>), and <code>funnel-harvester</code> checks both the active backlog and past dropped ideas in <code>registry/campaign_ledger.json</code> so your agents never waste time re-testing known dead ends.</p>
+<h2 id="stage-02-test-on-the-real-compiled-binary-and-kill-weak-ideas-early">Stage 02: Test on the real compiled binary and kill weak ideas early</h2>
+<p>When <code>wave-director</code> grabs the top batch of ideas, it locks the test models and stress tests first so the scoring rules cannot shift mid-run. Then builder agents (<code>stage0-discovery</code> and <code>empirical-diff-probe</code>) search the codebase using two practical checklists: <strong>seven common hydraulic math-bug patterns</strong> (jumps at weir/orifice switches, conflicting stability heuristics, inconsistent cross-section tables, wet/dry clamps creating fake water, parallel/GPU race conditions, floating-point cliffs, and broken save/restart states) and <strong>five real-world speed bottlenecks</strong> (memory layout, slow linear solves, file/raster I/O, GPU wait stalls, and drifted configs). Whenever a jump bug shows up in one structure, the agent checks neighboring structures sharing the same switch pattern (a <em>Sibling-Operator Sweep</em>).</p>
+<p>Next, a fresh reviewer screens every survivor in two passes (<code>stage0-triage</code>):</p>
+<ul>
+<li><strong>Filter 1 (Is it real and worth doing?):</strong> Does the bug reproduce on the unmodified compiled binary, or does a speed-up deliver at least <code>15–20%</code> faster end-to-end runtime (or <code>2×</code> on a scaling bottleneck) while passing the <code>C1–C8</code> stress tests? If not, the idea is stopped immediately and logged with the reason it failed—just like <code>IDEA-0004</code> failing the dry high-ground check (<code>C2</code>) in our <a href="../factory.html#backlog">example backlog</a>, or Inner-Sweep Chord-Newton failing on dry cells and wetting-front jumps (<code>C2 + C8</code>) at <code>0.73–1.07×</code> wall time (<code>0.74–0.97×</code> at the default setting) on the <a href="../ledger.html#refuted">Split Ledger</a>.</li>
+<li><strong>Filter 2 (Does it need a math proof or a paper?):</strong> Routine bug fixes and clean speed-ups go straight out on <strong>Track 1</strong> with normal regression tests, upstream CI, leak checks, and DCO sign-off—<strong>zero Lean or paper paperwork</strong>. Filter 2 never holds up Track 1. It reserves <strong>Track 2</strong> Lean proofs for silent math bugs and core solver rules, and keeps <strong>Track 3</strong> papers behind strict maturity checks and an explicit human sign-off before anyone drafts a manuscript.</li>
+</ul>
+<h2 id="stage-03-isolated-lean-4-math-proofs-when-exact-algebra-matters">Stage 03: Isolated Lean 4 math proofs when exact algebra matters</h2>
+<p>When a problem earns a Track 2 proof, <code>lean-formalize-and-gate</code> puts the math inside its own standalone Lean 4 <code>v4.36.0</code> package (<code>domains/&lt;name&gt;/</code>) so updating one hydraulic domain never breaks hashes in another.</p>
+<p>Three habits keep formal proofs grounded in engineering reality:</p>
+<ol>
+<li><strong>Concrete working examples (<code>Witness/</code>):</strong> Every theorem proves that valid inputs actually exist, preventing an accidental contradictory assumption from making a proof trivially true.</li>
+<li><strong>Explicit simplification lists:</strong> Lean can only check the equations you put into it, never the code branches you left out. Every specification lists its simplifications and pairs each one with a real-code boundary test.</li>
+<li><strong>Clean-room replay (<code>Tier A SLSA</code>):</strong> <code>GATE_PARANOID=1 bash gate/gate.sh --domain domains/&lt;name&gt;</code> rebuilds and checks the frozen package inside an isolated <code>bubblewrap</code> sandbox across the official Lean kernel plus five external checkers, producing public GitHub Actions provenance for our five attested domains (<code>160</code> verified theorems across <code>11</code> total packs on <a href="../proofs.html">/proofs</a>).</li>
+</ol>
+<h2 id="stage-04-second-opinion-from-a-different-ai-family-then-ship-cleanly">Stage 04: Second opinion from a different AI family, then ship cleanly</h2>
+<p>An AI model reviewing its own patch tends to overlook the exact same assumptions it just made. Stage 04 (<code>adversarial-referee</code>, <code>upstream-pr-etiquette</code>, and <code>paper-claim-map-and-pdf</code>) enforces one simple rule:</p>
+<pre><code>Builder AI Family A  !=  Reviewer AI Family B  !=  Deterministic Checker</code></pre>
+<p>Major changes and proof packs go through fresh-context reviewers from a different model family. Instead of one vague &quot;looks good,&quot; each review lane checks a single risk area—<code>R-A</code> translates Lean math back into plain equations to verify it matches the real code, <code>R-B</code> checks wet/dry water conservation, <code>R-C</code> checks structure switches and reversing flow, <code>R-D</code> checks floating-point tolerances, <code>R-E</code> checks startup and timestep stability, and <code>R-F</code> recomputes at least three key numbers directly from raw log files. A final reviewer (<code>R-0</code>) sees <strong>only the stated claim</strong> (never the builder&#x27;s proof), re-derives it independently, and tries to break it with a counterexample.</p>
+<p>Just as important is knowing when to stop arguing. After at most three rounds—or two clean passes in a row—the automated loop halts and hands a one-page summary to a human engineer (<code>HANDED-OVER (HUMAN EXPERT)</code>). AI review catches mistakes early, while real compiled tests, deterministic Lean checkers, and accountable humans make the final call.</p>
+<h2 id="try-the-workflow-on-your-own-codebase">Try the workflow on your own codebase</h2>
+<p>Everything in the Knowledge Factory is open-source (MIT for code, scripts, skills, and proofs; CC-BY-4.0 for guides). Visit <a href="../factory.html#adopt">/factory</a> to copy a ready-made setup prompt into your coding agent, or point your agent straight at <a href="../factory.json">/factory.json</a> to inspect all ten skills, the <code>C1–C8</code> stress tests, and the review checklists in one fetch.</p>
+</article>
+<aside class="article-rail" aria-label="Article context and receipts">
+<div class="rail-card human">
+<h2>Epistemic Scope</h2>
+<p>Editorial or community commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>
+</div>
+<div class="rail-card">
+<h2>Cited Receipts &amp; Packs</h2>
+<div class="rail-links">
+<a class="anchor-card tone-ok" href="../factory.html"><strong>Knowledge Factory (10-Skill Kit)</strong><span>Four-stage workflow, C1–C8 stress tests, review lanes &amp; /factory.json</span></a>
+<a class="anchor-card tone-refute" href="../ledger.html"><strong>Split Campaign Ledger</strong><span>Ordering::Auto survivor beside Chord-Newton refutation &amp; full counts</span></a>
+<a class="anchor-card tone-ok" href="../proofs.html"><strong>Formal Proof Registry</strong><span>11 Lean 4 packs · 160 Tier A SLSA theorems across 5 domains</span></a>
+</div>
+</div>
+<div class="rail-card">
+<h2>Subscribe &amp; Contribute</h2>
+<p>Follow new articles via <a href="../feeds/articles.xml">RSS</a>, browse <a href="../preprints.html">Preprints</a>, or <a href="../submit.html#article">submit your own article or proof</a>.</p>
+</div>
+</aside>
+</div>
+<section class="article-next" aria-labelledby="more-articles-h">
+<h2 id="more-articles-h">More Articles &amp; Field Notes</h2>
+<div class="ed-strip-grid">
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">6 MIN</span></div><h3><a href="../articles/why-we-publish-what-died.html">Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</a></h3><p>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">EDITORIAL</span><span class="pill">5 MIN</span></div><h3><a href="../articles/zero-friction-preprints-for-coding-agents.html">Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</a></h3><p>Why flood researchers should not fight LaTeX templates to share a 200-line reproducer or Lean proof, and how our GitHub-native screening workflow keeps friction low while keeping quality high.</p></article>
+<article class="ed-mini"><div class="pills"><span class="pill human">FIELD NOTES</span><span class="pill">7 MIN</span></div><h3><a href="../articles/extracting-rust-hydraulics-into-lean4.html">Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</a></h3><p>Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</p></article>
+</div>
+<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a><a class="btn" href="../preprints.html">Preprints</a><a class="btn primary" href="../submit.html#article">Submit an article</a></div>
+</section>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
+</div>
+<div>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Home</a> &middot; <a href="../preprints.html">Preprints</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../proofs.html">Proofs</a> &middot; <a href="../proofs.json">proofs.json</a></li>
+<li><a href="../factory.html">Knowledge Factory</a> &middot; <a href="../factory.json">factory.json</a></li>
+<li><a href="../ledger.html">Split Ledger</a> &middot; <a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Published by <a href="../index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

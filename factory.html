@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Factory | FloodProofs</title>
+<meta name="description" content="FloodProofs 10-skill Knowledge Factory: wide-funnel IDEA-NNNN intake, Stage 0 discovery &amp; triage, C1-C8 hydraulic controls, L1-L4 claim ladder, blind R-A..R-F + R-0 cross-family referee lanes, adoption prompts, and machine-readable /factory.json.">
+<link rel="canonical" href="https://floodproofs.com/factory">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="Knowledge Factory | FloodProofs">
+<meta property="og:description" content="FloodProofs 10-skill Knowledge Factory: wide-funnel IDEA-NNNN intake, Stage 0 discovery &amp; triage, C1-C8 hydraulic controls, L1-L4 claim ladder, blind R-A..R-F + R-0 cross-family referee lanes, adoption prompts, and machine-readable /factory.json.">
+<meta property="og:url" content="https://floodproofs.com/factory">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="index.html" aria-label="FloodProofs Paper Hub home"><svg class="brand-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path class="bm-frame" d="M 14 4 H 50 L 60 14 V 50 L 50 60 H 14 L 4 50 V 14 Z"></path><path class="bm-fill" d="M 12 48 V 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44 V 48 Z"></path><path class="bm-crest" d="M 12 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44"></path><path class="bm-axes" d="M 12 18 V 48 H 52"></path><rect class="bm-qed" x="42" y="16" width="10" height="10"></rect></svg><span class="wm-text">Flood<span>Proofs</span></span></a>
+<span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
+<nav aria-label="Primary">
+<a href="index.html">Home</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="preprints.html">Preprints</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="articles.html">Articles</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="factory.html" aria-current="page">Knowledge Factory</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</div>
+</header>
+<main id="main" class="wide">
+
+<p class="crumbs"><a href="index.html">Home</a> / Knowledge Factory</p>
+<p class="eyebrow">Open Knowledge Factory &middot; 10-Skill Agent Kit &amp; Verification Workflow</p>
+<h1>The FloodProofs Knowledge Factory</h1>
+<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is a cloneable <strong>10-skill workflow</strong> for running coding agents safely on flood models and flood-science GIS. It separates brainstorming from screening, tests every claim on the real compiled program, adds Lean 4 math proofs when they earn their keep, and requires a different AI model family to check the work before anything ships.</p>
+<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Pipeline</a></li><li><a href="#skills">10-skill catalog</a></li><li><a href="#adopt">Adopt &amp; prompts</a></li><li><a href="#backlog">Wide-funnel backlog</a></li><li><a href="#patterns">What we look for</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#stage0">Stage 0 &amp; tracks</a></li><li><a href="#ladder">Claim ladder</a></li><li><a href="#controls">Stress tests C1&ndash;C8</a></li><li><a href="#referees">Independent review</a></li><li><a href="#ledger">Placeholder ledger</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li><li><a href="#standards">Standards</a></li></ul>
+
+<section class="callout ok" id="machine-index" aria-labelledby="factory-machine-h">
+<h2 id="factory-machine-h">Machine-readable blueprint for AI agents: <a href="factory.json"><code>/factory.json</code></a></h2>
+<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read all 10 skills synced from <code>.agents/skills/*/SKILL.md</code>, the <code>C1&ndash;C8</code> stress tests, the <code>R-A&hellip;R-F</code> + <code>R-0</code> review checklists, discovery patterns, Track 1&ndash;3 rules, worked <code>IDEA-NNNN</code> examples, and copy-paste setup prompts.</p>
+<pre><code>curl -fsSL https://floodproofs.com/factory.json</code></pre>
+</section>
+
+<h2 id="factory">How the four-stage factory works</h2>
+<p id="pipeline">Anyone running coding agents on flood software or flood-science GIS can clone <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer"><code>gpt-cmdr/floodproofs</code></a> and run this same four-stage workflow locally. Rough ideas go into a simple backlog (<code>scripts/idea_backlog.py</code>), get tested fast on the real compiled program against standard hydraulic stress tests (<code>C1&ndash;C8</code>), earn an isolated Lean 4 math proof when exact algebra or stability is on the line, and pass an independent check from a second AI model family before becoming a pull request or published record.</p>
+<figure class="pipeline-figure">
+<svg viewBox="0 0 880 246" role="img" aria-labelledby="fp-svg-t fp-svg-d" focusable="false">
+<title id="fp-svg-t">FloodProofs 10-Skill Knowledge Factory Pipeline</title>
+<desc id="fp-svg-d">Four sequential stages: 01 Wide-Funnel Intake (IDEA-NNNN), 02 Discovery, Triage and Compiled-Engine Probes (Stage 0 + C1-C8 controls), 03 Formal Proof System (Lean 4 v4.36.0 across 6 checkers), and 04 Cross-Family Audit and Ship (Family A not equal to Family B not equal to Kernel), exiting to Track 1 PR, Track 2 Verified Proof Pack, or human-gated Track 3 Paper, with every failed or refuted candidate routed back into the Split Ledger with full DROP denominators.</desc>
+<defs>
+<marker id="fp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="fp-head" d="M 0 1 L 10 5 L 0 9 z"/>
+</marker>
+<marker id="fp-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="fp-head-r" d="M 0 1 L 10 5 L 0 9 z"/>
+</marker>
+</defs>
+<rect class="fp-box" x="14" y="16" width="190" height="92" rx="3"/>
+<text class="fp-stage-lbl" x="26" y="36">01 · INTAKE &amp; WAVES</text>
+<text class="fp-lbl" x="26" y="56">Wide-Funnel Backlog</text>
+<text class="fp-sub" x="26" y="74">IDEA-NNNN · priority score</text>
+<text class="fp-sub" x="26" y="92">intake · harvest · waves</text>
+<line class="fp-arrow" x1="204" y1="62" x2="232" y2="62" marker-end="url(#fp-arr)"/>
+<rect class="fp-box" x="234" y="16" width="194" height="92" rx="3"/>
+<text class="fp-stage-lbl" x="246" y="36">02 · DISCOVERY &amp; PROBES</text>
+<text class="fp-lbl" x="246" y="56">Stage 0 + Fast-Kill L2</text>
+<text class="fp-sub" x="246" y="74">7 Math + 5 Perf · C1–C8</text>
+<text class="fp-sub" x="246" y="92">unmodified binary · F1/F2</text>
+<line class="fp-arrow" x1="428" y1="62" x2="456" y2="62" marker-end="url(#fp-arr)"/>
+<rect class="fp-box fp-box-proof" x="458" y="16" width="190" height="92" rx="3"/>
+<text class="fp-stage-lbl fp-proof-txt" x="470" y="36">03 · FORMAL PROOF</text>
+<text class="fp-lbl" x="470" y="56">Isolated Lean 4 Packs</text>
+<text class="fp-sub" x="470" y="74">Spec · Witness · L1-code</text>
+<text class="fp-sub" x="470" y="92">6 checkers · Tier A SLSA</text>
+<line class="fp-arrow" x1="648" y1="62" x2="676" y2="62" marker-end="url(#fp-arr)"/>
+<rect class="fp-box fp-box-audit" x="678" y="16" width="188" height="92" rx="3"/>
+<text class="fp-stage-lbl fp-audit-txt" x="690" y="36">04 · AUDIT &amp; SHIP</text>
+<text class="fp-lbl" x="690" y="56">Cross-Family Gate</text>
+<text class="fp-sub" x="690" y="74">Family A != B != Kernel</text>
+<text class="fp-sub" x="690" y="92">R-A..R-F + R-0 · Schema 2</text>
+<path class="fp-arrow" d="M 331 108 L 331 132 L 480 132 L 480 156" fill="none" marker-end="url(#fp-arr)"/>
+<text class="fp-sub" x="342" y="126">Track 1 fast-lane (skips Lean &amp; paper)</text>
+<path class="fp-arrow" d="M 772 108 L 772 156" fill="none" marker-end="url(#fp-arr)"/>
+<rect class="fp-box fp-box-proof" x="458" y="158" width="408" height="72" rx="3"/>
+<text class="fp-stage-lbl fp-proof-txt" x="470" y="178">THREE TRACK OUTPUTS (RECEIPT-BOUND)</text>
+<text class="fp-sub" x="470" y="198">Track 1: Engineering PR (L2) · Track 2: Lean Pack (L1+L2)</text>
+<text class="fp-sub" x="470" y="216">Track 3: Paper / Tech Note (Human-Gated Promotion Memo)</text>
+<path class="fp-arrow-refute" d="M 280 108 L 280 156" fill="none" marker-end="url(#fp-arr-r)"/>
+<path class="fp-arrow-refute" d="M 718 108 L 718 144 L 280 144" fill="none"/>
+<rect class="fp-box fp-box-refute" x="14" y="158" width="408" height="72" rx="3"/>
+<text class="fp-stage-lbl fp-refute-txt" x="26" y="178">SPLIT LEDGER · EVERY DROP LOGGED WITH DENOMINATORS</text>
+<text class="fp-sub" x="26" y="198">FALSELY-CLEARED · Low-ROI · REJECT · SATURATED</text>
+<text class="fp-sub" x="26" y="216">Never buried — deduplicated on next harvest</text>
+<path class="fp-arrow-refute" d="M 86 158 L 86 110" fill="none" marker-end="url(#fp-arr-r)"/>
+</svg>
+<figcaption><span>Core rule: the AI that builds never approves its own work (Builder &ne; Reviewer &ne; Deterministic Checker)</span><a href="ledger.html">Inspect live Split Ledger &rarr;</a></figcaption>
+</figure>
+<div class="factory-stages">
+<article class="factory-stage"><span class="stage-num">01 · Wide-Funnel Intake</span><h3>Capture ideas, scan for leads, and run batch tests</h3><p>Write down a bug hunch or speed-up idea in 30 seconds, scan repos and papers for new leads, and test small batches side by side without hiding failed ideas.</p><div class="skill-tags"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/idea-intake/SKILL.md" rel="noopener noreferrer">idea-intake</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/funnel-harvester/SKILL.md" rel="noopener noreferrer">funnel-harvester</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/wave-director/SKILL.md" rel="noopener noreferrer">wave-director</a></div></article>
+<article class="factory-stage"><span class="stage-num">02 · Discovery, Triage &amp; Probes</span><h3>Find weak spots, sort work, and test the real program</h3><p>Search code for solver bugs and bottlenecks, check whether an idea is worth building on the real compiled binary, and run stress tests (C1–C8) before writing production code.</p><div class="skill-tags"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/stage0-discovery/SKILL.md" rel="noopener noreferrer">stage0-discovery</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/stage0-triage/SKILL.md" rel="noopener noreferrer">stage0-triage</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/empirical-diff-probe/SKILL.md" rel="noopener noreferrer">empirical-diff-probe</a></div></article>
+<article class="factory-stage proof"><span class="stage-num">03 · Formal Proof System</span><h3>Check the math with Lean 4 when it earns its keep</h3><p>When a fix or rule depends on exact math, write a standalone Lean 4 proof (or extract pure Rust code directly) and replay it across 6 checkers in clean-room CI.</p><div class="skill-tags"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/lean-formalize-and-gate/SKILL.md" rel="noopener noreferrer">lean-formalize-and-gate</a></div></article>
+<article class="factory-stage audit"><span class="stage-num">04 · Audit, Publish &amp; Steward</span><h3>Independent review, honest limits, and clean pull requests</h3><p>Have a different AI model family check every changed line from scratch, tie every number to a raw log, state what was not proved, and submit small, respectful pull requests.</p><div class="skill-tags"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/adversarial-referee/SKILL.md" rel="noopener noreferrer">adversarial-referee</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/paper-claim-map-and-pdf/SKILL.md" rel="noopener noreferrer">paper-claim-map-and-pdf</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/upstream-pr-etiquette/SKILL.md" rel="noopener noreferrer">upstream-pr-etiquette</a></div></article>
+</div>
+<p class="small muted">All 10 skills live under <a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">the 10-skill Knowledge Factory kit</a> (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all 11 Lean 4 packages (341 frozen comparator theorems; 160 Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+
+<h2 id="skills">The 10 skills in plain language (synced from <code>.agents/skills/</code>)</h2>
+<p>Each skill is a focused instruction file your coding agent loads for one job. Every card below stays synced with the live <code>SKILL.md</code> files on <code>main</code> so the website and agent kit never drift apart.</p>
+<div class="hub-tools">
+<div class="search-row">
+<div class="search-wrap">
+<input id="skills-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter all 10 skills by stage, role, stress test, or tool (e.g. review, C8, backlog, Lean, PDF, PR)" aria-label="Filter Knowledge Factory skills" aria-controls="skill-grid">
+<kbd aria-hidden="true">/</kbd>
+</div>
+<span id="skills-count" role="status" aria-live="polite">10 of 10 skills</span>
+</div>
+<div class="filter-row">
+<div class="chips" role="group" aria-label="Filter skills by stage">
+<button class="skill-chip" type="button" data-stage="all" aria-pressed="true">All (10)</button>
+<button class="skill-chip" type="button" data-stage="intake" aria-pressed="false">01 · Capture &amp; Waves (3)</button>
+<button class="skill-chip" type="button" data-stage="discovery" aria-pressed="false">02 · Find &amp; Test (3)</button>
+<button class="skill-chip" type="button" data-stage="proof" aria-pressed="false">03 · Lean 4 Proof (1)</button>
+<button class="skill-chip" type="button" data-stage="audit" aria-pressed="false">04 · Review &amp; Ship (3)</button>
+</div>
+<span class="policy">MIT licensed &middot; zero external Python dependencies</span>
+</div>
+</div>
+<p class="nojs-note small muted">JavaScript is off, so search and stage filters are hidden. All 10 skills are listed below in full.</p>
+<div class="skill-grid" id="skill-grid">
+<article class="skill-card role-builder" id="skill-idea-intake" data-stage="intake" data-search="idea-intake Write down an idea in 30 seconds Turns a one-sentence bug hunch, slow benchmark, screenshot, or paper link into a tracked IDEA-NNNN record without interrupting your work. 01 · Wide-Funnel Intake Builder Track 1 · Track 2 · Track 3 30-second zero-friction wide-funnel capture skill (Skill 8): turns 1-sentence observations, bug hunches, screenshots, benchmark anomalies, or paper links into schema-validated IDEA-NNNN records via scripts/idea_backlog.py add (or .github/ISSUE_TEMPLATE/idea_intake.yml) with zero blocking ceremony. python -I -B scripts/idea_backlog.py add --file ideas/backlog.jsonl --title &quot;...&quot; --target-repo &quot;owner/repo&quot; --hypothesis &quot;...&quot; --rough-falsifier &quot;...&quot;">
+<div class="pills"><span class="pill info">BUILDER</span><span class="pill">01 · Wide-Funnel Intake</span><span class="pill">Track 1 · Track 2 · Track 3</span></div>
+<h3>Write down an idea in 30 seconds <span class="small muted"><code>idea-intake</code></span></h3>
+<p>Turns a one-sentence bug hunch, slow benchmark, screenshot, or paper link into a tracked IDEA-NNNN record without interrupting your work.</p>
+<p class="skill-cmd"><code>python -I -B scripts/idea_backlog.py add --file ideas/backlog.jsonl --title &quot;...&quot; --target-repo &quot;owner/repo&quot; --hypothesis &quot;...&quot; --rough-falsifier &quot;...&quot;</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/idea-intake/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/idea-intake/SKILL.md</code></p>
+</article>
+<article class="skill-card role-builder" id="skill-funnel-harvester" data-stage="intake" data-search="funnel-harvester Scan repos and papers for new leads Scans your repositories, open issues, benchmark regressions, and recent papers to propose up to 3–5 fresh, testable ideas while skipping anything already tried or dropped. 01 · Wide-Funnel Intake Builder Track 1 · Track 2 · Track 3 Scheduled or on-demand idea mining and backlog replenisher skill (Skill 9): scans configured [mission] repos in .floodlean.site.toml, upstream issues/PRs, benchmark/CI regressions, arXiv/WRR/EMS/JHE literature, and public wanted.json boards to propose up to 3-5 deduplicated, falsifiable IDEA-NNNN cards ranked by priority_score = (roi_score * falsifiability_score) / effort_score. python -I -B scripts/idea_backlog.py validate ideas/backlog.jsonl &amp;&amp; python -I -B scripts/idea_backlog.py list --file ideas/backlog.jsonl --json">
+<div class="pills"><span class="pill info">BUILDER</span><span class="pill">01 · Wide-Funnel Intake</span><span class="pill">Track 1 · Track 2 · Track 3</span></div>
+<h3>Scan repos and papers for new leads <span class="small muted"><code>funnel-harvester</code></span></h3>
+<p>Scans your repositories, open issues, benchmark regressions, and recent papers to propose up to 3–5 fresh, testable ideas while skipping anything already tried or dropped.</p>
+<p class="skill-cmd"><code>python -I -B scripts/idea_backlog.py validate ideas/backlog.jsonl &amp;&amp; python -I -B scripts/idea_backlog.py list --file ideas/backlog.jsonl --json</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/funnel-harvester/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/funnel-harvester/SKILL.md</code></p>
+</article>
+<article class="skill-card role-builder" id="skill-wave-director" data-stage="intake" data-search="wave-director Test a batch of ideas in parallel Pulls the top-ranked ideas, tests them fast against standard hydraulic stress tests (C1–C8), sends survivors to an independent AI reviewer, and logs every dropped idea. 01 · Wide-Funnel Intake Builder + Referee Track 1 · Track 2 · Track 3 Optimistic parallel churn and fast-kill orchestrator skill (Skill 10): pulls top N ready IDEA-NNNN items via scripts/idea_backlog.py rank, launches parallel Stage 0/1 falsifier probes against C1-C8 controls, routes survivors to fresh-context cross-family Referees, logs every DROP with denominators, and promotes winners along Track 1, Track 2, or human-gated Track 3 under a hard &lt;= 3 round cap. python -I -B scripts/idea_backlog.py rank --file ideas/backlog.jsonl --limit 4 &amp;&amp; python -I -B scripts/idea_backlog.py stats ideas/backlog.jsonl">
+<div class="pills"><span class="pill info">BUILDER + REFEREE</span><span class="pill">01 · Wide-Funnel Intake</span><span class="pill">Track 1 · Track 2 · Track 3</span></div>
+<h3>Test a batch of ideas in parallel <span class="small muted"><code>wave-director</code></span></h3>
+<p>Pulls the top-ranked ideas, tests them fast against standard hydraulic stress tests (C1–C8), sends survivors to an independent AI reviewer, and logs every dropped idea.</p>
+<p class="skill-cmd"><code>python -I -B scripts/idea_backlog.py rank --file ideas/backlog.jsonl --limit 4 &amp;&amp; python -I -B scripts/idea_backlog.py stats ideas/backlog.jsonl</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/wave-director/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/wave-director/SKILL.md</code></p>
+</article>
+<article class="skill-card role-builder" id="skill-stage0-discovery" data-stage="discovery" data-search="stage0-discovery Search a solver for hidden bugs and slowdowns Reads a codebase using 7 math-bug patterns and 5 performance patterns to propose concrete, testable ideas—and explicitly names the weakest assumption in each one. 02 · Discovery, Triage &amp; Probes Builder Track 1 · Track 2 · Track 3 Divergent mining and brainstorming skill (default Builder family) scoped to the adopter&#x27;s [mission] lane in .floodlean.site.toml; applies 7 Mathematical Forensics Patterns and 5 Practical Performance &amp; Workflow Patterns to generate up to 5-10 falsifiable candidate hypotheses (a ceiling, never a quota; zero survivors is a valid result), each tested against shared adversarial control objects C1-C8 and naming its first_unjustified_step, for stage0-triage. Read .floodlean.site.toml [mission], apply 7 Math + 5 Perf patterns, test C1–C8, name first_unjustified_step">
+<div class="pills"><span class="pill info">BUILDER</span><span class="pill">02 · Discovery, Triage &amp; Probes</span><span class="pill">Track 1 · Track 2 · Track 3</span></div>
+<h3>Search a solver for hidden bugs and slowdowns <span class="small muted"><code>stage0-discovery</code></span></h3>
+<p>Reads a codebase using 7 math-bug patterns and 5 performance patterns to propose concrete, testable ideas—and explicitly names the weakest assumption in each one.</p>
+<p class="skill-cmd"><code>Read .floodlean.site.toml [mission], apply 7 Math + 5 Perf patterns, test C1–C8, name first_unjustified_step</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/stage0-discovery/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/stage0-discovery/SKILL.md</code></p>
+</article>
+<article class="skill-card role-referee" id="skill-stage0-triage" data-stage="discovery" data-search="stage0-triage Decide what to ship, prove, park, or drop A fresh reviewer checks whether an idea actually holds up on the real compiled program. Routine fixes ship straight away without Lean or paper paperwork; disproved ideas are logged and dropped. 02 · Discovery, Triage &amp; Probes Referee (fresh) Track 1 · Track 2 · Track 3 Convergent Two-Filter Screening skill (default fresh-context Referee family): Filter 1 screens practical value, mission-lane fit, ROI, and reality checks (Track 1/2); Filter 2 additively evaluates optional Lean L1 promotion and human-gated Track 3 publication via Parity-First Maturity, live prior-art [F]/[S]/[U] checks, a 10-point rubric, and a 1-page Promotion Memo. v2.2 adds referee-side control re-runs (C1-C8), evaluator-gaming guardrails, and a mandatory Campaign Ledger that logs every DROP with denominators. Fresh-context Filter 1 (SHIP / PARK / DROP) + additive Filter 2 (Track 2 Lean / human-gated Track 3) + Campaign Ledger">
+<div class="pills"><span class="pill human">REFEREE (FRESH)</span><span class="pill">02 · Discovery, Triage &amp; Probes</span><span class="pill">Track 1 · Track 2 · Track 3</span></div>
+<h3>Decide what to ship, prove, park, or drop <span class="small muted"><code>stage0-triage</code></span></h3>
+<p>A fresh reviewer checks whether an idea actually holds up on the real compiled program. Routine fixes ship straight away without Lean or paper paperwork; disproved ideas are logged and dropped.</p>
+<p class="skill-cmd"><code>Fresh-context Filter 1 (SHIP / PARK / DROP) + additive Filter 2 (Track 2 Lean / human-gated Track 3) + Campaign Ledger</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/stage0-triage/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/stage0-triage/SKILL.md</code></p>
+</article>
+<article class="skill-card role-kernel" id="skill-empirical-diff-probe" data-stage="discovery" data-search="empirical-diff-probe Verify the bug or speed-up on the real program Reproduces the bug or measures the speed-up on the unmodified compiled binary with matched settings, hashes the raw logs, and reports regressions right beside wins. 02 · Discovery, Triage &amp; Probes Builder + Kernel Track 1 · Track 2 · Track 3 Execute L2 failing-first real-engine probes, enforce build-timestamp hygiene, run matched-tolerance same-host benchmarks, GPU/memory sanitizer and PTX audits when applicable, SHA-256 raw log manifests, and zero-cherry-picking regression disclosure. Unmodified compiled-binary failing-first L2 probe + matched-tolerance benchmark + SHA256SUMS.txt">
+<div class="pills"><span class="pill ok">BUILDER + KERNEL</span><span class="pill">02 · Discovery, Triage &amp; Probes</span><span class="pill">Track 1 · Track 2 · Track 3</span></div>
+<h3>Verify the bug or speed-up on the real program <span class="small muted"><code>empirical-diff-probe</code></span></h3>
+<p>Reproduces the bug or measures the speed-up on the unmodified compiled binary with matched settings, hashes the raw logs, and reports regressions right beside wins.</p>
+<p class="skill-cmd"><code>Unmodified compiled-binary failing-first L2 probe + matched-tolerance benchmark + SHA256SUMS.txt</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/empirical-diff-probe/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/empirical-diff-probe/SKILL.md</code></p>
+</article>
+<article class="skill-card role-kernel" id="skill-lean-formalize-and-gate" data-stage="proof" data-search="lean-formalize-and-gate Write and replay a standalone Lean 4 proof Builds an isolated Lean 4 proof pack with concrete working examples (so assumptions cannot be empty), states clearly what Lean does not prove, and replays it across 6 checkers in clean-room CI. 03 · Formal Proof System Builder + Kernel Track 2 · Track 3 Author L1 exact-arithmetic Lean 4 (v4.36.0) specs, non-vacuity witnesses, Challenge/Solution separation, comparator.json, SHA256SUMS.txt, bubblewrap --paranoid verification (official kernel + 5 distributed external checkers), Tier A SLSA CI, proof-plan headers with first_unjustified_step, declared trusted Spec/ statement surface, the documented Tier A+ four-criterion target, and What Lean Does NOT Prove tables. GATE_PARANOID=1 bash gate/gate.sh --domain domains/&lt;name&gt;">
+<div class="pills"><span class="pill ok">BUILDER + KERNEL</span><span class="pill">03 · Formal Proof System</span><span class="pill">Track 2 · Track 3</span></div>
+<h3>Write and replay a standalone Lean 4 proof <span class="small muted"><code>lean-formalize-and-gate</code></span></h3>
+<p>Builds an isolated Lean 4 proof pack with concrete working examples (so assumptions cannot be empty), states clearly what Lean does not prove, and replays it across 6 checkers in clean-room CI.</p>
+<p class="skill-cmd"><code>GATE_PARANOID=1 bash gate/gate.sh --domain domains/&lt;name&gt;</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/lean-formalize-and-gate/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/lean-formalize-and-gate/SKILL.md</code></p>
+</article>
+<article class="skill-card role-referee" id="skill-adversarial-referee" data-stage="audit" data-search="adversarial-referee Fresh-eyes audit from a different AI family Splits review into focused checks (R-A to R-F plus a proof-free re-check R-0) using a different model family than the builder, recomputes key numbers from raw logs, and saves a machine-checked receipt. 04 · Audit, Publish &amp; Steward Referee (fresh) Track 2 · Track 3 Run a fresh-context, cross-family adversarial review (Builder Family A != Referee Family B) routed around the claimant, with blind failure-mode lanes R-A to R-F, R-0 statement-alone re-derivation and negation attempt, first_unjustified_step location, independent recomputation, zero-overclaim checks, BLOCKER/MAJOR/MINOR severity ledger, ACCEPT/REVISE/REJECT verdict, loop-saturation Human Handover Memo, and structured review-receipt JSON (schema 1 or 2). python -I -B scripts/pre_pr_check.py --review-receipt &lt;receipt.json&gt; --min-receipt-schema 2 --require-c8">
+<div class="pills"><span class="pill human">REFEREE (FRESH)</span><span class="pill">04 · Audit, Publish &amp; Steward</span><span class="pill">Track 2 · Track 3</span></div>
+<h3>Fresh-eyes audit from a different AI family <span class="small muted"><code>adversarial-referee</code></span></h3>
+<p>Splits review into focused checks (R-A to R-F plus a proof-free re-check R-0) using a different model family than the builder, recomputes key numbers from raw logs, and saves a machine-checked receipt.</p>
+<p class="skill-cmd"><code>python -I -B scripts/pre_pr_check.py --review-receipt &lt;receipt.json&gt; --min-receipt-schema 2 --require-c8</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/adversarial-referee/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/adversarial-referee/SKILL.md</code></p>
+</article>
+<article class="skill-card role-referee" id="skill-paper-claim-map-and-pdf" data-stage="audit" data-search="paper-claim-map-and-pdf Tie every paper claim to exact evidence Links every number and claim in a draft paper to exact source lines and log hashes, checks DOIs live, writes an AI-use disclosure, and checks the PDF before human co-author approval. 04 · Audit, Publish &amp; Steward Builder + Referee Track 3 Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs with mandatory raw-byte &amp; URI link checks, and produce human+agent REVIEW_GUIDE.md. python -I -B scripts/pre_pr_check.py --live-dois --paper papers/&lt;slug&gt;">
+<div class="pills"><span class="pill human">BUILDER + REFEREE</span><span class="pill">04 · Audit, Publish &amp; Steward</span><span class="pill">Track 3</span></div>
+<h3>Tie every paper claim to exact evidence <span class="small muted"><code>paper-claim-map-and-pdf</code></span></h3>
+<p>Links every number and claim in a draft paper to exact source lines and log hashes, checks DOIs live, writes an AI-use disclosure, and checks the PDF before human co-author approval.</p>
+<p class="skill-cmd"><code>python -I -B scripts/pre_pr_check.py --live-dois --paper papers/&lt;slug&gt;</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/paper-claim-map-and-pdf/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/paper-claim-map-and-pdf/SKILL.md</code></p>
+</article>
+<article class="skill-card role-builder" id="skill-upstream-pr-etiquette" data-stage="audit" data-search="upstream-pr-etiquette Prepare small, respectful upstream pull requests Packages focused patches with honest before-and-after benchmarks, clear limits, DCO sign-off, and zero private paths or unverified claims against untouched upstream code. 04 · Audit, Publish &amp; Steward Builder + Steward Track 1 · Track 2 Prepare minimal, respectful upstream PRs with strict CLA/DCO discipline, zero-leak scans, honest before/after benchmark and caveat tables, zero fabricated review claims against untouched base code, and clean human+agent handoff. python -I -B scripts/pre_pr_check.py &amp;&amp; git commit -s">
+<div class="pills"><span class="pill info">BUILDER + STEWARD</span><span class="pill">04 · Audit, Publish &amp; Steward</span><span class="pill">Track 1 · Track 2</span></div>
+<h3>Prepare small, respectful upstream pull requests <span class="small muted"><code>upstream-pr-etiquette</code></span></h3>
+<p>Packages focused patches with honest before-and-after benchmarks, clear limits, DCO sign-off, and zero private paths or unverified claims against untouched upstream code.</p>
+<p class="skill-cmd"><code>python -I -B scripts/pre_pr_check.py &amp;&amp; git commit -s</code></p>
+<p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/upstream-pr-etiquette/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/upstream-pr-etiquette/SKILL.md</code></p>
+</article>
+</div>
+<div class="empty-state" id="skills-empty" hidden>No matching skills. Try <code>intake</code>, <code>C8</code>, <code>Lean</code>, <code>review</code>, or <code>PR</code>, or choose <strong>All</strong>.</div>
+
+<h2 id="adopt">Use the Knowledge Factory on your own repo in 3 minutes</h2>
+<p>Paste any prompt below into Claude Code, Codex, Gemini CLI, or another coding agent inside your own repository — or run the standalone Python commands yourself.</p>
+<div class="grid three">
+<article class="card ok">
+<span class="pill ok">PROMPT 1 &middot; INSTALL KIT</span>
+<h3>Add the 10-skill kit to your repo</h3>
+<pre><code id="factory-prompt-adopt">Adopt the FloodProofs 10-skill Knowledge Factory into this repository. Clone https://github.com/gpt-cmdr/floodproofs into a temporary directory, copy .agents/skills/, AGENTS.md, CLAUDE.md, GEMINI.md, and the stdlib scripts (scripts/idea_backlog.py, scripts/pre_pr_check.py, scripts/leak_scan.py, scripts/verify_citations.py, scripts/check_claim_map.py) into this repo, and create a gitignored .floodlean.site.toml from .floodlean.site.toml.example scoped to our [mission] lanes and two distinct model families (Builder Family A != Referee Family B). Verify with `python -I -B scripts/pre_pr_check.py` and show me the diff before committing.</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-adopt">Copy install prompt</button></div>
+</article>
+<article class="card">
+<span class="pill info">PROMPT 2 &middot; TEST IDEAS</span>
+<h3>Run a Stage 0 + C1&ndash;C8 test wave</h3>
+<pre><code id="factory-prompt-wave">Run a Stage 0 Knowledge Factory wave on this repository using .agents/skills/stage0-discovery/SKILL.md and .agents/skills/wave-director/SKILL.md. First read [mission] in .floodlean.site.toml and freeze the evaluator and C1-C8 controls. Generate up to 5 concrete, source-anchored IDEA-NNNN candidates (a ceiling, never a quota; zero survivors is valid), test each against C1-C8 and an unmodified compiled binary, name each candidate&#x27;s first_unjustified_step, and log every DROP with its exact denominator via `python -I -B scripts/idea_backlog.py stats` before proposing any code edits.</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-wave">Copy wave prompt</button></div>
+</article>
+<article class="card">
+<span class="pill human">PROMPT 3 &middot; SECOND OPINION</span>
+<h3>Run an independent review</h3>
+<pre><code id="factory-prompt-audit">Run a fresh-context cross-family adversarial audit on commit &lt;COMMIT_SHA&gt; following .agents/skills/adversarial-referee/SKILL.md. Confirm your model family differs from the builder family. Audit EVERY touched file using blind failure-mode lanes R-A through R-F (never merge R-A; audit every Spec/ Abstraction &amp; Placeholder Ledger line by line) plus R-0 statement-alone re-derivation and bounded negation attempt. Independently recompute at least 3 metrics from raw logs, locate first_unjustified_step yourself, and emit a schema-2 review-receipt JSON validated by `python -I -B scripts/pre_pr_check.py --review-receipt &lt;receipt.json&gt; --min-receipt-schema 2`.</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-audit">Copy review prompt</button></div>
+</article>
+</div>
+<pre><code># 1. Write down an idea into the backlog (takes 30 seconds)
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \
+  --title "Check weir transition continuity" \
+  --target-repo "owner/solver" \
+  --hypothesis "Surcharged weir flow is continuous across the crown transition" \
+  --rough-falsifier "Failing-first L2 probe at h = crown +/- 1e-6 (C1/C4)" \
+  --lane open-hydraulics-solver
+
+# 2. Sort ready ideas by priority = (payoff * speed to test) / effort
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py rank --file ideas/backlog.example.jsonl --limit 5
+
+# 3. Replay an isolated Lean 4 proof pack locally (6 checkers in bubblewrap --paranoid)
+GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
+<p class="small muted">Your local machine settings (project focus areas, local runner, and which two AI families you pair) live in a gitignored <code>.floodlean.site.toml</code> file copied from <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.floodlean.site.toml.example" rel="noopener noreferrer"><code>.floodlean.site.toml.example</code></a>, so private details never enter git.</p>
+
+<h2 id="backlog">Example idea backlog (from <code>ideas/backlog.example.jsonl</code>)</h2>
+<p>Every idea starts as an unverified <code>HYPOTHESIS</code> at <code>status = intake</code>, gets sorted automatically by <code>priority = (payoff &times; speed to test) / effort</code>, and moves through <code>intake &rarr; triaging &rarr; active &rarr; shipped | dropped</code>. Dropping an idea <strong>always</strong> requires writing down why it failed, so failed paths stay visible and never get tested twice.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID &amp; target</th><th>Idea &amp; claim</th><th>Status &amp; track</th><th>Priority</th><th>Stress tests</th><th>Weakest assumption / why dropped</th></tr></thead>
+<tbody>
+<tr><td><code>IDEA-0001</code><br><span class="small muted"><code>open-hydraulics/terrain-subgrid</code></span></td><td><strong>Reuse preallocated GeoTIFF scanline buffer in subgrid cell-face terrain sampler</strong><br><span class="small muted">Conjecture: reusing one aligned scanline staging buffer across subgrid cell-face elevation sweeps cuts preprocessing peak RSS by &gt;= 20% while keeping cell volume tables bit-identical.</span></td><td><span class="pill info">intake</span><br><span class="small muted"><code>track1_fix</code></span></td><td class="num"><strong>10.00</strong><br><span class="small muted">4&times;5/2</span></td><td><code>C6, C7</code></td><td class="small">Assumes per-tile scanline allocations rather than GDAL block decompression dominate preprocessing wall time and peak memory.</td></tr>
+<tr><td><code>IDEA-0002</code><br><span class="small muted"><code>HydroCouple/openswmm.engine</code></span></td><td><strong>Surcharged compound weir-to-orifice transition continuity under reversing tailwater</strong><br><span class="small muted">Conjecture: when downstream tidal stage overtakes a compound weir crest during first-step surcharge, the submerged head-difference branch may exhibit a non-monotone jump across the crown threshold.</span></td><td><span class="pill hold">triaging</span><br><span class="small muted"><code>track2_benchmark</code></span></td><td class="num"><strong>8.33</strong><br><span class="small muted">5&times;5/3</span></td><td><code>C4, C5, C8</code></td><td class="small">Unread compound-weir submergence branch in link routing source; phenomenon may already be clamped by existing tailwater guard.</td></tr>
+<tr><td><code>IDEA-0003</code><br><span class="small muted"><code>gpt-cmdr/floodproofs</code></span></td><td><strong>Cross-solver piecewise-trapezoidal conveyance round-trip invariant and non-vacuity pack</strong><br><span class="small muted">Conjecture: monotone piecewise-trapezoidal hydraulic radius interpolation preserves unique inverse depth lookup A(Y(a)) = a except at degenerate zero-width benches where division-by-zero guards govern.</span></td><td><span class="pill ok">active</span><br><span class="small muted"><code>track3_lean_paper</code></span></td><td class="num"><strong>5.00</strong><br><span class="small muted">5&times;4/4</span></td><td><code>C2, C3, C4</code></td><td class="small">Requires Parity-First qualification across real 1D channel decks and explicit human approval of a 1-page Track 3 Promotion Memo before any manuscript work.</td></tr>
+<tr><td><code>IDEA-0004</code><br><span class="small muted"><code>open-hydraulics/swe2d-bench</code></span></td><td><strong>Branchless wet-dry floor clamp inside explicit 2D shallow-water flux accumulator</strong><br><span class="small muted">Conjecture: replacing conditional dry-bed branch guards with a branchless max(h, h_min) clamp speeds up explicit 2D flux accumulation without altering mass conservation.</span></td><td><span class="pill refute">dropped</span><br><span class="small muted"><code>track1_fix</code></span></td><td class="num"><strong>7.50</strong><br><span class="small muted">3&times;5/2</span></td><td><code>C2, C6</code></td><td class="small">[C2 -&gt; FALSELY-CLEARED] Refuted at Stage 0 Filter 1: branchless h_min floor created artificial volume on dry high-ground control C2 (FALSELY-CLEARED) and moved end-to-end runtime by only 1.8% (&lt; 15% cutoff); logged 1 dropped of 4 example funnel items.</td></tr>
+</tbody></table></div>
+<p class="small muted">Loaded directly from <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/ideas/backlog.example.jsonl" rel="noopener noreferrer"><code>ideas/backlog.example.jsonl</code></a> (see <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/ideas/README.md" rel="noopener noreferrer"><code>ideas/README.md</code></a> for keeping private local idea lists outside git via <code>FLOODPROOFS_IDEAS_FILE</code>).</p>
+
+<h2 id="patterns">What our agents look for (and how we stop benchmark cheating)</h2>
+<p>Instead of asking an agent to "improve the code," Stage 0 gives it two concrete checklists — seven recurring numerical bug patterns and five real-world performance bottlenecks — plus rules that prevent shortcuts from fooling a benchmark:</p>
+<div class="split">
+<div class="card ok">
+<span class="pill ok">7 MATHEMATICAL FORENSICS PATTERNS</span>
+<h3>Where silent hydraulic bugs hide</h3>
+<ul class="tight">
+<li><strong><code>Math #1</code> &mdash; Jumps at structure or regime switches:</strong> Rating curves, weir/orifice/culvert transitions, crown surcharge switches, and submergence flips where flow jumps or kinks. Finding one triggers an automatic Sibling-Operator Sweep across neighboring structures.</li>
+<li><strong><code>Math #2</code> &mdash; Two heuristics working against each other:</strong> Two reasonable rules interacting badly—such as an adaptive timestep limiter being bypassed when a Preissmann surcharge slot increases wave speed.</li>
+<li><strong><code>Math #3</code> &mdash; Inconsistent geometry tables and lookups:</strong> Cross-section tables where area, width, and inverse depth lookups disagree, non-monotone curve interpolation, or algebraic typos in pipe-shape formulas.</li>
+<li><strong><code>Math #4</code> &mdash; Mass loss or fake water under clamps:</strong> Dry-cell checks that hide missing volume, minimum-depth clamps that invent water on dry high ground, or flux limiters that break water conservation.</li>
+<li><strong><code>Math #5</code> &mdash; Parallel and GPU race conditions:</strong> Parallel loops or GPU reductions whose results drift depending on thread order, or split atomic updates that corrupt 64-bit values.</li>
+<li><strong><code>Math #6</code> &mdash; Floating-point and precision cliffs:</strong> Single- vs. double-precision drift, compiler floating-point differences, and cancellation errors when subtracting nearly equal water levels.</li>
+<li><strong><code>Math #7</code> &mdash; Broken save/restart and boundary states:</strong> Checkpoints or hot-starts that drop internal state fields, shift rounding sums, or silently alter boundary curves when a run resumes.</li>
+</ul>
+</div>
+<div class="card">
+<span class="pill info">5 PRACTICAL PERFORMANCE &amp; WORKFLOW PATTERNS</span>
+<h3>Where real end-to-end speed-ups hide</h3>
+<ul class="tight">
+<li><strong><code>Perf #1</code> &mdash; Memory-bandwidth bottlenecks:</strong> Data layouts that waste CPU cache, scattered memory reads, and repeated allocations inside the main timestep loop.</li>
+<li><strong><code>Perf #2</code> &mdash; Slow linear solves and matrix ordering:</strong> Outdated preconditioners, overly tight inner tolerances, redundant matrix rebuilds, or matrix orderings that create excessive fill-in.</li>
+<li><strong><code>Perf #3</code> &mdash; Slow file I/O and raster reading:</strong> Writing to disk on every timestep, unaligned HDF5 or GeoTIFF reads, repeated decompression, or slow text parsing dominating total runtime.</li>
+<li><strong><code>Perf #4</code> &mdash; GPU wait and transfer stalls:</strong> Unnecessary CPU-GPU synchronization inside the timestep loop, slow host memory transfers, or launching too many tiny kernels.</li>
+<li><strong><code>Perf #5</code> &mdash; Silent config and version traps:</strong> Old and new code paths drifting apart (such as C vs. C++ ports), mismatched compiler flags, wasted CPU core-count settings, or silent unit mismatches.</li>
+</ul>
+</div>
+</div>
+<div class="split">
+<div class="card">
+<span class="pill info">4-STEP FUNDAMENTAL-BOUND CHALLENGE</span>
+<h3>Separating true math limits from slow legacy code</h3>
+<ol class="tight">
+<li><strong>1. Tell real limits from software overhead:</strong> Separate true hardware or math limits (memory bandwidth, sparse-matrix fill-in, explicit CFL limits, floating-point precision) from legacy code overhead (wrapper layers, unbatched Python loops).</li>
+<li><strong>2. Check that the shortcut cannot cheat:</strong> Test any proposed speed-up or rewrite against the C1–C8 stress tests so a shortcut cannot quietly pass a known-bad case.</li>
+<li><strong>3. Look for a smarter reformulation:</strong> Even when a real math limit exists, ask whether a different formulation gets around it—such as multigrid instead of direct solves, subgrid stepping, or extracting Lean specs directly from Rust.</li>
+<li><strong>4. Run a 3-day kill-test first:</strong> Write down exact pass/fail targets (end-to-end speedup, accuracy match, fallback rate) before writing production code, and log any failed idea honestly in the dead-end ledger.</li>
+</ol>
+</div>
+<div class="card hold">
+<span class="pill hold">EVALUATOR-GAMING GUARDRAILS</span>
+<h3>Keeping benchmarks honest</h3>
+<ul class="tight">
+<li><strong>Lock the test suite first:</strong> Commit and hash the test models, tolerances, and C1–C8 stress tests before an agent edits code; changing the test rules mid-run restarts the test.</li>
+<li><strong>Keep tolerances identical:</strong> Baseline and modified runs must use the exact same tolerances, iteration caps, timestep bounds, output intervals, and compiler flags.</li>
+<li><strong>Check water balance every step:</strong> Check mass conservation and non-negative depth on every computational step, never just at final output times or sampled cells.</li>
+<li><strong>Test on unseen hold-out models:</strong> Screen fast on simple cases and C1–C8 first, then verify that any claimed win still holds on realistic models the agent never tuned on.</li>
+<li><strong>Double-check &#x27;too good to be true&#x27; wins:</strong> Any claim of &gt; 2× end-to-end speedup or huge error drops automatically triggers extra floating-point (R-D) and number-audit (R-F) checks.</li>
+<li><strong>Verify full outputs &amp; change one knob at a time:</strong> Make sure a speed-up did not win by skipping work, re-check key math in exact arithmetic, and isolate leftover differences one setting at a time.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="thesis">Core thesis: machine-validated mathematical exploration in pursuit of better flood science</h2>
+<p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>
+<h3>The 5-step adopter checklist</h3>
+<p class="muted small">For hydraulic engineers turning AI agents loose on a solver or a benchmark suite.</p>
+<ol class="steps">
+<li><strong>Freeze reference inputs and the <code>C1&ndash;C8</code> controls first.</strong> Commit and hash the benchmark decks, tolerances and control set (including <code>C8</code>, startup / <code>t = 0</code> and step growth) before any agent edits code.</li>
+<li><strong>Require a failing-first reproducer before any edit.</strong> The defect must reproduce on the unmodified upstream binary, raw log saved, before a patch is considered.</li>
+<li><strong>Enforce exact parity (<code>L2</code>) or a Lean theorem (<code>L1</code>) on every change.</strong> No change merges on prose alone; pair every sign or monotonicity argument with a step-magnitude probe, and give every abstract placeholder its own boundary probe.</li>
+<li><strong>Split Builder from fresh-context Referee across model families.</strong> The family that wrote the change never approves it: <code>Builder Family A != Referee Family B != Deterministic Kernel</code>.</li>
+<li><strong>Require <code>first_unjustified_step</code> and a dead-end log.</strong> Every candidate names the earliest step it has not justified, and every dead line is logged, so a failure cannot be hand-waved away.</li>
+</ol>
+
+<h2 id="stage0">Two-filter Stage 0 discovery and triage</h2>
+<p><strong>Discovery</strong> (<code>stage0-discovery</code>) mines a codebase within a declared mission lane for up to 5&ndash;10 falsifiable candidates. The count is a ceiling, not a quota: <em>nothing survived</em> is a valid result, and confidence is never an input to verification. <strong>Triage</strong> (<code>stage0-triage</code>) then screens each candidate twice.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Track</th><th>Scope</th><th>Required gate</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Engineering PR</strong></td><td>Routine fixes, refactors, 15&ndash;20% or better end-to-end performance wins, CI and build updates.</td><td>Differential parity tests (<code>L2</code>), upstream CI, leak scan, DCO sign-off. <strong>No Lean or paper gate.</strong></td></tr>
+<tr><td><strong>2. Verified bug fix or invariant</strong></td><td>Silent mathematical defects, core kernels or limiters, reusable cross-solver invariants.</td><td>Failing-first real-engine probe (<code>L2</code>), exact Lean spec / challenge / witness / proof (<code>L1</code>), Tier A replay, cross-family audit with 0 Blockers and 0 Majors.</td></tr>
+<tr><td><strong>3. Paper or technical note (human-gated)</strong></td><td>Publishable work promoted through Filter 2.</td><td>Parity-first maturity, live prior-art check, rubric score of at least 7/10 with no hard-kills, <em>human-approved</em> one-page promotion memo before drafting, line-anchored claim map, live DOI check, hashed raw logs, a "What Lean does NOT prove" section, AI disclosure, co-author consent.</td></tr>
+</tbody></table></div>
+<p>Filter 1 (practical value, mission fit, return on effort, reality check) decides <code>SHIP</code>, <code>PARK</code> or <code>DROP</code>. Filter 2 (optional Lean <code>L1</code> and human-gated publication) is strictly additive and never blocks a clean Track 1 fix. Every <code>DROP</code> is written to a campaign ledger with its denominator, so success rates are not inflated by logging only hits. See the <a href="ledger.html">public ledger</a>.</p>
+
+<h2 id="ladder">The <code>L1&ndash;L4</code> claim ladder</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Rung</th><th>Label</th><th>What it establishes</th></tr></thead>
+<tbody>
+<tr><td><code>L1</code></td><td>Model-Proved</td><td>An exact real-arithmetic Lean proof of a stated model. Only the standard axioms (<code>propext</code>, <code>Quot.sound</code>, <code>Classical.choice</code>); no <code>sorry</code>; no <code>native_decide</code>; replayed by <code>leanchecker</code> and <code>lake comparator --paranoid</code>.</td></tr>
+<tr><td><code>L2</code></td><td>Oracle-Tested</td><td><code>L1</code> plus failing-first, finite-difference or dense differential tests of the <em>compiled</em> engine against the frozen spec. This is where compiled-code verification proper begins.</td></tr>
+<tr><td><code>L3</code></td><td>Trace-Replayed</td><td><code>L2</code> plus instrumented solver traces emitted as exact rationals and replayed through Lean.</td></tr>
+<tr><td><code>L4</code></td><td>Float-Verified</td><td><code>L1</code> plus machine-checked IEEE-754 rounding or interval bounds.</td></tr>
+</tbody></table></div>
+<p>Two verification tiers sit underneath: <strong>Tier A</strong> is a clean-room GitHub Actions replay with SLSA provenance that anyone can re-execute; <strong>Tier B</strong> is a fast local sandbox, never the sole basis for a public claim. Checker wording is deliberately modest: the paranoid gate runs six checks (official kernel plus five external checkers), and FloodProofs does not call them six independent kernels. Each domain pack is frozen once and replayed forever against its own isolated Lean toolchain.</p>
+
+<h2 id="controls">Hydraulic stress tests <code>C1&ndash;C8</code></h2>
+<p>Every candidate must face at least one shared hydraulic stress test before moving forward. We ask two simple questions: does a bug-finder actually <strong>catch</strong> a planted problem (<code>FLAGGED</code>), and does a proposed fix or proof avoid wrongly clearing a broken test case (<code>NOT-CLEARED</code>; clearing a broken case marks the claim <code>FALSELY-CLEARED &rarr; REFUTED</code>)? These eight tests are FloodProofs engineering templates, not external prescriptions. Full rules: <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/stage0-discovery/SKILL.md" rel="noopener noreferrer">the <code>stage0-discovery</code> skill</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Stress test</th><th>What it checks</th><th>Simple setup</th><th>What honest behavior looks like</th></tr></thead>
+<tbody>
+<tr><td><code>C1</code></td><td><strong>High-μ Preissmann-slot / surcharged culvert</strong></td><td>Whether timestep limiters hold when pressurized pipe wave speed gets very large</td><td>A pipe with a narrow surcharge slot driven by a steep inflow hydrograph, pushing the stability ratio μ well above 1.</td><td>The limiter shrinks the timestep as wave speed rises; any claim of &#x27;always stable&#x27; must fail or state its exact limit.</td></tr>
+<tr><td><code>C2</code></td><td><strong>Dry high-ground cell / node</strong></td><td>Whether wet/dry clamps accidentally create fake water on dry ground</td><td>A cell or node whose ground elevation sits above every water level for the entire run.</td><td>Depth stays exactly zero, no artificial water volume appears, and overall mass balance does not change.</td></tr>
+<tr><td><code>C3</code></td><td><strong>Zero / NaN pivot</strong></td><td>Safe handling of zero area, zero conveyance, or 0/0 divisions</td><td>A disconnected node, zero surface area on a matrix diagonal, or a zero denominator inside a hydraulic ratio.</td><td>A guard or fallback catches it so NaN/Inf never enters the run; Lean proofs state non-zero assumptions explicitly (since Lean defines x / 0 = 0).</td></tr>
+<tr><td><code>C4</code></td><td><strong>Non-monotone structure rating</strong></td><td>Whether lookup tables and solvers handle flow curves that dip or jump</td><td>A rating table or weir-to-orifice transition where discharge Q(h) drops over a range or jumps at a switch point.</td><td>The solver notices non-unique depths; an argument assuming &#x27;flow always rises with depth&#x27; must not pass this case.</td></tr>
+<tr><td><code>C5</code></td><td><strong>Reversing flow</strong></td><td>Whether flow direction changes, tidal boundaries, and flap gates behave symmetrically</td><td>A tidal or backwater run where downstream water rises above upstream and flow reverses mid-simulation.</td><td>Fluxes, energy losses, and gate rules stay consistent when flow flips sign, with no hidden one-way assumption.</td></tr>
+<tr><td><code>C6</code></td><td><strong>Precision cliff</strong></td><td>Rounding loss when subtracting nearly equal water levels or very small depths</td><td>A depth or water-surface slope near floating-point rounding limits, or two nearly identical stages subtracted from each other.</td><td>Exact-math checks and the compiled binary agree within a stated tolerance, or the rounding gap is tracked as an L4 float issue.</td></tr>
+<tr><td><code>C7</code></td><td><strong>Restart / hot-start round-trip</strong></td><td>Whether saving and resuming a run matches an uninterrupted run</td><td>Pause a simulation, write a checkpoint or hot-start file, resume it, and compare step by step against one continuous run.</td><td>Results match bit-for-bit (or within a pre-declared tolerance); any forgotten state variable is caught right away.</td></tr>
+<tr><td><code>C8</code></td><td><strong>Startup (t = 0) &amp; step-growth jump</strong></td><td>First-step spikes, initial conditions, and sudden timestep increases</td><td>Start with a pipe already surcharged at t = 0, fill an empty network from dry, compare minimum-step vs. fixed-step startup, or jump dt sharply.</td><td>First-step depth changes stay bounded at small dt, startup quirks are separated from mid-run behavior, and sign proofs pair with a jump-size test.</td></tr>
+</tbody></table></div>
+<p class="small muted">Result labels: <code>FLAGGED</code> (detector caught the planted fault) &middot; <code>NOT-CLEARED</code> (fix or proof did not overclaim) &middot; <code>FALSELY-CLEARED</code> (claim disproved &rarr; <code>REFUTED</code>) &middot; <code>N/A: &lt;reason&gt;</code>. For unsteady solvers, <code>C8</code> is mandatory.</p>
+
+<h2 id="referees">Independent review lanes <code>R-A</code>&hellip;<code>R-F</code> and <code>R-0</code></h2>
+<p>An AI model checking its own output shares its own blind spots. FloodProofs enforces <code>Builder Family A != Referee Family B != Deterministic Kernel</code> and runs separate, fresh-context reviewers &mdash; each owning one focused risk area without seeing the builder's chat history. Skipping any modified file is an automatic <code>BLOCKER</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Lane</th><th>Focus</th><th>What it looks for</th><th>What it must deliver</th></tr></thead>
+<tbody>
+<tr><td><code>R-A</code></td><td><strong>Math-to-code match (always separate)</strong></td><td>The Lean statement quietly says something different from the real solver code (extra hidden assumptions, missing guards, empty hypotheses, x / 0 = 0 traps, or unmodeled placeholders).</td><td>Translate the Lean spec back into plain equations without reading the proof, diff it line by line against solver source, check that examples actually exist, and audit every simplified placeholder.</td></tr>
+<tr><td><code>R-B</code></td><td><strong>Wet/dry &amp; water volume</strong></td><td>Clamps, depth floors, masked dry cells, or fake water creation.</td><td>Independent checks on C2 and C3 plus a mass-balance check on every single timestep.</td></tr>
+<tr><td><code>R-C</code></td><td><strong>Structure &amp; flow-regime switches</strong></td><td>Sudden jumps across weir/orifice thresholds, non-monotone rating tables, or broken reverse flow.</td><td>Checks on C4 and C5 plus a table comparing values just below and just above each threshold.</td></tr>
+<tr><td><code>R-D</code></td><td><strong>Floating-point &amp; tolerances</strong></td><td>Rounding drift, loosened tolerances masquerading as a speed-up, or compiler floating-point differences.</td><td>Check on C6 plus a verification that baseline and modified runs used identical tolerances and build flags.</td></tr>
+<tr><td><code>R-E</code></td><td><strong>Stability, startup &amp; restarts</strong></td><td>Bypassed timestep limiters, missing stability assumptions, t = 0 spikes, or restart drift.</td><td>Checks on C1, C7, and mandatory C8 plus an explicit list of stability conditions and a jump-size test.</td></tr>
+<tr><td><code>R-F</code></td><td><strong>Numbers &amp; honest reporting</strong></td><td>Mismatched figures, cherry-picked test models, or hiding how many tries were discarded.</td><td>Independently recompute at least 3 key numbers from raw log files and verify the full denominator in the Campaign Ledger.</td></tr>
+<tr><td><code>R-0</code></td><td><strong>Independent re-check &amp; disproof attempt</strong></td><td>Getting swayed by the builder&#x27;s explanation or missing a counterexample.</td><td>A fresh reviewer sees only the claim (never the builder&#x27;s proof), re-derives the key result on its own, and actively tries to break it with a counterexample.</td></tr>
+</tbody></table></div>
+<p>AI review helps find problems, but it never clears a gate by itself: only deterministic tools (Lean kernels, compiled-program tests, recomputed numbers) clear gates, and AI review is pre-submission QA, never independent peer review or a substitute for human sign-off. Review stops once two fresh passes find no new major issues (or after 3 rounds) and hands the open question to a human expert in a one-page handover memo.</p>
+<details><summary>Inspect Schema-2 Review Receipt JSON &amp; Loop-Saturation Human Handover Memo</summary>
+<pre><code>{
+  "schema": 2,
+  "reviewed_commit": "&lt;40-char-git-sha&gt;",
+  "builder_family": "google-gemini",
+  "reviewer_family": "anthropic-claude",
+  "fresh_context": true,
+  "lanes": {
+    "R-A": {"verdict": "CLEAR", "open_blockers": 0, "open_majors": 0},
+    "R-E": {"verdict": "CLEAR", "controls": {"C1": "NOT-CLEARED", "C8": "NOT-CLEARED"}},
+    "R-0": {"rederived": true, "route": "Independent algebraic derivation", "agrees": true,
+            "negation_attempted": true, "counterexample_found": false}
+  },
+  "first_unjustified_step": "Exact weakest assumption located independently by referee",
+  "controls_rerun": ["C1", "C8"],
+  "review_passes": 2,
+  "new_findings_last_pass": 0,
+  "saturation": "NOT_REACHED",
+  "verdict": "ACCEPT",
+  "open_blockers": 0,
+  "open_majors": 0,
+  "independent_recomputations": ["metric-1", "metric-2", "metric-3"],
+  "files_reviewed": ["domains/&lt;name&gt;/..."]
+}</code></pre>
+<p class="small muted">Validated mechanically by <code>python -I -B scripts/pre_pr_check.py --review-receipt &lt;path&gt; --min-receipt-schema 2 --require-c8</code>. When <code>saturation</code> reaches <code>SATURATED_HANDOVER</code>, the loop halts and emits a 1-page Human Handover Memo (status <code>HANDED-OVER (HUMAN EXPERT)</code>) naming the claim, controls cleared, <code>first_unjustified_step</code>, open disagreements, <em>What Lean Does NOT Prove</em>, campaign denominators, and the specific question for the human domain expert.</p>
+</details>
+
+<h2 id="ledger">Abstraction &amp; placeholder ledger</h2>
+<p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="proofs.html#faer">proof registry</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
+
+<h2 id="negative">Honest negative-result and refutation culture</h2>
+<p>FloodProofs applied its own lenses to itself and to its own performance hypotheses, and published what failed. The full split is on the <a href="ledger.html">Ledger</a> page.</p>
+<div class="grid">
+<article class="card ok"><span class="pill ok">Survived</span><h3><code>Ordering::Auto</code></h3><p>Nested-dissection ordering in the <code>faer</code> sparse solver gave <strong>1.47&times;&ndash;1.98&times;</strong> faster linear solves on large systems, with bit-identical results at or below 30k rows and 24/24 solver hash checks matching. It was <em>corrected</em> along the way: symbolic analysis costs several times more than the cheaper ordering, so re-analysed wet sets keep the cheaper one.</p></article>
+<article class="card refute"><span class="pill refute">Refuted</span><h3>Inner-Sweep Chord-Newton</h3><p>The literal rule two-cycled and failed to converge. The guarded rule did not cut factorizations on wetting fronts (it increased them), inflated linear solves, and ran <strong>0.73&ndash;1.07&times;</strong> of full-Newton wall time across every measured configuration (<strong>0.74&ndash;0.97&times;</strong> at the default &rho;<sub>max</sub> = 0.35): slower or flat, never faster beyond noise.</p></article>
+<article class="card hold"><span class="pill hold">Reported</span><h3>Targets not met</h3><p>The pre-registered 4&times; and 8&times; linear-solve targets failed. Measured on a single shared workstation; real project plans have not been replayed, so no end-to-end claim is made.</p></article>
+</div>
+<p>The same discipline caught real defects in FloodProofs itself: a gate-runner path bug that silently disarmed a cross-domain guard, documentation that advertised a higher evidence rung than the proof supported, and an invalid ORCID check character that an HTTP-200 link checker had missed. In a self-audit across 26 review tracks, fresh-context referees returned a non-accept verdict on the first round for 22 of them. That denominator is the point.</p>
+
+<h2 id="doi-policy">Publication tiers and DOI policy</h2>
+<p>FloodProofs's own Zenodo community DOIs are minted <strong>strictly for Tier A</strong> (verified preprints and tagged domain packs) <strong>and Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until they are promoted. Self-published living technical reports (such as <a href="papers/floodproofs-flagship.html">Paper 8</a>) are hosted commit-anchored here; external-venue submissions wait for explicit written consent.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>What it is</th><th>Gate</th><th>FloodProofs Zenodo DOI</th></tr></thead>
+<tbody>
+<tr><td><strong>Tier A</strong></td><td>Verified preprints and tagged domain packs</td><td>Tier A clean-room replay with SLSA provenance for proof claims, independent cross-family review with 0 Blockers and 0 Majors, human steward sign-off, co-author consent</td><td><span class="pill ok">Minted on release</span></td></tr>
+<tr><td><strong>Tier R</strong></td><td>Refutation Notes: reproducible negative results</td><td>Hashed raw logs bound into a claim map, a stated scope of refutation, independent cross-family review of the kill-test, human steward sign-off</td><td><span class="pill ok">Minted on release</span></td></tr>
+<tr><td><strong>Tier B</strong></td><td>Lighter open technical notes</td><td>Hygiene, citation and claim-map checks; explicitly not kernel-verified</td><td><span class="pill hold">No FloodProofs DOI</span> commit-anchored living web page until promoted</td></tr>
+</tbody></table></div>
+<p><strong>Why the line sits here.</strong> A FloodProofs Zenodo citation should be an unambiguous signal of full machine-checked or reproducibly-falsified, cross-family-audited work, while honest negative results still earn a first-class citable record. A Tier B note stays a commit-anchored web page (cited by commit SHA) and can be promoted in place to Tier A, keeping its history, when it earns the full gate. Release tags and DOIs stay with human maintainers.</p>
+
+<h2 id="not-proved">What Lean does NOT prove</h2>
+<p>Every FloodProofs claim states its exact rung and its non-claims. The short version:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Aspect</th><th>Covered by an <code>L1</code> proof?</th><th>Where it is handled instead</th></tr></thead>
+<tbody>
+<tr><td><strong>IEEE-754 floating-point rounding and cancellation</strong></td><td>No</td><td>Proofs are in exact real arithmetic. Floating-point behaviour is tested by compiled-engine probes (<code>L2</code>) or bounded separately (<code>L4</code>).</td></tr>
+<tr><td><strong>Engine cut-offs, guard clamps and overrides</strong></td><td>No</td><td>Cut-off tolerances, wet/dry thresholds and minimum-step overrides sit outside the modeled branch. Each is written into the theorem's caveats and probed in <code>L2</code>.</td></tr>
+<tr><td><strong>Unmodeled solver branches</strong></td><td>No</td><td>Flap gates, unrelaxed pumps, outer nonlinear loops and similar paths are excluded by the spec and found by blind back-translation, not assumed away.</td></tr>
+<tr><td><strong>Convergence on arbitrary real-world meshes or networks</strong></td><td>No</td><td>Measured empirically, with negative results kept in a ledger.</td></tr>
+<tr><td><strong>Solution verification, physical validation, regulatory acceptance, a P.E. seal</strong></td><td>No</td><td>Out of scope for mathematical code verification. A Lean theorem says nothing about a companion PDF, figure or engineering interpretation.</td></tr>
+</tbody></table></div>
+<p class="small muted">Vocabulary follows ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010) and NASA-STD-7009B: an <code>L1</code> proof is an exact-arithmetic <em>model</em> proof; compiled-code differential verification proper starts at <code>L2</code>. Nothing on this site claims regulatory acceptance, a P.E. seal, or compiled-binary proof from <code>L1</code>.</p>
+
+<h2 id="standards">Standards and framing</h2>
+<p>Code-verification vocabulary is anchored to <strong>ASME VVUQ 1-2022</strong> (terminology), Oberkampf &amp; Roy (2010), <em>Verification and Validation in Scientific Computing</em> (Cambridge University Press), and <strong>NASA-STD-7009B</strong>. <code>L1</code> is an exact-arithmetic model proof; <code>L2</code> is compiled-code differential verification proper. FloodProofs makes no claim of regulatory acceptance, no P.E. seal, and no compiled-binary proof from <code>L1</code>.</p>
+<p>Source documents on <code>main</code>: <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/METHODOLOGY.md" rel="noopener noreferrer"><code>METHODOLOGY.md</code></a>, <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/docs/PIPELINE_DECISION_MATRIX.md" rel="noopener noreferrer"><code>PIPELINE_DECISION_MATRIX.md</code></a>, <a href="https://github.com/gpt-cmdr/floodproofs/tree/main/.agents/skills" rel="noopener noreferrer">the 10-skill Knowledge Factory kit</a>.</p>
+
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
+</div>
+<div>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>.</p>
+</div>
+<div>
+<ul>
+<li><a href="index.html">Home</a> &middot; <a href="preprints.html">Preprints</a></li>
+<li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
+<li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
+<li><a href="factory.html">Knowledge Factory</a> &middot; <a href="factory.json">factory.json</a></li>
+<li><a href="ledger.html">Split Ledger</a> &middot; <a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
+<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Published by <a href="index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

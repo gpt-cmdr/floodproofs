@@ -84,6 +84,13 @@
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
 
+/factory.json
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+  Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
 /feeds/*
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate

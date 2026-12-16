@@ -37,20 +37,21 @@
 <button type="submit">Search</button>
 </form>
 <nav aria-label="Primary">
-<a href="../index.html">Paper Hub</a>
+<a href="../index.html">Home</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../preprints.html" aria-current="page">Preprints</a>
+<span class="nav-sep" aria-hidden="true">|</span>
 <a href="../articles.html">Articles</a>
-<a href="../proofs.html">Proofs</a>
-<a href="../ledger.html">Ledger</a>
-<a href="../methodology.html">Methodology</a>
-<a href="../collab.html">Collaborate</a>
-<a href="../publications.html">Ecosystem</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../factory.html">Knowledge Factory</a>
+<span class="nav-sep" aria-hidden="true">|</span>
 <a href="../submit.html">Submit</a>
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
 </div>
 </header>
 <main id="main" class="page">
-<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p><h1>TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">software</span> <span class="pill info">v1</span> <span class="pill info">No Lean</span> <span class="pill info">posted</span> <p class="lead">A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM&#x27;s algorithms are David Tarboton&#x27;s; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/15" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/c6561a29f78df796d9cfc42d57fbdcb2afa7bcc3" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/TauDEM-fast" rel="noopener noreferrer">Software repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That every TauDEM tool is ported or matches C++ TauDEM on every input. The README lists tools available only in upstream C++ and documents known format differences.</p></aside><p>Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB Engineering Corporation.</p>
+<p class="crumbs"><a href="../index.html">Home</a> / <a href="../preprints.html">Preprints</a> / Submission</p><h1>TauDEM-fast: a Rust port of TauDEM for hydrologic terrain analysis</h1><p>William M. Katzenmeyer, P.E., C.F.M. (<a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">ORCID 0009-0009-3288-8204</a>)</p><span class="pill info">software</span> <span class="pill info">v1</span> <span class="pill info">No Lean</span> <span class="pill info">posted</span> <p class="lead">A single-program Rust rewrite of the TauDEM terrain tools used to find streams and watersheds from elevation data. TauDEM&#x27;s algorithms are David Tarboton&#x27;s; this port keeps his GPL-3.0 licence and documents output comparisons with C++ TauDEM.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/15" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/c6561a29f78df796d9cfc42d57fbdcb2afa7bcc3" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/TauDEM-fast" rel="noopener noreferrer">Software repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>That every TauDEM tool is ported or matches C++ TauDEM on every input. The README lists tools available only in upstream C++ and documents known format differences.</p></aside><p>Author: William M. Katzenmeyer, P.E., C.F.M. (ORCID 0009-0009-3288-8204), CLB Engineering Corporation.</p>
 <h3 id="work-what-it-does">What it does</h3>
 <p>TauDEM-fast provides pitremove, d8flowdir, aread8, dinfdistdown (including HAND), stream-network and catchment tools and a fused pipeline as one executable, published on PyPI, crates.io and GitHub Releases. The GitHub repository is a fork of <code>dtarb/TauDEM</code> and retains the upstream C++ source and licence files. <code>ras-commander</code> and <code>hms-commander</code> install its wheels by default on supported wheel platforms (Windows x64 and Linux x86_64) and fall back to C++ TauDEM on unsupported platforms or unported tools.</p>
 <h3 id="work-where-it-is">Where it is</h3>
@@ -88,28 +89,24 @@
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
-<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
 </div>
 <div>
-<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
-<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>.</p>
 </div>
 <div>
 <ul>
-<li><a href="../index.html">Paper Hub</a></li>
+<li><a href="../index.html">Home</a> &middot; <a href="../preprints.html">Preprints</a></li>
 <li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
-<li><a href="../papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="../proofs.html">Proofs</a> &middot; <a href="../proofs.json">proofs.json</a></li>
-<li><a href="../ledger.html">Ledger</a></li>
-<li><a href="../methodology.html">Methodology</a></li>
-<li><a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
-<li><a href="../publications.html">Ecosystem &amp; attribution</a></li>
-<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../factory.html">Knowledge Factory</a> &middot; <a href="../factory.json">factory.json</a></li>
+<li><a href="../ledger.html">Split Ledger</a> &middot; <a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-14.</p>
+<p>Published by <a href="../index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
 </div>
 </div>
 </footer>

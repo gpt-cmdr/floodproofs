@@ -37,13 +37,14 @@
 <button type="submit">Search</button>
 </form>
 <nav aria-label="Primary">
-<a href="index.html">Paper Hub</a>
+<a href="index.html">Home</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="preprints.html">Preprints</a>
+<span class="nav-sep" aria-hidden="true">|</span>
 <a href="articles.html">Articles</a>
-<a href="proofs.html">Proofs</a>
-<a href="ledger.html">Ledger</a>
-<a href="methodology.html">Methodology</a>
-<a href="collab.html">Collaborate</a>
-<a href="publications.html">Ecosystem</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="factory.html">Knowledge Factory</a>
+<span class="nav-sep" aria-hidden="true">|</span>
 <a href="submit.html" aria-current="page">Submit</a>
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
@@ -51,7 +52,7 @@
 </header>
 <main id="main" class="page">
 
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Submit</p>
+<p class="crumbs"><a href="index.html">Home</a> / Submit</p>
 <h1 id="h1">Submit your work</h1>
 <p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work — or <a href="#email">email your files to <!--email_off--><code>submit@floodproofs.com</code><!--/email_off--></a> if you are on a phone or away from Git.</p>
 
@@ -76,6 +77,7 @@
 <div class="grid">
 <article class="card ok"><h3>A Lean proof</h3><p>One <code>.lean</code> file is a complete submission. <strong>No paper needed.</strong> We compile it in a sandbox, then list each theorem, what it assumes and the axioms it uses. Unfinished proofs are welcome and labelled as such.</p></article>
 <article class="card"><h3>A preprint</h3><p>A paper or a short technical note. Word, LaTeX or Markdown; your agent converts it.</p></article>
+<article class="card"><h3>An article or field note</h3><p>A plain-language essay, workflow explainer, or engineering field note anchored to public artifacts. Submitted the exact same way as a preprint. <a href="#article">How to post an article</a>.</p></article>
 <article class="card refute"><h3>A refutation</h3><p>An idea that did not work, with the evidence. First-class work here.</p></article>
 <article class="card"><h3>Engine evidence</h3><p>One engine, one test, one log. Never a score or a ranking.</p></article>
 <article class="card ok"><h3>An open-source project</h3><p><strong>LLM-assisted welcome.</strong> Flood-science software in a public repository. Whether AI wrote the code, docs, or tests is never a strike against posting. The repository link is a complete submission. <a href="#software">How to post a project</a>.</p></article>
@@ -92,6 +94,12 @@
 <div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-software" data-copy="agent-prompt-software">Copy the project prompt</button></div>
 <p><strong>All optional:</strong> your name, a handle or anonymous; ORCID; the project's licence; a pinned release tag or commit; the install and test command; which parts AI helped with; a link to a Lean proof pack; a link to a parity benchmark. Anything left out reads "Not provided" on the page and never blocks a post. Links must be public <code>https://</code> addresses, never a local path or a private server.</p>
 <p><strong>What reviewers check for software,</strong> as the <a href="screening.html">screening rules</a> say: that the public repository exists and matches the description; that speed, accuracy or parity claims come with reproducible tests or benchmarks, or are marked unverified or experimental; that nothing claims FEMA, USACE or other regulatory endorsement or a P.E. seal it does not have; and that upstream and third-party code is licensed and credited.</p>
+
+<h2 id="article">Articles, field notes &amp; explainers: external contributors welcome</h2>
+<p>Plain-language essays, architecture field notes, and explainers from external contributors follow the exact same zero-friction model as preprints. Paste the prompt below into your coding agent to open a pull request adding <code>site/src/articles/&lt;slug&gt;.md</code>, or email your Markdown/Word draft to <!--email_off--><code>submit@floodproofs.com</code><!--/email_off-->.</p>
+<pre><code id="agent-prompt-article">Prepare this essay, field note, or explainer for FloodProofs Articles. Clone https://github.com/gpt-cmdr/floodproofs and read site/src/articles/README.md. Create site/src/articles/&lt;slug&gt;.md from my draft using only facts and links supported by my files or public receipts (leave out anything missing and never invent a number or citation). Ask me how I want to be credited (real name, handle, or Anonymous; ORCID and affiliation optional), run `python -I -B site/build_site.py` and `python -I -B site/verify_site.py`, show me the result and anything you were unsure about, and open the pull request only after I agree.</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-article" data-copy="agent-prompt-article">Copy the article prompt</button></div>
+<p><strong>Same credit and honesty rules as preprints:</strong> use your real name, a handle, or <code>Anonymous</code> (ORCID and affiliation are optional), disclose any AI assistance (never a strike against posting), anchor concrete numbers to public links or receipts, and note clearly that articles are commentary rather than machine-checked theorems or peer review.</p>
 
 <h2 id="credit">Your name is optional</h2>
 <p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
@@ -127,28 +135,24 @@
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
-<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
 </div>
 <div>
-<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
-<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>.</p>
 </div>
 <div>
 <ul>
-<li><a href="index.html">Paper Hub</a></li>
+<li><a href="index.html">Home</a> &middot; <a href="preprints.html">Preprints</a></li>
 <li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
-<li><a href="papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
-<li><a href="ledger.html">Ledger</a></li>
-<li><a href="methodology.html">Methodology</a></li>
-<li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
-<li><a href="publications.html">Ecosystem &amp; attribution</a></li>
-<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="factory.html">Knowledge Factory</a> &middot; <a href="factory.json">factory.json</a></li>
+<li><a href="ledger.html">Split Ledger</a> &middot; <a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
+<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-14.</p>
+<p>Published by <a href="index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
 </div>
 </div>
 </footer>

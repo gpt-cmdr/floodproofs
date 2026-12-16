@@ -37,30 +37,32 @@
 <button type="submit">Search</button>
 </form>
 <nav aria-label="Primary">
-<a href="index.html">Paper Hub</a>
+<a href="index.html">Home</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="preprints.html">Preprints</a>
+<span class="nav-sep" aria-hidden="true">|</span>
 <a href="articles.html" aria-current="page">Articles</a>
-<a href="proofs.html">Proofs</a>
-<a href="ledger.html">Ledger</a>
-<a href="methodology.html">Methodology</a>
-<a href="collab.html">Collaborate</a>
-<a href="publications.html">Ecosystem</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="factory.html">Knowledge Factory</a>
+<span class="nav-sep" aria-hidden="true">|</span>
 <a href="submit.html">Submit</a>
 <button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
 </nav>
 </div>
 </header>
 <main id="main" class="wide">
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Articles</p>
-<p class="eyebrow human">Editorial Desk &middot; Human commentary anchored to verified artifacts</p>
+<p class="crumbs"><a href="index.html">Home</a> / Articles</p>
+<p class="eyebrow human">Community &amp; Editorial Articles &middot; Commentary anchored to public artifacts</p>
 <h1>Articles &amp; Field Notes</h1>
-<p class="lead">Long-form essays, architecture notes, release dispatches, and plain-language explainers on formal verification and AI-assisted flood modeling. Kept visually and structurally separate from the receipt-bound Paper Hub shelf.</p>
-<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in the Paper Hub, Proofs registry, or Split Ledger.</p></div>
+<p class="lead">Plain-language essays, engineering field notes, release dispatches, and explainers on verifiable flood science and AI-assisted modeling. External contributors are welcome to submit articles the exact same way as preprints.</p>
+<div class="btn-row"><a class="btn primary" href="submit.html#article">Submit an article</a><a class="btn" href="feeds/articles.xml">RSS feed</a></div>
+<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in Preprints, the Proofs registry, or the Split Ledger.</p></div>
 <article class="featured-article" id="featured-article">
 <div>
 <div class="pills"><span class="pill human">FEATURED EDITORIAL</span><span class="pill">6 MIN READ</span><span class="pill info">LAUNCH DISPATCH</span></div>
 <h2><a href="articles/why-we-publish-what-died.html">Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</a></h2>
 <p>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p>
-<div class="featured-meta"><span>William M. Katzenmeyer, P.E., C.F.M. &middot; 2026-12-11</span><a href="articles/why-we-publish-what-died.html">Read article &rarr;</a></div>
+<div class="featured-meta"><span>FloodProofs.com &middot; 2026-12-11</span><a href="articles/why-we-publish-what-died.html">Read article &rarr;</a></div>
 </div>
 <aside class="anchored-box" aria-label="Anchored verified records">
 <p class="anchored-title">Anchored to verified records</p>
@@ -71,10 +73,10 @@
 </article>
 <div class="article-filter-bar">
 <div class="chips" role="group" aria-label="Filter articles by category">
-<button class="art-chip" type="button" data-cat="all" aria-pressed="true">All (4)</button>
+<button class="art-chip" type="button" data-cat="all" aria-pressed="true">All (5)</button>
 <button class="art-chip" type="button" data-cat="editorial" aria-pressed="false">Editorials (2)</button>
 <button class="art-chip" type="button" data-cat="field" aria-pressed="false">Field Notes (1)</button>
-<button class="art-chip" type="button" data-cat="explainer" aria-pressed="false">Explainers (1)</button>
+<button class="art-chip" type="button" data-cat="explainer" aria-pressed="false">Explainers (2)</button>
 </div>
 <span class="rss-note"><a href="feeds/articles.xml">RSS feed</a> &middot; tagged <code>editorial: true</code> in <a href="llms.txt">llms.txt</a></span>
 </div>
@@ -84,6 +86,12 @@
 <h3><a href="articles/why-we-publish-what-died.html">Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</a></h3>
 <p>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</p>
 <div class="art-foot"><span>2026-12-11 · Links: Split Ledger, Paper 8</span><a href="articles/why-we-publish-what-died.html">Read &rarr;</a></div>
+</article>
+<article class="art-card" id="article-inside-the-floodproofs-knowledge-factory" data-cat="explainer">
+<div class="pills"><span class="pill human">EXPLAINER</span><span class="pill info">10-SKILL KIT</span><span class="pill">6 MIN</span></div>
+<h3><a href="articles/inside-the-floodproofs-knowledge-factory.html">Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation</a></h3>
+<p>A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.</p>
+<div class="art-foot"><span>2026-12-16 · Links: Knowledge Factory (10-Skill Kit), Split Campaign Ledger</span><a href="articles/inside-the-floodproofs-knowledge-factory.html">Read &rarr;</a></div>
 </article>
 <article class="art-card" id="article-zero-friction-preprints-for-coding-agents" data-cat="editorial">
 <div class="pills"><span class="pill human">EDITORIAL</span><span class="pill info">SUBMISSION MODEL</span><span class="pill">5 MIN</span></div>
@@ -105,33 +113,29 @@
 </article>
 </div>
 <div class="empty-state" id="art-empty" hidden>No articles match this category.</div>
-<p class="scope-note">Want to contribute a Lean proof, benchmark, refutation, or open-source flood-science project? Visit <a href="submit.html">/submit</a> (agent PR or email <!--email_off--><code>submit@floodproofs.com</code><!--/email_off-->).</p>
+<p class="scope-note">Have an essay, field note, or explainer to share? Submit it via <a href="submit.html#article">/submit#article</a> (agent PR or email <!--email_off--><code>submit@floodproofs.com</code><!--/email_off-->) &mdash; your name is optional and AI assistance is welcome.</p>
 </main>
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
-<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
 </div>
 <div>
-<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
-<p><strong>Lineage:</strong> <a href="https://github.com/gpt-cmdr/HEC-Commander" rel="noopener noreferrer">HEC-Commander</a> &rarr; <a href="https://github.com/gpt-cmdr/ras-commander" rel="noopener noreferrer">ras-commander</a> &rarr; <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">FloodProofs</a>. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>.</p>
 </div>
 <div>
 <ul>
-<li><a href="index.html">Paper Hub</a></li>
+<li><a href="index.html">Home</a> &middot; <a href="preprints.html">Preprints</a></li>
 <li><a href="articles.html">Articles &amp; Field Notes</a> &middot; <a href="feeds/articles.xml">RSS</a></li>
-<li><a href="papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="proofs.html">Proofs</a> &middot; <a href="proofs.json">proofs.json</a></li>
-<li><a href="ledger.html">Ledger</a></li>
-<li><a href="methodology.html">Methodology</a></li>
-<li><a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
-<li><a href="publications.html">Ecosystem &amp; attribution</a></li>
-<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a></li>
-<li><a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="factory.html">Knowledge Factory</a> &middot; <a href="factory.json">factory.json</a></li>
+<li><a href="ledger.html">Split Ledger</a> &middot; <a href="collab.html">Collaborate</a> &middot; <a href="agents.html">Agent protocol</a></li>
+<li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: <a href="https://clbengineering.com/llm-forward" rel="noopener noreferrer">William M. Katzenmeyer, P.E., C.F.M.</a>, CLB Engineering Corporation (ORCID <a href="https://orcid.org/0009-0009-3288-8204" rel="noopener noreferrer">0009-0009-3288-8204</a>). Pages generated 2026-12-14.</p>
+<p>Published by <a href="index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
 </div>
 </div>
 </footer>

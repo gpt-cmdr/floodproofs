@@ -6,7 +6,7 @@
   <atom:link href="https://floodproofs.com/feeds/articles.xml" rel="self" type="application/rss+xml" />
   <description>Human editorial essays, field notes, and explainers on Lean 4 formal verification and AI-assisted flood science (commentary, not theorems).</description>
   <language>en-us</language>
-  <lastBuildDate>Mon, 14 Dec 2026 00:00:00 +0000</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 00:00:00 +0000</lastBuildDate>
   <item>
     <title>Why We Publish What Died: Honest Denominators in AI-Assisted Flood Science</title>
     <link>https://floodproofs.com/articles/why-we-publish-what-died.html</link>
@@ -14,6 +14,14 @@
     <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
     <category>Editorial</category>
     <description>Every AI coding wave can generate ten plausible hydraulic optimizations before lunch. Without pre-registered controls and a public graveyard for refuted ideas, benchmarks quietly turn into survivorship bias.</description>
+  </item>
+  <item>
+    <title>Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation</title>
+    <link>https://floodproofs.com/articles/inside-the-floodproofs-knowledge-factory.html</link>
+    <guid isPermaLink="true">https://floodproofs.com/articles/inside-the-floodproofs-knowledge-factory.html</guid>
+    <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
+    <category>Explainer</category>
+    <description>A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.</description>
   </item>
   <item>
     <title>Zero-Friction Preprints Built for Coding Agents (and Why AI Assistance Is Never a Strike)</title>
