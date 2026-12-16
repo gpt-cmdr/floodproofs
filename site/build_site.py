@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import email.utils
+import hashlib
 import html
 import json
 import math
@@ -714,8 +715,8 @@ HEAD = """<!doctype html>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
 <link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
-<link rel="stylesheet" href="/style.css">
-<script src="/site.js"></script>
+<link rel="stylesheet" href="/style.css?v=__CSSV__">
+<script src="/site.js?v=__JSV__"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -770,6 +771,16 @@ FOOT = """
 """
 
 
+_ASSET_VERSIONS: dict[str, str] = {}
+
+
+def asset_version(name: str) -> str:
+    """Short content hash for cache-busting static CSS/JS URLs across CDN and browser caches."""
+    if name not in _ASSET_VERSIONS:
+        _ASSET_VERSIONS[name] = hashlib.sha256(Path(SRC, name).read_bytes()).hexdigest()[:10]
+    return _ASSET_VERSIONS[name]
+
+
 def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, noindex: bool = False) -> str:
     prefix = "../" * slug.count("/")
     nav_current = "articles.html" if slug.startswith("articles/") else ("preprints.html" if slug.startswith("papers/") else slug)
@@ -783,6 +794,7 @@ def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, no
     fields = {
         "__TITLE__": e(title), "__DESC__": e(desc), "__CANON__": e(canon),
         "__TAGLINE__": e(TAGLINE), "__PRE__": prefix, "__NAV__": nav, "__SEARCHACT__": search_action,
+        "__CSSV__": asset_version("style.css"), "__JSV__": asset_version("site.js"),
     }
     head = re.sub(r"__[A-Z]+__", lambda match: fields[match[0]], HEAD)
     if noindex:
@@ -1836,7 +1848,13 @@ def load_example_backlog() -> list[dict]:
 
 
 def factory_pipeline_svg() -> str:
-    """Theme-aware inline SVG showing the 4-stage Knowledge Factory, 3 track exits, and DROP ledger loop."""
+    """Theme-aware inline SVG showing the 4-stage Knowledge Factory, 3 track exits, and DROP ledger loop.
+
+    Includes explicit Day-Paper SVG presentation attributes as safe fallbacks; style.css classes
+    (.fp-box, .fp-lbl, .fp-sub, etc.) take precedence for both Day Paper and Night Survey themes.
+    """
+    mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    serif = "Georgia, Times New Roman, serif"
     return (
         '<svg viewBox="0 0 880 246" role="img" aria-labelledby="fp-svg-t fp-svg-d" focusable="false">\n'
         '<title id="fp-svg-t">FloodProofs 10-Skill Knowledge Factory Pipeline</title>\n'
@@ -1847,61 +1865,61 @@ def factory_pipeline_svg() -> str:
         'into the Split Ledger with full DROP denominators.</desc>\n'
         '<defs>\n'
         '<marker id="fp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
-        '<path class="fp-head" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '<path class="fp-head" fill="#1D3A5F" d="M 0 1 L 10 5 L 0 9 z"/>\n'
         '</marker>\n'
         '<marker id="fp-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
-        '<path class="fp-head-r" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '<path class="fp-head-r" fill="#9B2C2C" d="M 0 1 L 10 5 L 0 9 z"/>\n'
         '</marker>\n'
         '</defs>\n'
         # Stage 1 box
-        '<rect class="fp-box" x="14" y="16" width="190" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl" x="26" y="36">01 · INTAKE &amp; WAVES</text>\n'
-        '<text class="fp-lbl" x="26" y="56">Wide-Funnel Backlog</text>\n'
-        '<text class="fp-sub" x="26" y="74">IDEA-NNNN · priority score</text>\n'
-        '<text class="fp-sub" x="26" y="92">intake · harvest · waves</text>\n'
+        '<rect class="fp-box" x="14" y="16" width="190" height="92" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="26" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">01 · INTAKE &amp; WAVES</text>\n'
+        f'<text class="fp-lbl" x="26" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Wide-Funnel Backlog</text>\n'
+        f'<text class="fp-sub" x="26" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">IDEA-NNNN · priority score</text>\n'
+        f'<text class="fp-sub" x="26" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">intake · harvest · waves</text>\n'
         # Arrow 1 -> 2
-        '<line class="fp-arrow" x1="204" y1="62" x2="232" y2="62" marker-end="url(#fp-arr)"/>\n'
+        '<line class="fp-arrow" x1="204" y1="62" x2="232" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
         # Stage 2 box
-        '<rect class="fp-box" x="234" y="16" width="194" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl" x="246" y="36">02 · DISCOVERY &amp; PROBES</text>\n'
-        '<text class="fp-lbl" x="246" y="56">Stage 0 + Fast-Kill L2</text>\n'
-        '<text class="fp-sub" x="246" y="74">7 Math + 5 Perf · C1–C8</text>\n'
-        '<text class="fp-sub" x="246" y="92">unmodified binary · F1/F2</text>\n'
+        '<rect class="fp-box" x="234" y="16" width="194" height="92" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="246" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">02 · DISCOVERY &amp; PROBES</text>\n'
+        f'<text class="fp-lbl" x="246" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Stage 0 + Fast-Kill L2</text>\n'
+        f'<text class="fp-sub" x="246" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">7 Math + 5 Perf · C1–C8</text>\n'
+        f'<text class="fp-sub" x="246" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">unmodified binary · F1/F2</text>\n'
         # Arrow 2 -> 3
-        '<line class="fp-arrow" x1="428" y1="62" x2="456" y2="62" marker-end="url(#fp-arr)"/>\n'
+        '<line class="fp-arrow" x1="428" y1="62" x2="456" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
         # Stage 3 box (Proof)
-        '<rect class="fp-box fp-box-proof" x="458" y="16" width="190" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-proof-txt" x="470" y="36">03 · FORMAL PROOF</text>\n'
-        '<text class="fp-lbl" x="470" y="56">Isolated Lean 4 Packs</text>\n'
-        '<text class="fp-sub" x="470" y="74">Spec · Witness · L1-code</text>\n'
-        '<text class="fp-sub" x="470" y="92">6 checkers · Tier A SLSA</text>\n'
+        '<rect class="fp-box fp-box-proof" x="458" y="16" width="190" height="92" rx="3" fill="#F6F4EE" stroke="#1E6B3A" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-proof-txt" x="470" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#1E6B3A">03 · FORMAL PROOF</text>\n'
+        f'<text class="fp-lbl" x="470" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Isolated Lean 4 Packs</text>\n'
+        f'<text class="fp-sub" x="470" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">Spec · Witness · L1-code</text>\n'
+        f'<text class="fp-sub" x="470" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">6 checkers · Tier A SLSA</text>\n'
         # Arrow 3 -> 4
-        '<line class="fp-arrow" x1="648" y1="62" x2="676" y2="62" marker-end="url(#fp-arr)"/>\n'
+        '<line class="fp-arrow" x1="648" y1="62" x2="676" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
         # Stage 4 box (Audit)
-        '<rect class="fp-box fp-box-audit" x="678" y="16" width="188" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-audit-txt" x="690" y="36">04 · AUDIT &amp; SHIP</text>\n'
-        '<text class="fp-lbl" x="690" y="56">Cross-Family Gate</text>\n'
-        '<text class="fp-sub" x="690" y="74">Family A != B != Kernel</text>\n'
-        '<text class="fp-sub" x="690" y="92">R-A..R-F + R-0 · Schema 2</text>\n'
+        '<rect class="fp-box fp-box-audit" x="678" y="16" width="188" height="92" rx="3" fill="#F6F4EE" stroke="#5B3F8C" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-audit-txt" x="690" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#5B3F8C">04 · AUDIT &amp; SHIP</text>\n'
+        f'<text class="fp-lbl" x="690" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Cross-Family Gate</text>\n'
+        f'<text class="fp-sub" x="690" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">Family A != B != Kernel</text>\n'
+        f'<text class="fp-sub" x="690" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">R-A..R-F + R-0 · Schema 2</text>\n'
         # Track 1 fast-lane bypass (Stage 2 -> Track 1 box)
-        '<path class="fp-arrow" d="M 331 108 L 331 132 L 480 132 L 480 156" fill="none" marker-end="url(#fp-arr)"/>\n'
-        '<text class="fp-sub" x="342" y="126">Track 1 fast-lane (skips Lean &amp; paper)</text>\n'
+        '<path class="fp-arrow" d="M 331 108 L 331 132 L 480 132 L 480 156" fill="none" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
+        f'<text class="fp-sub" x="342" y="126" font-family="{mono}" font-size="10" fill="#3E4C59">Track 1 fast-lane (skips Lean &amp; paper)</text>\n'
         # Track 2 & Track 3 exit from Stage 4
-        '<path class="fp-arrow" d="M 772 108 L 772 156" fill="none" marker-end="url(#fp-arr)"/>\n'
+        '<path class="fp-arrow" d="M 772 108 L 772 156" fill="none" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
         # Track pills box (right bottom)
-        '<rect class="fp-box fp-box-proof" x="458" y="158" width="408" height="72" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-proof-txt" x="470" y="178">THREE TRACK OUTPUTS (RECEIPT-BOUND)</text>\n'
-        '<text class="fp-sub" x="470" y="198">Track 1: Engineering PR (L2) · Track 2: Lean Pack (L1+L2)</text>\n'
-        '<text class="fp-sub" x="470" y="216">Track 3: Paper / Tech Note (Human-Gated Promotion Memo)</text>\n'
+        '<rect class="fp-box fp-box-proof" x="458" y="158" width="408" height="72" rx="3" fill="#F6F4EE" stroke="#1E6B3A" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-proof-txt" x="470" y="178" font-family="{mono}" font-size="9.5" font-weight="700" fill="#1E6B3A">THREE TRACK OUTPUTS (RECEIPT-BOUND)</text>\n'
+        f'<text class="fp-sub" x="470" y="198" font-family="{mono}" font-size="10" fill="#3E4C59">Track 1: Engineering PR (L2) · Track 2: Lean Pack (L1+L2)</text>\n'
+        f'<text class="fp-sub" x="470" y="216" font-family="{mono}" font-size="10" fill="#3E4C59">Track 3: Paper / Tech Note (Human-Gated Promotion Memo)</text>\n'
         # Refutation / DROP feedback loop from Stage 2 & Stage 4 to Split Ledger (left bottom)
-        '<path class="fp-arrow-refute" d="M 280 108 L 280 156" fill="none" marker-end="url(#fp-arr-r)"/>\n'
-        '<path class="fp-arrow-refute" d="M 718 108 L 718 144 L 280 144" fill="none"/>\n'
-        '<rect class="fp-box fp-box-refute" x="14" y="158" width="408" height="72" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-refute-txt" x="26" y="178">SPLIT LEDGER · EVERY DROP LOGGED WITH DENOMINATORS</text>\n'
-        '<text class="fp-sub" x="26" y="198">FALSELY-CLEARED · Low-ROI · REJECT · SATURATED</text>\n'
-        '<text class="fp-sub" x="26" y="216">Never buried — deduplicated on next harvest</text>\n'
+        '<path class="fp-arrow-refute" d="M 280 108 L 280 156" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-arr-r)"/>\n'
+        '<path class="fp-arrow-refute" d="M 718 108 L 718 144 L 280 144" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="4 3"/>\n'
+        '<rect class="fp-box fp-box-refute" x="14" y="158" width="408" height="72" rx="3" fill="#F8E4E2" stroke="#9B2C2C" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-refute-txt" x="26" y="178" font-family="{mono}" font-size="9.5" font-weight="700" fill="#9B2C2C">SPLIT LEDGER · EVERY DROP LOGGED WITH DENOMINATORS</text>\n'
+        f'<text class="fp-sub" x="26" y="198" font-family="{mono}" font-size="10" fill="#3E4C59">FALSELY-CLEARED · Low-ROI · REJECT · SATURATED</text>\n'
+        f'<text class="fp-sub" x="26" y="216" font-family="{mono}" font-size="10" fill="#3E4C59">Never buried — deduplicated on next harvest</text>\n'
         # Feedback return arrow from Ledger back to Stage 1
-        '<path class="fp-arrow-refute" d="M 86 158 L 86 110" fill="none" marker-end="url(#fp-arr-r)"/>\n'
+        '<path class="fp-arrow-refute" d="M 86 158 L 86 110" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-arr-r)"/>\n'
         "</svg>"
     )
 
@@ -2028,7 +2046,7 @@ def page_factory(skills: list[dict], backlog: list[dict]) -> str:
 <p id="pipeline">Anyone running coding agents on flood software or flood-science GIS can clone __REPO__ and run this same four-stage workflow locally. Rough ideas go into a simple backlog (<code>scripts/idea_backlog.py</code>), get tested fast on the real compiled program against standard hydraulic stress tests (<code>C1&ndash;C8</code>), earn an isolated Lean 4 math proof when exact algebra or stability is on the line, and pass an independent check from a second AI model family before becoming a pull request or published record.</p>
 <figure class="pipeline-figure">
 __PIPELINE_SVG__
-<figcaption><span>Core rule: the AI that builds never approves its own work (Builder &ne; Reviewer &ne; Deterministic Checker)</span><a href="ledger.html">Inspect live Split Ledger &rarr;</a></figcaption>
+<figcaption><span>Core rule: the AI that builds never approves its own work (Builder &ne; Reviewer &ne; Deterministic Checker)</span> <a href="ledger.html">Inspect live Split Ledger &rarr;</a></figcaption>
 </figure>
 __FACTORY__
 <p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
@@ -2917,7 +2935,7 @@ def _find_headless_browser() -> str | None:
 def _stage_paper8_html_for_pdf(html_text: str) -> str:
     """Resolve printable relative anchor hrefs to public https://floodproofs.com URLs while keeping style.css local."""
     staged = re.sub(r'<script\b[^>]*></script>', "", html_text)
-    staged = staged.replace('href="../style.css"', 'href="style.css"').replace('href="/style.css"', 'href="style.css"')
+    staged = re.sub(r'href="(?:\.\./|/)style\.css(?:\?[^"]*)?"', 'href="style.css"', staged)
 
     def _rewrite_anchor(match: re.Match) -> str:
         attrs, href = match.group(1), match.group(2)
