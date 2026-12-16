@@ -629,7 +629,7 @@ class ScannerBlindSpotTests(unittest.TestCase):
     def test_claim_map_unicode_en_dash_ranges(self):
         root = tmpdir(self, "floodlean-claim-")
         write(os.path.join(root, "manuscript.md"),
-              "# Paper\n\nline\n\n## What Lean Does NOT Prove\n\nscope\n")
+              "# Paper\n\n## Plain-Language Executive Summary\n\nsummary\n\nline\n\n## What Lean Does NOT Prove\n\nscope\n")
         write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L2\u2013L3 |\n")
         self.assertEqual(check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"),
                                                          os.path.join(root, "manuscript.md")), [])
@@ -644,6 +644,7 @@ class ScannerBlindSpotTests(unittest.TestCase):
         write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L1 |\n")
         errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
         self.assertTrue(any("What Lean Does NOT Prove" in e for e in errs), errs)
+        self.assertTrue(any("Plain-Language Executive Summary" in e for e in errs), errs)
 
     def test_drift_check_reads_readme_without_tasks_md(self):
         repo = TwoDomainRepo(self)

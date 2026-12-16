@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate CLAIM_MAP.md line references, heading anchors, scope table, and retired-term hygiene.
+"""Validate CLAIM_MAP.md line references, heading anchors, scope table, plain-language summary, and retired-term hygiene.
 
 Usage:
   python scripts/check_claim_map.py papers/<slug>
@@ -124,15 +124,36 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
     if total_lines == 0:
         errors.append("manuscript is empty: %s" % manuscript_path)
 
-    # Check mandatory "What Lean Does NOT Prove" Markdown heading outside code fences & HTML comments
+    # Check mandatory "What Lean Does NOT Prove" and "Plain-Language Executive Summary"
+    # Markdown headings outside code fences & HTML comments.
     has_non_prove_heading = False
+    has_plain_lang_heading = False
+    in_plain_lang_section = False
+    plain_lang_body_lines = 0
     for line in _iter_non_code_lines(manuscript_text):
         hm = HEADING_RE.match(line)
-        if hm and re.search(r"what\s+lean\s+does\s+not\s+prove", hm.group(1), re.I):
-            has_non_prove_heading = True
-            break
+        if hm:
+            heading_text = hm.group(1)
+            if in_plain_lang_section:
+                in_plain_lang_section = False
+            if re.search(r"what\s+lean\s+does\s+not\s+prove", heading_text, re.I):
+                has_non_prove_heading = True
+            if re.search(r"plain[- ]language\s+(?:executive\s+)?summary", heading_text, re.I):
+                has_plain_lang_heading = True
+                in_plain_lang_section = True
+            continue
+        if in_plain_lang_section and line.strip():
+            plain_lang_body_lines += 1
     if not has_non_prove_heading:
         errors.append("manuscript missing mandatory 'What Lean Does NOT Prove' heading: %s" % manuscript_path)
+    if not has_plain_lang_heading:
+        errors.append(
+            "manuscript missing mandatory 'Plain-Language Executive Summary' heading: %s" % manuscript_path
+        )
+    elif plain_lang_body_lines == 0:
+        errors.append(
+            "manuscript 'Plain-Language Executive Summary' section is empty: %s" % manuscript_path
+        )
 
     # Check retired status words in both files (with narrow proper-name allow-list)
     for label_file, content in ((claim_map_path, claim_text), (manuscript_path, manuscript_text)):

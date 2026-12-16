@@ -49,7 +49,7 @@ Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
                + Live Crossref/DataCite/arXiv prior-art check ([F]/[S]/[U] + DOI quarantine)
                + 10-Point Positive Rubric (>=7/10, zero hard-kills) + Venue-Fit Router
                + 1-Page Track 3 Promotion Memo → EXPLICIT HUMAN APPROVAL REQUIRED BEFORE DRAFTING
-               + CLAIM_MAP.md + Live DOIs + SHA-256 logs + "What Lean Does NOT Prove"
+               + Plain-Language Executive Summary + CLAIM_MAP.md + Live DOIs + SHA-256 logs + "What Lean Does NOT Prove"
                + AI_DISCLOSURE.md + PDF Raw-Byte/URI Check + Cross-Family ACCEPT + Co-Author Consent
 ```
 

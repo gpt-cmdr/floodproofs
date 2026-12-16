@@ -176,6 +176,7 @@ class FrameworkStructureTests(unittest.TestCase):
         with open(pdf_skill_path, encoding="utf-8") as fh:
             pdf_skill_text = fh.read()
         for token in (
+            "Plain-Language Executive Summary",
             "PDF Raw-Byte & URI Link Check",
             "file://",
             "PyMuPDF",
@@ -633,6 +634,8 @@ class CheckClaimMapTests(unittest.TestCase):
         _write(
             ms,
             "# Title\n\n"
+            "## Plain-Language Executive Summary\n\n"
+            "In plain English, smoothing the transition prevents sudden flow jumps.\n\n"
             "## Methods\n\n"
             "Side-orifice blend is continuous on [0, D].\n\n"
             "## What Lean Does NOT Prove\n\n"
@@ -643,9 +646,9 @@ class CheckClaimMapTests(unittest.TestCase):
             "# Claim Map\n\n"
             "| ID | Lines | Anchor | Rung |\n"
             "| --- | --- | --- | --- |\n"
-            "| C1 | manuscript.md:L5 | [Methods](#methods) | `L1` |\n"
-            "| C2 | L7-L9 | `manuscript.md#what-lean-does-not-prove` | `L2` |\n"
-            "| C3 | #L5 | [Scope](manuscript.md#what-lean-does-not-prove) | `L1` + `L2` |\n",
+            "| C1 | manuscript.md:L9 | [Methods](#methods) | `L1` |\n"
+            "| C2 | L11-L13 | `manuscript.md#what-lean-does-not-prove` | `L2` |\n"
+            "| C3 | #L9 | [Scope](manuscript.md#what-lean-does-not-prove) | `L1` + `L2` |\n",
         )
         self.assertEqual(check_claim_map.check_claim_map(cm, ms), [])
 
@@ -655,13 +658,26 @@ class CheckClaimMapTests(unittest.TestCase):
         self.assertTrue(any("exceeds manuscript length" in e for e in errs))
         self.assertTrue(any("#missing-section" in e for e in errs))
 
-        # Missing "What Lean Does NOT Prove" section + retired word
+        # Missing "Plain-Language Executive Summary" and "What Lean Does NOT Prove" + retired word
         bad_word = "cert" + "ified"
         _write(ms, f"# Title\n\nThis solver is {bad_word}.\n")
         _write(cm, "| C1 | #L3 |\n")
         errs2 = check_claim_map.check_claim_map(cm, ms)
         self.assertTrue(any("What Lean Does NOT Prove" in e for e in errs2))
+        self.assertTrue(any("Plain-Language Executive Summary" in e for e in errs2))
         self.assertTrue(any("retired-endorsement-term" in e for e in errs2))
+
+        # Empty "Plain-Language Executive Summary" section must also fail
+        _write(
+            ms,
+            "# Title\n\n"
+            "## Plain-Language Executive Summary\n\n"
+            "## What Lean Does NOT Prove\n\n"
+            "Scope note.\n",
+        )
+        _write(cm, "| C1 | #L5 |\n")
+        errs3 = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("Plain-Language Executive Summary' section is empty" in e for e in errs3), errs3)
 
     def test_issue_refs_pass_rung_only_fails_and_emdash_slug(self):
         tmp = tempfile.mkdtemp(prefix="floodlean-cm-reg-")
@@ -673,6 +689,8 @@ class CheckClaimMapTests(unittest.TestCase):
         _write(
             ms,
             "# Title\n\n"
+            "## Plain-Language Executive Summary\n\n"
+            "Plain summary for practicing engineers.\n\n"
             "## A — B\n\n"
             "## C / D\n\n"
             "## What Lean Does NOT Prove\n\n"
