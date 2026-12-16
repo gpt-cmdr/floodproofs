@@ -625,6 +625,10 @@ class VerifyCitationsTests(unittest.TestCase):
 
 
 class CheckClaimMapTests(unittest.TestCase):
+    @staticmethod
+    def _plain_summary(words: int = 260) -> str:
+        return " ".join(f"word{i}" for i in range(words))
+
     def test_valid_and_invalid_claim_maps(self):
         tmp = tempfile.mkdtemp(prefix="floodlean-cm-")
         self.addCleanup(shutil.rmtree, tmp, True)
@@ -635,7 +639,9 @@ class CheckClaimMapTests(unittest.TestCase):
             ms,
             "# Title\n\n"
             "## Plain-Language Executive Summary\n\n"
-            "In plain English, smoothing the transition prevents sudden flow jumps.\n\n"
+            f"{self._plain_summary(260)}\n\n"
+            "## Abstract\n\n"
+            "Technical abstract.\n\n"
             "## Methods\n\n"
             "Side-orifice blend is continuous on [0, D].\n\n"
             "## What Lean Does NOT Prove\n\n"
@@ -646,9 +652,9 @@ class CheckClaimMapTests(unittest.TestCase):
             "# Claim Map\n\n"
             "| ID | Lines | Anchor | Rung |\n"
             "| --- | --- | --- | --- |\n"
-            "| C1 | manuscript.md:L9 | [Methods](#methods) | `L1` |\n"
-            "| C2 | L11-L13 | `manuscript.md#what-lean-does-not-prove` | `L2` |\n"
-            "| C3 | #L9 | [Scope](manuscript.md#what-lean-does-not-prove) | `L1` + `L2` |\n",
+            "| C1 | manuscript.md:L13 | [Methods](#methods) | `L1` |\n"
+            "| C2 | L15-L17 | `manuscript.md#what-lean-does-not-prove` | `L2` |\n"
+            "| C3 | #L13 | [Scope](manuscript.md#what-lean-does-not-prove) | `L1` + `L2` |\n",
         )
         self.assertEqual(check_claim_map.check_claim_map(cm, ms), [])
 
@@ -667,7 +673,7 @@ class CheckClaimMapTests(unittest.TestCase):
         self.assertTrue(any("Plain-Language Executive Summary" in e for e in errs2))
         self.assertTrue(any("retired-endorsement-term" in e for e in errs2))
 
-        # Empty "Plain-Language Executive Summary" section must also fail
+        # Empty "Plain-Language Executive Summary" section must fail
         _write(
             ms,
             "# Title\n\n"
@@ -678,6 +684,46 @@ class CheckClaimMapTests(unittest.TestCase):
         _write(cm, "| C1 | #L5 |\n")
         errs3 = check_claim_map.check_claim_map(cm, ms)
         self.assertTrue(any("Plain-Language Executive Summary' section is empty" in e for e in errs3), errs3)
+
+        # Substring-only heading must not match Plain-Language Executive Summary
+        _write(
+            ms,
+            "# Title\n\n"
+            "## Notes about Plain-Language Executive Summary templates\n\n"
+            f"{self._plain_summary(260)}\n\n"
+            "## Abstract\n\nAbstract text.\n\n"
+            "## What Lean Does NOT Prove\n\nScope note.\n",
+        )
+        _write(cm, "| C1 | #L5 |\n")
+        errs_sub = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("missing mandatory 'Plain-Language Executive Summary'" in e for e in errs_sub), errs_sub)
+
+        # Summary placed after Abstract must fail
+        _write(
+            ms,
+            "# Title\n\n"
+            "## Abstract\n\nAbstract text.\n\n"
+            "## Plain-Language Executive Summary\n\n"
+            f"{self._plain_summary(260)}\n\n"
+            "## What Lean Does NOT Prove\n\nScope note.\n",
+        )
+        _write(cm, "| C1 | #L5 |\n")
+        errs_order = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("immediately before 'Abstract'" in e for e in errs_order), errs_order)
+
+        # Word count outside 250-400 words must fail
+        for bad_count in (40, 450):
+            _write(
+                ms,
+                "# Title\n\n"
+                "## Plain-Language Executive Summary\n\n"
+                f"{self._plain_summary(bad_count)}\n\n"
+                "## Abstract\n\nAbstract text.\n\n"
+                "## What Lean Does NOT Prove\n\nScope note.\n",
+            )
+            _write(cm, "| C1 | #L5 |\n")
+            errs_wc = check_claim_map.check_claim_map(cm, ms)
+            self.assertTrue(any("outside required 250-400 word range" in e for e in errs_wc), (bad_count, errs_wc))
 
     def test_issue_refs_pass_rung_only_fails_and_emdash_slug(self):
         tmp = tempfile.mkdtemp(prefix="floodlean-cm-reg-")
@@ -690,7 +736,7 @@ class CheckClaimMapTests(unittest.TestCase):
             ms,
             "# Title\n\n"
             "## Plain-Language Executive Summary\n\n"
-            "Plain summary for practicing engineers.\n\n"
+            f"{self._plain_summary(260)}\n\n"
             "## A — B\n\n"
             "## C / D\n\n"
             "## What Lean Does NOT Prove\n\n"

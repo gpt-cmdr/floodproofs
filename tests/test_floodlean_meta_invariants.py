@@ -628,8 +628,10 @@ class ScannerBlindSpotTests(unittest.TestCase):
 
     def test_claim_map_unicode_en_dash_ranges(self):
         root = tmpdir(self, "floodlean-claim-")
+        summary_body = " ".join("word%d" % i for i in range(260))
         write(os.path.join(root, "manuscript.md"),
-              "# Paper\n\n## Plain-Language Executive Summary\n\nsummary\n\nline\n\n## What Lean Does NOT Prove\n\nscope\n")
+              "# Paper\n\n## Plain-Language Executive Summary\n\n%s\n\nline\n\n## What Lean Does NOT Prove\n\nscope\n"
+              % summary_body)
         write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L2\u2013L3 |\n")
         self.assertEqual(check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"),
                                                          os.path.join(root, "manuscript.md")), [])
