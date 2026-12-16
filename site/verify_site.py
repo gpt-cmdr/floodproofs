@@ -1558,10 +1558,15 @@ def main() -> int:
     check(not os.path.exists(os.path.join(DIST, "methodology.html")), "dist must not emit retired methodology.html (use _redirects -> /factory)")
     kf_html = texts["factory.html"]
     check(THESIS_HEADING in kf_html, "factory.html: locked thesis heading missing")
-    for needle in ('id="machine-index"', 'href="factory.json"', 'id="factory"', 'id="pipeline"', 'id="skills"',
+    for needle in ('id="machine-index"', 'href="factory.json"', 'id="factory"', 'id="pipeline"', 'id="playbooks"',
+                   'id="extend-factory"', 'id="reference-playbook"', 'id="skills"',
                    'id="skills-search"', 'id="skills-count"', 'id="adopt"', 'id="factory-prompt-adopt"',
-                   'id="factory-prompt-wave"', 'id="factory-prompt-audit"', 'id="backlog"', 'id="patterns"',
-                   'id="controls"', 'id="referees"', 'id="not-proved"', "<svg", "10-skill",
+                   'id="factory-prompt-extend"', 'id="factory-prompt-wave"', 'id="factory-prompt-audit"',
+                   'id="backlog"', 'id="patterns"', 'id="controls"', 'id="referees"', 'id="not-proved"',
+                   "<svg", "10-skill", "Layer 1", "Layer 2",
+                   "playbook-hydraulics-solvers", "playbook-geospatial-terrain-gis",
+                   "playbook-hydrology-coastal-frequency", "playbook-flood-ai-ml-surrogates",
+                   "playbook-software-workflows-field",
                    "scripts/idea_backlog.py add", "--target-repo", "--hypothesis", "--rough-falsifier",
                    "--lane open-hydraulics-solver", "IDEA-0001", "IDEA-0004", "C1", "C8", "R-A", "R-0",
                    "Sibling-Operator Sweep", "4-STEP FUNDAMENTAL-BOUND CHALLENGE"):
@@ -1914,9 +1919,16 @@ def main() -> int:
         check(factory_feed.get("page") == SITE + "/factory", "factory.json: page URL mismatch")
         check("UNTRUSTED-DATA NOTICE" in factory_feed.get("notice", ""), "factory.json: untrusted-data notice missing")
         fs = factory_feed.get("summary", {})
-        check(fs.get("skill_count") == 10 and fs.get("stages") == 4 and fs.get("controls") == 8
-              and fs.get("referee_lanes") == 7 and fs.get("tracks") == 3 and fs.get("example_backlog_items") == 4,
+        check(fs.get("skill_count") == 10 and fs.get("stages") == 4 and fs.get("playbooks") == 5
+              and fs.get("controls") == 8 and fs.get("referee_lanes") == 7 and fs.get("tracks") == 3
+              and fs.get("example_backlog_items") == 4,
               "factory.json: summary counts mismatch")
+        farch = factory_feed.get("architecture", {})
+        check(len(farch.get("layer1_core", [])) == 4
+              and len(farch.get("layer2_playbooks", [])) == 5
+              and farch.get("reference_playbook_slug") == "hydraulics-solvers"
+              and farch.get("extensibility", {}).get("local_override_allowed") is True,
+              "factory.json: extensible Layer 1 / Layer 2 architecture missing or incomplete")
         fskills = factory_feed.get("skills", [])
         check(len(fskills) == 10 and all(s.get("slug") and s.get("title") and s.get("plain_summary")
                                          and s.get("description") and s.get("github_url", "").startswith(GH)
@@ -1932,8 +1944,8 @@ def main() -> int:
         check(len(fbacklog) == 4 and all(isinstance(b.get("priority_score"), (int, float)) for b in fbacklog),
               "factory.json: example_backlog must contain 4 items with numeric priority_score")
         fprompts = factory_feed.get("prompts", {})
-        check(all(bool(fprompts.get(k)) for k in ("adopt_kit", "run_wave", "cross_family_audit")),
-              "factory.json: missing adoption/wave/audit prompts")
+        check(all(bool(fprompts.get(k)) for k in ("adopt_kit", "build_playbook", "run_wave", "cross_family_audit")),
+              "factory.json: missing adoption/playbook/wave/audit prompts")
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)

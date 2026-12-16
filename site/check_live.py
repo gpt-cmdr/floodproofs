@@ -68,21 +68,19 @@ def main() -> int:
     if status != 200 or not urls:
         print("FAIL sitemap.xml: %s" % status)
         return 1
-    factory_body = ""
     for url in urls + [site + "/llms.txt", site + "/proofs.json", site + "/factory.json", site + "/feeds/hub.json", site + "/feeds/articles.xml"]:
         if site == SITE and not url.startswith(SITE + "/"):
             print("FAIL sitemap URL outside %s: %s" % (site, url))
             bad += 1
             continue
-        status, policy, body = get(url)
+        status, policy, _ = get(url)
         ok = status == 200 and "default-src 'none'" in policy and "unsafe" not in policy
         bad += not ok
         print("%s %s %s" % ("ok  " if ok else "FAIL", status, url))
-        if url.rstrip("/") == site + "/factory":
-            factory_body = body
-    css_match = re.search(r'<link rel="stylesheet" href="(/style\.css[^"]*)"', factory_body)
+    f_status, _, factory_body = get(site + "/factory")
+    css_match = re.search(r'<link rel="stylesheet" href="(/style\.css[^"]*)"', factory_body) if f_status == 200 else None
     if not css_match:
-        print("FAIL /factory missing stylesheet link")
+        print("FAIL %s/factory missing stylesheet link (status %s)" % (site, f_status))
         bad += 1
     else:
         css_url = site + css_match.group(1)

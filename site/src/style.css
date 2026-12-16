@@ -205,6 +205,7 @@ html:not(.js) .nojs-note { display: block; }
 
 /* Cards, callouts, split ledger */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 14px 0; }
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid.four { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 
@@ -251,6 +252,18 @@ html:not(.js) .nojs-note { display: block; }
 .skill-chip { border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); font: 12.5px var(--mono); padding: 5px 10px; border-radius: 2px; cursor: pointer; }
 .skill-chip:hover { border-color: var(--stage); color: var(--stage); }
 .skill-chip[aria-pressed="true"] { background: var(--stage); border-color: var(--stage); color: var(--on-accent); }
+.playbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin: 14px 0 18px; }
+.playbook-card { background: var(--raised); border: 1px solid var(--rule); border-top: 3px solid var(--info); border-radius: 2px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.playbook-card.ok { border-top-color: var(--ok); }
+.playbook-card.custom { border-top-color: var(--human); border-style: dashed; border-top-style: solid; background: var(--paper); }
+.playbook-card h3 { font-size: 17px; margin: 2px 0; }
+.playbook-dl { margin: 4px 0; font-size: 13.5px; }
+.playbook-dl dt { font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); margin-top: 7px; }
+.playbook-dl dd { margin: 2px 0 0; color: var(--ink-2); }
+.playbook-card .foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; }
+.reference-banner { margin-top: 28px; }
+.reference-banner .eyebrow { margin: 0 0 4px; }
+.reference-banner h2 { margin-top: 2px; }
 .card { background: var(--raised); border: 1px solid var(--rule); border-top: 3px solid var(--info); border-radius: 2px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .card.ok { border-top-color: var(--ok); }
 .card.hold { border-top-color: var(--hold); }
@@ -306,7 +319,7 @@ ul.tight li { margin: 5px 0; }
 html:not(.js) #print-paper { display: none; }
 html:not(.can-copy) button[data-copy] { display: none; }
 button.btn { font-family: var(--sans); line-height: inherit; cursor: pointer; }
-#agent-prompt, #agent-prompt-software, #agent-prompt-article, #factory-prompt-adopt, #factory-prompt-wave, #factory-prompt-audit { white-space: pre-wrap; overflow-wrap: anywhere; }
+#agent-prompt, #agent-prompt-software, #agent-prompt-article, #factory-prompt-adopt, #factory-prompt-extend, #factory-prompt-wave, #factory-prompt-audit { white-space: pre-wrap; overflow-wrap: anywhere; }
 .monograph-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
 .monograph-toc { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
   background: var(--raised); border: 1px solid var(--rule); border-top: 2px solid var(--depth); border-radius: 2px; padding: 12px 14px; font-size: 13px; }
@@ -399,7 +412,7 @@ html:not(.js) .article-filter-bar .chips { display: none; }
 .ed-mini p { margin: 0; font-size: 13px; color: var(--ink-3); }
 
 @media (max-width: 960px) {
-  .monograph-layout, .article-layout, .featured-article, .grid.three { grid-template-columns: 1fr; }
+  .monograph-layout, .article-layout, .featured-article, .grid.two, .grid.three { grid-template-columns: 1fr; }
   .monograph-toc, .article-rail { position: static; max-height: none; }
   .factory-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
