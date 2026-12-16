@@ -19,7 +19,7 @@ For a manual deployment, the verifier can load a private deny-list using `--requ
 
 | Change this | To update |
 | :--- | :--- |
-| `ITEMS`, `STATS`, `PACKS`, `PACK_METADATA` in `build_site.py` | The Paper Hub shelf, `/proofs` + `/proofs.json` (merged with `../domains/*/comparator.json`), counters, `llms.txt`, `_redirects`, and `feeds/hub.json`, together |
+| `ITEMS`, `STATS`, `PACKS`, `PACK_METADATA`, `FACTORY_*` in `build_site.py` | The Paper Hub shelf, `/proofs` + `/proofs.json` (merged with `../domains/*/comparator.json`), `/factory` + `/factory.json` (merged with `../.agents/skills/*/SKILL.md` and `../ideas/backlog.example.jsonl`), counters, `llms.txt`, `_redirects`, and `feeds/hub.json`, together |
 | `AGENT_PROMPT` in `build_site.py` | The submission prompt. Keep its submission instructions aligned with the `floodproofs-preprints` README. |
 | `SOFTWARE_PROMPT` in `build_site.py` | The open-source project prompt (LLM-assisted welcome). Keep its submission instructions aligned with the `floodproofs-preprints` README. |
 | `src/data/SCREENING.md` | Nothing here. Copy it from [`floodproofs-preprints`](https://github.com/gpt-cmdr/floodproofs-preprints/blob/main/SCREENING.md), which is the original. |

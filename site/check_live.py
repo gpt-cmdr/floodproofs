@@ -68,7 +68,7 @@ def main() -> int:
     if status != 200 or not urls:
         print("FAIL sitemap.xml: %s" % status)
         return 1
-    for url in urls + [site + "/llms.txt", site + "/proofs.json", site + "/feeds/hub.json", site + "/feeds/articles.xml"]:
+    for url in urls + [site + "/llms.txt", site + "/proofs.json", site + "/factory.json", site + "/feeds/hub.json", site + "/feeds/articles.xml"]:
         if site == SITE and not url.startswith(SITE + "/"):
             print("FAIL sitemap URL outside %s: %s" % (site, url))
             bad += 1
@@ -78,7 +78,14 @@ def main() -> int:
         bad += not ok
         print("%s %s %s" % ("ok  " if ok else "FAIL", status, url))
     opener = urllib.request.build_opener(NoRedirect())
-    for old_path in ("/domains", "/domains.html"):
+    for old_path, target_path in (
+        ("/domains", "/proofs"),
+        ("/domains.html", "/proofs"),
+        ("/methodology", "/factory"),
+        ("/methodology.html", "/factory"),
+        ("/publications", "/preprints"),
+        ("/publications.html", "/preprints"),
+    ):
         url = site + old_path
         try:
             with opener.open(urllib.request.Request(url, headers={"User-Agent": "floodproofs-live-check"}), timeout=20) as resp:
@@ -90,7 +97,7 @@ def main() -> int:
             print("FAIL %s: %s" % (url, exc.reason))
             bad += 1
             continue
-        ok = status in (301, 308) and location in ("/proofs", site + "/proofs")
+        ok = status in (301, 308) and location in (target_path, site + target_path)
         bad += not ok
         print("%s %s %s -> %s" % ("ok  " if ok else "FAIL", status, url, location))
     for path in ("/no-such-page", "/_headers", "/_redirects"):

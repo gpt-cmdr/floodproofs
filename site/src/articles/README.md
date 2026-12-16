@@ -27,7 +27,8 @@ summary: One-to-two sentence summary shown on cards, RSS, and meta tags.
 - `featured: true` — pins the article into the lead hero block on `/articles` (if omitted, the newest published article leads).
 - `status: draft` — keeps the file out of `site/dist`, RSS, and `sitemap.xml` until switched to `published` (default).
 - `badge: LAUNCH DISPATCH` — optional secondary monospace pill (e.g., `L1-CODE`, `C1–C8`).
-- `author: William M. Katzenmeyer, P.E., C.F.M.` and `orcid: 0009-0009-3288-8204` — defaults to the FloodProofs steward attribution.
+- `author: ...` — optional; defaults to `FloodProofs.com`. External contributors may use their real name, a handle, or `Anonymous` (same credit rules as preprints).
+- `orcid: <your-orcid>` and `affiliation: ...` — both optional; shown in the article byline only when provided.
 - `pull_quote: ...` — optional highlighted serif pull-quote rendered cleanly inside the reader.
 - `anchored: href | Title | Subtitle | tone ; ...` — semicolon-separated links to receipt-bound FloodProofs pages (`tone`: `ok`, `refute`, `info`, `hold`, `human`), rendered in the sidebar rail and featured box.
 

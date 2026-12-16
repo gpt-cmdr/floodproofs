@@ -204,6 +204,7 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || (el && el.isContentEditable)) { return; }
       var target = document.getElementById('hero-search')
         || document.getElementById('proofs-search')
+        || document.getElementById('skills-search')
         || document.getElementById('pub-search')
         || document.getElementById('paper-search')
         || document.getElementById('nav-search');
@@ -273,11 +274,56 @@
     apply('all');
   }
 
+  function initFactorySkills() {
+    var input = document.getElementById('skills-search');
+    var grid = document.getElementById('skill-grid');
+    if (!input || !grid) { return; }
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.skill-card'));
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.skill-chip'));
+    var count = document.getElementById('skills-count');
+    var empty = document.getElementById('skills-empty');
+    var stage = 'all';
+    var hay = cards.map(function (card) {
+      return ((card.getAttribute('data-search') || '') + ' ' + card.textContent).toLowerCase();
+    });
+
+    function apply() {
+      var tokens = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      cards.forEach(function (card, i) {
+        var ok = stage === 'all' || card.getAttribute('data-stage') === stage;
+        for (var t = 0; ok && t < tokens.length; t += 1) {
+          if (hay[i].indexOf(tokens[t]) === -1) { ok = false; }
+        }
+        card.hidden = !ok;
+        if (ok) { shown += 1; }
+      });
+      if (count) { count.textContent = shown + ' of ' + cards.length + ' skills'; }
+      if (empty) { empty.hidden = shown !== 0; }
+      chips.forEach(function (chip) {
+        chip.setAttribute('aria-pressed', chip.getAttribute('data-stage') === stage ? 'true' : 'false');
+      });
+    }
+
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') { input.value = ''; apply(); }
+    });
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        stage = chip.getAttribute('data-stage') || 'all';
+        apply();
+      });
+    });
+    apply();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCopy();
     initTheme();
     initHub();
     initProofsSearch();
+    initFactorySkills();
     initPubSearch();
     initArticles();
     initPrint();

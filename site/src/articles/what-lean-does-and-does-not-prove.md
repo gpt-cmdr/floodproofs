@@ -7,7 +7,7 @@ read_minutes: 4
 badge: C1–C8
 summary: A plain-English guide for hydraulic engineers, researchers, and agency reviewers on code verification versus physical validation — and why a theorem is never a P.E. seal.
 pull_quote: Lean 4 proves that your stated mathematical logic holds without gaps. It never measures a single drop of rain in a watershed.
-anchored: methodology.html#not-proved | What Lean Does NOT Prove | Full scope boundary register on /methodology | hold ; proofs.html#swmm | domains/swmm (Tier A SLSA) | 29 theorems + L2 probes on OpenSWMM Engine, developed by HydroCouple | ok ; proofs.html#b1d2d | domains/benchmark1d2d | 63 analytic 1D/2D shallow-water reference theorems | ok
+anchored: factory.html#not-proved | What Lean Does NOT Prove | Full scope boundary register on /factory | hold ; proofs.html#swmm | domains/swmm (Tier A SLSA) | 29 theorems + L2 probes on OpenSWMM Engine, developed by HydroCouple | ok ; proofs.html#b1d2d | domains/benchmark1d2d | 63 analytic 1D/2D shallow-water reference theorems | ok
 ---
 
 Whenever "formal verification" or "Lean 4 proofs" enters a flood-modeling conversation, two opposite misunderstandings show up almost immediately.

@@ -30,6 +30,9 @@ class SiteBuildTests(unittest.TestCase):
         shutil.copytree(REPO / "site", self.site, ignore=shutil.ignore_patterns("dist"))
         (self.root / "registry").mkdir()
         shutil.copy2(REPO / "registry" / "campaign_ledger.json", self.root / "registry" / "campaign_ledger.json")
+        shutil.copytree(REPO / ".agents" / "skills", self.root / ".agents" / "skills")
+        (self.root / "ideas").mkdir()
+        shutil.copy2(REPO / "ideas" / "backlog.example.jsonl", self.root / "ideas" / "backlog.example.jsonl")
         for comp in (REPO / "domains").glob("*/comparator.json"):
             dst = self.root / "domains" / comp.parent.name
             dst.mkdir(parents=True, exist_ok=True)
@@ -104,15 +107,30 @@ class SiteBuildTests(unittest.TestCase):
             self.assertIn("OPEN FLOOD SCIENCE", svg_txt)
             self.assertIn("LLM FORWARD", svg_txt)
             self.assertNotIn("LEAN 4", svg_txt)
-        self.assertIn('id="factory"', self.read("methodology.html"))
+        self.assertIn('id="factory"', self.read("factory.html"))
+        self.assertIn('id="skills-search"', self.read("factory.html"))
+        self.assertIn("inside-the-floodproofs-knowledge-factory", self.read("articles.html"))
+        self.assertTrue((self.dist / "articles" / "inside-the-floodproofs-knowledge-factory.html").is_file())
         self.assertFalse((self.dist / "domains.html").exists())
+        self.assertFalse((self.dist / "methodology.html").exists())
+        self.assertFalse((self.dist / "publications.html").exists())
+        self.assertTrue((self.dist / "preprints.html").is_file())
         proofs_json = json.loads(self.read("proofs.json"))
         self.assertEqual(proofs_json["schema"], "floodproofs-proofs/1")
         self.assertEqual(proofs_json["summary"]["core_packs"], 11)
         self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 341)
         self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 341)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
+        factory_json = json.loads(self.read("factory.json"))
+        self.assertEqual(factory_json["schema"], "floodproofs-factory/1")
+        self.assertEqual(factory_json["summary"]["skill_count"], len(disk_skills))
+        self.assertEqual(sorted(s["slug"] for s in factory_json["skills"]), disk_skills)
+        self.assertEqual(len(factory_json["controls"]), 8)
+        self.assertEqual(len(factory_json["referee_lanes"]), 7)
+        self.assertEqual(len(factory_json["example_backlog"]["items"]), 4)
         self.assertIn("/domains /proofs 301", self.read("_redirects"))
+        self.assertIn("/methodology /factory 301", self.read("_redirects"))
+        self.assertIn("/publications /preprints 301", self.read("_redirects"))
 
     def test_community_preprint_and_software_are_safe_and_listed(self):
         slug = "rainfall-note"
@@ -203,7 +221,7 @@ class SiteBuildTests(unittest.TestCase):
             url = f"{SITE}/{path}"
             self.assertIn(url, urls & feed_urls)
             self.assertIn(url, self.read("llms.txt"))
-            for page in ("index.html", "publications.html"):
+            for page in ("index.html", "preprints.html"):
                 self.assertIn(f'href="{path}"', self.read(page))
         for name in ("held-draft", "indexed-draft", "unavailable", "unlisted"):
             self.assertFalse((self.dist / f"papers/{name}.html").exists())
@@ -292,7 +310,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotIn("Should Never Publish", self.read("articles.html"))
         self.assertIn("Custom Field Note Test", self.read("articles.html"))
         self.assertIn("Custom Field Note Test", self.read("feeds/articles.xml"))
-        self.assertIn("From the Editorial Desk", self.read("index.html"))
+        self.assertIn("Articles &amp; Field Notes", self.read("index.html"))
+        self.assertIn("submit.html#article", self.read("index.html"))
+        self.assertIn("By FloodProofs.com", self.read("articles/custom-field-note.html"))
+        self.assertNotIn("CLB Engineering", self.read("articles/custom-field-note.html"))
         self.assertIn("submit@floodproofs.com", self.read("submit.html"))
 
         feed = json.loads(self.read("feeds/hub.json"))
