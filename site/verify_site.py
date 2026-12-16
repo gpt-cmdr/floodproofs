@@ -25,13 +25,13 @@ from urllib.parse import unquote, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, "dist")
 
-REQUIRED = ["index.html", "articles.html", "proofs.html", "ledger.html", "methodology.html", "collab.html",
-            "publications.html", "submit.html", "screening.html", "agents.html",
+REQUIRED = ["index.html", "preprints.html", "articles.html", "proofs.html", "ledger.html", "factory.html", "collab.html",
+            "submit.html", "screening.html", "agents.html",
             "papers/floodproofs-flagship.html", "papers/floodproofs-flagship.bib", "papers/floodproofs-flagship.md",
             "404.html", "style.css", "site.js", "favicon.svg", "logo.svg", "logo-light.svg", "logo-dark.svg",
             "logo.png", "logo-light.png", "logo-dark.png", "logo-mark-day.png", "logo-mark-night.png",
             "logo-card-day.png", "logo-card-night.png", "robots.txt", "_headers", "_redirects",
-            "sitemap.xml", "llms.txt", "proofs.json", "feeds/hub.json", "feeds/articles.xml"]
+            "sitemap.xml", "llms.txt", "proofs.json", "factory.json", "feeds/hub.json", "feeds/articles.xml"]
 
 SITE = "https://floodproofs.com"
 SITE_HOST = urlparse(SITE).netloc
@@ -45,9 +45,8 @@ GH = "https://github.com/gpt-cmdr/floodproofs"
 TAGLINE = "Lean into the LLM Forward Future of Flood Science with Formal Verifications"
 HERO_HEADLINE = "Machine-validated mathematical exploration in pursuit of better flood science."
 THESIS_HEADING = "Core thesis: machine-validated mathematical exploration in pursuit of better flood science"
-NAV_EXPECTED = [("index.html", "Paper Hub"), ("articles.html", "Articles"), ("proofs.html", "Proofs"),
-                ("ledger.html", "Ledger"), ("methodology.html", "Methodology"), ("collab.html", "Collaborate"),
-                ("publications.html", "Ecosystem"), ("submit.html", "Submit")]
+NAV_EXPECTED = [("index.html", "Home"), ("preprints.html", "Preprints"), ("articles.html", "Articles"),
+                ("factory.html", "Knowledge Factory"), ("submit.html", "Submit")]
 SUBMIT_EMAIL = "submit@floodproofs.com"
 CHIPS_EXPECTED = ["all", "pack", "refutation", "method", "controls"]
 UPSTREAM = "OpenSWMM Engine, developed by HydroCouple"
@@ -1335,7 +1334,13 @@ def main() -> int:
         check(re.findall(r'<meta property="og:url" content="([^"]+)">', text) == [canon], page + ": og:url")
         check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
         check(f'href="{GH}"' in text, page + ": footer source link")
-        check(all(value in text for value in (AUTHOR, LLM_FORWARD, ORCID_URL)), page + ": canonical attribution")
+        check("Published by" in text and "FloodProofs.com" in text, page + ": neutral FloodProofs.com footer attribution missing")
+        footer_html = text.rsplit("<footer", 1)[-1] if "<footer" in text else ""
+        check("Hard Wall" not in footer_html and "HEC-Commander" not in footer_html and "CLB Engineering" not in footer_html,
+              page + ": retired technical jargon or lineage still present in footer")
+        if page != "papers/floodproofs-flagship.html":
+            check("Hard Wall" not in text and "HEC-Commander" not in text and "CLB Engineering" not in text and "clbengineering.com" not in text,
+                  page + ": neutral ground violation outside Paper 8")
         check("OPEN FLOOD SCIENCE &amp; GIS" in text, page + ": OPEN FLOOD SCIENCE & GIS masthead pill missing")
         check("AI-NATIVE DEFAULT" not in text, page + ": retired AI-NATIVE DEFAULT masthead pill still present")
         check(('<p class="tagline">' + TAGLINE + "</p>") in text, page + ": exact tagline missing under wordmark")
@@ -1494,7 +1499,7 @@ def main() -> int:
     check("<svg" in ix and "Ritter (1892)" in ix and "Benchmark1D2D" in ix, "index.html: Ritter (1892) SVG missing")
     check("hidden" in ix and "nojs-note" in ix, "index.html: progressive-enhancement scaffolding missing")
     for needle in ('id="pillars"', "OPEN KNOWLEDGE FACTORY", "FORMAL PROOF SYSTEM", "OPEN PAPER HUB",
-                   "methodology.html#factory", "10-skill", "flood-science GIS"):
+                   "factory.html", "factory.json", "10-skill", "flood-science GIS"):
         check(needle in ix, "index.html: missing Knowledge Factory / Formal Proof System / GIS scope [%s]" % needle)
     # Every public email occurrence in any HTML page must sit inside <!--email_off-->...<!--/email_off--> (Cloudflare Scrape Shield + strict CSP)
     email_off_re = re.compile(r"<!--email_off-->.*?<!--/email_off-->", re.S)
@@ -1515,7 +1520,7 @@ def main() -> int:
     # Chord-Newton ground truth (faer Sprint 1 report): enforce on curated hub pages (excluding dynamic community
     # shelf/index/publications/feeds/llms/community-paper pages where third-party abstracts may legitimately cite ratios)
     curated_chord_pages = {
-        "ledger.html", "proofs.html", "methodology.html", "collab.html", "agents.html",
+        "ledger.html", "proofs.html", "factory.html", "collab.html", "agents.html",
         "papers/floodproofs-flagship.html",
     }
     for page, t in texts.items():
@@ -1544,32 +1549,39 @@ def main() -> int:
     check("/blob/main/AGENT_COLLAB.md" in cb, "agents.html: AGENT_COLLAB.md must link to main")
     # Governance 14a: FloodProofs Zenodo DOIs for Tier A + Tier R only; Tier B commit-anchored until promoted
     for needle in ("DOIs: TIER A + TIER R ONLY", "strictly for <strong>Tier A</strong>", "<strong>Tier R</strong> (reproducible Refutation Notes)",
-                   "<strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted", "methodology.html#doi-policy"):
+                   "<strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted", "factory.html#doi-policy"):
         check(needle in cb, "agents.html: 14a DOI policy missing [%s]" % needle)
-    mt = texts["methodology.html"]
-    check(THESIS_HEADING in mt, "methodology.html: locked thesis heading missing")
-    check('id="factory"' in mt and "10-skill" in mt, "methodology.html: Knowledge Factory #factory section missing")
-    for needle in ("scripts/idea_backlog.py add", "--target-repo", "--hypothesis", "--rough-falsifier", "--lane open-hydraulics-solver"):
-        check(needle in mt, "methodology.html: Knowledge Factory quickstart missing valid CLI flag [%s]" % needle)
-    check("scripts/idea_backlog.py new" not in mt, "methodology.html: invalid subcommand idea_backlog.py new found")
+    check(not os.path.exists(os.path.join(DIST, "methodology.html")), "dist must not emit retired methodology.html (use _redirects -> /factory)")
+    kf_html = texts["factory.html"]
+    check(THESIS_HEADING in kf_html, "factory.html: locked thesis heading missing")
+    for needle in ('id="machine-index"', 'href="factory.json"', 'id="factory"', 'id="pipeline"', 'id="skills"',
+                   'id="skills-search"', 'id="skills-count"', 'id="adopt"', 'id="factory-prompt-adopt"',
+                   'id="factory-prompt-wave"', 'id="factory-prompt-audit"', 'id="backlog"', 'id="patterns"',
+                   'id="controls"', 'id="referees"', 'id="not-proved"', "<svg", "10-skill",
+                   "scripts/idea_backlog.py add", "--target-repo", "--hypothesis", "--rough-falsifier",
+                   "--lane open-hydraulics-solver", "IDEA-0001", "IDEA-0004", "C1", "C8", "R-A", "R-0",
+                   "Sibling-Operator Sweep", "4-STEP FUNDAMENTAL-BOUND CHALLENGE"):
+        check(needle in kf_html, "factory.html: missing Knowledge Factory element [%s]" % needle)
+    check("scripts/idea_backlog.py new" not in kf_html, "factory.html: invalid subcommand idea_backlog.py new found")
     for skill in ("idea-intake", "funnel-harvester", "wave-director", "stage0-discovery", "stage0-triage",
                   "empirical-diff-probe", "lean-formalize-and-gate", "adversarial-referee",
                   "paper-claim-map-and-pdf", "upstream-pr-etiquette"):
-        check(skill in mt, "methodology.html: missing skill link [%s]" % skill)
-    check("7-skill" not in mt and "7-skill" not in cb and "7-skill" not in texts["publications.html"],
-          "stale 7-skill reference found on methodology/agents/publications")
-    check('id="doi-policy"' in mt and "strictly for Tier A" in mt.replace("<strong>", "").replace("</strong>", ""),
-          "methodology.html: 14a DOI policy section missing")
+        check(skill in kf_html, "factory.html: missing skill link [%s]" % skill)
+    check("7-skill" not in kf_html and "7-skill" not in cb and "7-skill" not in texts["preprints.html"],
+          "stale 7-skill reference found on factory/agents/preprints")
+    check('id="doi-policy"' in kf_html and "strictly for Tier A" in kf_html.replace("<strong>", "").replace("</strong>", ""),
+          "factory.html: 14a DOI policy section missing")
     for needle in ("Tier R", "Refutation Notes: reproducible negative results", "No FloodProofs DOI",
                    "commit-anchored living web page until promoted", "Minted on release"):
-        check(needle in mt, "methodology.html: 14a tier table missing [%s]" % needle)
-    check(mt.count("Minted on release") == 2, "methodology.html: exactly Tier A and Tier R mint a FloodProofs DOI")
-    # Hard Wall and Maintainer Hold stay intact: no commercial product, no held drafts, exact upstream credit
+        check(needle in kf_html, "factory.html: 14a tier table missing [%s]" % needle)
+    check(kf_html.count("Minted on release") == 2, "factory.html: exactly Tier A and Tier R mint a FloodProofs DOI")
+    # Neutral open-science footer & exact upstream credit stay intact
     for page, t in texts.items():
-        check("no commercial products are named or promoted here" in t, page + ": Hard Wall footer wording changed")
-    check(UPSTREAM in texts["publications.html"] and UPSTREAM in texts["proofs.html"] and UPSTREAM in texts["index.html"],
-          "exact upstream credit must appear on index, proofs and publications")
-    check("Paper 7" in texts["publications.html"] and "Paper 8" in texts["publications.html"], "publications.html: Papers 7/8 status rows missing")
+        check("rather than promoting commercial products" in t, page + ": neutral non-commercial footer wording missing")
+    check(UPSTREAM in texts["preprints.html"] and UPSTREAM in texts["proofs.html"] and UPSTREAM in texts["index.html"],
+          "exact upstream credit must appear on index, proofs and preprints")
+    check("FL-2026-0001" in texts["preprints.html"] and "papers/floodproofs-flagship.html" in texts["preprints.html"],
+          "preprints.html: Paper 8 flagship row missing")
     check("Open Discussions" in cb, "agents.html: discussions link missing")
 
     # The page for people, and the old anchors that now point at the protocol page
@@ -1579,22 +1591,20 @@ def main() -> int:
     for a in ("policies", "why", "channels", "handoff", "guardrails", "start"):
         check('id="%s"><a href="agents.html#%s"' % (a, a) in co and 'id="%s"' % a in cb, "collab.html: old anchor #%s lost" % a)
 
-    # Ecosystem lineage
-    pb = texts["publications.html"]
-    check("HEC-Commander" in pb and "ras-commander" in pb and "FloodProofs" in pb, "publications.html: lineage missing")
-    check("0009-0009-3288-8204" in pb and "clbengineering.com/llm-forward" in pb, "publications.html: verified ORCID / canonical LLM-forward link missing")
-    check("11 isolated Lean 4 domain packs" in pb and "10 isolated Lean 4" not in pb, "publications.html: stale pack count")
-    if 'id="community"' in pb:
-        check('id="pub-search"' in pb and 'id="pub-shelf"' in pb, "publications.html: community keyword search box missing")
+    # Neutral Preprints archive (replaces retired Ecosystem / publications.html)
+    check(not os.path.exists(os.path.join(DIST, "publications.html")),
+          "dist must not emit retired publications.html (use _redirects -> /preprints)")
+    pb = texts["preprints.html"]
+    check("11 isolated Lean 4 domain packs" in pb and "10 isolated Lean 4" not in pb, "preprints.html: stale pack count")
+    check('href="proofs.html"' in pb and 'href="proofs.json"' in pb and 'href="ledger.html"' in pb,
+          "preprints.html: links to Proofs registry, proofs.json, or Ledger missing")
+    if 'id="pub-shelf"' in pb:
+        check('id="pub-search"' in pb, "preprints.html: community keyword search box missing")
     if "articles/extracting-rust-hydraulics-into-lean4.html" in texts:
         ex_art = texts["articles/extracting-rust-hydraulics-into-lean4.html"]
         check("All 11 Lean 4 Proof Packs" in ex_art and "Eleven isolated Lean 4 packages" in ex_art
               and "All 10 Lean 4" not in ex_art and "Ten isolated Lean 4" not in ex_art,
               "extracting-rust-hydraulics-into-lean4.html: stale pack count")
-
-    # Footer hard wall
-    for page, t in texts.items():
-        check("Hard Wall" in t and "HEC-Commander" in t, page + ": Hard Wall / lineage footer missing")
 
     # Paper 8 flagship monograph page
     p8 = texts["papers/floodproofs-flagship.html"]
@@ -1612,10 +1622,11 @@ def main() -> int:
                    "Your name is optional", "Within 24 hours", "Automatic posting is off", "CC BY 4.0", "not peer review",
                    "never invent it", "github.com/gpt-cmdr/floodproofs-preprints",
                    'id="agent-prompt-software"', "An open-source project", "LLM-assisted welcome", 'href="#software"',
+                   'id="agent-prompt-article"', "An article or field note", 'href="#article"',
                    "Whether AI wrote the code, docs, or tests is never a strike against posting.", "init software",
                    "Not provided", "P.E. seal", "reproducible tests or benchmarks"):
         check(needle in su, "submit.html: missing %s" % needle)
-    check(su.count('<article class="card') == 5, "submit.html: need exactly five contribution paths")
+    check(su.count('<article class="card') == 6, "submit.html: need exactly six contribution paths")
     check("same day" not in su and "same day" not in ix, "do not promise a same-day answer until it has been measured")
     for needle in ("strict about honesty and silent about importance", "What we do not judge", "What stops a post", "Appeal", "Under question",
                    "Open-source software", "Whether AI wrote the code, docs, or tests is never a strike against posting.",
@@ -1624,8 +1635,8 @@ def main() -> int:
     check(all("FloodProofs Review Panel" in page for page in (su, sc_)), "submit/screening: panel name")
     check("one human moderator" in su and "one human moderator" in sc_, "submit/screening: panel make-up missing")
     check('href="submit.html">Submit your work' in ix, "index.html: submit button missing")
-    check("From the Editorial Desk" in ix and 'href="articles.html">All articles' in ix,
-          "index.html: homepage editorial strip missing")
+    check('href="articles.html">All articles' in ix and 'href="submit.html#article">Submit an article' in ix,
+          "index.html: homepage articles strip missing")
 
     # Editorial Desk (/articles, /articles/<slug>.html, /feeds/articles.xml)
     art_index = texts["articles.html"]
@@ -1675,15 +1686,22 @@ def main() -> int:
     check(re.findall(r"^Sitemap: (.+)$", robots, re.M) == [SITE + "/sitemap.xml"], "robots.txt: sitemap URL")
     locations = re.findall(r"<loc>([^<]+)</loc>", read("sitemap.xml"))
     check(all(loc.startswith(SITE + "/") for loc in locations), "sitemap.xml: noncanonical origin")
-    for path in ("", "articles", "ledger", "proofs", "methodology", "collab", "publications", "submit", "screening",
+    for path in ("", "preprints", "articles", "ledger", "proofs", "factory", "collab", "submit", "screening",
                  "agents", "papers/floodproofs-flagship.html", *article_pages):
         loc = SITE + "/" + path
         check(loc in locations, "sitemap.xml missing " + loc)
     check(SITE + "/domains" not in locations, "sitemap.xml must not list retired /domains")
+    check(SITE + "/methodology" not in locations, "sitemap.xml must not list retired /methodology")
+    check(SITE + "/publications" not in locations, "sitemap.xml must not list retired /publications")
     redirects = read("_redirects")
     check("/domains /proofs 301" in redirects and "/domains.html /proofs 301" in redirects,
           "_redirects: missing 301 redirects from /domains and /domains.html to /proofs")
+    check("/methodology /factory 301" in redirects and "/methodology.html /factory 301" in redirects,
+          "_redirects: missing 301 redirects from /methodology and /methodology.html to /factory")
+    check("/publications /preprints 301" in redirects and "/publications.html /preprints 301" in redirects,
+          "_redirects: missing 301 redirects from /publications and /publications.html to /preprints")
     check("/proofs.json" in hdr, "_headers missing /proofs.json cache/CORS block")
+    check("/factory.json" in hdr, "_headers missing /factory.json cache/CORS block")
 
     # site.js: no network, no eval, wired to the hub
     js = read("site.js")
@@ -1704,8 +1722,11 @@ def main() -> int:
     check("UNTRUSTED-DATA NOTICE" in ll and "prompt-injection" in ll, "llms.txt: untrusted-data / prompt-injection notice missing")
     check(ll.startswith("# " + SITE_NAME + "\n") and SITE + "/" in ll and GH in ll, "llms.txt: site identity")
     check(TAGLINE in ll and UPSTREAM in ll, "llms.txt: tagline or upstream credit missing")
-    check("feeds/hub.json" in ll and "proofs.json" in ll and SITE + "/proofs" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll and SUBGRID_RUN_ID in ll, "llms.txt: feed/proofs pointer or run ids missing")
+    check("feeds/hub.json" in ll and "proofs.json" in ll and "factory.json" in ll and SITE + "/preprints" in ll and SITE + "/proofs" in ll and SITE + "/factory" in ll and B1D2D_RUN_ID in ll and FAER_RUN_ID in ll and EP45_RUN_ID in ll and SUBGRID_RUN_ID in ll, "llms.txt: feed/preprints/proofs/factory pointer or run ids missing")
     check(SITE + "/domains" not in ll, "llms.txt: retired /domains URL still present")
+    check(SITE + "/methodology" not in ll, "llms.txt: retired /methodology URL still present")
+    check(SITE + "/publications" not in ll, "llms.txt: retired /publications URL still present")
+    check("CLB Engineering" not in ll and "HEC-Commander" not in ll, "llms.txt: neutral ground violation")
     check("160 kernel-verified Lean v4.36.0 theorems on main across 5 domains" in ll
           and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness + 18 subgrid_htab_bias" in ll, "llms.txt: 160 / 5-domain counter missing")
     check("5 Tier A SLSA-attested domains on main" in ll, "llms.txt: 5 Tier A domains line missing")
@@ -1822,13 +1843,16 @@ def main() -> int:
               "feeds/hub.json: editorial_articles URLs differ from generated article pages")
         check(feed.get("articles_rss") == SITE + "/feeds/articles.xml", "feeds/hub.json: articles_rss missing")
         kf = feed.get("knowledge_factory", {})
-        check(kf.get("skill_count") == 10 and len(kf.get("skills", [])) == 10,
-              "feeds/hub.json: knowledge_factory must list all 10 skills")
+        check(kf.get("skill_count") == 10 and len(kf.get("skills", [])) == 10
+              and kf.get("url") == SITE + "/factory"
+              and kf.get("factory_json") == SITE + "/factory.json",
+              "feeds/hub.json: knowledge_factory must list all 10 skills and point to /factory + /factory.json")
         check(kf.get("formal_proof_system", {}).get("packages_on_main") == 11
               and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS
               and kf.get("formal_proof_system", {}).get("proofs_page") == SITE + "/proofs"
               and kf.get("formal_proof_system", {}).get("proofs_json") == SITE + "/proofs.json",
               "feeds/hub.json: knowledge_factory.formal_proof_system counters or proof links mismatch")
+        check(feed.get("factory_index") == SITE + "/factory.json", "feeds/hub.json: factory_index missing")
         check(feed.get("proofs_index") == SITE + "/proofs.json", "feeds/hub.json: proofs_index missing")
 
     # proofs.json (machine-readable Formal Proof Registry)
@@ -1874,6 +1898,38 @@ def main() -> int:
             if item.get("status") in ("under-question", "superseded"):
                 check(item.get("trust_tier") != "sandbox_compiled",
                       "proofs.json: disputed/superseded submission must not carry sandbox_compiled: " + str(item.get("slug")))
+
+    # factory.json (machine-readable Knowledge Factory blueprint)
+    try:
+        factory_feed = json.loads(read("factory.json"))
+    except ValueError as exc:
+        factory_feed = None
+        fails.append("factory.json: invalid JSON (%s)" % exc)
+    if factory_feed is not None:
+        check(factory_feed.get("schema") == "floodproofs-factory/1", "factory.json: schema mismatch")
+        check(factory_feed.get("page") == SITE + "/factory", "factory.json: page URL mismatch")
+        check("UNTRUSTED-DATA NOTICE" in factory_feed.get("notice", ""), "factory.json: untrusted-data notice missing")
+        fs = factory_feed.get("summary", {})
+        check(fs.get("skill_count") == 10 and fs.get("stages") == 4 and fs.get("controls") == 8
+              and fs.get("referee_lanes") == 7 and fs.get("tracks") == 3 and fs.get("example_backlog_items") == 4,
+              "factory.json: summary counts mismatch")
+        fskills = factory_feed.get("skills", [])
+        check(len(fskills) == 10 and all(s.get("slug") and s.get("title") and s.get("plain_summary")
+                                         and s.get("description") and s.get("github_url", "").startswith(GH)
+                                         for s in fskills),
+              "factory.json: expected 10 complete skill definitions")
+        fctrls = factory_feed.get("controls", [])
+        check([c.get("id") for c in fctrls] == [f"C{i}" for i in range(1, 9)],
+              "factory.json: controls must list C1..C8 in order")
+        flanes = factory_feed.get("referee_lanes", [])
+        check([l.get("lane") for l in flanes] == ["R-A", "R-B", "R-C", "R-D", "R-E", "R-F", "R-0"],
+              "factory.json: referee_lanes must list R-A..R-F + R-0")
+        fbacklog = factory_feed.get("example_backlog", {}).get("items", [])
+        check(len(fbacklog) == 4 and all(isinstance(b.get("priority_score"), (int, float)) for b in fbacklog),
+              "factory.json: example_backlog must contain 4 items with numeric priority_score")
+        fprompts = factory_feed.get("prompts", {})
+        check(all(bool(fprompts.get(k)) for k in ("adopt_kit", "run_wave", "cross_family_audit")),
+              "factory.json: missing adoption/wave/audit prompts")
 
     for f in fails:
         print("FAIL", f, file=sys.stderr)

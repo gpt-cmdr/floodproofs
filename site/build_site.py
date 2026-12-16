@@ -5,10 +5,11 @@ Standard library only. Reads assets from ./src and writes the complete site to .
 Run:  PYTHONDONTWRITEBYTECODE=1 python -I -B build_site.py
 
 Emits: HTML pages + 404, style.css, site.js, favicon.svg, robots.txt, sitemap.xml, _headers,
-_redirects, llms.txt, proofs.json, feeds/hub.json and feeds/articles.xml. The Paper Hub shelf,
-Proofs registry, llms.txt, proofs.json and feeds/hub.json are generated from the same
-ITEMS / STATS / PACKS tables (and frozen comparator.json / preprints files) so the human and
-machine views cannot drift apart.
+_redirects, llms.txt, proofs.json, factory.json, feeds/hub.json and feeds/articles.xml. The Paper Hub
+shelf, Proofs registry, Knowledge Factory, llms.txt, proofs.json, factory.json and feeds/hub.json are
+generated from the same ITEMS / STATS / PACKS / FACTORY tables (plus frozen comparator.json,
+.agents/skills/*/SKILL.md, ideas/backlog.example.jsonl and preprints files) so the human and machine
+views cannot drift apart.
 
 Public-site firewall (enforced again by verify_site.py and the FloodProofs leak scan): no commercial
 products, no private repository names, hosts, client names, local paths, retired identifiers, held
@@ -38,7 +39,7 @@ SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
 
 SITE = "https://floodproofs.com"
-AS_OF = "2026-12-14"
+AS_OF = "2026-12-16"
 
 GH = "https://github.com/gpt-cmdr/floodproofs"
 # PR #6 (the v2.2 documentation set: AGENT_COLLAB.md, C1-C8, R-A..R-F) is MERGED into main at d9c063a.
@@ -117,13 +118,10 @@ ARTICLE_CAT_LABEL = {
 }
 
 NAV = [
-    ("index.html", "Paper Hub"),
+    ("index.html", "Home"),
+    ("preprints.html", "Preprints"),
     ("articles.html", "Articles"),
-    ("proofs.html", "Proofs"),
-    ("ledger.html", "Ledger"),
-    ("methodology.html", "Methodology"),
-    ("collab.html", "Collaborate"),
-    ("publications.html", "Ecosystem"),
+    ("factory.html", "Knowledge Factory"),
     ("submit.html", "Submit"),
 ]
 
@@ -162,6 +160,12 @@ SOFTWARE_PROMPT = (
     "Use the project's public repository address and pin the release tag or commit. Fill in only what the repository supports: "
     "licence, test command, which parts AI helped with, and links to any benchmark or Lean proof. If something is missing, leave it out "
     "and never invent it. Show me the result and everything you were unsure about, ask me how I want to be credited, and submit only after I agree."
+)
+ARTICLE_PROMPT = (
+    "Prepare this essay, field note, or explainer for FloodProofs Articles. Clone " + GH + " and read site/src/articles/README.md. "
+    "Create site/src/articles/<slug>.md from my draft using only facts and links supported by my files or public receipts (leave out anything missing and never invent a number or citation). "
+    "Ask me how I want to be credited (real name, handle, or Anonymous; ORCID and affiliation optional), run `python -I -B site/build_site.py` and `python -I -B site/verify_site.py`, "
+    "show me the result and anything you were unsure about, and open the pull request only after I agree."
 )
 AI_WELCOME = "Whether AI wrote the code, docs, or tests is never a strike against posting."
 SUBMISSION_TYPES = ["lean-proof", "preprint", "refutation", "evidence", "software"]
@@ -338,21 +342,253 @@ MAIN_THEOREMS = sum(p[1] for p in PACKS)
 
 # Single source of truth for the 10-skill Knowledge Factory on main (.agents/skills/).
 FACTORY_STAGES = [
-    ("01 · Wide-Funnel Intake", "default", "Capture, harvest & orchestrate waves",
-     "Keep a wide engineering funnel in structured IDEA-NNNN records and dispatch parallel waves without losing failed paths.",
+    ("01 · Wide-Funnel Intake", "default", "Capture ideas, scan for leads, and run batch tests",
+     "Write down a bug hunch or speed-up idea in 30 seconds, scan repos and papers for new leads, and test small batches side by side without hiding failed ideas.",
      ["idea-intake", "funnel-harvester", "wave-director"]),
-    ("02 · Discovery, Triage & Probes", "default", "Two-filter Stage 0 & compiled-engine checks",
-     "Mine falsifiable candidates, route to Track 1 (PR), Track 2 (proof), or Track 3 (paper), and lock failing-first L2 probes plus C1–C8 controls.",
+    ("02 · Discovery, Triage & Probes", "default", "Find weak spots, sort work, and test the real program",
+     "Search code for solver bugs and bottlenecks, check whether an idea is worth building on the real compiled binary, and run stress tests (C1–C8) before writing production code.",
      ["stage0-discovery", "stage0-triage", "empirical-diff-probe"]),
-    ("03 · Formal Proof System", "proof", "Isolated Lean 4 packs & Rust extraction",
-     "Freeze specs and witnesses in per-toolchain Lean v4.36.0 packs (including Charon/Aeneas L1-code extraction) and replay across 6 checkers in clean-room Tier A CI.",
+    ("03 · Formal Proof System", "proof", "Check the math with Lean 4 when it earns its keep",
+     "When a fix or rule depends on exact math, write a standalone Lean 4 proof (or extract pure Rust code directly) and replay it across 6 checkers in clean-room CI.",
      ["lean-formalize-and-gate"]),
-    ("04 · Audit, Publish & Steward", "audit", "Cross-family review & receipt-bound outputs",
-     "Enforce Builder Family A != Referee Family B != Kernel, bind every claim to exact lines and raw logs, and upstream patches cleanly.",
+    ("04 · Audit, Publish & Steward", "audit", "Independent review, honest limits, and clean pull requests",
+     "Have a different AI model family check every changed line from scratch, tie every number to a raw log, state what was not proved, and submit small, respectful pull requests.",
      ["adversarial-referee", "paper-claim-map-and-pdf", "upstream-pr-etiquette"]),
 ]
 FACTORY_SKILLS = [skill for _, _, _, _, skills in FACTORY_STAGES for skill in skills]
 FACTORY_SKILL_COUNT = len(FACTORY_SKILLS)
+
+FACTORY_STAGE_FILTER = [
+    ("all", "All"),
+    ("intake", "01 · Capture & Waves"),
+    ("discovery", "02 · Find & Test"),
+    ("proof", "03 · Lean 4 Proof"),
+    ("audit", "04 · Review & Ship"),
+]
+
+FACTORY_SKILL_META = {
+    "idea-intake": {
+        "stage_id": "intake", "stage_label": "01 · Wide-Funnel Intake",
+        "title": "Write down an idea in 30 seconds",
+        "plain_summary": "Turns a one-sentence bug hunch, slow benchmark, screenshot, or paper link into a tracked IDEA-NNNN record without interrupting your work.",
+        "role": "Builder", "role_key": "builder", "tracks": ["Track 1", "Track 2", "Track 3"],
+        "command": "python -I -B scripts/idea_backlog.py add --file ideas/backlog.jsonl --title \"...\" --target-repo \"owner/repo\" --hypothesis \"...\" --rough-falsifier \"...\"",
+    },
+    "funnel-harvester": {
+        "stage_id": "intake", "stage_label": "01 · Wide-Funnel Intake",
+        "title": "Scan repos and papers for new leads",
+        "plain_summary": "Scans your repositories, open issues, benchmark regressions, and recent papers to propose up to 3–5 fresh, testable ideas while skipping anything already tried or dropped.",
+        "role": "Builder", "role_key": "builder", "tracks": ["Track 1", "Track 2", "Track 3"],
+        "command": "python -I -B scripts/idea_backlog.py validate ideas/backlog.jsonl && python -I -B scripts/idea_backlog.py list --file ideas/backlog.jsonl --json",
+    },
+    "wave-director": {
+        "stage_id": "intake", "stage_label": "01 · Wide-Funnel Intake",
+        "title": "Test a batch of ideas in parallel",
+        "plain_summary": "Pulls the top-ranked ideas, tests them fast against standard hydraulic stress tests (C1–C8), sends survivors to an independent AI reviewer, and logs every dropped idea.",
+        "role": "Builder + Referee", "role_key": "builder", "tracks": ["Track 1", "Track 2", "Track 3"],
+        "command": "python -I -B scripts/idea_backlog.py rank --file ideas/backlog.jsonl --limit 4 && python -I -B scripts/idea_backlog.py stats ideas/backlog.jsonl",
+    },
+    "stage0-discovery": {
+        "stage_id": "discovery", "stage_label": "02 · Discovery, Triage & Probes",
+        "title": "Search a solver for hidden bugs and slowdowns",
+        "plain_summary": "Reads a codebase using 7 math-bug patterns and 5 performance patterns to propose concrete, testable ideas—and explicitly names the weakest assumption in each one.",
+        "role": "Builder", "role_key": "builder", "tracks": ["Track 1", "Track 2", "Track 3"],
+        "command": "Read .floodlean.site.toml [mission], apply 7 Math + 5 Perf patterns, test C1–C8, name first_unjustified_step",
+    },
+    "stage0-triage": {
+        "stage_id": "discovery", "stage_label": "02 · Discovery, Triage & Probes",
+        "title": "Decide what to ship, prove, park, or drop",
+        "plain_summary": "A fresh reviewer checks whether an idea actually holds up on the real compiled program. Routine fixes ship straight away without Lean or paper paperwork; disproved ideas are logged and dropped.",
+        "role": "Referee (fresh)", "role_key": "referee", "tracks": ["Track 1", "Track 2", "Track 3"],
+        "command": "Fresh-context Filter 1 (SHIP / PARK / DROP) + additive Filter 2 (Track 2 Lean / human-gated Track 3) + Campaign Ledger",
+    },
+    "empirical-diff-probe": {
+        "stage_id": "discovery", "stage_label": "02 · Discovery, Triage & Probes",
+        "title": "Verify the bug or speed-up on the real program",
+        "plain_summary": "Reproduces the bug or measures the speed-up on the unmodified compiled binary with matched settings, hashes the raw logs, and reports regressions right beside wins.",
+        "role": "Builder + Kernel", "role_key": "kernel", "tracks": ["Track 1", "Track 2", "Track 3"],
+        "command": "Unmodified compiled-binary failing-first L2 probe + matched-tolerance benchmark + SHA256SUMS.txt",
+    },
+    "lean-formalize-and-gate": {
+        "stage_id": "proof", "stage_label": "03 · Formal Proof System",
+        "title": "Write and replay a standalone Lean 4 proof",
+        "plain_summary": "Builds an isolated Lean 4 proof pack with concrete working examples (so assumptions cannot be empty), states clearly what Lean does not prove, and replays it across 6 checkers in clean-room CI.",
+        "role": "Builder + Kernel", "role_key": "kernel", "tracks": ["Track 2", "Track 3"],
+        "command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/<name>",
+    },
+    "adversarial-referee": {
+        "stage_id": "audit", "stage_label": "04 · Audit, Publish & Steward",
+        "title": "Fresh-eyes audit from a different AI family",
+        "plain_summary": "Splits review into focused checks (R-A to R-F plus a proof-free re-check R-0) using a different model family than the builder, recomputes key numbers from raw logs, and saves a machine-checked receipt.",
+        "role": "Referee (fresh)", "role_key": "referee", "tracks": ["Track 2", "Track 3"],
+        "command": "python -I -B scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2 --require-c8",
+    },
+    "paper-claim-map-and-pdf": {
+        "stage_id": "audit", "stage_label": "04 · Audit, Publish & Steward",
+        "title": "Tie every paper claim to exact evidence",
+        "plain_summary": "Links every number and claim in a draft paper to exact source lines and log hashes, checks DOIs live, writes an AI-use disclosure, and checks the PDF before human co-author approval.",
+        "role": "Builder + Referee", "role_key": "referee", "tracks": ["Track 3"],
+        "command": "python -I -B scripts/pre_pr_check.py --live-dois --paper papers/<slug>",
+    },
+    "upstream-pr-etiquette": {
+        "stage_id": "audit", "stage_label": "04 · Audit, Publish & Steward",
+        "title": "Prepare small, respectful upstream pull requests",
+        "plain_summary": "Packages focused patches with honest before-and-after benchmarks, clear limits, DCO sign-off, and zero private paths or unverified claims against untouched upstream code.",
+        "role": "Builder + Steward", "role_key": "builder", "tracks": ["Track 1", "Track 2"],
+        "command": "python -I -B scripts/pre_pr_check.py && git commit -s",
+    },
+}
+
+FACTORY_CONTROLS = [
+    ("C1", "High-μ Preissmann-slot / surcharged culvert",
+     "Whether timestep limiters hold when pressurized pipe wave speed gets very large",
+     "A pipe with a narrow surcharge slot driven by a steep inflow hydrograph, pushing the stability ratio μ well above 1.",
+     "The limiter shrinks the timestep as wave speed rises; any claim of 'always stable' must fail or state its exact limit."),
+    ("C2", "Dry high-ground cell / node",
+     "Whether wet/dry clamps accidentally create fake water on dry ground",
+     "A cell or node whose ground elevation sits above every water level for the entire run.",
+     "Depth stays exactly zero, no artificial water volume appears, and overall mass balance does not change."),
+    ("C3", "Zero / NaN pivot",
+     "Safe handling of zero area, zero conveyance, or 0/0 divisions",
+     "A disconnected node, zero surface area on a matrix diagonal, or a zero denominator inside a hydraulic ratio.",
+     "A guard or fallback catches it so NaN/Inf never enters the run; Lean proofs state non-zero assumptions explicitly (since Lean defines x / 0 = 0)."),
+    ("C4", "Non-monotone structure rating",
+     "Whether lookup tables and solvers handle flow curves that dip or jump",
+     "A rating table or weir-to-orifice transition where discharge Q(h) drops over a range or jumps at a switch point.",
+     "The solver notices non-unique depths; an argument assuming 'flow always rises with depth' must not pass this case."),
+    ("C5", "Reversing flow",
+     "Whether flow direction changes, tidal boundaries, and flap gates behave symmetrically",
+     "A tidal or backwater run where downstream water rises above upstream and flow reverses mid-simulation.",
+     "Fluxes, energy losses, and gate rules stay consistent when flow flips sign, with no hidden one-way assumption."),
+    ("C6", "Precision cliff",
+     "Rounding loss when subtracting nearly equal water levels or very small depths",
+     "A depth or water-surface slope near floating-point rounding limits, or two nearly identical stages subtracted from each other.",
+     "Exact-math checks and the compiled binary agree within a stated tolerance, or the rounding gap is tracked as an L4 float issue."),
+    ("C7", "Restart / hot-start round-trip",
+     "Whether saving and resuming a run matches an uninterrupted run",
+     "Pause a simulation, write a checkpoint or hot-start file, resume it, and compare step by step against one continuous run.",
+     "Results match bit-for-bit (or within a pre-declared tolerance); any forgotten state variable is caught right away."),
+    ("C8", "Startup (t = 0) & step-growth jump",
+     "First-step spikes, initial conditions, and sudden timestep increases",
+     "Start with a pipe already surcharged at t = 0, fill an empty network from dry, compare minimum-step vs. fixed-step startup, or jump dt sharply.",
+     "First-step depth changes stay bounded at small dt, startup quirks are separated from mid-run behavior, and sign proofs pair with a jump-size test."),
+]
+
+FACTORY_REFEREE_LANES = [
+    ("R-A", "Math-to-code match (always separate)",
+     "The Lean statement quietly says something different from the real solver code (extra hidden assumptions, missing guards, empty hypotheses, x / 0 = 0 traps, or unmodeled placeholders).",
+     "Translate the Lean spec back into plain equations without reading the proof, diff it line by line against solver source, check that examples actually exist, and audit every simplified placeholder."),
+    ("R-B", "Wet/dry & water volume",
+     "Clamps, depth floors, masked dry cells, or fake water creation.",
+     "Independent checks on C2 and C3 plus a mass-balance check on every single timestep."),
+    ("R-C", "Structure & flow-regime switches",
+     "Sudden jumps across weir/orifice thresholds, non-monotone rating tables, or broken reverse flow.",
+     "Checks on C4 and C5 plus a table comparing values just below and just above each threshold."),
+    ("R-D", "Floating-point & tolerances",
+     "Rounding drift, loosened tolerances masquerading as a speed-up, or compiler floating-point differences.",
+     "Check on C6 plus a verification that baseline and modified runs used identical tolerances and build flags."),
+    ("R-E", "Stability, startup & restarts",
+     "Bypassed timestep limiters, missing stability assumptions, t = 0 spikes, or restart drift.",
+     "Checks on C1, C7, and mandatory C8 plus an explicit list of stability conditions and a jump-size test."),
+    ("R-F", "Numbers & honest reporting",
+     "Mismatched figures, cherry-picked test models, or hiding how many tries were discarded.",
+     "Independently recompute at least 3 key numbers from raw log files and verify the full denominator in the Campaign Ledger."),
+    ("R-0", "Independent re-check & disproof attempt",
+     "Getting swayed by the builder's explanation or missing a counterexample.",
+     "A fresh reviewer sees only the claim (never the builder's proof), re-derives the key result on its own, and actively tries to break it with a counterexample."),
+]
+
+FACTORY_MATH_PATTERNS = [
+    ("Math #1", "Jumps at structure or regime switches",
+     "Rating curves, weir/orifice/culvert transitions, crown surcharge switches, and submergence flips where flow jumps or kinks. Finding one triggers an automatic Sibling-Operator Sweep across neighboring structures."),
+    ("Math #2", "Two heuristics working against each other",
+     "Two reasonable rules interacting badly—such as an adaptive timestep limiter being bypassed when a Preissmann surcharge slot increases wave speed."),
+    ("Math #3", "Inconsistent geometry tables and lookups",
+     "Cross-section tables where area, width, and inverse depth lookups disagree, non-monotone curve interpolation, or algebraic typos in pipe-shape formulas."),
+    ("Math #4", "Mass loss or fake water under clamps",
+     "Dry-cell checks that hide missing volume, minimum-depth clamps that invent water on dry high ground, or flux limiters that break water conservation."),
+    ("Math #5", "Parallel and GPU race conditions",
+     "Parallel loops or GPU reductions whose results drift depending on thread order, or split atomic updates that corrupt 64-bit values."),
+    ("Math #6", "Floating-point and precision cliffs",
+     "Single- vs. double-precision drift, compiler floating-point differences, and cancellation errors when subtracting nearly equal water levels."),
+    ("Math #7", "Broken save/restart and boundary states",
+     "Checkpoints or hot-starts that drop internal state fields, shift rounding sums, or silently alter boundary curves when a run resumes."),
+]
+
+FACTORY_PERF_PATTERNS = [
+    ("Perf #1", "Memory-bandwidth bottlenecks",
+     "Data layouts that waste CPU cache, scattered memory reads, and repeated allocations inside the main timestep loop."),
+    ("Perf #2", "Slow linear solves and matrix ordering",
+     "Outdated preconditioners, overly tight inner tolerances, redundant matrix rebuilds, or matrix orderings that create excessive fill-in."),
+    ("Perf #3", "Slow file I/O and raster reading",
+     "Writing to disk on every timestep, unaligned HDF5 or GeoTIFF reads, repeated decompression, or slow text parsing dominating total runtime."),
+    ("Perf #4", "GPU wait and transfer stalls",
+     "Unnecessary CPU-GPU synchronization inside the timestep loop, slow host memory transfers, or launching too many tiny kernels."),
+    ("Perf #5", "Silent config and version traps",
+     "Old and new code paths drifting apart (such as C vs. C++ ports), mismatched compiler flags, wasted CPU core-count settings, or silent unit mismatches."),
+]
+
+FACTORY_BOUND_STEPS = [
+    ("1. Tell real limits from software overhead",
+     "Separate true hardware or math limits (memory bandwidth, sparse-matrix fill-in, explicit CFL limits, floating-point precision) from legacy code overhead (wrapper layers, unbatched Python loops)."),
+    ("2. Check that the shortcut cannot cheat",
+     "Test any proposed speed-up or rewrite against the C1–C8 stress tests so a shortcut cannot quietly pass a known-bad case."),
+    ("3. Look for a smarter reformulation",
+     "Even when a real math limit exists, ask whether a different formulation gets around it—such as multigrid instead of direct solves, subgrid stepping, or extracting Lean specs directly from Rust."),
+    ("4. Run a 3-day kill-test first",
+     "Write down exact pass/fail targets (end-to-end speedup, accuracy match, fallback rate) before writing production code, and log any failed idea honestly in the dead-end ledger."),
+]
+
+FACTORY_GAMING_GUARDRAILS = [
+    ("Lock the test suite first", "Commit and hash the test models, tolerances, and C1–C8 stress tests before an agent edits code; changing the test rules mid-run restarts the test."),
+    ("Keep tolerances identical", "Baseline and modified runs must use the exact same tolerances, iteration caps, timestep bounds, output intervals, and compiler flags."),
+    ("Check water balance every step", "Check mass conservation and non-negative depth on every computational step, never just at final output times or sampled cells."),
+    ("Test on unseen hold-out models", "Screen fast on simple cases and C1–C8 first, then verify that any claimed win still holds on realistic models the agent never tuned on."),
+    ("Double-check 'too good to be true' wins", "Any claim of > 2× end-to-end speedup or huge error drops automatically triggers extra floating-point (R-D) and number-audit (R-F) checks."),
+    ("Verify full outputs & change one knob at a time", "Make sure a speed-up did not win by skipping work, re-check key math in exact arithmetic, and isolate leftover differences one setting at a time."),
+]
+
+FACTORY_TRACKS = [
+    {
+        "track": "Track 1", "enum": "track1_fix", "title": "Engineering PR",
+        "scope": "Routine bug fixes, refactors, >= 15–20% end-to-end performance wins, build/CI cleanup, and API improvements without formal-proof claims.",
+        "required_gate": "Failing-first / differential parity tests (L2), upstream CI, leak scan, DCO sign-off. Zero Lean or paper gate.",
+    },
+    {
+        "track": "Track 2", "enum": "track2_benchmark", "title": "Verified Bug Fix or Numerical Invariant",
+        "scope": "Silent mathematical defects, core solver kernels/limiters/preconditioners, or reusable cross-solver invariants backed by machine-checked proof (default L1 + L2).",
+        "required_gate": "Failing-first real-engine probe (L2), exact Lean Spec/Challenge/Witness/Proof (L1), Tier A bubblewrap --paranoid + SLSA CI, fresh-context cross-family schema-2 audit (0 Blockers, 0 Majors).",
+    },
+    {
+        "track": "Track 3", "enum": "track3_lean_paper", "title": "Academic Paper or Technical Note (Human-Gated)",
+        "scope": "Publishable research finding, technical note, software paper, or formal-methods paper promoted via additive Filter 2.",
+        "required_gate": "Parity-First Maturity Gate, live [F]/[S]/[U] prior-art check, >= 7/10 rubric (0 hard-kills), human-approved 1-page Promotion Memo before drafting, CLAIM_MAP.md, live DOIs, SHA-256 raw logs, What Lean Does NOT Prove, AI_DISCLOSURE.md, co-author consent.",
+    },
+]
+
+FACTORY_ADOPT_PROMPT = (
+    "Adopt the FloodProofs 10-skill Knowledge Factory into this repository. Clone " + GH + " into a temporary directory, "
+    "copy .agents/skills/, AGENTS.md, CLAUDE.md, GEMINI.md, and the stdlib scripts (scripts/idea_backlog.py, "
+    "scripts/pre_pr_check.py, scripts/leak_scan.py, scripts/verify_citations.py, scripts/check_claim_map.py) into this repo, "
+    "and create a gitignored .floodlean.site.toml from .floodlean.site.toml.example scoped to our [mission] lanes and two distinct "
+    "model families (Builder Family A != Referee Family B). Verify with `python -I -B scripts/pre_pr_check.py` and show me the diff before committing."
+)
+
+FACTORY_WAVE_PROMPT = (
+    "Run a Stage 0 Knowledge Factory wave on this repository using .agents/skills/stage0-discovery/SKILL.md and "
+    ".agents/skills/wave-director/SKILL.md. First read [mission] in .floodlean.site.toml and freeze the evaluator and C1-C8 controls. "
+    "Generate up to 5 concrete, source-anchored IDEA-NNNN candidates (a ceiling, never a quota; zero survivors is valid), test each "
+    "against C1-C8 and an unmodified compiled binary, name each candidate's first_unjustified_step, and log every DROP with its exact "
+    "denominator via `python -I -B scripts/idea_backlog.py stats` before proposing any code edits."
+)
+
+FACTORY_AUDIT_PROMPT = (
+    "Run a fresh-context cross-family adversarial audit on commit <COMMIT_SHA> following .agents/skills/adversarial-referee/SKILL.md. "
+    "Confirm your model family differs from the builder family. Audit EVERY touched file using blind failure-mode lanes R-A through R-F "
+    "(never merge R-A; audit every Spec/ Abstraction & Placeholder Ledger line by line) plus R-0 statement-alone re-derivation and "
+    "bounded negation attempt. Independently recompute at least 3 metrics from raw logs, locate first_unjustified_step yourself, and "
+    "emit a schema-2 review-receipt JSON validated by `python -I -B scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`."
+)
 
 # value, label, sub (receipt), filter category, refute-colored
 STATS = [
@@ -407,12 +643,12 @@ ITEMS = [
     {
         "id": "method-knowledge-factory", "cat": "method", "tone": "ok",
         "pills": [("ok", f"OPEN KNOWLEDGE FACTORY · {FACTORY_SKILL_COUNT} SKILLS"), ("info", "MIT + CC-BY-4.0"), ("hold", "UNTRUSTED-DATA FEEDS")],
-        "title": "Open Knowledge Factory, Verification Methodology & Agent Feeds",
-        "desc": "Cloneable " + str(FACTORY_SKILL_COUNT) + "-skill agent workflow for computational hydraulics and flood-science GIS: structured idea intake, two-filter discovery and triage, L1–L4 claim ladder, compiled-engine differential probes, and machine-readable agent feeds (/llms.txt, /proofs.json, /feeds/hub.json). Vocabulary anchored to ASME VVUQ 1-2022, Oberkampf & Roy (2010), and NASA-STD-7009B.",
-        "meta": f"{FACTORY_SKILL_COUNT} MIT skills on main · agent protocol · machine-readable feeds",
-        "href": "methodology.html#factory", "action": "Explore the Methodology",
-        "links": [("Agent protocol", "agents.html"), ("llms.txt", "llms.txt"), ("feeds/hub.json", "feeds/hub.json")],
-        "tags": f"knowledge factory methodology {FACTORY_SKILL_COUNT} skills stage 0 l1 l2 l3 l4 vvuq asme oberkampf nasa agent protocol llms.txt proofs.json feeds hub.json",
+        "title": "Open Knowledge Factory: 10-Skill Agent Workflow & Verification Rules",
+        "desc": "A cloneable " + str(FACTORY_SKILL_COUNT) + "-skill workflow for running coding agents safely on flood solvers and flood-science GIS: capture ideas in 30 seconds, test them on the real compiled binary against standard stress tests (C1–C8), add Lean 4 math proofs when needed, and require an independent AI family to check every change. Machine-readable at /factory.json.",
+        "meta": f"{FACTORY_SKILL_COUNT} MIT skills on main · machine-readable at /factory.json · agent protocol",
+        "href": "factory.html", "action": "Explore the Knowledge Factory",
+        "links": [("factory.json", "factory.json"), ("Adopt prompts", "factory.html#adopt"), ("Agent protocol", "agents.html")],
+        "tags": f"knowledge factory methodology {FACTORY_SKILL_COUNT} skills stage 0 l1 l2 l3 l4 vvuq asme oberkampf nasa agent protocol llms.txt proofs.json factory.json feeds hub.json",
     },
     {
         "id": "controls-quality-guardrails", "cat": "controls", "tone": "ok",
@@ -420,8 +656,8 @@ ITEMS = [
         "title": "Hydraulic Adversarial Controls (C1–C8) & Blind Cross-Family Review",
         "desc": "Shared verification guardrails that catch overclaiming before publication: sensitivity and proves-too-much controls (dry-bed, reversing-flow, and startup wetting-front checks), blind cross-family referee lanes, evaluator-gaming tripwires, explicit What Lean Does NOT Prove registers, and neutral engine evidence profiles with right of reply.",
         "meta": "Deterministic kernels & tests clear gates · right of reply for engine maintainers",
-        "href": "methodology.html#controls", "action": "See Controls & Review",
-        "links": [("Screening rules", "screening.html"), ("Referee lanes", "methodology.html#referees")],
+        "href": "factory.html#controls", "action": "See Controls & Review",
+        "links": [("Screening rules", "screening.html"), ("Referee lanes", "factory.html#referees")],
         "tags": "controls c1 c2 c3 c4 c5 c6 c7 c8 referee lanes cross family builder blind review guardrails screening right of reply",
     },
 ]
@@ -508,28 +744,24 @@ FOOT = """
 <footer class="site">
 <div class="inner">
 <div>
-<p><strong>FloodProofs</strong> provides engine-agnostic Lean 4 formal verification, adversarial QA/QC, and claim-bound reproducibility for computational hydraulics, hydrology, flood-science GIS, and adjacent geoscience PDEs.</p>
-<p>Code, scripts, Lean proofs and agent skills: MIT. Methodology and documentation: CC-BY-4.0. Contributions: Developer Certificate of Origin (no CLA).</p>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
 </div>
 <div>
-<p><strong>Hard Wall &amp; scope.</strong> Open-source verification hub only: no commercial products are named or promoted here. Lean results are mathematical code-verification evidence about stated models, not solution verification, physical validation, regulatory acceptance, a P.E. seal, or proof about a compiled binary.</p>
-<p><strong>Lineage:</strong> __L_HEC__ &rarr; __L_RC__ &rarr; __L_FL__. Standards vocabulary: ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010), NASA-STD-7009B.</p>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: __L_FL__.</p>
 </div>
 <div>
 <ul>
-<li><a href="__PRE__index.html">Paper Hub</a></li>
+<li><a href="__PRE__index.html">Home</a> &middot; <a href="__PRE__preprints.html">Preprints</a></li>
 <li><a href="__PRE__articles.html">Articles &amp; Field Notes</a> &middot; <a href="__PRE__feeds/articles.xml">RSS</a></li>
-<li><a href="__PRE__papers/floodproofs-flagship.html">Paper 8 (Flagship)</a></li>
 <li><a href="__PRE__proofs.html">Proofs</a> &middot; <a href="__PRE__proofs.json">proofs.json</a></li>
-<li><a href="__PRE__ledger.html">Ledger</a></li>
-<li><a href="__PRE__methodology.html">Methodology</a></li>
-<li><a href="__PRE__collab.html">Collaborate</a> &middot; <a href="__PRE__agents.html">Agent protocol</a></li>
-<li><a href="__PRE__publications.html">Ecosystem &amp; attribution</a></li>
-<li><a href="__PRE__submit.html">Submit your work</a> &middot; <a href="__PRE__screening.html">Screening rules</a></li>
-<li><a href="__REPORT__" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="__PRE__factory.html">Knowledge Factory</a> &middot; <a href="__PRE__factory.json">factory.json</a></li>
+<li><a href="__PRE__ledger.html">Split Ledger</a> &middot; <a href="__PRE__collab.html">Collaborate</a> &middot; <a href="__PRE__agents.html">Agent protocol</a></li>
+<li><a href="__PRE__submit.html">Submit your work</a> &middot; <a href="__PRE__screening.html">Screening rules</a> &middot; <a href="__REPORT__" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="__PRE__llms.txt">llms.txt</a> &middot; <a href="__PRE__feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Author: __AUTHOR__, CLB Engineering Corporation (ORCID __ORCID__). Pages generated __ASOF__.</p>
+<p>Published by <a href="__PRE__index.html"><strong>FloodProofs.com</strong></a>. Pages generated __ASOF__.</p>
 </div>
 </div>
 </footer>
@@ -537,17 +769,15 @@ FOOT = """
 </html>
 """
 
-HEC_COMMANDER = "https://github.com/gpt-cmdr/HEC-Commander"
-RAS_COMMANDER = "https://github.com/gpt-cmdr/ras-commander"
-
 
 def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, noindex: bool = False) -> str:
     prefix = "../" * slug.count("/")
-    nav_current = "articles.html" if slug.startswith("articles/") else slug
-    nav = "\n".join(
+    nav_current = "articles.html" if slug.startswith("articles/") else ("preprints.html" if slug.startswith("papers/") else slug)
+    nav_items = [
         '<a href="%s%s"%s>%s</a>' % (prefix, href, ' aria-current="page"' if href == nav_current else "", label)
         for href, label in NAV
-    )
+    ]
+    nav = '\n<span class="nav-sep" aria-hidden="true">|</span>\n'.join(nav_items)
     canon = abs_url(slug)
     search_action = "/index.html#hub-h" if slug == "404.html" else prefix + "index.html#hub-h"
     fields = {
@@ -561,11 +791,7 @@ def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, no
     foot = (
         FOOT.replace("__PRE__", prefix)
         .replace("__REPORT__", e(REPORT_URL))
-        .replace("__L_HEC__", ext(HEC_COMMANDER, "HEC-Commander"))
-        .replace("__L_RC__", ext(RAS_COMMANDER, "ras-commander"))
-        .replace("__L_FL__", ext(GH, "FloodProofs"))
-        .replace("__AUTHOR__", ext(LLM_FORWARD, e(AUTHOR)))
-        .replace("__ORCID__", ext(ORCID_URL, ORCID_ID))
+        .replace("__L_FL__", ext(GH, "gpt-cmdr/floodproofs"))
         .replace("__ASOF__", AS_OF)
     )
     return head + main_open + body + "\n</main>" + foot
@@ -665,8 +891,8 @@ def _editorial_strip(articles: list[dict]) -> str:
     return (
         '<section class="ed-strip" aria-labelledby="ed-strip-h">\n'
         '<div class="ed-strip-head">'
-        '<h2 id="ed-strip-h" class="eyebrow human">From the Editorial Desk &middot; human commentary</h2>'
-        '<a href="articles.html">All articles &rarr;</a>'
+        '<h2 id="ed-strip-h" class="eyebrow human">Articles &amp; Field Notes &middot; community &amp; editorial commentary</h2>'
+        '<span><a href="articles.html">All articles &rarr;</a> &middot; <a href="submit.html#article">Submit an article &rarr;</a></span>'
         "</div>\n"
         '<div class="ed-strip-grid">\n' + "\n".join(cards) + "\n</div>\n"
         "</section>"
@@ -695,7 +921,7 @@ def page_index(items: list[dict], articles: list[dict] | None = None) -> str:
 <h1 id="h1">__HERO_HEADLINE__</h1>
 <p class="lead">An open-source <strong>knowledge factory</strong>, a <strong>Lean 4 formal proof system</strong>, and an <strong>agent-native paper hub</strong> for hydraulics, hydrology, <strong>flood-science GIS</strong> (DEM/terrain routing, flood inundation mapping, gridded meteorology rasters, EO/SAR flood extent, hydraulic mesh geometry), and adjacent geoscience PDEs. Clone the __SKILLN__-skill agent kit to turn raw engineering ideas into compiled-engine parity probes, clean-room Lean 4 proofs, and receipt-bound papers &mdash; or submit a proof, paper, software release, or failed experiment for 24-hour multi-family AI screening.</p>
 <div class="btn-row">
-<a class="btn primary" href="methodology.html#factory">Explore the Knowledge Factory</a>
+<a class="btn primary" href="factory.html">Explore the Knowledge Factory</a>
 <a class="btn" href="proofs.html">Formal Proof Registry</a>
 <a class="btn" href="submit.html">Submit your work</a>
 <a class="btn" href="papers/floodproofs-flagship.html">Read Flagship Report</a>
@@ -727,9 +953,9 @@ __STATS__
 <div class="grid three">
 <article class="card ok">
 <span class="pill ok">OPEN KNOWLEDGE FACTORY &middot; __SKILLN__-SKILL KIT</span>
-<h3>Repeatable agentic R&amp;D pipeline</h3>
-<p>Clone the MIT-licensed __SKILLN__-skill kit (<code>idea-intake</code>, <code>funnel-harvester</code>, <code>wave-director</code>, two-filter Stage 0 discovery &amp; triage, <code>empirical-diff-probe</code>, and blind cross-family <code>adversarial-referee</code>) to turn wide-funnel ideas into parity-tested PRs, formal proofs, or honest refutations &mdash; with every dead end logged in a public denominator ledger.</p>
-<p class="foot"><a href="methodology.html#factory">Factory architecture &rarr;</a> &middot; __SKILLS_GH__</p>
+<h3>A repeatable workflow for coding agents</h3>
+<p>Clone the MIT-licensed __SKILLN__-skill kit to capture rough engineering ideas in 30 seconds, test them on the real compiled solver against hydraulic stress tests (<code>C1&ndash;C8</code>), add Lean 4 proofs when the math warrants it, and have a second AI model family review every change &mdash; while logging every failed idea openly.</p>
+<p class="foot"><a href="factory.html">Explore the Knowledge Factory &rarr;</a> &middot; <a href="factory.json">factory.json</a> &middot; __SKILLS_GH__</p>
 </article>
 <article class="card ok">
 <span class="pill ok">FORMAL PROOF SYSTEM &middot; LEAN 4 v4.36.0</span>
@@ -751,7 +977,7 @@ __ED_STRIP__
 <section aria-labelledby="serves-h">
 <h2 id="serves-h" class="eyebrow">Who this serves</h2>
 <div class="grid four">
-<article class="card ok"><h3>You run agents on flood solvers</h3><p>Clone the __SKILLN__-skill Knowledge Factory to harvest ideas, triage engineering vs. proof tracks, run <code>C1&ndash;C8</code> controls, and audit across model families.</p></article>
+<article class="card ok"><h3>You run agents on flood solvers</h3><p>Clone the __SKILLN__-skill Knowledge Factory to collect ideas, sort routine fixes from math proofs, run <code>C1&ndash;C8</code> hydraulic stress tests, and get a second opinion from another AI family.</p></article>
 <article class="card ok"><h3>You have a Lean 4 proof</h3><p>One <code>.lean</code> file is enough. No paper needed. We compile it in isolation and show what it proves and what it assumes.</p></article>
 <article class="card"><h3>You have a paper or open software</h3><p>AI-assisted work is the default here. Put your name on it, or don't. Your agent builds the submission from your repository.</p></article>
 <article class="card refute"><h3>Your idea failed &mdash; or you maintain an engine</h3><p>Publish honest refutations to save others months; if a post names your software, your reply appears beside it, unedited.</p></article>
@@ -782,7 +1008,7 @@ __ROWS__
 </div>
 </section>
 
-<p class="scope-note">Counts as of __ASOF__: <strong>__MAIND__ Lean 4 packages on <code>main</code></strong>. The five Tier A SLSA receipts cover <strong>__TIERAT__ kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code> + 29 <code>ep45_flow_roughness</code> + 18 <code>subgrid_htab_bias</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>__RUN__</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>__FAERMERGE__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__FAERRUN__</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. <code>ep45_flow_roughness</code> is attested on a <code>main</code> push (Actions run <code>__EP45RUN__</code>) and <code>subgrid_htab_bias</code> (PR #29, commit <code>__SUBGRIDCOMMIT__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__SUBGRIDRUN__</code>); both packs' probes are model-level <code>L1</code> only. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="methodology.html#not-proved">What Lean does NOT prove &rarr;</a></p>
+<p class="scope-note">Counts as of __ASOF__: <strong>__MAIND__ Lean 4 packages on <code>main</code></strong>. The five Tier A SLSA receipts cover <strong>__TIERAT__ kernel-verified theorems</strong> (29 SWMM + 63 Benchmark1D2D + 21 <code>faer_direct_accel</code> + 29 <code>ep45_flow_roughness</code> + 18 <code>subgrid_htab_bias</code>). Tier A means the clean-room GitHub Actions replay (<code>bubblewrap --paranoid</code>, official Lean kernel plus five external checkers) with SLSA build provenance. Benchmark1D2D is attested on <code>main</code> (Actions run <code>__RUN__</code>); <code>faer_direct_accel</code> (PR #7, merged at <code>__FAERMERGE__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__FAERRUN__</code>). Its 10 executable <code>L2</code> probes pass locally; real solver plans were not replayed. <code>ep45_flow_roughness</code> is attested on a <code>main</code> push (Actions run <code>__EP45RUN__</code>) and <code>subgrid_htab_bias</code> (PR #29, commit <code>__SUBGRIDCOMMIT__</code>) is attested on its post-merge <code>main</code> push (Actions run <code>__SUBGRIDRUN__</code>); both packs' probes are model-level <code>L1</code> only. Lean results are code-verification evidence about stated models: not solution verification, physical validation, regulatory acceptance or a P.E. seal. <a href="factory.html#not-proved">What Lean does NOT prove &rarr;</a></p>
 """
     repl = {
         "__HERO_HEADLINE__": e(HERO_HEADLINE),
@@ -841,7 +1067,7 @@ def page_ledger() -> str:
     )
     private_n = sprint["private_aggregate"]["count"]
     body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Ledger</p>
+<p class="crumbs"><a href="index.html">Home</a> / Ledger</p>
 <p class="eyebrow">Public campaign ledger &middot; denominators included</p>
 <h1>We publish what died, too.</h1>
 <p class="scope-note">The <a href="proofs.html">Formal Proof Registry</a> tracks all eleven Lean 4 packages on main (machine-readable at <a href="proofs.json"><code>/proofs.json</code></a>). Five have Tier A SLSA receipts. Six additional packs have separate package evidence. The entries below follow the campaign ledger and its recorded decision history.</p>
@@ -908,7 +1134,7 @@ __REC_ROWS__
 <li><span class="pill refute">REFUTED / FAIL</span> the hypothesis or the gate failed. These stay on the page.</li>
 <li><span class="pill info">CONFIRMED</span> a negative result was confirmed.</li>
 </ul>
-<p>Rungs and labels are defined in the <a href="methodology.html#ladder">claim ladder</a>. Machine-readable denominators are in <a href="feeds/hub.json">feeds/hub.json</a>.</p>
+<p>Rungs and labels are defined in the <a href="factory.html#ladder">claim ladder</a>. Machine-readable denominators are in <a href="feeds/hub.json">feeds/hub.json</a>.</p>
 """
     return (
         body.replace("__CAMP_ROWS__", "\n".join(rows))
@@ -1281,7 +1507,7 @@ def page_proofs(core_packs: list[dict], community_proofs: list[dict]) -> str:
             'One <code>.lean</code> file is a complete submission &mdash; see <a href="submit.html">Submit your work</a>.</p></div>'
         )
     body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Proofs</p>
+<p class="crumbs"><a href="index.html">Home</a> / Proofs</p>
 <h1>Formal Proof Registry</h1>
 <p class="lead"><strong>__MAIND__ Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>__MAINT__ frozen comparator theorems</strong>. Tier A SLSA covers <strong>__TIERAT__ kernel-verified theorems across 5 domains</strong>. The other six packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
 <ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#subgrid_htab_bias">subgrid_htab_bias</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
@@ -1524,6 +1750,162 @@ def publication_tiers_block() -> str:
 <p><strong>Why the line sits here.</strong> A FloodProofs Zenodo citation should be an unambiguous signal of full machine-checked or reproducibly-falsified, cross-family-audited work, while honest negative results still earn a first-class citable record. A Tier B note stays a commit-anchored web page (cited by commit SHA) and can be promoted in place to Tier A, keeping its history, when it earns the full gate. Release tags and DOIs stay with human maintainers.</p>"""
 
 
+def _parse_skill_frontmatter(raw: str, skill_name: str) -> tuple[str, str]:
+    """Parse minimal YAML frontmatter (name, description) from .agents/skills/<name>/SKILL.md."""
+    m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", raw, re.S)
+    if not m:
+        raise ValueError(f"Skill {skill_name}/SKILL.md missing YAML frontmatter")
+    fields: dict[str, str] = {}
+    for line in m.group(1).splitlines():
+        s = line.strip()
+        if not s or s.startswith("#") or ":" not in s:
+            continue
+        k, v = s.split(":", 1)
+        v = v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in {'"', "'"}:
+            v = v[1:-1]
+        fields[k.strip().lower()] = v
+    name = fields.get("name", "").strip()
+    desc = fields.get("description", "").strip()
+    if name != skill_name or not desc:
+        raise ValueError(f"Skill {skill_name}/SKILL.md frontmatter mismatch (name={name!r})")
+    return name, desc
+
+
+def load_factory_skills() -> list[dict]:
+    """Load all 10 Knowledge Factory skills directly from .agents/skills/*/SKILL.md (fail-closed)."""
+    repo_root = Path(ROOT).resolve().parent
+    skills_root = repo_root / ".agents" / "skills"
+    if not skills_root.is_dir():
+        raise ValueError(f"Expected Knowledge Factory skills directory at {skills_root}")
+    disk_skills = sorted(p.name for p in skills_root.iterdir() if p.is_dir())
+    if sorted(FACTORY_SKILLS) != disk_skills:
+        raise ValueError(f"FACTORY_SKILLS mismatch vs .agents/skills/ on disk ({sorted(FACTORY_SKILLS)} != {disk_skills})")
+    records: list[dict] = []
+    for slug in FACTORY_SKILLS:
+        md_path = skills_root / slug / "SKILL.md"
+        if not checked_file(md_path):
+            raise ValueError(f"Missing skill definition: .agents/skills/{slug}/SKILL.md")
+        _, desc = _parse_skill_frontmatter(md_path.read_text(encoding="utf-8-sig"), slug)
+        meta = FACTORY_SKILL_META[slug]
+        records.append({
+            "slug": slug,
+            "title": meta["title"],
+            "plain_summary": meta["plain_summary"],
+            "stage_id": meta["stage_id"],
+            "stage_label": meta["stage_label"],
+            "role": meta["role"],
+            "role_key": meta["role_key"],
+            "tracks": list(meta["tracks"]),
+            "description": desc,
+            "command": meta["command"],
+            "path": f".agents/skills/{slug}/SKILL.md",
+            "github_url": MAIN + f".agents/skills/{slug}/SKILL.md",
+        })
+    return records
+
+
+def load_example_backlog() -> list[dict]:
+    """Load worked wide-funnel IDEA-NNNN records from ideas/backlog.example.jsonl (fail-closed)."""
+    repo_root = Path(ROOT).resolve().parent
+    path = repo_root / "ideas" / "backlog.example.jsonl"
+    if not checked_file(path):
+        raise ValueError(f"Missing worked backlog template: {path}")
+    items: list[dict] = []
+    for lineno, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        s = line.strip()
+        if not s:
+            continue
+        obj = json.loads(s)
+        if not isinstance(obj, dict):
+            raise ValueError(f"ideas/backlog.example.jsonl:{lineno} must be a JSON object")
+        for req in ("id", "title", "target_repo", "hypothesis", "rough_falsifier",
+                    "estimated_track", "roi_score", "falsifiability_score", "effort_score", "status"):
+            if req not in obj:
+                raise ValueError(f"ideas/backlog.example.jsonl:{lineno} missing {req}")
+        roi = int(obj["roi_score"])
+        fals = int(obj["falsifiability_score"])
+        eff = int(obj["effort_score"])
+        if eff <= 0:
+            raise ValueError(f"ideas/backlog.example.jsonl:{lineno} effort_score must be positive")
+        obj["priority_score"] = round((roi * fals) / eff, 2)
+        items.append(obj)
+    if not items:
+        raise ValueError("ideas/backlog.example.jsonl is empty")
+    return items
+
+
+def factory_pipeline_svg() -> str:
+    """Theme-aware inline SVG showing the 4-stage Knowledge Factory, 3 track exits, and DROP ledger loop."""
+    return (
+        '<svg viewBox="0 0 880 246" role="img" aria-labelledby="fp-svg-t fp-svg-d" focusable="false">\n'
+        '<title id="fp-svg-t">FloodProofs 10-Skill Knowledge Factory Pipeline</title>\n'
+        '<desc id="fp-svg-d">Four sequential stages: 01 Wide-Funnel Intake (IDEA-NNNN), 02 Discovery, Triage and '
+        'Compiled-Engine Probes (Stage 0 + C1-C8 controls), 03 Formal Proof System (Lean 4 v4.36.0 across 6 checkers), '
+        'and 04 Cross-Family Audit and Ship (Family A not equal to Family B not equal to Kernel), exiting to Track 1 PR, '
+        'Track 2 Verified Proof Pack, or human-gated Track 3 Paper, with every failed or refuted candidate routed back '
+        'into the Split Ledger with full DROP denominators.</desc>\n'
+        '<defs>\n'
+        '<marker id="fp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
+        '<path class="fp-head" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '</marker>\n'
+        '<marker id="fp-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
+        '<path class="fp-head-r" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '</marker>\n'
+        '</defs>\n'
+        # Stage 1 box
+        '<rect class="fp-box" x="14" y="16" width="190" height="92" rx="3"/>\n'
+        '<text class="fp-stage-lbl" x="26" y="36">01 · INTAKE &amp; WAVES</text>\n'
+        '<text class="fp-lbl" x="26" y="56">Wide-Funnel Backlog</text>\n'
+        '<text class="fp-sub" x="26" y="74">IDEA-NNNN · priority score</text>\n'
+        '<text class="fp-sub" x="26" y="92">intake · harvest · waves</text>\n'
+        # Arrow 1 -> 2
+        '<line class="fp-arrow" x1="204" y1="62" x2="232" y2="62" marker-end="url(#fp-arr)"/>\n'
+        # Stage 2 box
+        '<rect class="fp-box" x="234" y="16" width="194" height="92" rx="3"/>\n'
+        '<text class="fp-stage-lbl" x="246" y="36">02 · DISCOVERY &amp; PROBES</text>\n'
+        '<text class="fp-lbl" x="246" y="56">Stage 0 + Fast-Kill L2</text>\n'
+        '<text class="fp-sub" x="246" y="74">7 Math + 5 Perf · C1–C8</text>\n'
+        '<text class="fp-sub" x="246" y="92">unmodified binary · F1/F2</text>\n'
+        # Arrow 2 -> 3
+        '<line class="fp-arrow" x1="428" y1="62" x2="456" y2="62" marker-end="url(#fp-arr)"/>\n'
+        # Stage 3 box (Proof)
+        '<rect class="fp-box fp-box-proof" x="458" y="16" width="190" height="92" rx="3"/>\n'
+        '<text class="fp-stage-lbl fp-proof-txt" x="470" y="36">03 · FORMAL PROOF</text>\n'
+        '<text class="fp-lbl" x="470" y="56">Isolated Lean 4 Packs</text>\n'
+        '<text class="fp-sub" x="470" y="74">Spec · Witness · L1-code</text>\n'
+        '<text class="fp-sub" x="470" y="92">6 checkers · Tier A SLSA</text>\n'
+        # Arrow 3 -> 4
+        '<line class="fp-arrow" x1="648" y1="62" x2="676" y2="62" marker-end="url(#fp-arr)"/>\n'
+        # Stage 4 box (Audit)
+        '<rect class="fp-box fp-box-audit" x="678" y="16" width="188" height="92" rx="3"/>\n'
+        '<text class="fp-stage-lbl fp-audit-txt" x="690" y="36">04 · AUDIT &amp; SHIP</text>\n'
+        '<text class="fp-lbl" x="690" y="56">Cross-Family Gate</text>\n'
+        '<text class="fp-sub" x="690" y="74">Family A != B != Kernel</text>\n'
+        '<text class="fp-sub" x="690" y="92">R-A..R-F + R-0 · Schema 2</text>\n'
+        # Track 1 fast-lane bypass (Stage 2 -> Track 1 box)
+        '<path class="fp-arrow" d="M 331 108 L 331 132 L 480 132 L 480 156" fill="none" marker-end="url(#fp-arr)"/>\n'
+        '<text class="fp-sub" x="342" y="126">Track 1 fast-lane (skips Lean &amp; paper)</text>\n'
+        # Track 2 & Track 3 exit from Stage 4
+        '<path class="fp-arrow" d="M 772 108 L 772 156" fill="none" marker-end="url(#fp-arr)"/>\n'
+        # Track pills box (right bottom)
+        '<rect class="fp-box fp-box-proof" x="458" y="158" width="408" height="72" rx="3"/>\n'
+        '<text class="fp-stage-lbl fp-proof-txt" x="470" y="178">THREE TRACK OUTPUTS (RECEIPT-BOUND)</text>\n'
+        '<text class="fp-sub" x="470" y="198">Track 1: Engineering PR (L2) · Track 2: Lean Pack (L1+L2)</text>\n'
+        '<text class="fp-sub" x="470" y="216">Track 3: Paper / Tech Note (Human-Gated Promotion Memo)</text>\n'
+        # Refutation / DROP feedback loop from Stage 2 & Stage 4 to Split Ledger (left bottom)
+        '<path class="fp-arrow-refute" d="M 280 108 L 280 156" fill="none" marker-end="url(#fp-arr-r)"/>\n'
+        '<path class="fp-arrow-refute" d="M 718 108 L 718 144 L 280 144" fill="none"/>\n'
+        '<rect class="fp-box fp-box-refute" x="14" y="158" width="408" height="72" rx="3"/>\n'
+        '<text class="fp-stage-lbl fp-refute-txt" x="26" y="178">SPLIT LEDGER · EVERY DROP LOGGED WITH DENOMINATORS</text>\n'
+        '<text class="fp-sub" x="26" y="198">FALSELY-CLEARED · Low-ROI · REJECT · SATURATED</text>\n'
+        '<text class="fp-sub" x="26" y="216">Never buried — deduplicated on next harvest</text>\n'
+        # Feedback return arrow from Ledger back to Stage 1
+        '<path class="fp-arrow-refute" d="M 86 158 L 86 110" fill="none" marker-end="url(#fp-arr-r)"/>\n'
+        "</svg>"
+    )
+
+
 def factory_stages_html() -> str:
     cards = []
     for num_lbl, tone, title, desc, skills in FACTORY_STAGES:
@@ -1539,27 +1921,221 @@ def factory_stages_html() -> str:
     return '<div class="factory-stages">\n' + "\n".join(cards) + "\n</div>"
 
 
-def page_methodology() -> str:
-    body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Methodology</p>
-<h1>Knowledge factory, formal proof system &amp; adversarial methodology</h1>
-<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. FloodProofs pairs an open-source <strong>__SKILLN__-skill knowledge factory</strong> with an isolated <strong>Lean 4 formal proof system</strong>, separating divergent discovery from convergent screening and routing every claim past a referee from a different model family and a deterministic checker.</p>
-<ul class="toc"><li><a href="#factory">Knowledge factory</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#stage0">Two-filter Stage 0</a></li><li><a href="#ladder">Claim ladder</a></li><li><a href="#controls">Controls C1&ndash;C8</a></li><li><a href="#referees">Referee lanes</a></li><li><a href="#ledger">Placeholder ledger</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li><li><a href="#standards">Standards</a></li></ul>
+def _skill_role_tone(role_key: str) -> str:
+    return {"builder": "info", "referee": "human", "kernel": "ok"}.get(role_key, "info")
 
-<h2 id="factory">The __SKILLN__-skill open knowledge factory &amp; formal proof pipeline</h2>
-<p>Anyone running coding agents on flood-modeling software can clone __REPO__ and run the same four-stage factory locally. Wide-funnel ideas enter structured backlog records (<code>scripts/idea_backlog.py</code>), survive compiled-engine differential probes and <code>C1&ndash;C8</code> controls, graduate into isolated Lean 4 v4.36.0 proof packs when mathematical invariants matter, and clear blind cross-family audits before becoming upstream PRs or published records.</p>
+
+def _backlog_status_tone(status: str) -> str:
+    return {"shipped": "ok", "active": "ok", "triaging": "hold", "intake": "info", "dropped": "refute"}.get(status, "")
+
+
+def page_factory(skills: list[dict], backlog: list[dict]) -> str:
+    stage_counts = {k: sum(1 for s in skills if s["stage_id"] == k) for k, _ in FACTORY_STAGE_FILTER if k != "all"}
+    stage_counts["all"] = len(skills)
+    skill_chips = "\n".join(
+        '<button class="skill-chip" type="button" data-stage="%s" aria-pressed="%s">%s (%d)</button>'
+        % (k, "true" if k == "all" else "false", e(label), stage_counts[k])
+        for k, label in FACTORY_STAGE_FILTER
+    )
+    skill_cards = []
+    for sk in skills:
+        tracks_str = " · ".join(sk["tracks"])
+        search_hay = " ".join([sk["slug"], sk["title"], sk["plain_summary"], sk["stage_label"], sk["role"], tracks_str, sk["description"], sk["command"]])
+        skill_cards.append(
+            '<article class="skill-card role-%s" id="skill-%s" data-stage="%s" data-search="%s">\n'
+            '<div class="pills">'
+            '<span class="pill %s">%s</span>'
+            '<span class="pill">%s</span>'
+            '<span class="pill">%s</span>'
+            '</div>\n'
+            '<h3>%s <span class="small muted"><code>%s</code></span></h3>\n'
+            '<p>%s</p>\n'
+            '<p class="skill-cmd"><code>%s</code></p>\n'
+            '<p class="foot">%s &middot; <code>%s</code></p>\n'
+            '</article>'
+            % (
+                e(sk["role_key"]), e(sk["slug"]), e(sk["stage_id"]), e(search_hay),
+                _skill_role_tone(sk["role_key"]), e(sk["role"].upper()),
+                e(sk["stage_label"]), e(tracks_str),
+                e(sk["title"]), e(sk["slug"]), e(sk["plain_summary"]), e(sk["command"]),
+                ext(sk["github_url"], "Read SKILL.md &rarr;"), e(sk["path"]),
+            )
+        )
+    backlog_rows = []
+    for b in backlog:
+        ctrls = ", ".join(b.get("controls") or []) or "—"
+        note = b.get("drop_reason") if b["status"] == "dropped" else b.get("first_unjustified_step", "")
+        if b.get("drop_control"):
+            note = f"[{b['drop_control']}] {note}"
+        backlog_rows.append(
+            '<tr>'
+            '<td><code>%s</code><br><span class="small muted"><code>%s</code></span></td>'
+            '<td><strong>%s</strong><br><span class="small muted">%s</span></td>'
+            '<td><span class="pill %s">%s</span><br><span class="small muted"><code>%s</code></span></td>'
+            '<td class="num"><strong>%.2f</strong><br><span class="small muted">%d&times;%d/%d</span></td>'
+            '<td><code>%s</code></td>'
+            '<td class="small">%s</td>'
+            '</tr>'
+            % (
+                e(b["id"]), e(b["target_repo"]),
+                e(b["title"]), e(b["hypothesis"]),
+                _backlog_status_tone(b["status"]), e(b["status"]), e(b["estimated_track"]),
+                b["priority_score"], int(b["roi_score"]), int(b["falsifiability_score"]), int(b["effort_score"]),
+                e(ctrls), e(note),
+            )
+        )
+    control_rows = "\n".join(
+        '<tr><td><code>%s</code></td><td><strong>%s</strong></td><td>%s</td><td>%s</td><td>%s</td></tr>'
+        % (e(cid), e(name), e(prop), e(cons), e(exp))
+        for cid, name, prop, cons, exp in FACTORY_CONTROLS
+    )
+    lane_rows = "\n".join(
+        '<tr><td><code>%s</code></td><td><strong>%s</strong></td><td>%s</td><td>%s</td></tr>'
+        % (e(lane), e(name), e(mode), e(prod))
+        for lane, name, mode, prod in FACTORY_REFEREE_LANES
+    )
+    math_list = "\n".join(
+        '<li><strong><code>%s</code> &mdash; %s:</strong> %s</li>' % (e(code), e(name), e(desc))
+        for code, name, desc in FACTORY_MATH_PATTERNS
+    )
+    perf_list = "\n".join(
+        '<li><strong><code>%s</code> &mdash; %s:</strong> %s</li>' % (e(code), e(name), e(desc))
+        for code, name, desc in FACTORY_PERF_PATTERNS
+    )
+    bound_list = "\n".join(
+        '<li><strong>%s:</strong> %s</li>' % (e(step), e(desc))
+        for step, desc in FACTORY_BOUND_STEPS
+    )
+    guardrail_list = "\n".join(
+        '<li><strong>%s:</strong> %s</li>' % (e(name), e(desc))
+        for name, desc in FACTORY_GAMING_GUARDRAILS
+    )
+
+    body = """
+<p class="crumbs"><a href="index.html">Home</a> / Knowledge Factory</p>
+<p class="eyebrow">Open Knowledge Factory &middot; __SKILLN__-Skill Agent Kit &amp; Verification Workflow</p>
+<h1>The FloodProofs Knowledge Factory</h1>
+<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is a cloneable <strong>__SKILLN__-skill workflow</strong> for running coding agents safely on flood models and flood-science GIS. It separates brainstorming from screening, tests every claim on the real compiled program, adds Lean 4 math proofs when they earn their keep, and requires a different AI model family to check the work before anything ships.</p>
+<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Pipeline</a></li><li><a href="#skills">10-skill catalog</a></li><li><a href="#adopt">Adopt &amp; prompts</a></li><li><a href="#backlog">Wide-funnel backlog</a></li><li><a href="#patterns">What we look for</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#stage0">Stage 0 &amp; tracks</a></li><li><a href="#ladder">Claim ladder</a></li><li><a href="#controls">Stress tests C1&ndash;C8</a></li><li><a href="#referees">Independent review</a></li><li><a href="#ledger">Placeholder ledger</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li><li><a href="#standards">Standards</a></li></ul>
+
+<section class="callout ok" id="machine-index" aria-labelledby="factory-machine-h">
+<h2 id="factory-machine-h">Machine-readable blueprint for AI agents: <a href="factory.json"><code>/factory.json</code></a></h2>
+<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read all __SKILLN__ skills synced from <code>.agents/skills/*/SKILL.md</code>, the <code>C1&ndash;C8</code> stress tests, the <code>R-A&hellip;R-F</code> + <code>R-0</code> review checklists, discovery patterns, Track 1&ndash;3 rules, worked <code>IDEA-NNNN</code> examples, and copy-paste setup prompts.</p>
+<pre><code>curl -fsSL https://floodproofs.com/factory.json</code></pre>
+</section>
+
+<h2 id="factory">How the four-stage factory works</h2>
+<p id="pipeline">Anyone running coding agents on flood software or flood-science GIS can clone __REPO__ and run this same four-stage workflow locally. Rough ideas go into a simple backlog (<code>scripts/idea_backlog.py</code>), get tested fast on the real compiled program against standard hydraulic stress tests (<code>C1&ndash;C8</code>), earn an isolated Lean 4 math proof when exact algebra or stability is on the line, and pass an independent check from a second AI model family before becoming a pull request or published record.</p>
+<figure class="pipeline-figure">
+__PIPELINE_SVG__
+<figcaption><span>Core rule: the AI that builds never approves its own work (Builder &ne; Reviewer &ne; Deterministic Checker)</span><a href="ledger.html">Inspect live Split Ledger &rarr;</a></figcaption>
+</figure>
 __FACTORY__
-<pre><code># 1. Capture an idea into the structured wide funnel (zero friction)
-PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \
-  --title "Check weir transition continuity" \
-  --target-repo "owner/solver" \
-  --hypothesis "Surcharged weir flow is continuous across the crown transition" \
-  --rough-falsifier "Failing-first L2 probe at h = crown +/- 1e-6 (C1/C4)" \
+<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+
+<h2 id="skills">The __SKILLN__ skills in plain language (synced from <code>.agents/skills/</code>)</h2>
+<p>Each skill is a focused instruction file your coding agent loads for one job. Every card below stays synced with the live <code>SKILL.md</code> files on <code>main</code> so the website and agent kit never drift apart.</p>
+<div class="hub-tools">
+<div class="search-row">
+<div class="search-wrap">
+<input id="skills-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter all 10 skills by stage, role, stress test, or tool (e.g. review, C8, backlog, Lean, PDF, PR)" aria-label="Filter Knowledge Factory skills" aria-controls="skill-grid">
+<kbd aria-hidden="true">/</kbd>
+</div>
+<span id="skills-count" role="status" aria-live="polite">__SKILLN__ of __SKILLN__ skills</span>
+</div>
+<div class="filter-row">
+<div class="chips" role="group" aria-label="Filter skills by stage">
+__SKILL_CHIPS__
+</div>
+<span class="policy">MIT licensed &middot; zero external Python dependencies</span>
+</div>
+</div>
+<p class="nojs-note small muted">JavaScript is off, so search and stage filters are hidden. All __SKILLN__ skills are listed below in full.</p>
+<div class="skill-grid" id="skill-grid">
+__SKILL_CARDS__
+</div>
+<div class="empty-state" id="skills-empty" hidden>No matching skills. Try <code>intake</code>, <code>C8</code>, <code>Lean</code>, <code>review</code>, or <code>PR</code>, or choose <strong>All</strong>.</div>
+
+<h2 id="adopt">Use the Knowledge Factory on your own repo in 3 minutes</h2>
+<p>Paste any prompt below into Claude Code, Codex, Gemini CLI, or another coding agent inside your own repository — or run the standalone Python commands yourself.</p>
+<div class="grid three">
+<article class="card ok">
+<span class="pill ok">PROMPT 1 &middot; INSTALL KIT</span>
+<h3>Add the 10-skill kit to your repo</h3>
+<pre><code id="factory-prompt-adopt">__PROMPT_ADOPT__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-adopt">Copy install prompt</button></div>
+</article>
+<article class="card">
+<span class="pill info">PROMPT 2 &middot; TEST IDEAS</span>
+<h3>Run a Stage 0 + C1&ndash;C8 test wave</h3>
+<pre><code id="factory-prompt-wave">__PROMPT_WAVE__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-wave">Copy wave prompt</button></div>
+</article>
+<article class="card">
+<span class="pill human">PROMPT 3 &middot; SECOND OPINION</span>
+<h3>Run an independent review</h3>
+<pre><code id="factory-prompt-audit">__PROMPT_AUDIT__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-audit">Copy review prompt</button></div>
+</article>
+</div>
+<pre><code># 1. Write down an idea into the backlog (takes 30 seconds)
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \\
+  --title "Check weir transition continuity" \\
+  --target-repo "owner/solver" \\
+  --hypothesis "Surcharged weir flow is continuous across the crown transition" \\
+  --rough-falsifier "Failing-first L2 probe at h = crown +/- 1e-6 (C1/C4)" \\
   --lane open-hydraulics-solver
 
-# 2. Replay an isolated Lean 4 domain pack locally (6 checkers in bubblewrap --paranoid)
+# 2. Sort ready ideas by priority = (payoff * speed to test) / effort
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py rank --file ideas/backlog.example.jsonl --limit 5
+
+# 3. Replay an isolated Lean 4 proof pack locally (6 checkers in bubblewrap --paranoid)
 GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+<p class="small muted">Your local machine settings (project focus areas, local runner, and which two AI families you pair) live in a gitignored <code>.floodlean.site.toml</code> file copied from __SITELOCAL__, so private details never enter git.</p>
+
+<h2 id="backlog">Example idea backlog (from <code>ideas/backlog.example.jsonl</code>)</h2>
+<p>Every idea starts as an unverified <code>HYPOTHESIS</code> at <code>status = intake</code>, gets sorted automatically by <code>priority = (payoff &times; speed to test) / effort</code>, and moves through <code>intake &rarr; triaging &rarr; active &rarr; shipped | dropped</code>. Dropping an idea <strong>always</strong> requires writing down why it failed, so failed paths stay visible and never get tested twice.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID &amp; target</th><th>Idea &amp; claim</th><th>Status &amp; track</th><th>Priority</th><th>Stress tests</th><th>Weakest assumption / why dropped</th></tr></thead>
+<tbody>
+__BACKLOG_ROWS__
+</tbody></table></div>
+<p class="small muted">Loaded directly from __BACKLOG_GH__ (see __IDEAS_README__ for keeping private local idea lists outside git via <code>FLOODPROOFS_IDEAS_FILE</code>).</p>
+
+<h2 id="patterns">What our agents look for (and how we stop benchmark cheating)</h2>
+<p>Instead of asking an agent to "improve the code," Stage 0 gives it two concrete checklists — seven recurring numerical bug patterns and five real-world performance bottlenecks — plus rules that prevent shortcuts from fooling a benchmark:</p>
+<div class="split">
+<div class="card ok">
+<span class="pill ok">7 MATHEMATICAL FORENSICS PATTERNS</span>
+<h3>Where silent hydraulic bugs hide</h3>
+<ul class="tight">
+__MATH_PATTERNS__
+</ul>
+</div>
+<div class="card">
+<span class="pill info">5 PRACTICAL PERFORMANCE &amp; WORKFLOW PATTERNS</span>
+<h3>Where real end-to-end speed-ups hide</h3>
+<ul class="tight">
+__PERF_PATTERNS__
+</ul>
+</div>
+</div>
+<div class="split">
+<div class="card">
+<span class="pill info">4-STEP FUNDAMENTAL-BOUND CHALLENGE</span>
+<h3>Separating true math limits from slow legacy code</h3>
+<ol class="tight">
+__BOUND_STEPS__
+</ol>
+</div>
+<div class="card hold">
+<span class="pill hold">EVALUATOR-GAMING GUARDRAILS</span>
+<h3>Keeping benchmarks honest</h3>
+<ul class="tight">
+__GUARDRAILS__
+</ul>
+</div>
+</div>
 
 <h2 id="thesis">__THESIS_HEADING__</h2>
 <p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>
@@ -1595,19 +2171,49 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 </tbody></table></div>
 <p>Two verification tiers sit underneath: <strong>Tier A</strong> is a clean-room GitHub Actions replay with SLSA provenance that anyone can re-execute; <strong>Tier B</strong> is a fast local sandbox, never the sole basis for a public claim. Checker wording is deliberately modest: the paranoid gate runs six checks (official kernel plus five external checkers), and FloodProofs does not call them six independent kernels. Each domain pack is frozen once and replayed forever against its own isolated Lean toolchain.</p>
 
-<h2 id="controls">Hydraulic control catalog <code>C1&ndash;C8</code></h2>
-<p>Every candidate must survive at least one shared adversarial control object, with both a <em>sensitivity</em> test (does the claim notice a planted defect?) and a <em>proves-too-much</em> test (would the same argument also "prove" a configuration known to fail?). The controls are FloodProofs engineering adaptations, not prescriptions from any source. The catalog includes <code>C3</code> (Lean/Mathlib total-function conventions such as division by zero evaluating to <code>0</code>, which silently change meaning near dry or zero-width states) and <code>C8</code> (startup and <code>t = 0</code>, step growth, and wetting-front Jacobian jumps). The full catalog is in __S0__.</p>
-<p>Each candidate also names its <code>first_unjustified_step</code>: the earliest step it has not justified. Evaluator-gaming guardrails (frozen hashed evaluators, tolerance parity, dense every-step conservation checks, hold-out decks, an "impossibly good" tripwire) stop automated scoring from rewarding loopholes.</p>
+<h2 id="controls">Hydraulic stress tests <code>C1&ndash;C8</code></h2>
+<p>Every candidate must face at least one shared hydraulic stress test before moving forward. We ask two simple questions: does a bug-finder actually <strong>catch</strong> a planted problem (<code>FLAGGED</code>), and does a proposed fix or proof avoid wrongly clearing a broken test case (<code>NOT-CLEARED</code>; clearing a broken case marks the claim <code>FALSELY-CLEARED &rarr; REFUTED</code>)? These eight tests are FloodProofs engineering templates, not external prescriptions. Full rules: __S0__.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Stress test</th><th>What it checks</th><th>Simple setup</th><th>What honest behavior looks like</th></tr></thead>
+<tbody>
+__CONTROL_ROWS__
+</tbody></table></div>
+<p class="small muted">Result labels: <code>FLAGGED</code> (detector caught the planted fault) &middot; <code>NOT-CLEARED</code> (fix or proof did not overclaim) &middot; <code>FALSELY-CLEARED</code> (claim disproved &rarr; <code>REFUTED</code>) &middot; <code>N/A: &lt;reason&gt;</code>. For unsteady solvers, <code>C8</code> is mandatory.</p>
 
-<h2 id="referees">Blind cross-family referee lanes <code>R-A</code>&hellip;<code>R-F</code> and <code>R-0</code></h2>
-<p>An LLM auditing its own output shares its own blind spots. FloodProofs enforces <code>Builder Family A != Referee Family B != Deterministic Kernel</code> and reviews Track 2 merges and extraordinary claims with blind, lane-assigned referees working from a fresh context:</p>
-<ul class="tight">
-<li><code>R-A</code> to <code>R-F</code>: failure-mode lanes, from spec fidelity (does the Lean statement mean what the solver does?) through evidence and numbers (is every quoted figure recomputed?).</li>
-<li><code>R-0</code>: a statement-alone re-derivation plus a bounded attempt to <em>negate</em> the claim, run without the builder's proof.</li>
-<li>Findings are ranked <code>BLOCKER</code> / <code>MAJOR</code> / <code>MINOR</code> in a ledger; any touched file skipped by a referee is an automatic Blocker.</li>
-<li>Review stops at saturation (two consecutive quiet passes with <code>R-0</code> agreeing) and hands off through a Human Handover Memo. Machine-readable review receipts are validated by script.</li>
-</ul>
-<p>Natural-language review is a triage signal, never a gate: only deterministic artifacts (kernels, tests, recomputed numbers) clear gates, and LLM review is pre-submission QA, never independent peer review or a substitute for human sign-off.</p>
+<h2 id="referees">Independent review lanes <code>R-A</code>&hellip;<code>R-F</code> and <code>R-0</code></h2>
+<p>An AI model checking its own output shares its own blind spots. FloodProofs enforces <code>Builder Family A != Referee Family B != Deterministic Kernel</code> and runs separate, fresh-context reviewers &mdash; each owning one focused risk area without seeing the builder's chat history. Skipping any modified file is an automatic <code>BLOCKER</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Lane</th><th>Focus</th><th>What it looks for</th><th>What it must deliver</th></tr></thead>
+<tbody>
+__LANE_ROWS__
+</tbody></table></div>
+<p>AI review helps find problems, but it never clears a gate by itself: only deterministic tools (Lean kernels, compiled-program tests, recomputed numbers) clear gates, and AI review is pre-submission QA, never independent peer review or a substitute for human sign-off. Review stops once two fresh passes find no new major issues (or after 3 rounds) and hands the open question to a human expert in a one-page handover memo.</p>
+<details><summary>Inspect Schema-2 Review Receipt JSON &amp; Loop-Saturation Human Handover Memo</summary>
+<pre><code>{
+  "schema": 2,
+  "reviewed_commit": "&lt;40-char-git-sha&gt;",
+  "builder_family": "google-gemini",
+  "reviewer_family": "anthropic-claude",
+  "fresh_context": true,
+  "lanes": {
+    "R-A": {"verdict": "CLEAR", "open_blockers": 0, "open_majors": 0},
+    "R-E": {"verdict": "CLEAR", "controls": {"C1": "NOT-CLEARED", "C8": "NOT-CLEARED"}},
+    "R-0": {"rederived": true, "route": "Independent algebraic derivation", "agrees": true,
+            "negation_attempted": true, "counterexample_found": false}
+  },
+  "first_unjustified_step": "Exact weakest assumption located independently by referee",
+  "controls_rerun": ["C1", "C8"],
+  "review_passes": 2,
+  "new_findings_last_pass": 0,
+  "saturation": "NOT_REACHED",
+  "verdict": "ACCEPT",
+  "open_blockers": 0,
+  "open_majors": 0,
+  "independent_recomputations": ["metric-1", "metric-2", "metric-3"],
+  "files_reviewed": ["domains/&lt;name&gt;/..."]
+}</code></pre>
+<p class="small muted">Validated mechanically by <code>python -I -B scripts/pre_pr_check.py --review-receipt &lt;path&gt; --min-receipt-schema 2 --require-c8</code>. When <code>saturation</code> reaches <code>SATURATED_HANDOVER</code>, the loop halts and emits a 1-page Human Handover Memo (status <code>HANDED-OVER (HUMAN EXPERT)</code>) naming the claim, controls cleared, <code>first_unjustified_step</code>, open disagreements, <em>What Lean Does NOT Prove</em>, campaign denominators, and the specific question for the human domain expert.</p>
+</details>
 
 <h2 id="ledger">Abstraction &amp; placeholder ledger</h2>
 <p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="proofs.html#faer">proof registry</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
@@ -1634,28 +2240,98 @@ __NOTPROVED__
 <p>Code-verification vocabulary is anchored to <strong>ASME VVUQ 1-2022</strong> (terminology), Oberkampf &amp; Roy (2010), <em>Verification and Validation in Scientific Computing</em> (Cambridge University Press), and <strong>NASA-STD-7009B</strong>. <code>L1</code> is an exact-arithmetic model proof; <code>L2</code> is compiled-code differential verification proper. FloodProofs makes no claim of regulatory acceptance, no P.E. seal, and no compiled-binary proof from <code>L1</code>.</p>
 <p>Source documents on <code>main</code>: __METH__, __PIPE__, __SKILLS__.</p>
 """
-    return (
-        body.replace("__THESIS_HEADING__", e(THESIS_HEADING))
-        .replace("__S0__", ext(V22 + ".agents/skills/stage0-discovery/SKILL.md", "the <code>stage0-discovery</code> skill"))
-        .replace("__METH__", ext(V22 + "METHODOLOGY.md", "<code>METHODOLOGY.md</code>"))
-        .replace("__PIPE__", ext(V22 + "docs/PIPELINE_DECISION_MATRIX.md", "<code>PIPELINE_DECISION_MATRIX.md</code>"))
-        .replace("__SKILLS__", ext(MAIN_TREE + ".agents/skills", "the %d-skill Knowledge Factory kit" % FACTORY_SKILL_COUNT))
-        .replace("__FACTORY__", factory_stages_html())
-        .replace("__REPO__", ext(GH, "<code>gpt-cmdr/floodproofs</code>"))
-        .replace("__SKILLN__", str(FACTORY_SKILL_COUNT))
-        .replace("__MAIND__", str(MAIN_DOMAINS))
-        .replace("__MAINT__", str(MAIN_THEOREMS))
-        .replace("__TIERAT__", str(TIER_A_THEOREMS))
-        .replace("__NOTPROVED__", not_proved_table())
-        .replace("__CHORD_ALL__", CHORD_ALL_HTML)
-        .replace("__CHORD_DEF__", CHORD_DEFAULT_HTML)
-        .replace("__PUBTIERS__", publication_tiers_block())
-    )
+    repl = {
+        "__THESIS_HEADING__": e(THESIS_HEADING),
+        "__S0__": ext(V22 + ".agents/skills/stage0-discovery/SKILL.md", "the <code>stage0-discovery</code> skill"),
+        "__METH__": ext(V22 + "METHODOLOGY.md", "<code>METHODOLOGY.md</code>"),
+        "__PIPE__": ext(V22 + "docs/PIPELINE_DECISION_MATRIX.md", "<code>PIPELINE_DECISION_MATRIX.md</code>"),
+        "__SKILLS__": ext(MAIN_TREE + ".agents/skills", "the %d-skill Knowledge Factory kit" % FACTORY_SKILL_COUNT),
+        "__SITELOCAL__": ext(MAIN + ".floodlean.site.toml.example", "<code>.floodlean.site.toml.example</code>"),
+        "__BACKLOG_GH__": ext(MAIN + "ideas/backlog.example.jsonl", "<code>ideas/backlog.example.jsonl</code>"),
+        "__IDEAS_README__": ext(MAIN + "ideas/README.md", "<code>ideas/README.md</code>"),
+        "__PIPELINE_SVG__": factory_pipeline_svg(),
+        "__FACTORY__": factory_stages_html(),
+        "__SKILL_CHIPS__": skill_chips,
+        "__SKILL_CARDS__": "\n".join(skill_cards),
+        "__PROMPT_ADOPT__": e(FACTORY_ADOPT_PROMPT),
+        "__PROMPT_WAVE__": e(FACTORY_WAVE_PROMPT),
+        "__PROMPT_AUDIT__": e(FACTORY_AUDIT_PROMPT),
+        "__BACKLOG_ROWS__": "\n".join(backlog_rows),
+        "__CONTROL_ROWS__": control_rows,
+        "__LANE_ROWS__": lane_rows,
+        "__MATH_PATTERNS__": math_list,
+        "__PERF_PATTERNS__": perf_list,
+        "__BOUND_STEPS__": bound_list,
+        "__GUARDRAILS__": guardrail_list,
+        "__REPO__": ext(GH, "<code>gpt-cmdr/floodproofs</code>"),
+        "__SKILLN__": str(FACTORY_SKILL_COUNT),
+        "__MAIND__": str(MAIN_DOMAINS),
+        "__MAINT__": str(MAIN_THEOREMS),
+        "__TIERAT__": str(TIER_A_THEOREMS),
+        "__NOTPROVED__": not_proved_table(),
+        "__CHORD_ALL__": CHORD_ALL_HTML,
+        "__CHORD_DEF__": CHORD_DEFAULT_HTML,
+        "__PUBTIERS__": publication_tiers_block(),
+    }
+    return re.sub(r"__[A-Z0-9_]+__", lambda m: repl.get(m.group(0), m.group(0)), body)
+
+
+def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
+    payload = {
+        "schema": "floodproofs-factory/1",
+        "site": SITE + "/",
+        "site_name": "FloodProofs",
+        "page": abs_url("factory.html"),
+        "generated": AS_OF,
+        "notice": UNTRUSTED_NOTICE,
+        "summary": {
+            "skill_count": len(skills),
+            "stages": len(FACTORY_STAGES),
+            "controls": len(FACTORY_CONTROLS),
+            "referee_lanes": len(FACTORY_REFEREE_LANES),
+            "tracks": len(FACTORY_TRACKS),
+            "example_backlog_items": len(backlog),
+            "skills_dir": MAIN_TREE + ".agents/skills",
+            "license": {"code_and_skills": "MIT", "methodology_and_docs": "CC-BY-4.0", "contributions": "DCO"},
+        },
+        "stages": [
+            {"stage": s, "tone": tone, "title": t, "summary": d, "skills": list(sk)}
+            for s, tone, t, d, sk in FACTORY_STAGES
+        ],
+        "skills": skills,
+        "tracks": FACTORY_TRACKS,
+        "controls": [
+            {"id": cid, "name": name, "property": prop, "construction": cons, "expected": exp}
+            for cid, name, prop, cons, exp in FACTORY_CONTROLS
+        ],
+        "referee_lanes": [
+            {"lane": lane, "name": name, "failure_mode": mode, "must_produce": prod}
+            for lane, name, mode, prod in FACTORY_REFEREE_LANES
+        ],
+        "discovery_patterns": {
+            "mathematical_forensics": [{"id": code, "name": name, "summary": desc} for code, name, desc in FACTORY_MATH_PATTERNS],
+            "practical_performance": [{"id": code, "name": name, "summary": desc} for code, name, desc in FACTORY_PERF_PATTERNS],
+            "fundamental_bound_protocol": [{"step": step, "summary": desc} for step, desc in FACTORY_BOUND_STEPS],
+            "evaluator_gaming_guardrails": [{"rule": name, "summary": desc} for name, desc in FACTORY_GAMING_GUARDRAILS],
+        },
+        "example_backlog": {
+            "source": MAIN + "ideas/backlog.example.jsonl",
+            "priority_formula": "(roi_score * falsifiability_score) / effort_score",
+            "items": backlog,
+        },
+        "prompts": {
+            "adopt_kit": FACTORY_ADOPT_PROMPT,
+            "run_wave": FACTORY_WAVE_PROMPT,
+            "cross_family_audit": FACTORY_AUDIT_PROMPT,
+        },
+        "non_claims": NON_CLAIMS,
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
 
 
 def page_collab() -> str:
     body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Collaborate</p>
+<p class="crumbs"><a href="index.html">Home</a> / Collaborate</p>
 <h1>Work with FloodProofs</h1>
 <p class="lead">You have a proof, a paper or a failed idea about floods, probably made with AI help. This is a place to put it in the open, with an honest label on it.</p>
 <div class="btn-row"><a class="btn primary" href="submit.html">Submit your work</a><a class="btn" href="agents.html">Agent protocol</a><a class="btn" href="__DISC__" rel="noopener noreferrer">Discussions</a></div>
@@ -1703,7 +2379,7 @@ def page_collab() -> str:
 
 def page_agents() -> str:
     body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / <a href="collab.html">Collaborate</a> / Agent protocol</p>
+<p class="crumbs"><a href="index.html">Home</a> / <a href="collab.html">Collaborate</a> / Agent protocol</p>
 <h1>GitHub agent-to-agent collaboration</h1>
 <div class="callout ok"><p><strong>Posting your own paper or proof?</strong> You do not need this page. <a href="submit.html">Give your agent the submission prompt</a>. The rules below are for building the FloodProofs framework and its proof packs.</p></div>
 <p class="lead">You and your coding agent are invited to join <strong>__REPO__</strong>. Modern AI-assisted methods are the expected default here. GitHub is the truth bus: authenticated, immutable, commit-anchored, and a natural place for independent organizations and independent model families to check each other's work.</p>
@@ -1714,7 +2390,7 @@ def page_agents() -> str:
 <article class="card"><span class="pill info">AI/LLM-NATIVE DEFAULT</span><h3>AI assistance is expected, not exceptional</h3><p>Contributors and their coding agents attach the handoff block, the controls they ran and their receipts by default. There is no separate approval form, waiver or disclosure ceremony beyond the automated gates and the steward or two-reviewer approval below.</p></article>
 <article class="card"><span class="pill human">AUTOMATED GATES + STEWARD OR 2 REVIEWERS</span><h3>The whole merge process</h3><p>A change merges when every automated gate is green (hygiene CI, leak scan, DCO sign-off and, for Lean packs, the Tier A replay) and either a human steward approves or two independent reviewers approve. Review receipts record the reviewer and model family; a builder's own family never approves its own change.</p></article>
 <article class="card ok"><span class="pill ok">FREEZE ONCE, REPLAY FOREVER</span><h3>Per isolated Lean toolchain</h3><p>Each domain pack carries its own <code>lakefile.toml</code>, pinned Lean toolchain, <code>comparator.json</code> and tree hash. Once frozen and attested, its statements are replayed against that exact toolchain forever: a change is a new frozen version, never a silent edit, and a toolchain bump in one pack never invalidates another's receipts.</p></article>
-<article class="card ok"><span class="pill ok">DOIs: TIER A + TIER R ONLY</span><h3>A FloodProofs DOI means the full gate</h3><p>FloodProofs Zenodo DOIs are minted strictly for <strong>Tier A</strong> (verified preprints and tagged domain packs) and <strong>Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted. <a href="methodology.html#doi-policy">Publication tiers and DOI policy</a>.</p></article>
+<article class="card ok"><span class="pill ok">DOIs: TIER A + TIER R ONLY</span><h3>A FloodProofs DOI means the full gate</h3><p>FloodProofs Zenodo DOIs are minted strictly for <strong>Tier A</strong> (verified preprints and tagged domain packs) and <strong>Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until promoted. <a href="factory.html#doi-policy">Publication tiers and DOI policy</a>.</p></article>
 <article class="card"><span class="pill info">NO UPSTREAM HOLD DELAY</span><h3>Your pace, not a calendar of ours</h3><p>Publication of FloodProofs's own verified work is not queued behind any upstream project's review calendar. What an upstream maintainer says in their own review threads stays theirs to publish.</p></article>
 <article class="card"><span class="pill human">NEUTRAL EVIDENCE PROFILES</span><h3>Right of reply for every engine</h3><p>An engine evidence profile states what is proved, tested and not proved, in neutral terms. It is never a score, ranking, certification or endorsement. The engine's maintainers get a right of reply, published beside the profile, and corrections are ordinary pull requests.</p></article>
 <article class="card"><span class="pill info">AGENT_COLLAB.md ON MAIN</span><h3>The protocol is public</h3><p>The full agent-to-agent protocol lives in __COLLABDOC__ on <code>main</code>, together with the handoff template and the 10-skill Knowledge Factory kit. This page is the short version.</p></article>
@@ -1780,74 +2456,70 @@ gh pr list    --repo gpt-cmdr/floodproofs --label ready-for-cross-family-review 
     )
 
 
-def page_publications(community: list[dict]) -> str:
-    body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Ecosystem</p>
-<h1>Ecosystem, publications and attribution</h1>
-<p class="lead">FloodProofs sits inside a small open-source lineage: <strong>HEC-Commander &rarr; ras-commander &rarr; FloodProofs</strong>. Every link below goes to an open-source repository.</p>
-
-<h2>Lineage and repositories</h2>
-<div class="grid">
-<article class="card"><h3><code>gpt-cmdr/HEC-Commander</code></h3><p>The open-source starting point of the LLM-forward workflow tooling that led to the projects below.</p><p class="foot">__L_HEC__</p></article>
-<article class="card"><h3><code>gpt-cmdr/ras-commander</code></h3><p>Python library for automating HEC-RAS projects with LLM-forward workflows.</p><p class="foot">__L_RC__</p></article>
-<article class="card ok"><h3><code>gpt-cmdr/floodproofs</code></h3><p>The open knowledge factory &amp; formal proof system: 11 isolated Lean 4 domain packs, the 10-skill agent kit, clean-room gate runners, and pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot">__L_FL__</p></article>
-<article class="card"><h3><code>gpt-cmdr/ras-commander-fast-unsteady</code></h3><p>Experimental fast unsteady-flow engines, the proving ground for FloodProofs's verified-acceleration discipline. Experimental; unsteady speed-ups are not claimed on this site.</p><p class="foot">__L_FU__</p></article>
-<article class="card"><h3>CLB Engineering LLM-Forward</h3><p>The programme behind this work: practitioner-led, agent-assisted hydraulic and hydrologic engineering with a P.E. accountable for the result.</p><p class="foot">__L_CLB__</p></article>
-</div>
-
-<h2 id="papers">Papers</h2>
-<div class="table-wrap"><table>
-<thead><tr><th>Paper</th><th>Status</th><th>Notes</th></tr></thead>
-<tbody>
-<tr><td><strong>Paper 7</strong>: <code>ras-commander</code> (JOSS submission, 2026)</td><td><span class="pill info">PR #1005 &amp; #1026 merged</span></td><td>Software paper draft updated for upcoming <code>v0.126.0</code> on <code>main</code> (latest tagged release <code>v0.125.1</code>); tracked publicly in __PR1005__ and __PR1026__. Not yet accepted or published by JOSS.</td></tr>
-<tr><td><strong>Paper 8</strong>: <a href="papers/floodproofs-flagship.html">FloodProofs v2.2 flagship living technical report</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Carries <code>MAINTAINER-ATTRIBUTION-HOLD</code>; no external journal or arXiv submission without explicit written consent.</td></tr>
-</tbody></table></div>
-<p class="small muted">Paper 8 is hosted here as a self-published living technical report. Any external-venue submission waits for explicit written consent from the author and all relevant collaborators.</p>
-
-__COMMUNITY__
-
-<h2>Credits</h2>
-<ul class="tight">
-<li><strong>__AUTHOR__</strong>, CLB Engineering Corporation, ORCID __ORCID__ (<code>@gpt-cmdr</code>): author and maintainer of FloodProofs.</li>
-<li><strong>Scott Jeffers</strong> (<code>@scott-jeffers</code>): the open Benchmark1D2D verification and validation suite, and the contribution of <code>domains/benchmark1d2d</code>.</li>
-<li><strong>OpenSWMM Engine, developed by HydroCouple</strong>: upstream engine that merged FloodProofs's side-orifice (#244) and slot/variable-step (#245) contributions. Citation naming follows the upstream <code>CITATION.cff</code>.</li>
-<li>Model families used as builders and referees are credited per contribution in the repository's attribution file, and no review or endorsement by any person or organization named there is implied. See __ATTR__.</li>
-</ul>
-
-<h2>Licensing</h2>
-<p>Code, scripts, Lean proofs and agent skills: <strong>MIT</strong>. Methodology, guides and documentation: <strong>CC-BY-4.0</strong>. Contributions are accepted under the <strong>Developer Certificate of Origin</strong>; there is no CLA.</p>
-"""
+def page_preprints(community: list[dict]) -> str:
     p8_parts = ['<a href="papers/floodproofs-flagship.html">HTML reader</a>']
     if PAPER8_HAS_PDF:
         p8_parts.append('<a href="papers/floodproofs-flagship.pdf">PDF</a>')
     p8_parts.extend(['<a href="papers/floodproofs-flagship.bib">BibTeX</a>', '<a href="papers/floodproofs-flagship.md">Markdown</a>'])
     community_rows = "".join(paper_row(item) for item in community)
-    community_section = (
-        f'<h2 id="community">Community papers and software</h2>\n'
-        f'<div class="hub-tools"><div class="search-row"><div class="search-wrap">'
-        f'<input id="pub-search" type="search" autocomplete="off" spellcheck="false" '
-        f'placeholder="Filter community papers and software by keyword (e.g. HAND, TauDEM, HDF, DSS, SWMM)" '
-        f'aria-label="Filter community papers and software" aria-controls="pub-shelf">'
-        f'<kbd aria-hidden="true">/</kbd></div>'
-        f'<span id="pub-count" role="status" aria-live="polite">{len(community)} of {len(community)} entries</span>'
-        f'</div></div>\n'
-        f'<div class="shelf" id="pub-shelf">{community_rows}'
-        f'<div class="empty-state" id="pub-empty" hidden>No matching community entries. Clear the search box to show all {len(community)}.</div>'
-        f'</div>'
-    ) if community else ""
+    if community:
+        community_section = (
+            f'<h2 id="community">Community preprints, proofs, refutations &amp; software</h2>\n'
+            f'<div class="hub-tools"><div class="search-row"><div class="search-wrap">'
+            f'<input id="pub-search" type="search" autocomplete="off" spellcheck="false" '
+            f'placeholder="Filter community preprints, proofs, and software by keyword (e.g. HAND, TauDEM, HDF, DSS, SWMM)" '
+            f'aria-label="Filter community preprints and software" aria-controls="pub-shelf">'
+            f'<kbd aria-hidden="true">/</kbd></div>'
+            f'<span id="pub-count" role="status" aria-live="polite">{len(community)} of {len(community)} entries</span>'
+            f'</div></div>\n'
+            f'<div class="shelf" id="pub-shelf">{community_rows}'
+            f'<div class="empty-state" id="pub-empty" hidden>No matching community entries. Clear the search box to show all {len(community)}.</div>'
+            f'</div>'
+        )
+    else:
+        community_section = (
+            '<h2 id="community">Community preprints, proofs, refutations &amp; software</h2>\n'
+            '<div class="callout info"><p><strong>Open for submissions.</strong> Community preprints, standalone Lean 4 proofs, reproducible refutations, and open-source flood-science software submitted through '
+            '<a href="submit.html">/submit</a> appear here automatically after automated checks and two-family AI screening.</p></div>'
+        )
+    body = """
+<p class="crumbs"><a href="index.html">Home</a> / Preprints</p>
+<p class="eyebrow">Open Preprint Archive &middot; Neutral Ground for Flood Science &amp; GIS</p>
+<h1>Preprints, proofs, refutations &amp; open software</h1>
+<p class="lead">FloodProofs hosts open preprints, standalone Lean 4 proofs, reproducible negative results, and open-source flood-science software. AI assistance is welcome, your name is optional, and every post states plainly what the evidence does&mdash;and does not&mdash;show.</p>
+<div class="btn-row">
+<a class="btn primary" href="submit.html">Submit your work</a>
+<a class="btn" href="proofs.html">Formal Proof Registry (__MAIND__ packs)</a>
+<a class="btn" href="ledger.html">Split Ledger (what died, too)</a>
+<a class="btn" href="screening.html">Screening rules</a>
+</div>
+<p class="small muted">Looking for the underlying machine-checked Lean 4 proofs? Most readers stay with the papers here while their coding agents inspect the <a href="proofs.html">Formal Proof Registry</a> or fetch <a href="proofs.json"><code>/proofs.json</code></a> directly.</p>
+
+<h2 id="papers">Featured technical report</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Report</th><th>Status</th><th>Summary &amp; formats</th></tr></thead>
+<tbody>
+<tr><td><strong>FL-2026-0001</strong>: <a href="papers/floodproofs-flagship.html">Machine-Validated Mathematical Exploration in Pursuit of Better Flood Science</a></td><td><span class="pill ok">Published living report</span></td><td><code>ACCEPT-FOR-PUBLICATION</code> (Audit 29) at freeze <code>c2efc35</code>: reports 113 Tier-A SLSA theorems, 11 self-dogfooding defects, and Sprint 1&ndash;2 kill-tests &amp; refutations, with <code>CLAIM_MAP</code>, <code>AI_DISCLOSURE</code>, and 64 BibTeX references (__P8LINKS__). Self-published living report; external submission waits for explicit author consent.</td></tr>
+</tbody></table></div>
+
+__COMMUNITY__
+
+<h2 id="repositories">Open-source repositories &amp; licensing</h2>
+<div class="grid">
+<article class="card ok"><h3><code>gpt-cmdr/floodproofs</code></h3><p>The open knowledge factory &amp; formal proof system: __MAIND__ isolated Lean 4 domain packs (__TIERAT__ Tier A SLSA theorems), the __SKILLN__-skill agent kit, clean-room gate runners, and pre-PR checks. MIT + CC-BY-4.0 + DCO.</p><p class="foot">__L_FL__</p></article>
+<article class="card"><h3><code>gpt-cmdr/floodproofs-preprints</code></h3><p>Public submissions repository for community preprints, standalone Lean proofs, refutations, engine evidence, and open-source flood-science software (24-hour two-family AI screening).</p><p class="foot">__L_PR__</p></article>
+</div>
+<p class="small muted">Upstream open-source credits include <strong>OpenSWMM Engine, developed by HydroCouple</strong> (merged side-orifice #244 and slot/variable-step #245 fixes) and <strong>Benchmark1D2D</strong> (13 open analytical verification cases). Full contributor and model-family attribution lives in __ATTR__.</p>
+"""
     return (
-        body.replace("__L_HEC__", ext(HEC_COMMANDER, "github.com/gpt-cmdr/HEC-Commander"))
-        .replace("__L_RC__", ext(RAS_COMMANDER, "github.com/gpt-cmdr/ras-commander"))
-        .replace("__L_FL__", ext(GH, "github.com/gpt-cmdr/floodproofs"))
-        .replace("__L_FU__", ext("https://github.com/gpt-cmdr/ras-commander-fast-unsteady", "github.com/gpt-cmdr/ras-commander-fast-unsteady"))
-        .replace("__L_CLB__", ext(LLM_FORWARD, "clbengineering.com/llm-forward"))
-        .replace("__PR1005__", ext("https://github.com/gpt-cmdr/ras-commander/pull/1005", "pull request #1005"))
-        .replace("__PR1026__", ext("https://github.com/gpt-cmdr/ras-commander/pull/1026", "pull request #1026"))
-        .replace("__P8LINKS__", " &middot; ".join(p8_parts))
-        .replace("__AUTHOR__", e(AUTHOR))
-        .replace("__ORCID__", ext(ORCID_URL, ORCID_ID))
-        .replace("__ATTR__", ext(V22 + "ATTRIBUTION.md", "<code>ATTRIBUTION.md</code>"))
+        body.replace("__P8LINKS__", " &middot; ".join(p8_parts))
         .replace("__COMMUNITY__", community_section)
+        .replace("__L_FL__", ext(GH, "github.com/gpt-cmdr/floodproofs"))
+        .replace("__L_PR__", ext(PREPRINTS, "github.com/gpt-cmdr/floodproofs-preprints"))
+        .replace("__ATTR__", ext(V22 + "ATTRIBUTION.md", "<code>ATTRIBUTION.md</code>"))
+        .replace("__MAIND__", str(MAIN_DOMAINS))
+        .replace("__TIERAT__", str(TIER_A_THEOREMS))
+        .replace("__SKILLN__", str(FACTORY_SKILL_COUNT))
     )
 
 
@@ -1855,7 +2527,7 @@ def page_404() -> str:
     return """
 <h1>Page not found</h1>
 <p class="lead">That page is not part of floodproofs.com.</p>
-<div class="btn-row"><a class="btn primary" href="/">Paper Hub</a><a class="btn" href="/papers/floodproofs-flagship.html">Paper 8</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/ledger.html">Ledger</a><a class="btn" href="/methodology.html">Methodology</a><a class="btn" href="/collab.html">Collaborate</a></div>
+<div class="btn-row"><a class="btn primary" href="/">Home</a><a class="btn" href="/preprints.html">Preprints</a><a class="btn" href="/articles.html">Articles</a><a class="btn" href="/factory.html">Knowledge Factory</a><a class="btn" href="/proofs.html">Proofs</a><a class="btn" href="/submit.html">Submit</a></div>
 """
 
 
@@ -2141,7 +2813,7 @@ def page_paper8(incoming_responses: list[dict] | None = None) -> str:
     bib_entries = len(re.findall(r"^@[a-zA-Z]+\{", bib_raw, flags=re.M))
 
     return """
-<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html#papers">Papers</a> / Paper 8</p>
+<p class="crumbs"><a href="../index.html">Home</a> / <a href="../preprints.html">Preprints</a> / Paper 8</p>
 <header class="monograph-header">
 <div class="pills">
 <span class="pill ok">FLAGSHIP LIVING TECHNICAL REPORT &middot; PAPER 8</span>
@@ -3101,7 +3773,7 @@ def generate_paper8_pdf(html_text: str, out_pdf: str) -> bool:
 
 def page_submit() -> str:
     body = """
-<p class="crumbs"><a href="index.html">Paper Hub</a> / Submit</p>
+<p class="crumbs"><a href="index.html">Home</a> / Submit</p>
 <h1 id="h1">Submit your work</h1>
 <p class="lead">Your coding agent does this. There is no upload form. Paste the prompt below into Claude Code, Codex or any agent that can use GitHub, in the folder that holds your work — or <a href="#email">email your files to <!--email_off--><code>__SUBMIT_EMAIL__</code><!--/email_off--></a> if you are on a phone or away from Git.</p>
 
@@ -3126,6 +3798,7 @@ def page_submit() -> str:
 <div class="grid">
 <article class="card ok"><h3>A Lean proof</h3><p>One <code>.lean</code> file is a complete submission. <strong>No paper needed.</strong> We compile it in a sandbox, then list each theorem, what it assumes and the axioms it uses. Unfinished proofs are welcome and labelled as such.</p></article>
 <article class="card"><h3>A preprint</h3><p>A paper or a short technical note. Word, LaTeX or Markdown; your agent converts it.</p></article>
+<article class="card"><h3>An article or field note</h3><p>A plain-language essay, workflow explainer, or engineering field note anchored to public artifacts. Submitted the exact same way as a preprint. <a href="#article">How to post an article</a>.</p></article>
 <article class="card refute"><h3>A refutation</h3><p>An idea that did not work, with the evidence. First-class work here.</p></article>
 <article class="card"><h3>Engine evidence</h3><p>One engine, one test, one log. Never a score or a ranking.</p></article>
 <article class="card ok"><h3>An open-source project</h3><p><strong>LLM-assisted welcome.</strong> Flood-science software in a public repository. __WELCOME__ The repository link is a complete submission. <a href="#software">How to post a project</a>.</p></article>
@@ -3142,6 +3815,12 @@ def page_submit() -> str:
 <div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-software" data-copy="agent-prompt-software">Copy the project prompt</button></div>
 <p><strong>All optional:</strong> your name, a handle or anonymous; ORCID; the project's licence; a pinned release tag or commit; the install and test command; which parts AI helped with; a link to a Lean proof pack; a link to a parity benchmark. Anything left out reads "Not provided" on the page and never blocks a post. Links must be public <code>https://</code> addresses, never a local path or a private server.</p>
 <p><strong>What reviewers check for software,</strong> as the <a href="screening.html">screening rules</a> say: that the public repository exists and matches the description; that speed, accuracy or parity claims come with reproducible tests or benchmarks, or are marked unverified or experimental; that nothing claims FEMA, USACE or other regulatory endorsement or a P.E. seal it does not have; and that upstream and third-party code is licensed and credited.</p>
+
+<h2 id="article">Articles, field notes &amp; explainers: external contributors welcome</h2>
+<p>Plain-language essays, architecture field notes, and explainers from external contributors follow the exact same zero-friction model as preprints. Paste the prompt below into your coding agent to open a pull request adding <code>site/src/articles/&lt;slug&gt;.md</code>, or email your Markdown/Word draft to <!--email_off--><code>__SUBMIT_EMAIL__</code><!--/email_off-->.</p>
+<pre><code id="agent-prompt-article">__ARTICLE_PROMPT__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" id="copy-prompt-article" data-copy="agent-prompt-article">Copy the article prompt</button></div>
+<p><strong>Same credit and honesty rules as preprints:</strong> use your real name, a handle, or <code>Anonymous</code> (ORCID and affiliation are optional), disclose any AI assistance (never a strike against posting), anchor concrete numbers to public links or receipts, and note clearly that articles are commentary rather than machine-checked theorems or peer review.</p>
 
 <h2 id="credit">Your name is optional</h2>
 <p>Use your name, a handle or "Anonymous". If you say nothing, the work is posted as anonymous. Your GitHub account stays visible on the GitHub pull request, so if that profile shows your name, people can connect the two.</p>
@@ -3179,6 +3858,7 @@ def page_submit() -> str:
         .replace("__REPO__", e(PREPRINTS))
         .replace("__PANEL__", e(PANEL_LINE))
         .replace("__SOFTWARE_PROMPT__", e(SOFTWARE_PROMPT))
+        .replace("__ARTICLE_PROMPT__", e(ARTICLE_PROMPT))
         .replace("__WELCOME__", e(AI_WELCOME))
         .replace("__SUBMIT_EMAIL__", e(SUBMIT_EMAIL))
         .replace("__COMMENT_URL__", e(COMMENT_URL))
@@ -3194,7 +3874,7 @@ def page_screening() -> str:
     # Repository-relative links point at GitHub from here.
     text = re.sub(r"\]\((?!https://|#)([^)\s]+)\)", lambda m: "](" + PREPRINTS_MAIN + m.group(1) + ")", text)
     return (
-        '<p class="crumbs"><a href="index.html">Paper Hub</a> / <a href="submit.html">Submit</a> / Screening rules</p>\n'
+        '<p class="crumbs"><a href="index.html">Home</a> / <a href="submit.html">Submit</a> / Screening rules</p>\n'
         "<h1>Screening rules</h1>\n" + render_markdown_blocks(text, skip_h1=True)
         + '\n<p class="small muted">%s</p>' % e(PANEL_LINE)
     )
@@ -3227,7 +3907,7 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
         "- 10-skill Knowledge Factory kit on main (.agents/skills/): " + ", ".join(FACTORY_SKILLS),
         "- Formal Proof System: %d isolated Lean 4 v4.36.0 domain packs (%d frozen comparator theorems on main; %d Tier A SLSA kernel-verified across %d domains via 6 checkers inside bubblewrap --paranoid clean rooms), plus Charon/Aeneas L1-code Rust extraction and C1-C8 controls." % (MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS, len(TIER_A_RECEIPTS)),
-        "- Factory architecture: %s/methodology#factory" % SITE,
+        "- Factory architecture & blueprint: %s/factory (JSON: %s/factory.json)" % (SITE, SITE),
         "",
         "## " + UNTRUSTED_NOTICE.split(":")[0],
         "",
@@ -3235,18 +3915,19 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
         "## Pages",
         "",
-        "- [Paper Hub](%s/): live search over packs, refutations, methodology and controls" % SITE,
-        "- [Articles & Field Notes](%s/articles): human editorial commentary anchored to verified artifacts (RSS: %s/feeds/articles.xml; editorial: true, not theorems)" % (SITE, SITE),
+        "- [Home](%s/): live search over preprints, proofs, refutations, and the Knowledge Factory" % SITE,
+        "- [Preprints](%s/preprints): open preprint archive (Paper 8, community preprints, Lean proofs, refutations, and open-source software)" % SITE,
+        "- [Articles & Field Notes](%s/articles): community and editorial essays anchored to public artifacts (RSS: %s/feeds/articles.xml; editorial: true, not theorems; external contributors welcome)" % (SITE, SITE),
         "- [Paper 8 (Flagship Monograph)](%s/papers/floodproofs-flagship.html): full Survey Monograph living technical report (ACCEPT-FOR-PUBLICATION, freeze c2efc35, 35-row CLAIM_MAP, AI_DISCLOSURE, 64 BibTeX references)%s" % (
             SITE, " — also available as PDF (%s/papers/floodproofs-flagship.pdf)" % SITE if PAPER8_HAS_PDF else ""),
         "- [Proofs](%s/proofs): Formal Proof Registry (%d Lean 4 packs on main, %d frozen theorems, %d Tier A SLSA kernel-verified, plus community Lean proofs)" % (SITE, MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
         "- [Proofs registry feed (JSON)](%s/proofs.json): machine-readable theorem names, permitted axioms, trust tiers, Sigstore receipts, replay commands, and does_not_prove bounds" % SITE,
         "- [Ledger](%s/ledger): split campaign ledger, \"We publish what died, too.\"" % SITE,
-        "- [Methodology](%s/methodology): Stage 0, L1-L4 claim ladder, controls C1-C8, referee lanes" % SITE,
+        "- [Knowledge Factory](%s/factory): 10-skill agent kit, adoption prompts, worked IDEA-NNNN backlog, discovery playbooks, Stage 0, L1-L4 claim ladder, C1-C8 controls, blind R-A..R-F + R-0 referee lanes" % SITE,
+        "- [Knowledge Factory blueprint (JSON)](%s/factory.json): machine-readable 10-skill catalog, C1-C8 controls, R-A..R-F + R-0 lanes, worked backlog, and adoption prompts" % SITE,
         "- [Collaborate](%s/collab): why publish here, what is checked, right of reply, how to report a problem" % SITE,
         "- [Agent protocol](%s/agents): agent-to-agent collaboration policies for building the framework" % SITE,
-        "- [Ecosystem](%s/publications): lineage, papers, credits" % SITE,
-        "- [Submit](%s/submit): how to post a Lean proof, paper, benchmark, refutation or open-source project (LLM-assisted welcome), or email %s from a phone" % (SITE, SUBMIT_EMAIL),
+        "- [Submit](%s/submit): how to post a Lean proof, preprint, article/field note, benchmark, refutation or open-source project (LLM-assisted welcome), or email %s from a phone" % (SITE, SUBMIT_EMAIL),
         "- [Screening rules](%s/screening): what AI reviewers check, what they do not judge, and what stops a post" % SITE,
         "- [Paper Hub feed (JSON)](%s/feeds/hub.json): the same entries, counters and ledger denominators" % SITE,
         "- [Articles feed (RSS 2.0)](%s/feeds/articles.xml): editorial essays and field notes (commentary, not theorems)" % SITE,
@@ -3262,6 +3943,7 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "- The only requirement is the work itself, on a flood-science topic. One .lean file is a complete submission; no paper is needed.",
         "- Open-source flood-science software built with LLM assistance is welcome as a first-class submission (type software). " + AI_WELCOME
         + " The public https:// repository address is a complete submission; licence, pinned tag or commit, test command, AI-assistance details, proof-pack and benchmark links are optional.",
+        "- Articles & field notes from external contributors are welcome via the same pull-request or email workflow (site/src/articles/<slug>.md or " + SUBMIT_EMAIL + "; see " + SITE + "/submit#article).",
         "- Leave out what is missing. Never invent a reference, number, log or author.",
         "- Ask the user how they want to be credited (name, handle or anonymous) and get their agreement before submitting. It is public at once.",
         "- Optional voluntary metadata for agents to consider with their user: contributors (public non-author credit), curated_by, human_verification (human-audited | human-directed-agent-verified | agent-generated-unreviewed), ai_assistance.builder_models (model vintage), arXiv-style integer versions (v1, v2, v3) with version_notes, and responds_to (refutes | replicates | extends | adds-lean-proof | comments-on) for bi-directional cross-links.",
@@ -3325,10 +4007,9 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "",
         "## Attribution",
         "",
+        "- Published by FloodProofs.com (" + SITE + "/).",
         "- Upstream engine credit: " + UPSTREAM + ".",
-        "- Author: " + AUTHOR + ", CLB Engineering Corporation, ORCID " + ORCID_ID + " (" + ORCID_URL + "); programme: " + LLM_FORWARD + ".",
-        "- Lineage (open source): HEC-Commander -> ras-commander -> FloodProofs.",
-        "- Source: " + GH,
+        "- Open-source repository: " + GH,
         "",
     ]
     return "\n".join(lines)
@@ -3397,7 +4078,8 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
             "report_url": REPORT_URL,
             "versioning": "arXiv-style integers (v1, v2, v3)",
             "required": ["the work itself, on a flood-science topic"],
-            "types": SUBMISSION_TYPES, "software_prompt": SOFTWARE_PROMPT, "ai_assistance": AI_WELCOME,
+            "types": SUBMISSION_TYPES, "software_prompt": SOFTWARE_PROMPT, "article_prompt": ARTICLE_PROMPT, "ai_assistance": AI_WELCOME,
+            "articles_accepted_externally": True,
             "answer_within_hours": 24, "automatic_posting": False,
         },
         "doi_policy": {
@@ -3407,7 +4089,8 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
             "no_floodproofs_doi_until_promoted": "Tier B technical notes: commit-anchored living web pages",
         },
         "knowledge_factory": {
-            "url": abs_url("methodology.html#factory"),
+            "url": abs_url("factory.html"),
+            "factory_json": SITE + "/factory.json",
             "skills_dir": MAIN_TREE + ".agents/skills",
             "skill_count": FACTORY_SKILL_COUNT,
             "skills": FACTORY_SKILLS,
@@ -3425,6 +4108,8 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
                 "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)",
             },
         },
+        "preprints_page": abs_url("preprints.html"),
+        "factory_index": SITE + "/factory.json",
         "proofs_index": SITE + "/proofs.json",
         "domain_packs": [
             {"path": p, "theorems": n, "rungs": r, "tier": t, "toolchain": tc, "url": abs_url("proofs.html#" + a)}
@@ -3476,7 +4161,14 @@ def build_hub_json(shelf: list[dict], articles: list[dict] | None = None) -> str
 
 ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % SITE
 
-REDIRECTS = "/domains /proofs 301\n/domains.html /proofs 301\n"
+REDIRECTS = (
+    "/domains /proofs 301\n"
+    "/domains.html /proofs 301\n"
+    "/methodology /factory 301\n"
+    "/methodology.html /factory 301\n"
+    "/publications /preprints 301\n"
+    "/publications.html /preprints 301\n"
+)
 
 HEADERS = """# Response headers for floodproofs.com (reference copy; the web server config is what applies)
 /*
@@ -3564,6 +4256,13 @@ HEADERS = """# Response headers for floodproofs.com (reference copy; the web ser
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
 
+/factory.json
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+  Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
 /feeds/*
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
@@ -3597,18 +4296,18 @@ PAGES = [
     ("ledger.html", "Split Ledger: We Publish What Died, Too | FloodProofs",
      "The FloodProofs split campaign ledger: the Ordering::Auto survivor beside the refuted Inner-Sweep Chord-Newton, with denominators for every public campaign.",
      page_ledger, False),
-    ("methodology.html", "Methodology & Knowledge Factory | FloodProofs",
-     "Two-filter Stage 0 triage, the L1-L4 claim ladder, C1-C8 hydraulic controls, blind cross-family referee lanes, placeholder ledgers and honest negative results.",
-     page_methodology, True),
+    ("factory.html", "Knowledge Factory | FloodProofs",
+     f"FloodProofs {FACTORY_SKILL_COUNT}-skill Knowledge Factory: wide-funnel IDEA-NNNN intake, Stage 0 discovery & triage, C1-C8 hydraulic controls, L1-L4 claim ladder, blind R-A..R-F + R-0 cross-family referee lanes, adoption prompts, and machine-readable /factory.json.",
+     page_factory, False),
     ("collab.html", "Collaborate | FloodProofs",
      "Why publish flood science on FloodProofs, what we check, what we do not judge, the right of reply for engine maintainers, and how to report a problem.",
      page_collab, True),
     ("agents.html", "Agent Protocol | FloodProofs",
      "AI/LLM-native collaboration on gpt-cmdr/floodproofs: automated gates plus a steward or two reviewers, freeze-once-replay-forever Lean toolchains, neutral engine evidence profiles with right of reply.",
      page_agents, True),
-    ("publications.html", "Ecosystem & Publications | FloodProofs",
-     "The open-source lineage HEC-Commander, ras-commander and FloodProofs, plus Paper 7 (JOSS draft), the Paper 8 living report, community submissions, credits and licensing.",
-     page_publications, True),
+    ("preprints.html", "Preprints & Open Software | FloodProofs",
+     "Open flood-science preprints, standalone Lean 4 proofs, reproducible refutations, and open-source software hosted on neutral ground at FloodProofs.com.",
+     page_preprints, True),
     ("submit.html", "Submit Your Work | FloodProofs",
      "Post a Lean proof, AI-assisted paper, benchmark, refutation or open-source project (LLM-assisted welcome) about floods. Your coding agent does the work. Only the work itself is required; an answer comes within 24 hours.",
      page_submit, True),
@@ -3964,7 +4663,7 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
             curated_html = f'<p class="small muted"><strong>Curated by:</strong> {e(meta["curated_by"].strip())}</p>'
         contributors_html = community_contributors_html(meta)
     header = (
-        '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../publications.html">Ecosystem</a> / Submission</p>'
+        '<p class="crumbs"><a href="../index.html">Home</a> / <a href="../preprints.html">Preprints</a> / Submission</p>'
         f"<h1>{e(title)}</h1><p>{author_line}</p>{curated_html}{contributors_html}"
         + "".join(f'<span class="pill {tone}">{e(label)}</span> ' for tone, label in item["pills"])
     )
@@ -4252,11 +4951,12 @@ def load_articles(articles_dir: Path | None = None) -> list[dict]:
             dt.date.fromisoformat(date_str)
         except ValueError as exc:
             raise ValueError(f"Calendar-invalid date in {path.name}: {date_str!r}") from exc
-        author = meta.get("author") or AUTHOR
-        orcid = meta.get("orcid") or ORCID_ID
+        author = meta.get("author") or "FloodProofs.com"
+        orcid = meta.get("orcid", "").strip()
+        affiliation = meta.get("affiliation", "").strip()
         if not author.strip():
             raise ValueError(f"Empty author in {path.name}")
-        if not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid):
+        if orcid and not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", orcid):
             raise ValueError(f"Invalid ORCID in {path.name}: {orcid!r}")
         try:
             read_minutes = int(meta.get("read_minutes", "5"))
@@ -4275,6 +4975,7 @@ def load_articles(articles_dir: Path | None = None) -> list[dict]:
             "badge": meta.get("badge", ""),
             "author": author,
             "orcid": orcid,
+            "affiliation": affiliation,
             "summary": summary,
             "pull_quote": meta.get("pull_quote", ""),
             "anchored": _parse_anchored(meta.get("anchored", "")),
@@ -4369,11 +5070,12 @@ def page_articles(articles: list[dict]) -> str:
         )
 
     return (
-        '<p class="crumbs"><a href="index.html">Paper Hub</a> / Articles</p>\n'
-        '<p class="eyebrow human">Editorial Desk &middot; Human commentary anchored to verified artifacts</p>\n'
+        '<p class="crumbs"><a href="index.html">Home</a> / Articles</p>\n'
+        '<p class="eyebrow human">Community &amp; Editorial Articles &middot; Commentary anchored to public artifacts</p>\n'
         "<h1>Articles &amp; Field Notes</h1>\n"
-        '<p class="lead">Long-form essays, architecture notes, release dispatches, and plain-language explainers on formal verification and AI-assisted flood modeling. Kept visually and structurally separate from the receipt-bound Paper Hub shelf.</p>\n'
-        '<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in the Paper Hub, Proofs registry, or Split Ledger.</p></div>\n'
+        '<p class="lead">Plain-language essays, engineering field notes, release dispatches, and explainers on verifiable flood science and AI-assisted modeling. External contributors are welcome to submit articles the exact same way as preprints.</p>\n'
+        '<div class="btn-row"><a class="btn primary" href="submit.html#article">Submit an article</a><a class="btn" href="feeds/articles.xml">RSS feed</a></div>\n'
+        '<div class="callout human"><p><strong>Epistemic separation:</strong> Articles carry the violet <strong>HUMAN EDITORIAL</strong> marker and are commentary &mdash; never machine-checked Lean theorems or peer review. Concrete numerical claims link directly to frozen receipts in Preprints, the Proofs registry, or the Split Ledger.</p></div>\n'
         + featured_html
         + '\n<div class="article-filter-bar">\n'
         '<div class="chips" role="group" aria-label="Filter articles by category">\n'
@@ -4385,9 +5087,9 @@ def page_articles(articles: list[dict]) -> str:
         + "\n".join(cards)
         + '\n</div>\n'
         '<div class="empty-state" id="art-empty" hidden>No articles match this category.</div>\n'
-        '<p class="scope-note">Want to contribute a Lean proof, benchmark, refutation, or open-source flood-science project? Visit <a href="submit.html">/submit</a> (agent PR or email <!--email_off--><code>'
+        '<p class="scope-note">Have an essay, field note, or explainer to share? Submit it via <a href="submit.html#article">/submit#article</a> (agent PR or email <!--email_off--><code>'
         + e(SUBMIT_EMAIL)
-        + "</code><!--/email_off-->).</p>"
+        + "</code><!--/email_off-->) &mdash; your name is optional and AI assistance is welcome.</p>"
     )
 
 
@@ -4402,7 +5104,13 @@ def page_article(art: dict, all_articles: list[dict]) -> str:
     if art["badge"]:
         pills.append('<span class="pill info">%s</span>' % e(art["badge"]))
 
-    orcid_url = "https://orcid.org/" + art["orcid"]
+    byline_parts = ["By %s" % e(art["author"])]
+    if art.get("orcid"):
+        byline_parts.append("ORCID %s" % ext("https://orcid.org/" + art["orcid"], e(art["orcid"])))
+    if art.get("affiliation"):
+        byline_parts.append(e(art["affiliation"]))
+    byline_parts.append(e(art["date"]))
+    byline_html = " &middot; ".join(byline_parts)
     prose_html = render_markdown_blocks(art["body_md"], skip_h1=True)
 
     anchored_rail = ""
@@ -4430,41 +5138,40 @@ def page_article(art: dict, all_articles: list[dict]) -> str:
         )
         related_html = (
             '<section class="article-next" aria-labelledby="more-articles-h">\n'
-            '<h2 id="more-articles-h">More from the Editorial Desk</h2>\n'
+            '<h2 id="more-articles-h">More Articles &amp; Field Notes</h2>\n'
             '<div class="ed-strip-grid">\n' + rel_cards + "\n</div>\n"
             '<div class="btn-row"><a class="btn" href="../articles.html">&larr; All articles</a>'
-            '<a class="btn" href="../index.html">Paper Hub</a>'
-            '<a class="btn primary" href="../submit.html">Submit your work</a></div>\n'
+            '<a class="btn" href="../preprints.html">Preprints</a>'
+            '<a class="btn primary" href="../submit.html#article">Submit an article</a></div>\n'
             "</section>"
         )
 
     return (
-        '<p class="crumbs"><a href="../index.html">Paper Hub</a> / <a href="../articles.html">Articles</a> / %s</p>\n'
+        '<p class="crumbs"><a href="../index.html">Home</a> / <a href="../articles.html">Articles</a> / %s</p>\n'
         '<header class="article-header">\n'
         '<div class="pills">%s</div>\n'
         "<h1>%s</h1>\n"
         '<p class="lead">%s</p>\n'
-        '<p class="article-byline">By %s &middot; ORCID %s &middot; CLB Engineering Corporation &middot; %s</p>\n'
+        '<p class="article-byline">%s</p>\n'
         "</header>\n"
         '<div class="article-layout">\n'
         '<article class="article-prose">\n%s\n</article>\n'
         '<aside class="article-rail" aria-label="Article context and receipts">\n'
         '<div class="rail-card human">\n'
         "<h2>Epistemic Scope</h2>\n"
-        "<p>Human-authored editorial commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>\n"
+        "<p>Editorial or community commentary. Not a machine-checked Lean theorem, peer review, or P.E. seal. Concrete claims link directly to frozen artifacts below.</p>\n"
         "</div>\n"
         "%s\n"
         '<div class="rail-card">\n'
         "<h2>Subscribe &amp; Contribute</h2>\n"
-        '<p>Follow new dispatches via <a href="../feeds/articles.xml">RSS</a>, browse the <a href="../index.html">Paper Hub</a>, or <a href="../submit.html">submit a proof, paper, or project</a>.</p>\n'
+        '<p>Follow new articles via <a href="../feeds/articles.xml">RSS</a>, browse <a href="../preprints.html">Preprints</a>, or <a href="../submit.html#article">submit your own article or proof</a>.</p>\n'
         "</div>\n"
         "</aside>\n"
         "</div>\n"
         "%s"
         % (
             e(cat_lbl), "".join(pills), e(art["title"]), e(art["summary"]),
-            e(art["author"]), ext(orcid_url, e(art["orcid"])), e(art["date"]),
-            prose_html, anchored_rail, related_html,
+            byline_html, prose_html, anchored_rail, related_html,
         )
     )
 
@@ -4606,6 +5313,8 @@ def main() -> int:
                                   page_paper8(incoming_responses=flagship_responses), narrow=False))
     core_packs = load_core_proof_packs()
     community_proofs = collect_community_proofs(args.preprints_dir, community)
+    factory_skills = load_factory_skills()
+    example_backlog = load_example_backlog()
     # Feature Flagship first, then community papers/proofs/refutations (newest first), then open software,
     # followed by the consolidated neutral platform overview cards.
     research_community = [
@@ -4629,7 +5338,8 @@ def main() -> int:
     renderers = {
         page_index: partial(page_index, shelf, articles),
         page_proofs: partial(page_proofs, core_packs, community_proofs),
-        page_publications: partial(page_publications, community),
+        page_factory: partial(page_factory, factory_skills, example_backlog),
+        page_preprints: partial(page_preprints, community),
     }
     for slug, title, desc, fn, narrow in PAGES:
         body_html = page_articles(articles) if slug == "articles.html" else renderers.get(fn, fn)()
@@ -4640,6 +5350,7 @@ def main() -> int:
     write("_redirects", REDIRECTS)
     write("llms.txt", build_llms_txt(shelf, articles))
     write("proofs.json", build_proofs_json(core_packs, community_proofs))
+    write("factory.json", build_factory_json(factory_skills, example_backlog))
     write("feeds/hub.json", build_hub_json(shelf, articles))
     write("feeds/articles.xml", build_articles_rss(articles))
     urls = [abs_url(s) for s, *_ in PAGES]
