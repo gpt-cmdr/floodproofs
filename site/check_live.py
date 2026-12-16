@@ -77,6 +77,17 @@ def main() -> int:
         ok = status == 200 and "default-src 'none'" in policy and "unsafe" not in policy
         bad += not ok
         print("%s %s %s" % ("ok  " if ok else "FAIL", status, url))
+    f_status, _, factory_body = get(site + "/factory")
+    css_match = re.search(r'<link rel="stylesheet" href="(/style\.css[^"]*)"', factory_body) if f_status == 200 else None
+    if not css_match:
+        print("FAIL %s/factory missing stylesheet link (status %s)" % (site, f_status))
+        bad += 1
+    else:
+        css_url = site + css_match.group(1)
+        status, _, css_body = get(css_url)
+        ok = status == 200 and ".fp-box" in css_body and ".pipeline-figure" in css_body
+        bad += not ok
+        print("%s %s %s (factory CSS rules present)" % ("ok  " if ok else "FAIL", status, css_url))
     opener = urllib.request.build_opener(NoRedirect())
     for old_path, target_path in (
         ("/domains", "/proofs"),

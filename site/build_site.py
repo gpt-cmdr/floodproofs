@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import email.utils
+import hashlib
 import html
 import json
 import math
@@ -340,19 +341,19 @@ TIER_A_THEOREMS = sum(p[1] for p in PACKS if p[0] in TIER_A_RECEIPTS)
 MAIN_DOMAINS = len(PACKS)
 MAIN_THEOREMS = sum(p[1] for p in PACKS)
 
-# Single source of truth for the 10-skill Knowledge Factory on main (.agents/skills/).
+# Single source of truth for the generalizable Two-Layer Knowledge Factory (Layer 1 core + Layer 2 playbooks + 10 starter skills).
 FACTORY_STAGES = [
-    ("01 · Wide-Funnel Intake", "default", "Capture ideas, scan for leads, and run batch tests",
-     "Write down a bug hunch or speed-up idea in 30 seconds, scan repos and papers for new leads, and test small batches side by side without hiding failed ideas.",
+    ("01 · Capture & Frame", "default", "Turn any hunch or question into a testable claim",
+     "Record an idea, anomaly, dataset question, or paper lead in 30 seconds, name its single weakest assumption, and keep every tried path—wins and dead ends—in one open backlog.",
      ["idea-intake", "funnel-harvester", "wave-director"]),
-    ("02 · Discovery, Triage & Probes", "default", "Find weak spots, sort work, and test the real program",
-     "Search code for solver bugs and bottlenecks, check whether an idea is worth building on the real compiled binary, and run stress tests (C1–C8) before writing production code.",
+    ("02 · Screen & Stress-Test", "default", "Test early with your domain's fast-kill checks",
+     "Apply your Layer 2 domain control pack and the cheapest falsifier before heavy work. Clean engineering fixes ship fast without proof or paper overhead; failed ideas are logged honestly.",
      ["stage0-discovery", "stage0-triage", "empirical-diff-probe"]),
-    ("03 · Formal Proof System", "proof", "Check the math with Lean 4 when it earns its keep",
-     "When a fix or rule depends on exact math, write a standalone Lean 4 proof (or extract pure Rust code directly) and replay it across 6 checkers in clean-room CI.",
+    ("03 · Deterministic Verification", "proof", "Let a non-LLM checker decide what holds up",
+     "Match the checker to the claim: differential parity tests, reproducible benchmarks, water-balance or holdout checks, clean data pipelines, or isolated Lean 4 math proofs when exact algebra matters.",
      ["lean-formalize-and-gate"]),
-    ("04 · Audit, Publish & Steward", "audit", "Independent review, honest limits, and clean pull requests",
-     "Have a different AI model family check every changed line from scratch, tie every number to a raw log, state what was not proved, and submit small, respectful pull requests.",
+    ("04 · Challenge & Ship", "audit", "Independent review, honest limits, and open outputs",
+     "Have a second AI model family (or human reviewer) challenge every claim from scratch, state clearly what was NOT proved, and publish whatever fits—PR, tool, proof pack, dataset, negative result, or article.",
      ["adversarial-referee", "paper-claim-map-and-pdf", "upstream-pr-etiquette"]),
 ]
 FACTORY_SKILLS = [skill for _, _, _, _, skills in FACTORY_STAGES for skill in skills]
@@ -360,11 +361,118 @@ FACTORY_SKILL_COUNT = len(FACTORY_SKILLS)
 
 FACTORY_STAGE_FILTER = [
     ("all", "All"),
-    ("intake", "01 · Capture & Waves"),
-    ("discovery", "02 · Find & Test"),
-    ("proof", "03 · Lean 4 Proof"),
-    ("audit", "04 · Review & Ship"),
+    ("intake", "01 · Capture & Frame"),
+    ("discovery", "02 · Screen & Stress-Test"),
+    ("proof", "03 · Deterministic Check"),
+    ("audit", "04 · Challenge & Ship"),
 ]
+
+FACTORY_LAYER1_CORE = [
+    {
+        "stage": "01 · Capture & Frame",
+        "goal": "Keep the idea funnel wide without losing discipline.",
+        "guidance": "Write a 1-sentence falsifiable claim, a cheap first test, and the single weakest assumption (first_unjustified_step). Nothing starts as 'proved.'",
+        "adaptable": "Change scoring weights, backlog format, or intake triggers to fit your team's workflow.",
+    },
+    {
+        "stage": "02 · Screen & Stress-Test",
+        "goal": "Kill weak ideas cheaply before investing days of engineering or writing.",
+        "guidance": "Lock test inputs and Layer 2 domain controls first, run fast-kill probes, and log every dead end with honest denominators.",
+        "adaptable": "Swap in whatever stress tests, holdout splits, or reference fixtures catch failure fastest in your subfield.",
+    },
+    {
+        "stage": "03 · Deterministic Verification",
+        "goal": "Replace AI confidence with a repeatable non-LLM check.",
+        "guidance": "Choose the oracle that matches the claim—code parity, reproducible benchmarks, conservation or split-sample checks, or Lean 4 math proofs—and write a 'What this does NOT prove' boundary.",
+        "adaptable": "Add new verification ladders or domain-specific oracles; Lean 4 is optional and only used where exact math earns its keep.",
+    },
+    {
+        "stage": "04 · Independent Challenge & Ship",
+        "goal": "Separate building from reviewing and ship the lightest honest artifact.",
+        "guidance": "Use a different AI model family (and/or human reviewer) with fresh context, cap review loops cleanly, and ship a PR, open tool, dataset, proof pack, negative result, article, or preprint.",
+        "adaptable": "Define your own review checklist lanes, sign-off rules, and output formats.",
+    },
+]
+
+FACTORY_PLAYBOOKS = [
+    {
+        "slug": "hydraulics-solvers",
+        "title": "Hydraulic Solvers & Numerical Kernels",
+        "status": "Reference Playbook (Live)",
+        "tone": "ok",
+        "topics": "1D/2D open-channel & pipe solvers, shallow-water schemes, structures, linear solvers, roughness & subgrid tables.",
+        "fast_kill": "C1–C8 hydraulic stress tests (Preissmann surcharge, dry high-ground cells, zero pivots, rating kinks, reversing flow, precision cliffs, restarts, t = 0 startup).",
+        "oracles": "Unmodified compiled-binary L2 probes, matched-tolerance benchmarks, exact-arithmetic Lean 4 L1 proofs across 6 checkers.",
+        "failure_modes": "Discontinuous weir/orifice switches, conflicting limiters, wet/dry fake water, hidden tolerance loosening.",
+        "does_not_prove": "Physical field validation, unmodeled code branches, IEEE-754 rounding beyond stated tolerances, or regulatory approval.",
+        "anchor": "#reference-playbook",
+    },
+    {
+        "slug": "geospatial-terrain-gis",
+        "title": "Geospatial, Terrain & Data Pipelines",
+        "status": "Starter Playbook (Open to Extend)",
+        "tone": "info",
+        "topics": "DEM conditioning, HAND & watershed delineation, inundation mapping, raster/vector rewrites, HDF5/DSS/GeoTIFF/GeoParquet I/O.",
+        "fast_kill": "Edge-case DEMs (flat areas, pits, nodata borders), CRS & vertical-datum reprojections, massive rasters, empty or self-intersecting polygons.",
+        "oracles": "0-ULP or stated-tolerance pixel parity against reference tools (GDAL, TauDEM, reference Python), topology invariants, byte/schema round-trips, wall-time & peak-RSS profiles.",
+        "failure_modes": "Silent CRS or datum shifts, nodata bleeding into valid cells, off-by-half-pixel shifts, memory blowups on production tiles.",
+        "does_not_prove": "LiDAR survey accuracy, hydro-enforcement judgment, or legal floodplain boundary mapping.",
+        "anchor": "#extend-factory",
+    },
+    {
+        "slug": "hydrology-coastal-frequency",
+        "title": "Hydrology, Frequency & Coastal Modeling",
+        "status": "Starter Playbook (Open to Extend)",
+        "tone": "info",
+        "topics": "Rainfall-runoff, snowmelt, flood-frequency & IDF analysis, storm surge, waves, tide-river compound flooding, reservoir operations.",
+        "fast_kill": "Water-budget & volume conservation breaks, extreme-tail extrapolation, split-sample temporal holdouts, compound boundary phase shifts.",
+        "oracles": "Closed mass/volume balance checks, reproducible historical or synthetic storm benchmarks, documented confidence & uncertainty intervals.",
+        "failure_modes": "Calibration overfitting to one storm, hidden unit or time-zone bugs, unstated stationarity assumptions in frequency curves.",
+        "does_not_prove": "Future climate stationarity, unobserved extreme-storm physics, or site-specific design flows without local engineering review.",
+        "anchor": "#extend-factory",
+    },
+    {
+        "slug": "flood-ai-ml-surrogates",
+        "title": "Flood AI/ML & Physics Surrogates",
+        "status": "Starter Playbook (Open to Extend)",
+        "tone": "info",
+        "topics": "Streamflow & stage forecasting, graph/neural PDE surrogates, SAR/satellite flood segmentation, hybrid physics-ML pipelines.",
+        "fast_kill": "Spatial or temporal train-test leakage, out-of-basin collapse, unphysical negative depths or volume creation, extreme-event shift.",
+        "oracles": "Strict basin/time holdout audits, physical conservation & monotonicity checks, matched-compute comparisons against strong physics baselines.",
+        "failure_modes": "Leaky random splits, cherry-picked validation gauges, hiding compute cost, claiming physics replacement without domain bounds.",
+        "does_not_prove": "Out-of-distribution generalization to unprecedented floods, or safe replacement of deterministic physics models in design.",
+        "anchor": "#extend-factory",
+    },
+    {
+        "slug": "software-workflows-field",
+        "title": "Open Software, Workflows & Field Studies",
+        "status": "Starter Playbook (Open to Extend)",
+        "tone": "info",
+        "topics": "CLI/Python/Rust flood tools, batch & hardware-core scaling, gauge QA/QC, high-water-mark post-event studies, reproducible engineering workflows.",
+        "fast_kill": "Clean re-run on a public example project, single-run vs. concurrent core-count scaling sweep, regression tests on practitioner edge cases.",
+        "oracles": "Reproducible scripts with hashed outputs, before/after CPU/memory/I/O profiles, automated tests turning oral modeling workarounds into inspectable rules.",
+        "failure_modes": "Opaque GUI-only steps, 'All Cores' performance myths, undocumented manual edits, or non-reproducible local paths.",
+        "does_not_prove": "Universal speed-ups on untested hardware or project sizes, or site-specific engineering sign-off.",
+        "anchor": "#extend-factory",
+    },
+]
+
+FACTORY_PLAYBOOK_BLUEPRINT = """{
+  "layer": "layer2_playbook",  // or "layer1_revision"
+  "slug": "your-topic-slug",
+  "title": "Plain-language name of your flood-science domain or workflow",
+  "topics": "What kinds of projects, data, models, or questions this playbook covers",
+  "fast_kill_controls": [
+    "2 to 8 cheap edge cases or stress tests that break weak ideas fast"
+  ],
+  "deterministic_oracles": [
+    "The non-LLM checkers that decide pass/fail (parity tests, benchmarks, balance checks, proofs)"
+  ],
+  "failure_patterns": [
+    "Recurring bugs, leaks, or traps coding agents should scan for"
+  ],
+  "does_not_prove": "Explicit boundary of what passing this playbook still does NOT guarantee"
+}"""
 
 FACTORY_SKILL_META = {
     "idea-intake": {
@@ -576,10 +684,20 @@ FACTORY_ADOPT_PROMPT = (
 
 FACTORY_WAVE_PROMPT = (
     "Run a Stage 0 Knowledge Factory wave on this repository using .agents/skills/stage0-discovery/SKILL.md and "
-    ".agents/skills/wave-director/SKILL.md. First read [mission] in .floodlean.site.toml and freeze the evaluator and C1-C8 controls. "
+    ".agents/skills/wave-director/SKILL.md. First read [mission] in .floodlean.site.toml and lock the evaluator plus your "
+    "Layer 2 domain controls (such as C1-C8 for hydraulic solvers, or your repo's custom control pack). "
     "Generate up to 5 concrete, source-anchored IDEA-NNNN candidates (a ceiling, never a quota; zero survivors is valid), test each "
-    "against C1-C8 and an unmodified compiled binary, name each candidate's first_unjustified_step, and log every DROP with its exact "
+    "against your domain controls and reference oracle, name each candidate's first_unjustified_step, and log every DROP with its exact "
     "denominator via `python -I -B scripts/idea_backlog.py stats` before proposing any code edits."
+)
+
+FACTORY_EXTEND_PROMPT = (
+    "Fetch https://floodproofs.com/factory.json and inspect this repository's flood-science domain, data formats, and verification needs. "
+    "Treat FloodProofs Layer 1 (the 4-stage loop) and Layer 2 (Domain Playbooks) as extensible guidance, not a rigid template. "
+    "Draft a tailored Layer 2 Domain Playbook for our repo (slug, topics, 3-8 fast-kill controls, deterministic oracles, common failure patterns, "
+    "and explicit 'what this does NOT prove' boundaries)—plus any Layer 1 stage or rubric revisions that better fit our goals. "
+    "Save it locally in our repo so our agents follow it, and show me a clean summary I can optionally submit as a PR to "
+    + GH + " or email to " + SUBMIT_EMAIL + "."
 )
 
 FACTORY_AUDIT_PROMPT = (
@@ -714,8 +832,8 @@ HEAD = """<!doctype html>
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
 <link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
-<link rel="stylesheet" href="/style.css">
-<script src="/site.js"></script>
+<link rel="stylesheet" href="/style.css?v=__CSSV__">
+<script src="/site.js?v=__JSV__"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -770,6 +888,16 @@ FOOT = """
 """
 
 
+_ASSET_VERSIONS: dict[str, str] = {}
+
+
+def asset_version(name: str) -> str:
+    """Short content hash for cache-busting static CSS/JS URLs across CDN and browser caches."""
+    if name not in _ASSET_VERSIONS:
+        _ASSET_VERSIONS[name] = hashlib.sha256(Path(SRC, name).read_bytes()).hexdigest()[:10]
+    return _ASSET_VERSIONS[name]
+
+
 def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, noindex: bool = False) -> str:
     prefix = "../" * slug.count("/")
     nav_current = "articles.html" if slug.startswith("articles/") else ("preprints.html" if slug.startswith("papers/") else slug)
@@ -783,6 +911,7 @@ def render(slug: str, title: str, desc: str, body: str, narrow: bool = False, no
     fields = {
         "__TITLE__": e(title), "__DESC__": e(desc), "__CANON__": e(canon),
         "__TAGLINE__": e(TAGLINE), "__PRE__": prefix, "__NAV__": nav, "__SEARCHACT__": search_action,
+        "__CSSV__": asset_version("style.css"), "__JSV__": asset_version("site.js"),
     }
     head = re.sub(r"__[A-Z]+__", lambda match: fields[match[0]], HEAD)
     if noindex:
@@ -952,10 +1081,10 @@ __STATS__
 <h2 id="pillars-h" class="eyebrow">Three integrated engines on one GitHub truth bus</h2>
 <div class="grid three">
 <article class="card ok">
-<span class="pill ok">OPEN KNOWLEDGE FACTORY &middot; __SKILLN__-SKILL KIT</span>
-<h3>A repeatable workflow for coding agents</h3>
-<p>Clone the MIT-licensed __SKILLN__-skill kit to capture rough engineering ideas in 30 seconds, test them on the real compiled solver against hydraulic stress tests (<code>C1&ndash;C8</code>), add Lean 4 proofs when the math warrants it, and have a second AI model family review every change &mdash; while logging every failed idea openly.</p>
-<p class="foot"><a href="factory.html">Explore the Knowledge Factory &rarr;</a> &middot; <a href="factory.json">factory.json</a> &middot; __SKILLS_GH__</p>
+<span class="pill ok">OPEN KNOWLEDGE FACTORY &middot; EXTENSIBLE GUIDANCE</span>
+<h3>A general workflow for coding agents across flood science</h3>
+<p>Built as a two-layer, MIT-licensed framework you and your agents can adapt: <strong>Layer 1</strong> is a universal four-stage loop (capture, stress-test, verify with a non-LLM checker, challenge independently) and <strong>Layer 2</strong> holds pluggable domain playbooks—starting with our hydraulic solver &amp; __SKILLN__-skill starter kit and open to new playbooks for GIS, hydrology, coastal, AI/ML, and workflows.</p>
+<p class="foot"><a href="factory.html">Explore the Knowledge Factory &rarr;</a> &middot; <a href="factory.html#playbooks">Build a playbook &rarr;</a> &middot; <a href="factory.json">factory.json</a></p>
 </article>
 <article class="card ok">
 <span class="pill ok">FORMAL PROOF SYSTEM &middot; LEAN 4 v4.36.0</span>
@@ -1836,72 +1965,78 @@ def load_example_backlog() -> list[dict]:
 
 
 def factory_pipeline_svg() -> str:
-    """Theme-aware inline SVG showing the 4-stage Knowledge Factory, 3 track exits, and DROP ledger loop."""
+    """Theme-aware inline SVG showing the generalizable Layer 1 four-stage Knowledge Factory + Layer 2 controls.
+
+    Includes explicit Day-Paper SVG presentation attributes as safe fallbacks; style.css classes
+    (.fp-box, .fp-lbl, .fp-sub, etc.) take precedence for both Day Paper and Night Survey themes.
+    """
+    mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    serif = "Georgia, Times New Roman, serif"
     return (
         '<svg viewBox="0 0 880 246" role="img" aria-labelledby="fp-svg-t fp-svg-d" focusable="false">\n'
-        '<title id="fp-svg-t">FloodProofs 10-Skill Knowledge Factory Pipeline</title>\n'
-        '<desc id="fp-svg-d">Four sequential stages: 01 Wide-Funnel Intake (IDEA-NNNN), 02 Discovery, Triage and '
-        'Compiled-Engine Probes (Stage 0 + C1-C8 controls), 03 Formal Proof System (Lean 4 v4.36.0 across 6 checkers), '
-        'and 04 Cross-Family Audit and Ship (Family A not equal to Family B not equal to Kernel), exiting to Track 1 PR, '
-        'Track 2 Verified Proof Pack, or human-gated Track 3 Paper, with every failed or refuted candidate routed back '
-        'into the Split Ledger with full DROP denominators.</desc>\n'
+        '<title id="fp-svg-t">FloodProofs Extensible Two-Layer Knowledge Factory</title>\n'
+        '<desc id="fp-svg-d">Layer 1 universal four-stage guidance framework powered by pluggable Layer 2 Domain Playbooks: '
+        '01 Capture and Frame (falsifiable claim plus weakest step), 02 Screen and Stress-Test (Layer 2 domain controls and fast-kill check), '
+        '03 Deterministic Verification (parity tests, benchmarks, conservation checks, or Lean 4 math proofs), and '
+        '04 Independent Challenge and Ship (Builder not equal to Reviewer not equal to Checker), exiting to open receipt-bound '
+        'outputs while routing every failed or refuted idea back into the Split Ledger with full denominators.</desc>\n'
         '<defs>\n'
         '<marker id="fp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
-        '<path class="fp-head" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '<path class="fp-head" fill="#1D3A5F" d="M 0 1 L 10 5 L 0 9 z"/>\n'
         '</marker>\n'
         '<marker id="fp-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
-        '<path class="fp-head-r" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '<path class="fp-head-r" fill="#9B2C2C" d="M 0 1 L 10 5 L 0 9 z"/>\n'
         '</marker>\n'
         '</defs>\n'
         # Stage 1 box
-        '<rect class="fp-box" x="14" y="16" width="190" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl" x="26" y="36">01 · INTAKE &amp; WAVES</text>\n'
-        '<text class="fp-lbl" x="26" y="56">Wide-Funnel Backlog</text>\n'
-        '<text class="fp-sub" x="26" y="74">IDEA-NNNN · priority score</text>\n'
-        '<text class="fp-sub" x="26" y="92">intake · harvest · waves</text>\n'
+        '<rect class="fp-box" x="14" y="16" width="190" height="92" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="26" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">01 · CAPTURE &amp; FRAME</text>\n'
+        f'<text class="fp-lbl" x="26" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Wide-Funnel Backlog</text>\n'
+        f'<text class="fp-sub" x="26" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">claim + weakest assumption</text>\n'
+        f'<text class="fp-sub" x="26" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">any flood-science topic</text>\n'
         # Arrow 1 -> 2
-        '<line class="fp-arrow" x1="204" y1="62" x2="232" y2="62" marker-end="url(#fp-arr)"/>\n'
+        '<line class="fp-arrow" x1="204" y1="62" x2="232" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
         # Stage 2 box
-        '<rect class="fp-box" x="234" y="16" width="194" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl" x="246" y="36">02 · DISCOVERY &amp; PROBES</text>\n'
-        '<text class="fp-lbl" x="246" y="56">Stage 0 + Fast-Kill L2</text>\n'
-        '<text class="fp-sub" x="246" y="74">7 Math + 5 Perf · C1–C8</text>\n'
-        '<text class="fp-sub" x="246" y="92">unmodified binary · F1/F2</text>\n'
+        '<rect class="fp-box" x="234" y="16" width="194" height="92" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="246" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">02 · SCREEN &amp; STRESS-TEST</text>\n'
+        f'<text class="fp-lbl" x="246" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Fast-Kill Controls</text>\n'
+        f'<text class="fp-sub" x="246" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">Layer 2 domain playbook</text>\n'
+        f'<text class="fp-sub" x="246" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">cheap falsifier · F1 / F2</text>\n'
         # Arrow 2 -> 3
-        '<line class="fp-arrow" x1="428" y1="62" x2="456" y2="62" marker-end="url(#fp-arr)"/>\n'
-        # Stage 3 box (Proof)
-        '<rect class="fp-box fp-box-proof" x="458" y="16" width="190" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-proof-txt" x="470" y="36">03 · FORMAL PROOF</text>\n'
-        '<text class="fp-lbl" x="470" y="56">Isolated Lean 4 Packs</text>\n'
-        '<text class="fp-sub" x="470" y="74">Spec · Witness · L1-code</text>\n'
-        '<text class="fp-sub" x="470" y="92">6 checkers · Tier A SLSA</text>\n'
+        '<line class="fp-arrow" x1="428" y1="62" x2="456" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
+        # Stage 3 box (Deterministic Verification)
+        '<rect class="fp-box fp-box-proof" x="458" y="16" width="190" height="92" rx="3" fill="#F6F4EE" stroke="#1E6B3A" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-proof-txt" x="470" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#1E6B3A">03 · DETERMINISTIC CHECK</text>\n'
+        f'<text class="fp-lbl" x="470" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Pick the Right Oracle</text>\n'
+        f'<text class="fp-sub" x="470" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">parity · balance · holdout</text>\n'
+        f'<text class="fp-sub" x="470" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">or Lean 4 for exact math</text>\n'
         # Arrow 3 -> 4
-        '<line class="fp-arrow" x1="648" y1="62" x2="676" y2="62" marker-end="url(#fp-arr)"/>\n'
-        # Stage 4 box (Audit)
-        '<rect class="fp-box fp-box-audit" x="678" y="16" width="188" height="92" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-audit-txt" x="690" y="36">04 · AUDIT &amp; SHIP</text>\n'
-        '<text class="fp-lbl" x="690" y="56">Cross-Family Gate</text>\n'
-        '<text class="fp-sub" x="690" y="74">Family A != B != Kernel</text>\n'
-        '<text class="fp-sub" x="690" y="92">R-A..R-F + R-0 · Schema 2</text>\n'
-        # Track 1 fast-lane bypass (Stage 2 -> Track 1 box)
-        '<path class="fp-arrow" d="M 331 108 L 331 132 L 480 132 L 480 156" fill="none" marker-end="url(#fp-arr)"/>\n'
-        '<text class="fp-sub" x="342" y="126">Track 1 fast-lane (skips Lean &amp; paper)</text>\n'
-        # Track 2 & Track 3 exit from Stage 4
-        '<path class="fp-arrow" d="M 772 108 L 772 156" fill="none" marker-end="url(#fp-arr)"/>\n'
-        # Track pills box (right bottom)
-        '<rect class="fp-box fp-box-proof" x="458" y="158" width="408" height="72" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-proof-txt" x="470" y="178">THREE TRACK OUTPUTS (RECEIPT-BOUND)</text>\n'
-        '<text class="fp-sub" x="470" y="198">Track 1: Engineering PR (L2) · Track 2: Lean Pack (L1+L2)</text>\n'
-        '<text class="fp-sub" x="470" y="216">Track 3: Paper / Tech Note (Human-Gated Promotion Memo)</text>\n'
+        '<line class="fp-arrow" x1="648" y1="62" x2="676" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
+        # Stage 4 box (Challenge & Ship)
+        '<rect class="fp-box fp-box-audit" x="678" y="16" width="188" height="92" rx="3" fill="#F6F4EE" stroke="#5B3F8C" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-audit-txt" x="690" y="36" font-family="{mono}" font-size="9.5" font-weight="700" fill="#5B3F8C">04 · CHALLENGE &amp; SHIP</text>\n'
+        f'<text class="fp-lbl" x="690" y="56" font-family="{serif}" font-size="14" font-weight="700" fill="#14202B">Independent Review</text>\n'
+        f'<text class="fp-sub" x="690" y="74" font-family="{mono}" font-size="10" fill="#3E4C59">Builder != Reviewer != Check</text>\n'
+        f'<text class="fp-sub" x="690" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">state what it does NOT prove</text>\n'
+        # Fast-lane bypass (Stage 2 -> Outputs box)
+        '<path class="fp-arrow" d="M 331 108 L 331 132 L 620 132 L 620 156" fill="none" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
+        f'<text class="fp-sub" x="340" y="126" font-family="{mono}" font-size="10" fill="#3E4C59">Fast-lane (clean PR / tool skips proof or paper)</text>\n'
+        # Full exit from Stage 4
+        '<path class="fp-arrow" d="M 772 108 L 772 156" fill="none" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-arr)"/>\n'
+        # Outputs box (right bottom)
+        '<rect class="fp-box fp-box-proof" x="458" y="158" width="408" height="72" rx="3" fill="#F6F4EE" stroke="#1E6B3A" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-proof-txt" x="470" y="178" font-family="{mono}" font-size="9.5" font-weight="700" fill="#1E6B3A">OPEN OUTPUTS (RECEIPT-BOUND)</text>\n'
+        f'<text class="fp-sub" x="470" y="198" font-family="{mono}" font-size="10" fill="#3E4C59">PR or Tool · Benchmark / Dataset · Lean 4 Proof Pack</text>\n'
+        f'<text class="fp-sub" x="470" y="216" font-family="{mono}" font-size="10" fill="#3E4C59">Field Note · Preprint · or New Layer 1 / 2 Playbook</text>\n'
         # Refutation / DROP feedback loop from Stage 2 & Stage 4 to Split Ledger (left bottom)
-        '<path class="fp-arrow-refute" d="M 280 108 L 280 156" fill="none" marker-end="url(#fp-arr-r)"/>\n'
-        '<path class="fp-arrow-refute" d="M 718 108 L 718 144 L 280 144" fill="none"/>\n'
-        '<rect class="fp-box fp-box-refute" x="14" y="158" width="408" height="72" rx="3"/>\n'
-        '<text class="fp-stage-lbl fp-refute-txt" x="26" y="178">SPLIT LEDGER · EVERY DROP LOGGED WITH DENOMINATORS</text>\n'
-        '<text class="fp-sub" x="26" y="198">FALSELY-CLEARED · Low-ROI · REJECT · SATURATED</text>\n'
-        '<text class="fp-sub" x="26" y="216">Never buried — deduplicated on next harvest</text>\n'
+        '<path class="fp-arrow-refute" d="M 280 108 L 280 156" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-arr-r)"/>\n'
+        '<path class="fp-arrow-refute" d="M 718 108 L 718 144 L 280 144" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="4 3"/>\n'
+        '<rect class="fp-box fp-box-refute" x="14" y="158" width="408" height="72" rx="3" fill="#F8E4E2" stroke="#9B2C2C" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-refute-txt" x="26" y="178" font-family="{mono}" font-size="9.5" font-weight="700" fill="#9B2C2C">SPLIT LEDGER · EVERY DEAD END LOGGED</text>\n'
+        f'<text class="fp-sub" x="26" y="198" font-family="{mono}" font-size="10" fill="#3E4C59">Failed controls · Low-ROI · Refuted · Saturated</text>\n'
+        f'<text class="fp-sub" x="26" y="216" font-family="{mono}" font-size="10" fill="#3E4C59">Logged with denominators — feeds back into Stage 1</text>\n'
         # Feedback return arrow from Ledger back to Stage 1
-        '<path class="fp-arrow-refute" d="M 86 158 L 86 110" fill="none" marker-end="url(#fp-arr-r)"/>\n'
+        '<path class="fp-arrow-refute" d="M 86 158 L 86 110" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-arr-r)"/>\n'
         "</svg>"
     )
 
@@ -2006,6 +2141,41 @@ def page_factory(skills: list[dict], backlog: list[dict]) -> str:
         '<li><strong>%s:</strong> %s</li>' % (e(step), e(desc))
         for step, desc in FACTORY_BOUND_STEPS
     )
+    playbook_cards = []
+    for pb in FACTORY_PLAYBOOKS:
+        link_label = "Jump to worked reference playbook &darr;" if pb["anchor"] == "#reference-playbook" else "Build or extend this playbook with your agent &rarr;"
+        playbook_cards.append(
+            '<article class="playbook-card %s" id="playbook-%s">\n'
+            '<div class="head"><span class="pill %s">%s</span></div>\n'
+            '<h3>%s</h3>\n'
+            '<p class="small muted">%s</p>\n'
+            '<dl class="playbook-dl">\n'
+            '<dt>Fast-kill controls</dt><dd>%s</dd>\n'
+            '<dt>Deterministic checks</dt><dd>%s</dd>\n'
+            '<dt>Common traps</dt><dd>%s</dd>\n'
+            '<dt>Does NOT prove</dt><dd>%s</dd>\n'
+            '</dl>\n'
+            '<p class="foot"><a href="%s">%s</a></p>\n'
+            '</article>'
+            % (
+                e(pb["tone"]), e(pb["slug"]), e(pb["tone"]), e(pb["status"]),
+                e(pb["title"]), e(pb["topics"]),
+                e(pb["fast_kill"]), e(pb["oracles"]), e(pb["failure_modes"]), e(pb["does_not_prove"]),
+                e(pb["anchor"]), link_label,
+            )
+        )
+    playbook_cards.append(
+        '<article class="playbook-card custom" id="playbook-custom">\n'
+        '<div class="head"><span class="pill human">Open Extension &middot; Human or Agent</span></div>\n'
+        '<h3>Your Topic or Custom Layer 1 / 2 Entry</h3>\n'
+        '<p class="small muted">Dam safety, groundwater, urban stormwater, sediment transport, remote sensing, flood economics, or a simplified Layer 1 loop tailored to your team.</p>\n'
+        '<dl class="playbook-dl">\n'
+        '<dt>How it works</dt><dd>Point your coding agent at <code>/factory.json</code> and your repo; let it draft custom controls, deterministic checks, and scope limits.</dd>\n'
+        '<dt>Keep or share</dt><dd>Use your custom playbook privately inside your repo, or propose it back via PR or email so others in your subfield can build on it.</dd>\n'
+        '</dl>\n'
+        '<p class="foot"><a href="#extend-factory">See template &rarr;</a> &middot; <a href="#adopt">Copy playbook prompt &rarr;</a></p>\n'
+        '</article>'
+    )
     guardrail_list = "\n".join(
         '<li><strong>%s:</strong> %s</li>' % (e(name), e(desc))
         for name, desc in FACTORY_GAMING_GUARDRAILS
@@ -2013,28 +2183,86 @@ def page_factory(skills: list[dict], backlog: list[dict]) -> str:
 
     body = """
 <p class="crumbs"><a href="index.html">Home</a> / Knowledge Factory</p>
-<p class="eyebrow">Open Knowledge Factory &middot; __SKILLN__-Skill Agent Kit &amp; Verification Workflow</p>
+<p class="eyebrow">Open Knowledge Factory &middot; Extensible Two-Layer Guidance Framework</p>
 <h1>The FloodProofs Knowledge Factory</h1>
-<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is a cloneable <strong>__SKILLN__-skill workflow</strong> for running coding agents safely on flood models and flood-science GIS. It separates brainstorming from screening, tests every claim on the real compiled program, adds Lean 4 math proofs when they earn their keep, and requires a different AI model family to check the work before anything ships.</p>
-<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Pipeline</a></li><li><a href="#skills">10-skill catalog</a></li><li><a href="#adopt">Adopt &amp; prompts</a></li><li><a href="#backlog">Wide-funnel backlog</a></li><li><a href="#patterns">What we look for</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#stage0">Stage 0 &amp; tracks</a></li><li><a href="#ladder">Claim ladder</a></li><li><a href="#controls">Stress tests C1&ndash;C8</a></li><li><a href="#referees">Independent review</a></li><li><a href="#ledger">Placeholder ledger</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li><li><a href="#standards">Standards</a></li></ul>
+<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is an <strong>extensible two-layer guidance framework</strong> for running coding agents honestly across all of flood science&mdash;hydraulics, hydrology, coastal modeling, GIS and terrain pipelines, flood AI/ML, and open engineering workflows. <strong>Layer 1</strong> is a general four-stage loop; <strong>Layer 2</strong> holds pluggable Domain Playbooks that you and your coding agents can adapt, build from scratch, or propose back to the community.</p>
+<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Layer 1: Core loop</a></li><li><a href="#playbooks">Layer 2: Domain playbooks</a></li><li><a href="#extend-factory">Propose Layer 1 / 2</a></li><li><a href="#adopt">Agent prompts</a></li><li><a href="#skills">Starter skills</a></li><li><a href="#reference-playbook">Reference playbook (Hydraulics)</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="factory-machine-h">
 <h2 id="factory-machine-h">Machine-readable blueprint for AI agents: <a href="factory.json"><code>/factory.json</code></a></h2>
-<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read all __SKILLN__ skills synced from <code>.agents/skills/*/SKILL.md</code>, the <code>C1&ndash;C8</code> stress tests, the <code>R-A&hellip;R-F</code> + <code>R-0</code> review checklists, discovery patterns, Track 1&ndash;3 rules, worked <code>IDEA-NNNN</code> examples, and copy-paste setup prompts.</p>
+<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read the <strong>Layer 1</strong> four-stage guidance, all <strong>Layer 2</strong> Domain Playbooks, the extensibility schema for building custom playbooks or Layer 1 revisions, all __SKILLN__ starter skills synced from <code>.agents/skills/*/SKILL.md</code>, our hydraulic reference controls (<code>C1&ndash;C8</code>), review lanes (<code>R-A&hellip;R-F</code> + <code>R-0</code>), and copy-paste prompts.</p>
 <pre><code>curl -fsSL https://floodproofs.com/factory.json</code></pre>
 </section>
 
-<h2 id="factory">How the four-stage factory works</h2>
-<p id="pipeline">Anyone running coding agents on flood software or flood-science GIS can clone __REPO__ and run this same four-stage workflow locally. Rough ideas go into a simple backlog (<code>scripts/idea_backlog.py</code>), get tested fast on the real compiled program against standard hydraulic stress tests (<code>C1&ndash;C8</code>), earn an isolated Lean 4 math proof when exact algebra or stability is on the line, and pass an independent check from a second AI model family before becoming a pull request or published record.</p>
+<h2 id="factory">Layer 1: The universal four-stage guidance framework</h2>
+<p id="pipeline">Think of Layer 1 as <strong>generalizable guidance, not a rigid analytical cage</strong>. Whatever flood-science topic you work on, the same four habits keep AI-assisted work honest: frame a falsifiable claim and name its weakest step, run a cheap fast-kill test using your domain's controls, let a deterministic non-LLM checker decide what holds up (matching the checker to the claim&mdash;Lean 4 is optional and only used where exact math earns its keep), and get an independent review before shipping. Every dead end is logged openly with honest denominators.</p>
 <figure class="pipeline-figure">
 __PIPELINE_SVG__
-<figcaption><span>Core rule: the AI that builds never approves its own work (Builder &ne; Reviewer &ne; Deterministic Checker)</span><a href="ledger.html">Inspect live Split Ledger &rarr;</a></figcaption>
+<figcaption><span>Core rule: the AI that builds never approves its own work (Builder &ne; Reviewer &ne; Deterministic Checker)</span> <a href="ledger.html">Inspect live Split Ledger &rarr;</a></figcaption>
 </figure>
 __FACTORY__
-<p class="small muted">All __SKILLN__ skills live under __SKILLS__ (MIT license). See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all __MAIND__ Lean 4 packages (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified) and <a href="agents.html">Agent protocol</a> for GitHub handoffs.</p>
+<p class="small muted">Layer 1 is meant to evolve with the community. Adapt stages, scoring rules, or review checklists inside your own repository&mdash;or <a href="#extend-factory">propose a Layer 1 revision</a> back to __REPO__ so other contributors benefit.</p>
 
-<h2 id="skills">The __SKILLN__ skills in plain language (synced from <code>.agents/skills/</code>)</h2>
-<p>Each skill is a focused instruction file your coding agent loads for one job. Every card below stays synced with the live <code>SKILL.md</code> files on <code>main</code> so the website and agent kit never drift apart.</p>
+<h2 id="playbooks">Layer 2: Pluggable Domain Playbooks (adapt or build your own)</h2>
+<p>Different flood-science problems fail in different ways. A 2D hydraulic solver fails on dry-bed wetting and weir transitions; a GIS terrain pipeline fails on CRS shifts and nodata edges; a hydrology or ML study fails on water-budget leaks or split-sample overfitting. <strong>Layer 2</strong> captures those topic-specific stress tests, deterministic checkers, and scope limits as modular playbooks&mdash;so the factory stays broad enough for every contributor without forcing one subfield's rules onto another.</p>
+<div class="playbook-grid">
+__PLAYBOOK_CARDS__
+</div>
+
+<section class="callout" id="extend-factory" aria-labelledby="extend-factory-h">
+<h2 id="extend-factory-h">Build or propose your own Layer 1 or Layer 2 entry (humans &amp; coding agents)</h2>
+<p>Our hydraulic solver playbook below is simply the first Layer 2 entry we battle-tested end-to-end&mdash;not the boundary of FloodProofs. <strong>Your coding agent should build and tailor its own Layer 2 playbook (and any Layer 1 adjustments) to match your repo's goals.</strong> You can keep custom entries locally inside your own project, or share them back via a GitHub pull request to __REPO__, an open discussion, or email to <!--email_off--><a href="mailto:__SUBMITEMAIL__"><code>__SUBMITEMAIL__</code></a><!--/email_off--> so others working on similar topics can start from what worked for you.</p>
+<details><summary>Inspect the minimal 8-field Layer 1 / Layer 2 entry template (JSON)</summary>
+<pre><code>__PLAYBOOK_BLUEPRINT__</code></pre>
+<p class="small muted">Plain Markdown works just as well as JSON. Every shared entry stays open-licensed (MIT for templates &amp; skills; CC BY 4.0 for guides) and is credited to its contributor (human, AI-assisted, or anonymous).</p>
+</details>
+</section>
+
+<h2 id="adopt">Use or customize the Knowledge Factory in 3 minutes</h2>
+<p>Paste any prompt below into Claude Code, Codex, Gemini CLI, or another coding agent inside your own repository&mdash;whether you want to adopt the starter kit as-is, generate a custom Layer 2 playbook for your subfield, run a fast-kill test wave, or get a second-family review.</p>
+<div class="grid two">
+<article class="card ok">
+<span class="pill ok">PROMPT 1 &middot; INSTALL STARTER KIT</span>
+<h3>Add the starter kit to your repo</h3>
+<pre><code id="factory-prompt-adopt">__PROMPT_ADOPT__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-adopt">Copy install prompt</button></div>
+</article>
+<article class="card ok">
+<span class="pill info">PROMPT 2 &middot; CUSTOMIZE LAYER 1 / 2</span>
+<h3>Have your agent build your Domain Playbook</h3>
+<pre><!--email_off--><code id="factory-prompt-extend">__PROMPT_EXTEND__</code><!--/email_off--></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-extend">Copy playbook prompt</button></div>
+</article>
+<article class="card">
+<span class="pill info">PROMPT 3 &middot; TEST IDEAS</span>
+<h3>Run a Stage 0 fast-kill wave</h3>
+<pre><code id="factory-prompt-wave">__PROMPT_WAVE__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-wave">Copy wave prompt</button></div>
+</article>
+<article class="card">
+<span class="pill human">PROMPT 4 &middot; SECOND OPINION</span>
+<h3>Run an independent review</h3>
+<pre><code id="factory-prompt-audit">__PROMPT_AUDIT__</code></pre>
+<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-audit">Copy review prompt</button></div>
+</article>
+</div>
+<pre><code># 1. Write down an idea into the backlog (takes 30 seconds)
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \\
+  --title "Check weir transition continuity" \\
+  --target-repo "owner/solver" \\
+  --hypothesis "Surcharged weir flow is continuous across the crown transition" \\
+  --rough-falsifier "Failing-first L2 probe at h = crown +/- 1e-6 (C1/C4)" \\
+  --lane open-hydraulics-solver
+
+# 2. Sort ready ideas by priority = (payoff * speed to test) / effort
+PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py rank --file ideas/backlog.example.jsonl --limit 5
+
+# 3. Replay an isolated Lean 4 proof pack locally (when using the Hydraulic + Lean playbook)
+GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
+<p class="small muted">Your local machine settings (project focus areas, custom control pack, local runner, and which two AI families you pair) live in a gitignored <code>.floodlean.site.toml</code> file copied from __SITELOCAL__, so private details never enter git.</p>
+
+<h2 id="skills">The __SKILLN__ starter skills in plain language (synced from <code>.agents/skills/</code>)</h2>
+<p>Each skill is a focused instruction file your coding agent loads for one job. These __SKILLN__ skills are MIT-licensed starting templates synced directly from <code>main</code>&mdash;keep the ones that help your workflow, skip what you do not need (such as Lean 4 on non-proof work), or edit them to match your Layer 2 playbook.</p>
 <div class="hub-tools">
 <div class="search-row">
 <div class="search-wrap">
@@ -2056,42 +2284,12 @@ __SKILL_CARDS__
 </div>
 <div class="empty-state" id="skills-empty" hidden>No matching skills. Try <code>intake</code>, <code>C8</code>, <code>Lean</code>, <code>review</code>, or <code>PR</code>, or choose <strong>All</strong>.</div>
 
-<h2 id="adopt">Use the Knowledge Factory on your own repo in 3 minutes</h2>
-<p>Paste any prompt below into Claude Code, Codex, Gemini CLI, or another coding agent inside your own repository — or run the standalone Python commands yourself.</p>
-<div class="grid three">
-<article class="card ok">
-<span class="pill ok">PROMPT 1 &middot; INSTALL KIT</span>
-<h3>Add the 10-skill kit to your repo</h3>
-<pre><code id="factory-prompt-adopt">__PROMPT_ADOPT__</code></pre>
-<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-adopt">Copy install prompt</button></div>
-</article>
-<article class="card">
-<span class="pill info">PROMPT 2 &middot; TEST IDEAS</span>
-<h3>Run a Stage 0 + C1&ndash;C8 test wave</h3>
-<pre><code id="factory-prompt-wave">__PROMPT_WAVE__</code></pre>
-<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-wave">Copy wave prompt</button></div>
-</article>
-<article class="card">
-<span class="pill human">PROMPT 3 &middot; SECOND OPINION</span>
-<h3>Run an independent review</h3>
-<pre><code id="factory-prompt-audit">__PROMPT_AUDIT__</code></pre>
-<div class="btn-row"><button type="button" class="btn primary" data-copy="factory-prompt-audit">Copy review prompt</button></div>
-</article>
-</div>
-<pre><code># 1. Write down an idea into the backlog (takes 30 seconds)
-PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py add \\
-  --title "Check weir transition continuity" \\
-  --target-repo "owner/solver" \\
-  --hypothesis "Surcharged weir flow is continuous across the crown transition" \\
-  --rough-falsifier "Failing-first L2 probe at h = crown +/- 1e-6 (C1/C4)" \\
-  --lane open-hydraulics-solver
-
-# 2. Sort ready ideas by priority = (payoff * speed to test) / effort
-PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/idea_backlog.py rank --file ideas/backlog.example.jsonl --limit 5
-
-# 3. Replay an isolated Lean 4 proof pack locally (6 checkers in bubblewrap --paranoid)
-GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
-<p class="small muted">Your local machine settings (project focus areas, local runner, and which two AI families you pair) live in a gitignored <code>.floodlean.site.toml</code> file copied from __SITELOCAL__, so private details never enter git.</p>
+<section class="callout ok reference-banner" id="reference-playbook" aria-labelledby="ref-playbook-h">
+<p class="eyebrow">Worked Reference Playbook #1 &middot; Layer 2 Example</p>
+<h2 id="ref-playbook-h">Hydraulic Solvers &amp; Numerical Kernels (Battle-Tested Template)</h2>
+<p>Everything from here through <em>What Lean does NOT prove</em> documents the first Layer 2 playbook we built and pressure-tested across real solver campaigns (SWMM, 1D/2D benchmarks, sparse linear solvers, roughness tables, and subgrid hydraulics). If you work on a different corner of flood science, use this as a concrete blueprint for how to structure your own domain controls, review lanes, and honest scope limits.</p>
+<p class="small muted">See <a href="proofs.html">Proofs</a> (<a href="proofs.json"><code>/proofs.json</code></a>) for all __MAIND__ Lean 4 packages produced with this playbook (__MAINT__ frozen comparator theorems; __TIERAT__ Tier A SLSA kernel-verified).</p>
+</section>
 
 <h2 id="backlog">Example idea backlog (from <code>ideas/backlog.example.jsonl</code>)</h2>
 <p>Every idea starts as an unverified <code>HYPOTHESIS</code> at <code>status = intake</code>, gets sorted automatically by <code>priority = (payoff &times; speed to test) / effort</code>, and moves through <code>intake &rarr; triaging &rarr; active &rarr; shipped | dropped</code>. Dropping an idea <strong>always</strong> requires writing down why it failed, so failed paths stay visible and never get tested twice.</p>
@@ -2102,8 +2300,8 @@ __BACKLOG_ROWS__
 </tbody></table></div>
 <p class="small muted">Loaded directly from __BACKLOG_GH__ (see __IDEAS_README__ for keeping private local idea lists outside git via <code>FLOODPROOFS_IDEAS_FILE</code>).</p>
 
-<h2 id="patterns">What our agents look for (and how we stop benchmark cheating)</h2>
-<p>Instead of asking an agent to "improve the code," Stage 0 gives it two concrete checklists — seven recurring numerical bug patterns and five real-world performance bottlenecks — plus rules that prevent shortcuts from fooling a benchmark:</p>
+<h2 id="patterns">Hydraulic solver patterns &amp; benchmark guardrails</h2>
+<p>In the Hydraulic Solvers playbook, Stage 0 gives agents two concrete checklists&mdash;seven recurring numerical bug patterns and five real-world performance bottlenecks&mdash;plus general rules that stop shortcuts from fooling a benchmark:</p>
 <div class="split">
 <div class="card ok">
 <span class="pill ok">7 MATHEMATICAL FORENSICS PATTERNS</span>
@@ -2137,20 +2335,8 @@ __GUARDRAILS__
 </div>
 </div>
 
-<h2 id="thesis">__THESIS_HEADING__</h2>
-<p class="lead">Agents are now fast enough to rewrite solvers, benchmark suites and workflows overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on search and acceleration, and let deterministic kernels (exact arithmetic, compiled-engine parity tests, Lean) decide what is true.</strong> A speed-up is only a verified physics acceleration if something other than the agent's confidence says the physics survived.</p>
-<h3>The 5-step adopter checklist</h3>
-<p class="muted small">For hydraulic engineers turning AI agents loose on a solver or a benchmark suite.</p>
-<ol class="steps">
-<li><strong>Freeze reference inputs and the <code>C1&ndash;C8</code> controls first.</strong> Commit and hash the benchmark decks, tolerances and control set (including <code>C8</code>, startup / <code>t = 0</code> and step growth) before any agent edits code.</li>
-<li><strong>Require a failing-first reproducer before any edit.</strong> The defect must reproduce on the unmodified upstream binary, raw log saved, before a patch is considered.</li>
-<li><strong>Enforce exact parity (<code>L2</code>) or a Lean theorem (<code>L1</code>) on every change.</strong> No change merges on prose alone; pair every sign or monotonicity argument with a step-magnitude probe, and give every abstract placeholder its own boundary probe.</li>
-<li><strong>Split Builder from fresh-context Referee across model families.</strong> The family that wrote the change never approves it: <code>Builder Family A != Referee Family B != Deterministic Kernel</code>.</li>
-<li><strong>Require <code>first_unjustified_step</code> and a dead-end log.</strong> Every candidate names the earliest step it has not justified, and every dead line is logged, so a failure cannot be hand-waved away.</li>
-</ol>
-
-<h2 id="stage0">Two-filter Stage 0 discovery and triage</h2>
-<p><strong>Discovery</strong> (<code>stage0-discovery</code>) mines a codebase within a declared mission lane for up to 5&ndash;10 falsifiable candidates. The count is a ceiling, not a quota: <em>nothing survived</em> is a valid result, and confidence is never an input to verification. <strong>Triage</strong> (<code>stage0-triage</code>) then screens each candidate twice.</p>
+<h2 id="stage0">Two-filter Stage 0 discovery and tracks</h2>
+<p><strong>Discovery</strong> (<code>stage0-discovery</code>) mines a codebase within a declared mission lane for up to 5&ndash;10 falsifiable candidates. The count is a ceiling, not a quota: <em>nothing survived</em> is a valid result, and confidence is never an input to verification. <strong>Triage</strong> (<code>stage0-triage</code>) then screens each candidate twice so lightweight engineering fixes never wait on proof or paper gates.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Track</th><th>Scope</th><th>Required gate</th></tr></thead>
 <tbody>
@@ -2160,7 +2346,7 @@ __GUARDRAILS__
 </tbody></table></div>
 <p>Filter 1 (practical value, mission fit, return on effort, reality check) decides <code>SHIP</code>, <code>PARK</code> or <code>DROP</code>. Filter 2 (optional Lean <code>L1</code> and human-gated publication) is strictly additive and never blocks a clean Track 1 fix. Every <code>DROP</code> is written to a campaign ledger with its denominator, so success rates are not inflated by logging only hits. See the <a href="ledger.html">public ledger</a>.</p>
 
-<h2 id="ladder">The <code>L1&ndash;L4</code> claim ladder</h2>
+<h2 id="ladder">The <code>L1&ndash;L4</code> claim ladder (for formal &amp; numerical proofs)</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Rung</th><th>Label</th><th>What it establishes</th></tr></thead>
 <tbody>
@@ -2171,17 +2357,17 @@ __GUARDRAILS__
 </tbody></table></div>
 <p>Two verification tiers sit underneath: <strong>Tier A</strong> is a clean-room GitHub Actions replay with SLSA provenance that anyone can re-execute; <strong>Tier B</strong> is a fast local sandbox, never the sole basis for a public claim. Checker wording is deliberately modest: the paranoid gate runs six checks (official kernel plus five external checkers), and FloodProofs does not call them six independent kernels. Each domain pack is frozen once and replayed forever against its own isolated Lean toolchain.</p>
 
-<h2 id="controls">Hydraulic stress tests <code>C1&ndash;C8</code></h2>
-<p>Every candidate must face at least one shared hydraulic stress test before moving forward. We ask two simple questions: does a bug-finder actually <strong>catch</strong> a planted problem (<code>FLAGGED</code>), and does a proposed fix or proof avoid wrongly clearing a broken test case (<code>NOT-CLEARED</code>; clearing a broken case marks the claim <code>FALSELY-CLEARED &rarr; REFUTED</code>)? These eight tests are FloodProofs engineering templates, not external prescriptions. Full rules: __S0__.</p>
+<h2 id="controls">Hydraulic stress tests <code>C1&ndash;C8</code> (Layer 2 example controls)</h2>
+<p>In the Hydraulic Solvers playbook, every candidate faces at least one shared hydraulic stress test before moving forward. We ask two simple questions: does a bug-finder actually <strong>catch</strong> a planted problem (<code>FLAGGED</code>), and does a proposed fix or proof avoid wrongly clearing a broken test case (<code>NOT-CLEARED</code>; clearing a broken case marks the claim <code>FALSELY-CLEARED &rarr; REFUTED</code>)? These eight tests are FloodProofs hydraulic templates&mdash;other flood-science domains define their own Layer 2 controls. Full rules: __S0__.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>ID</th><th>Stress test</th><th>What it checks</th><th>Simple setup</th><th>What honest behavior looks like</th></tr></thead>
 <tbody>
 __CONTROL_ROWS__
 </tbody></table></div>
-<p class="small muted">Result labels: <code>FLAGGED</code> (detector caught the planted fault) &middot; <code>NOT-CLEARED</code> (fix or proof did not overclaim) &middot; <code>FALSELY-CLEARED</code> (claim disproved &rarr; <code>REFUTED</code>) &middot; <code>N/A: &lt;reason&gt;</code>. For unsteady solvers, <code>C8</code> is mandatory.</p>
+<p class="small muted">Result labels: <code>FLAGGED</code> (detector caught the planted fault) &middot; <code>NOT-CLEARED</code> (fix or proof did not overclaim) &middot; <code>FALSELY-CLEARED</code> (claim disproved &rarr; <code>REFUTED</code>) &middot; <code>N/A: &lt;reason&gt;</code>. For unsteady hydraulic solvers, <code>C8</code> is mandatory.</p>
 
 <h2 id="referees">Independent review lanes <code>R-A</code>&hellip;<code>R-F</code> and <code>R-0</code></h2>
-<p>An AI model checking its own output shares its own blind spots. FloodProofs enforces <code>Builder Family A != Referee Family B != Deterministic Kernel</code> and runs separate, fresh-context reviewers &mdash; each owning one focused risk area without seeing the builder's chat history. Skipping any modified file is an automatic <code>BLOCKER</code>.</p>
+<p>An AI model checking its own output shares its own blind spots. FloodProofs enforces <code>Builder Family A != Referee Family B != Deterministic Checker</code> and splits review into focused, fresh-context lanes so no reviewer gets buried in the builder's chat history. The lanes below are our hydraulic reference set; other Layer 2 playbooks can swap in domain-matched review lanes while keeping the core rule (independent model family + fresh context + independent recomputation).</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Lane</th><th>Focus</th><th>What it looks for</th><th>What it must deliver</th></tr></thead>
 <tbody>
@@ -2218,6 +2404,23 @@ __LANE_ROWS__
 <h2 id="ledger">Abstraction &amp; placeholder ledger</h2>
 <p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="proofs.html#faer">proof registry</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
 
+<h2 id="not-proved">What Lean does NOT prove</h2>
+<p>Every FloodProofs claim&mdash;whether it uses Lean 4 or another Layer 2 oracle&mdash;states clearly what it covers and what it does NOT prove. For exact-arithmetic Lean proofs, the boundary is:</p>
+__NOTPROVED__
+<p class="small muted">Vocabulary follows ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010) and NASA-STD-7009B: an <code>L1</code> proof is an exact-arithmetic <em>model</em> proof; compiled-code differential verification proper starts at <code>L2</code>. Nothing on this site claims regulatory acceptance, a P.E. seal, or compiled-binary proof from <code>L1</code>.</p>
+
+<h2 id="thesis">__THESIS_HEADING__</h2>
+<p class="lead">Agents are now fast enough to rewrite solvers, GIS pipelines, benchmark suites and analysis scripts overnight. Rich Sutton's essay <em>The Bitter Lesson</em> (2019) says general methods that scale with compute beat hand-built cleverness. FloodProofs's reading for flood science: <strong>spend the compute on exploration and acceleration, and let deterministic checkers (parity tests, conservation checks, reproducible benchmarks, or Lean kernels) decide what is true.</strong> A speed-up or discovery only counts if something other than the agent's confidence verifies that the science survived.</p>
+<h3>The 5-step universal adopter checklist</h3>
+<p class="muted small">Works for any team turning AI coding agents loose on a flood model, GIS pipeline, hydrology analysis, or benchmark suite.</p>
+<ol class="steps">
+<li><strong>Freeze reference inputs and your Layer 2 domain controls first.</strong> Commit and hash test decks, tolerances, holdout splits, or stress tests (such as <code>C1&ndash;C8</code> for hydraulics) before any agent edits code.</li>
+<li><strong>Require a failing-first reproducer or baseline profile before any edit.</strong> Reproduce the bug or measure the baseline runtime on the unmodified code, raw log saved, before changing anything.</li>
+<li><strong>Verify every change with a deterministic non-LLM checker.</strong> No claim ships on prose alone&mdash;require differential parity, conservation/holdout checks, reproducible benchmarks, or a Lean proof, and state what it does NOT prove.</li>
+<li><strong>Split Builder from fresh-context Reviewer across model families.</strong> The family that wrote the change never approves it: <code>Builder Family A != Reviewer Family B != Deterministic Checker</code>.</li>
+<li><strong>Require <code>first_unjustified_step</code> and an open dead-end log.</strong> Every candidate names its weakest unverified step, and every dead end is logged with its denominator so failures stay useful.</li>
+</ol>
+
 <h2 id="negative">Honest negative-result and refutation culture</h2>
 <p>FloodProofs applied its own lenses to itself and to its own performance hypotheses, and published what failed. The full split is on the <a href="ledger.html">Ledger</a> page.</p>
 <div class="grid">
@@ -2230,11 +2433,6 @@ __LANE_ROWS__
 <h2 id="doi-policy">Publication tiers and DOI policy</h2>
 <p>FloodProofs's own Zenodo community DOIs are minted <strong>strictly for Tier A</strong> (verified preprints and tagged domain packs) <strong>and Tier R</strong> (reproducible Refutation Notes). Lighter <strong>Tier B</strong> technical notes stay commit-anchored living web pages until they are promoted. Self-published living technical reports (such as <a href="papers/floodproofs-flagship.html">Paper 8</a>) are hosted commit-anchored here; external-venue submissions wait for explicit written consent.</p>
 __PUBTIERS__
-
-<h2 id="not-proved">What Lean does NOT prove</h2>
-<p>Every FloodProofs claim states its exact rung and its non-claims. The short version:</p>
-__NOTPROVED__
-<p class="small muted">Vocabulary follows ASME VVUQ 1-2022, Oberkampf &amp; Roy (2010) and NASA-STD-7009B: an <code>L1</code> proof is an exact-arithmetic <em>model</em> proof; compiled-code differential verification proper starts at <code>L2</code>. Nothing on this site claims regulatory acceptance, a P.E. seal, or compiled-binary proof from <code>L1</code>.</p>
 
 <h2 id="standards">Standards and framing</h2>
 <p>Code-verification vocabulary is anchored to <strong>ASME VVUQ 1-2022</strong> (terminology), Oberkampf &amp; Roy (2010), <em>Verification and Validation in Scientific Computing</em> (Cambridge University Press), and <strong>NASA-STD-7009B</strong>. <code>L1</code> is an exact-arithmetic model proof; <code>L2</code> is compiled-code differential verification proper. FloodProofs makes no claim of regulatory acceptance, no P.E. seal, and no compiled-binary proof from <code>L1</code>.</p>
@@ -2251,11 +2449,15 @@ __NOTPROVED__
         "__IDEAS_README__": ext(MAIN + "ideas/README.md", "<code>ideas/README.md</code>"),
         "__PIPELINE_SVG__": factory_pipeline_svg(),
         "__FACTORY__": factory_stages_html(),
+        "__PLAYBOOK_CARDS__": "\n".join(playbook_cards),
+        "__PLAYBOOK_BLUEPRINT__": e(FACTORY_PLAYBOOK_BLUEPRINT),
         "__SKILL_CHIPS__": skill_chips,
         "__SKILL_CARDS__": "\n".join(skill_cards),
         "__PROMPT_ADOPT__": e(FACTORY_ADOPT_PROMPT),
+        "__PROMPT_EXTEND__": e(FACTORY_EXTEND_PROMPT),
         "__PROMPT_WAVE__": e(FACTORY_WAVE_PROMPT),
         "__PROMPT_AUDIT__": e(FACTORY_AUDIT_PROMPT),
+        "__SUBMITEMAIL__": e(SUBMIT_EMAIL),
         "__BACKLOG_ROWS__": "\n".join(backlog_rows),
         "__CONTROL_ROWS__": control_rows,
         "__LANE_ROWS__": lane_rows,
@@ -2287,12 +2489,40 @@ def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
         "summary": {
             "skill_count": len(skills),
             "stages": len(FACTORY_STAGES),
+            "playbooks": len(FACTORY_PLAYBOOKS),
             "controls": len(FACTORY_CONTROLS),
             "referee_lanes": len(FACTORY_REFEREE_LANES),
             "tracks": len(FACTORY_TRACKS),
             "example_backlog_items": len(backlog),
             "skills_dir": MAIN_TREE + ".agents/skills",
             "license": {"code_and_skills": "MIT", "methodology_and_docs": "CC-BY-4.0", "contributions": "DCO"},
+        },
+        "architecture": {
+            "framing": "Extensible two-layer guidance framework—not a rigid analytical structure. Layer 1 defines a universal four-stage verification habit; Layer 2 holds pluggable Domain Playbooks that humans and their coding agents are encouraged to adapt, extend, or revise locally or via pull request.",
+            "layer1_core": FACTORY_LAYER1_CORE,
+            "layer2_playbooks": [
+                {
+                    "slug": pb["slug"],
+                    "title": pb["title"],
+                    "status": pb["status"],
+                    "topics": pb["topics"],
+                    "fast_kill_controls": pb["fast_kill"],
+                    "deterministic_oracles": pb["oracles"],
+                    "failure_patterns": pb["failure_modes"],
+                    "does_not_prove": pb["does_not_prove"],
+                }
+                for pb in FACTORY_PLAYBOOKS
+            ],
+            "reference_playbook_slug": "hydraulics-solvers",
+            "extensibility": {
+                "users_and_agents_can_propose": ["layer1_revision", "layer2_playbook"],
+                "local_override_allowed": True,
+                "contribution_channels": [GH + "/pulls", GH + "/discussions", "mailto:" + SUBMIT_EMAIL],
+                "blueprint_fields": [
+                    "layer", "slug", "title", "topics",
+                    "fast_kill_controls", "deterministic_oracles", "failure_patterns", "does_not_prove",
+                ],
+            },
         },
         "stages": [
             {"stage": s, "tone": tone, "title": t, "summary": d, "skills": list(sk)}
@@ -2321,6 +2551,7 @@ def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
         },
         "prompts": {
             "adopt_kit": FACTORY_ADOPT_PROMPT,
+            "build_playbook": FACTORY_EXTEND_PROMPT,
             "run_wave": FACTORY_WAVE_PROMPT,
             "cross_family_audit": FACTORY_AUDIT_PROMPT,
         },
@@ -2917,7 +3148,7 @@ def _find_headless_browser() -> str | None:
 def _stage_paper8_html_for_pdf(html_text: str) -> str:
     """Resolve printable relative anchor hrefs to public https://floodproofs.com URLs while keeping style.css local."""
     staged = re.sub(r'<script\b[^>]*></script>', "", html_text)
-    staged = staged.replace('href="../style.css"', 'href="style.css"').replace('href="/style.css"', 'href="style.css"')
+    staged = re.sub(r'href="(?:\.\./|/)style\.css(?:\?[^"]*)?"', 'href="style.css"', staged)
 
     def _rewrite_anchor(match: re.Match) -> str:
         attrs, href = match.group(1), match.group(2)
