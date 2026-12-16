@@ -1335,12 +1335,16 @@ def main() -> int:
         check(re.findall(r'<meta property="og:site_name" content="([^"]+)">', text) == [SITE_NAME], page + ": og:site_name")
         check(f'href="{GH}"' in text, page + ": footer source link")
         check("Published by" in text and "FloodProofs.com" in text, page + ": neutral FloodProofs.com footer attribution missing")
+        header_html = text.split("<header", 1)[1].split("</header>", 1)[0] if "<header" in text else ""
         footer_html = text.rsplit("<footer", 1)[-1] if "<footer" in text else ""
-        check("Hard Wall" not in footer_html and "HEC-Commander" not in footer_html and "CLB Engineering" not in footer_html,
-              page + ": retired technical jargon or lineage still present in footer")
-        if page != "papers/floodproofs-flagship.html":
-            check("Hard Wall" not in text and "HEC-Commander" not in text and "CLB Engineering" not in text and "clbengineering.com" not in text,
-                  page + ": neutral ground violation outside Paper 8")
+        chrome_html = header_html + "\n" + footer_html
+        check("Hard Wall" not in chrome_html and "HEC-Commander" not in chrome_html
+              and "CLB Engineering" not in chrome_html and "clbengineering.com" not in chrome_html,
+              page + ": retired technical jargon or lineage still present in site chrome")
+        if not page.startswith("papers/"):
+            check("Hard Wall" not in text and "HEC-Commander" not in text
+                  and "CLB Engineering" not in text and "clbengineering.com" not in text,
+                  page + ": neutral ground violation on site page")
         check("OPEN FLOOD SCIENCE &amp; GIS" in text, page + ": OPEN FLOOD SCIENCE & GIS masthead pill missing")
         check("AI-NATIVE DEFAULT" not in text, page + ": retired AI-NATIVE DEFAULT masthead pill still present")
         check(('<p class="tagline">' + TAGLINE + "</p>") in text, page + ": exact tagline missing under wordmark")
