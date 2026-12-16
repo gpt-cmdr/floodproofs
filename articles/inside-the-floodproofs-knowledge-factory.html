@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation | FloodProofs</title>
-<meta name="description" content="A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.">
+<title>Inside the FloodProofs Knowledge Factory: An Extensible Two-Layer Guide for AI-Assisted Flood Science | FloodProofs</title>
+<meta name="description" content="How FloodProofs separates a universal four-stage workflow (Layer 1) from pluggable Domain Playbooks (Layer 2) so contributors and their coding agents can adapt the factory across hydrology, hydraulics, coastal modeling, GIS, AI/ML, and open workflows.">
 <link rel="canonical" href="https://floodproofs.com/articles/inside-the-floodproofs-knowledge-factory.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F4EE">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
-<meta property="og:title" content="Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation | FloodProofs">
-<meta property="og:description" content="A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.">
+<meta property="og:title" content="Inside the FloodProofs Knowledge Factory: An Extensible Two-Layer Guide for AI-Assisted Flood Science | FloodProofs">
+<meta property="og:description" content="How FloodProofs separates a universal four-stage workflow (Layer 1) from pluggable Domain Playbooks (Layer 2) so contributors and their coding agents can adapt the factory across hydrology, hydraulics, coastal modeling, GIS, AI/ML, and open workflows.">
 <meta property="og:url" content="https://floodproofs.com/articles/inside-the-floodproofs-knowledge-factory.html">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
 <link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
-<link rel="stylesheet" href="/style.css">
-<script src="/site.js"></script>
+<link rel="stylesheet" href="/style.css?v=5cc17ea171">
+<script src="/site.js?v=189fe84743"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,50 +53,45 @@
 <main id="main" class="wide">
 <p class="crumbs"><a href="../index.html">Home</a> / <a href="../articles.html">Articles</a> / Explainer</p>
 <header class="article-header">
-<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">EXPLAINER</span><span class="pill">6 MIN READ</span><span class="pill">2026-12-16</span><span class="pill info">10-SKILL KIT</span></div>
-<h1>Inside the 10-Skill FloodProofs Knowledge Factory: From a 30-Second Bug Hunch to a Verified Fix or Honest Refutation</h1>
-<p class="lead">A plain-language walkthrough of how FloodProofs turns raw hydraulic ideas into tested pull requests, optional Lean 4 math proofs, or publicly logged dead ends using ten focused coding-agent skills.</p>
+<div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">EXPLAINER</span><span class="pill">6 MIN READ</span><span class="pill">2026-12-16</span><span class="pill info">TWO-LAYER GUIDE</span></div>
+<h1>Inside the FloodProofs Knowledge Factory: An Extensible Two-Layer Guide for AI-Assisted Flood Science</h1>
+<p class="lead">How FloodProofs separates a universal four-stage workflow (Layer 1) from pluggable Domain Playbooks (Layer 2) so contributors and their coding agents can adapt the factory across hydrology, hydraulics, coastal modeling, GIS, AI/ML, and open workflows.</p>
 <p class="article-byline">By FloodProofs.com &middot; 2026-12-16</p>
 </header>
 <div class="article-layout">
 <article class="article-prose">
-<p>Most engineers who put coding agents to work on flood models or geospatial tools run into one of two problems right away. Either the agent moves fast and produces ten plausible pull requests packed with subtle regressions on dry ground or reversing flow, or you pile so much review paperwork onto every change that simple bug fixes stop shipping.</p>
-<p>The <a href="../factory.html">FloodProofs Knowledge Factory</a> is our open-source way out of both traps. It is a cloneable set of ten MIT-licensed instruction files (called <em>skills</em>) under <code>.agents/skills/</code>, paired with lightweight Python scripts that need no third-party packages. Together they organize AI-assisted engineering into four straightforward stages: <strong>collect ideas fast, test them hard on the real program, prove the math in Lean 4 only when it helps, and get a second opinion from a different AI model family before anything ships.</strong></p>
+<p>Most engineers and researchers who put coding agents to work on flood science hit one of two walls right away. Either the agent moves fast and produces ten plausible changes packed with subtle failure modes—dry-cell artifacts, silent datum shifts, leaky train-test splits, or broken mass balance—or you bolt so much rigid ceremony onto every task that practical improvements stop shipping.</p>
+<p>The <a href="../factory.html">FloodProofs Knowledge Factory</a> is designed as an <strong>extensible two-layer guidance framework</strong>, not a rigid analytical cage. Instead of forcing every discipline in flood science into one fixed checklist, it separates the small set of universal verification habits (<strong>Layer 1</strong>) from topic-specific stress tests and checkers (<strong>Layer 2</strong>) that you and your coding agents can adapt, build from scratch, or propose back to the community.</p>
 <blockquote>
-<p>Real practical progress is the goal; a paper is an optional byproduct. Spend AI compute on exploring ideas, and let real compiled programs and deterministic math checkers decide what survives.</p>
+<p>Real practical progress is the goal; a paper is an optional byproduct. Spend AI compute on exploring ideas, and let deterministic checkers—matched to your domain—decide what survives.</p>
 </blockquote>
-<h2 id="stage-01-write-down-ideas-in-30-seconds-without-losing-focus">Stage 01: Write down ideas in 30 seconds without losing focus</h2>
-<p>Good solver improvements rarely start as formal research proposals. They show up mid-afternoon as a suspicious <code>if</code>-statement in a culvert routine, a memory spike in a terrain preprocessor, or a first-step oscillation in a hydrograph.</p>
-<p>Stage 01 (<code>idea-intake</code>, <code>funnel-harvester</code>, and <code>wave-director</code>) turns those observations into simple backlog entries (<code>IDEA-NNNN</code>) via <code>scripts/idea_backlog.py</code>. Each entry answers four practical questions:</p>
-<ul>
-<li><strong>What do you suspect?</strong> One plain sentence tied to a specific repository, marked as an unverified <code>HYPOTHESIS</code>.</li>
-<li><strong>What is the fastest way to disprove it?</strong> A concrete test or boundary check, plus which standard hydraulic stress tests (<code>C1–C8</code>) should be run against it.</li>
-<li><strong>How should it rank?</strong> Three <code>1–5</code> scores for payoff, speed to test, and effort. The script ranks ready ideas automatically by <code>(payoff * speed to test) / effort</code>, so high-value, fast-to-test ideas rise to the top.</li>
-<li><strong>What is the weakest link?</strong> A required field (<code>first_unjustified_step</code>) naming the earliest assumption in your reasoning that has not been checked yet.</li>
-</ul>
-<p>Private rough hunches stay outside git (<code>FLOODPROOFS_IDEAS_FILE</code>), and <code>funnel-harvester</code> checks both the active backlog and past dropped ideas in <code>registry/campaign_ledger.json</code> so your agents never waste time re-testing known dead ends.</p>
-<h2 id="stage-02-test-on-the-real-compiled-binary-and-kill-weak-ideas-early">Stage 02: Test on the real compiled binary and kill weak ideas early</h2>
-<p>When <code>wave-director</code> grabs the top batch of ideas, it locks the test models and stress tests first so the scoring rules cannot shift mid-run. Then builder agents (<code>stage0-discovery</code> and <code>empirical-diff-probe</code>) search the codebase using two practical checklists: <strong>seven common hydraulic math-bug patterns</strong> (jumps at weir/orifice switches, conflicting stability heuristics, inconsistent cross-section tables, wet/dry clamps creating fake water, parallel/GPU race conditions, floating-point cliffs, and broken save/restart states) and <strong>five real-world speed bottlenecks</strong> (memory layout, slow linear solves, file/raster I/O, GPU wait stalls, and drifted configs). Whenever a jump bug shows up in one structure, the agent checks neighboring structures sharing the same switch pattern (a <em>Sibling-Operator Sweep</em>).</p>
-<p>Next, a fresh reviewer screens every survivor in two passes (<code>stage0-triage</code>):</p>
-<ul>
-<li><strong>Filter 1 (Is it real and worth doing?):</strong> Does the bug reproduce on the unmodified compiled binary, or does a speed-up deliver at least <code>15–20%</code> faster end-to-end runtime (or <code>2×</code> on a scaling bottleneck) while passing the <code>C1–C8</code> stress tests? If not, the idea is stopped immediately and logged with the reason it failed—just like <code>IDEA-0004</code> failing the dry high-ground check (<code>C2</code>) in our <a href="../factory.html#backlog">example backlog</a>, or Inner-Sweep Chord-Newton failing on dry cells and wetting-front jumps (<code>C2 + C8</code>) at <code>0.73–1.07×</code> wall time (<code>0.74–0.97×</code> at the default setting) on the <a href="../ledger.html#refuted">Split Ledger</a>.</li>
-<li><strong>Filter 2 (Does it need a math proof or a paper?):</strong> Routine bug fixes and clean speed-ups go straight out on <strong>Track 1</strong> with normal regression tests, upstream CI, leak checks, and DCO sign-off—<strong>zero Lean or paper paperwork</strong>. Filter 2 never holds up Track 1. It reserves <strong>Track 2</strong> Lean proofs for silent math bugs and core solver rules, and keeps <strong>Track 3</strong> papers behind strict maturity checks and an explicit human sign-off before anyone drafts a manuscript.</li>
-</ul>
-<h2 id="stage-03-isolated-lean-4-math-proofs-when-exact-algebra-matters">Stage 03: Isolated Lean 4 math proofs when exact algebra matters</h2>
-<p>When a problem earns a Track 2 proof, <code>lean-formalize-and-gate</code> puts the math inside its own standalone Lean 4 <code>v4.36.0</code> package (<code>domains/&lt;name&gt;/</code>) so updating one hydraulic domain never breaks hashes in another.</p>
-<p>Three habits keep formal proofs grounded in engineering reality:</p>
+<h2 id="layer-1-four-universal-habits-that-work-across-any-topic">Layer 1: Four universal habits that work across any topic</h2>
+<p>Whether you are profiling a raster terrain pipeline, auditing a rainfall-runoff frequency model, testing a flood ML surrogate, or fixing an open-channel solver, Layer 1 keeps the same four-stage rhythm:</p>
 <ol>
-<li><strong>Concrete working examples (<code>Witness/</code>):</strong> Every theorem proves that valid inputs actually exist, preventing an accidental contradictory assumption from making a proof trivially true.</li>
-<li><strong>Explicit simplification lists:</strong> Lean can only check the equations you put into it, never the code branches you left out. Every specification lists its simplifications and pairs each one with a real-code boundary test.</li>
-<li><strong>Clean-room replay (<code>Tier A SLSA</code>):</strong> <code>GATE_PARANOID=1 bash gate/gate.sh --domain domains/&lt;name&gt;</code> rebuilds and checks the frozen package inside an isolated <code>bubblewrap</code> sandbox across the official Lean kernel plus five external checkers, producing public GitHub Actions provenance for our five attested domains (<code>160</code> verified theorems across <code>11</code> total packs on <a href="../proofs.html">/proofs</a>).</li>
+<li><strong>Capture &amp; Frame:</strong> Write down any hunch, anomaly, dataset question, or paper clue in 30 seconds as a falsifiable claim (<code>IDEA-NNNN</code>), paired with its single weakest unverified assumption (<code>first_unjustified_step</code>). Nothing starts as &quot;proved.&quot;</li>
+<li><strong>Screen &amp; Stress-Test Early:</strong> Before investing days of engineering or manuscript writing, lock the test inputs and run your domain&#x27;s cheapest fast-kill checks. Clean engineering fixes take the fast lane straight to a pull request with zero proof or paper paperwork; ideas that fail are logged openly with honest denominators so nobody wastes time re-testing the same dead end.</li>
+<li><strong>Verify with a Deterministic Checker:</strong> Replace AI confidence with a repeatable non-LLM check matched to what the claim actually asserts. Depending on the topic, that checker might be pixel-for-pixel GIS parity, a matched-tolerance benchmark, a closed water-budget or out-of-basin holdout check, a reproducible CLI workflow, or—when exact algebra or stability is on the line—an isolated Lean 4 math proof. Every result states explicitly <strong>what it does NOT prove</strong>.</li>
+<li><strong>Independent Challenge &amp; Ship:</strong> An AI model reviewing its own output tends to share its own blind spots (<code>Builder ≠ Reviewer ≠ Deterministic Checker</code>). A fresh reviewer from a different model family (or a human domain expert) challenges the work, recomputes key numbers from raw logs, and caps the review loop cleanly before shipping whatever artifact fits—a PR, open tool, benchmark, dataset, proof pack, negative result, field note, or preprint.</li>
 </ol>
-<h2 id="stage-04-second-opinion-from-a-different-ai-family-then-ship-cleanly">Stage 04: Second opinion from a different AI family, then ship cleanly</h2>
-<p>An AI model reviewing its own patch tends to overlook the exact same assumptions it just made. Stage 04 (<code>adversarial-referee</code>, <code>upstream-pr-etiquette</code>, and <code>paper-claim-map-and-pdf</code>) enforces one simple rule:</p>
-<pre><code>Builder AI Family A  !=  Reviewer AI Family B  !=  Deterministic Checker</code></pre>
-<p>Major changes and proof packs go through fresh-context reviewers from a different model family. Instead of one vague &quot;looks good,&quot; each review lane checks a single risk area—<code>R-A</code> translates Lean math back into plain equations to verify it matches the real code, <code>R-B</code> checks wet/dry water conservation, <code>R-C</code> checks structure switches and reversing flow, <code>R-D</code> checks floating-point tolerances, <code>R-E</code> checks startup and timestep stability, and <code>R-F</code> recomputes at least three key numbers directly from raw log files. A final reviewer (<code>R-0</code>) sees <strong>only the stated claim</strong> (never the builder&#x27;s proof), re-derives it independently, and tries to break it with a counterexample.</p>
-<p>Just as important is knowing when to stop arguing. After at most three rounds—or two clean passes in a row—the automated loop halts and hands a one-page summary to a human engineer (<code>HANDED-OVER (HUMAN EXPERT)</code>). AI review catches mistakes early, while real compiled tests, deterministic Lean checkers, and accountable humans make the final call.</p>
-<h2 id="try-the-workflow-on-your-own-codebase">Try the workflow on your own codebase</h2>
-<p>Everything in the Knowledge Factory is open-source (MIT for code, scripts, skills, and proofs; CC-BY-4.0 for guides). Visit <a href="../factory.html#adopt">/factory</a> to copy a ready-made setup prompt into your coding agent, or point your agent straight at <a href="../factory.json">/factory.json</a> to inspect all ten skills, the <code>C1–C8</code> stress tests, and the review checklists in one fetch.</p>
+<h2 id="layer-2-pluggable-domain-playbooks-across-flood-science">Layer 2: Pluggable Domain Playbooks across flood science</h2>
+<p>Different flood-science domains break in completely different ways, so a single hard-coded test list cannot serve everyone. Layer 2 turns topic-specific stress tests, deterministic oracles, and known failure traps into modular <strong>Domain Playbooks</strong>:</p>
+<ul>
+<li><strong>Hydraulic Solvers &amp; Numerical Kernels <em>(Worked Reference Playbook)</em>:</strong> Our first battle-tested playbook, built across SWMM, 1D/2D dam-break benchmarks, sparse linear solvers, roughness tables, and subgrid hydraulics. It uses the <code>C1–C8</code> hydraulic stress tests (Preissmann surcharge, dry high-ground cells, zero pivots, rating kinks, reverse flow, precision cliffs, restarts, and <code>t = 0</code> startup), compiled-binary <code>L2</code> probes, seven math-forensics patterns, and optional Lean 4 <code>L1</code> proofs across six checkers.</li>
+<li><strong>Geospatial, Terrain &amp; Data Pipelines <em>(Starter Playbook)</em>:</strong> Stress-tests edge-case DEMs, nodata masks, CRS/vertical-datum shifts, and large tiles against 0-ULP or stated-tolerance pixel parity, topology invariants, format round-trips (GeoTIFF, HDF5, DSS, GeoParquet), and CPU/memory/I/O profiles.</li>
+<li><strong>Hydrology, Frequency &amp; Coastal Modeling <em>(Starter Playbook)</em>:</strong> Screens for water-budget leaks, extreme-tail extrapolation, split-sample non-stationarity, and compound tide-river phase shifts using closed mass-balance checks, reproducible storm benchmarks, and explicit uncertainty bounds.</li>
+<li><strong>Flood AI/ML &amp; Physics Surrogates <em>(Starter Playbook)</em>:</strong> Audits temporal and spatial train-test leakage, out-of-basin collapse, and unphysical negative depths against strict basin/time holdouts, physical conservation checks, and matched-compute physics baselines.</li>
+<li><strong>Open Software, Workflows &amp; Field Studies <em>(Starter Playbook)</em>:</strong> Checks reproducibility on public example projects, single-run vs. concurrent CPU core-count scaling, and turns oral modeling workarounds into automated, inspectable tests.</li>
+</ul>
+<h2 id="our-hydraulic--lean-workflow-is-reference-playbook-1not-the-fence">Our hydraulic &amp; Lean workflow is Reference Playbook #1—not the fence</h2>
+<p>When we first built FloodProofs, our campaigns focused on hydraulic solvers, sparse linear algebra, and exact-arithmetic Lean 4 proofs (<code>160</code> Tier A SLSA theorems across five domains on <a href="../proofs.html">/proofs</a>, plus honest published refutations like Inner-Sweep Chord-Newton at <code>0.73–1.07×</code> wall time on the <a href="../ledger.html#refuted">Split Ledger</a>). That work proved the pattern—especially the value of logging dead ends with denominators and pairing every Lean simplification with a real-code boundary probe—and now lives on <a href="../factory.html#reference-playbook">/factory</a> as <strong>Worked Reference Playbook #1</strong>.</p>
+<p>Just as importantly, Lean 4 is <strong>not</strong> a gate on non-proof work. A clean geospatial rewrite, hydrology benchmark, ML leakage audit, or negative result belongs at the center of the factory on its own deterministic evidence.</p>
+<h2 id="let-your-coding-agent-build-or-revise-layer-1-and-layer-2">Let your coding agent build or revise Layer 1 and Layer 2</h2>
+<p>Because FloodProofs is meant to stay wide and useful to the people actually doing the work, <strong>both humans and their coding agents are encouraged to adapt Layer 1 and author new Layer 2 playbooks</strong>:</p>
+<ul>
+<li>Point your agent at <a href="../factory.json"><code>https://floodproofs.com/factory.json</code></a> and your own repository using the <strong>Build Your Domain Playbook</strong> prompt on <a href="../factory.html#adopt">/factory</a>.</li>
+<li>Have your agent inspect your codebase, data formats, and failure modes, draft a tailored Layer 2 playbook (fast-kill controls, deterministic checkers, failure patterns, and explicit <em>does not prove</em> limits)—plus any Layer 1 workflow tweaks that fit your team—and keep it right inside your repo.</li>
+<li>If a playbook or Layer 1 revision works well for your subfield, share it back via a pull request or email so the next contributor in hydrology, coastal modeling, GIS, or flood ML does not have to start from scratch.</li>
+</ul>
 </article>
 <aside class="article-rail" aria-label="Article context and receipts">
 <div class="rail-card human">
@@ -106,7 +101,7 @@
 <div class="rail-card">
 <h2>Cited Receipts &amp; Packs</h2>
 <div class="rail-links">
-<a class="anchor-card tone-ok" href="../factory.html"><strong>Knowledge Factory (10-Skill Kit)</strong><span>Four-stage workflow, C1–C8 stress tests, review lanes &amp; /factory.json</span></a>
+<a class="anchor-card tone-ok" href="../factory.html"><strong>Knowledge Factory (Layer 1 + Layer 2)</strong><span>Universal 4-stage loop, 5 Domain Playbooks, worked hydraulic template &amp; /factory.json</span></a>
 <a class="anchor-card tone-refute" href="../ledger.html"><strong>Split Campaign Ledger</strong><span>Ordering::Auto survivor beside Chord-Newton refutation &amp; full counts</span></a>
 <a class="anchor-card tone-ok" href="../proofs.html"><strong>Formal Proof Registry</strong><span>11 Lean 4 packs · 160 Tier A SLSA theorems across 5 domains</span></a>
 </div>

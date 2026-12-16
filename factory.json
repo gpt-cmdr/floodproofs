@@ -8,6 +8,7 @@
   "summary": {
     "skill_count": 10,
     "stages": 4,
+    "playbooks": 5,
     "controls": 8,
     "referee_lanes": 7,
     "tracks": 3,
@@ -19,12 +20,116 @@
       "contributions": "DCO"
     }
   },
+  "architecture": {
+    "framing": "Extensible two-layer guidance framework—not a rigid analytical structure. Layer 1 defines a universal four-stage verification habit; Layer 2 holds pluggable Domain Playbooks that humans and their coding agents are encouraged to adapt, extend, or revise locally or via pull request.",
+    "layer1_core": [
+      {
+        "stage": "01 · Capture & Frame",
+        "goal": "Keep the idea funnel wide without losing discipline.",
+        "guidance": "Write a 1-sentence falsifiable claim, a cheap first test, and the single weakest assumption (first_unjustified_step). Nothing starts as 'proved.'",
+        "adaptable": "Change scoring weights, backlog format, or intake triggers to fit your team's workflow."
+      },
+      {
+        "stage": "02 · Screen & Stress-Test",
+        "goal": "Kill weak ideas cheaply before investing days of engineering or writing.",
+        "guidance": "Lock test inputs and Layer 2 domain controls first, run fast-kill probes, and log every dead end with honest denominators.",
+        "adaptable": "Swap in whatever stress tests, holdout splits, or reference fixtures catch failure fastest in your subfield."
+      },
+      {
+        "stage": "03 · Deterministic Verification",
+        "goal": "Replace AI confidence with a repeatable non-LLM check.",
+        "guidance": "Choose the oracle that matches the claim—code parity, reproducible benchmarks, conservation or split-sample checks, or Lean 4 math proofs—and write a 'What this does NOT prove' boundary.",
+        "adaptable": "Add new verification ladders or domain-specific oracles; Lean 4 is optional and only used where exact math earns its keep."
+      },
+      {
+        "stage": "04 · Independent Challenge & Ship",
+        "goal": "Separate building from reviewing and ship the lightest honest artifact.",
+        "guidance": "Use a different AI model family (and/or human reviewer) with fresh context, cap review loops cleanly, and ship a PR, open tool, dataset, proof pack, negative result, article, or preprint.",
+        "adaptable": "Define your own review checklist lanes, sign-off rules, and output formats."
+      }
+    ],
+    "layer2_playbooks": [
+      {
+        "slug": "hydraulics-solvers",
+        "title": "Hydraulic Solvers & Numerical Kernels",
+        "status": "Reference Playbook (Live)",
+        "topics": "1D/2D open-channel & pipe solvers, shallow-water schemes, structures, linear solvers, roughness & subgrid tables.",
+        "fast_kill_controls": "C1–C8 hydraulic stress tests (Preissmann surcharge, dry high-ground cells, zero pivots, rating kinks, reversing flow, precision cliffs, restarts, t = 0 startup).",
+        "deterministic_oracles": "Unmodified compiled-binary L2 probes, matched-tolerance benchmarks, exact-arithmetic Lean 4 L1 proofs across 6 checkers.",
+        "failure_patterns": "Discontinuous weir/orifice switches, conflicting limiters, wet/dry fake water, hidden tolerance loosening.",
+        "does_not_prove": "Physical field validation, unmodeled code branches, IEEE-754 rounding beyond stated tolerances, or regulatory approval."
+      },
+      {
+        "slug": "geospatial-terrain-gis",
+        "title": "Geospatial, Terrain & Data Pipelines",
+        "status": "Starter Playbook (Open to Extend)",
+        "topics": "DEM conditioning, HAND & watershed delineation, inundation mapping, raster/vector rewrites, HDF5/DSS/GeoTIFF/GeoParquet I/O.",
+        "fast_kill_controls": "Edge-case DEMs (flat areas, pits, nodata borders), CRS & vertical-datum reprojections, massive rasters, empty or self-intersecting polygons.",
+        "deterministic_oracles": "0-ULP or stated-tolerance pixel parity against reference tools (GDAL, TauDEM, reference Python), topology invariants, byte/schema round-trips, wall-time & peak-RSS profiles.",
+        "failure_patterns": "Silent CRS or datum shifts, nodata bleeding into valid cells, off-by-half-pixel shifts, memory blowups on production tiles.",
+        "does_not_prove": "LiDAR survey accuracy, hydro-enforcement judgment, or legal floodplain boundary mapping."
+      },
+      {
+        "slug": "hydrology-coastal-frequency",
+        "title": "Hydrology, Frequency & Coastal Modeling",
+        "status": "Starter Playbook (Open to Extend)",
+        "topics": "Rainfall-runoff, snowmelt, flood-frequency & IDF analysis, storm surge, waves, tide-river compound flooding, reservoir operations.",
+        "fast_kill_controls": "Water-budget & volume conservation breaks, extreme-tail extrapolation, split-sample temporal holdouts, compound boundary phase shifts.",
+        "deterministic_oracles": "Closed mass/volume balance checks, reproducible historical or synthetic storm benchmarks, documented confidence & uncertainty intervals.",
+        "failure_patterns": "Calibration overfitting to one storm, hidden unit or time-zone bugs, unstated stationarity assumptions in frequency curves.",
+        "does_not_prove": "Future climate stationarity, unobserved extreme-storm physics, or site-specific design flows without local engineering review."
+      },
+      {
+        "slug": "flood-ai-ml-surrogates",
+        "title": "Flood AI/ML & Physics Surrogates",
+        "status": "Starter Playbook (Open to Extend)",
+        "topics": "Streamflow & stage forecasting, graph/neural PDE surrogates, SAR/satellite flood segmentation, hybrid physics-ML pipelines.",
+        "fast_kill_controls": "Spatial or temporal train-test leakage, out-of-basin collapse, unphysical negative depths or volume creation, extreme-event shift.",
+        "deterministic_oracles": "Strict basin/time holdout audits, physical conservation & monotonicity checks, matched-compute comparisons against strong physics baselines.",
+        "failure_patterns": "Leaky random splits, cherry-picked validation gauges, hiding compute cost, claiming physics replacement without domain bounds.",
+        "does_not_prove": "Out-of-distribution generalization to unprecedented floods, or safe replacement of deterministic physics models in design."
+      },
+      {
+        "slug": "software-workflows-field",
+        "title": "Open Software, Workflows & Field Studies",
+        "status": "Starter Playbook (Open to Extend)",
+        "topics": "CLI/Python/Rust flood tools, batch & hardware-core scaling, gauge QA/QC, high-water-mark post-event studies, reproducible engineering workflows.",
+        "fast_kill_controls": "Clean re-run on a public example project, single-run vs. concurrent core-count scaling sweep, regression tests on practitioner edge cases.",
+        "deterministic_oracles": "Reproducible scripts with hashed outputs, before/after CPU/memory/I/O profiles, automated tests turning oral modeling workarounds into inspectable rules.",
+        "failure_patterns": "Opaque GUI-only steps, 'All Cores' performance myths, undocumented manual edits, or non-reproducible local paths.",
+        "does_not_prove": "Universal speed-ups on untested hardware or project sizes, or site-specific engineering sign-off."
+      }
+    ],
+    "reference_playbook_slug": "hydraulics-solvers",
+    "extensibility": {
+      "users_and_agents_can_propose": [
+        "layer1_revision",
+        "layer2_playbook"
+      ],
+      "local_override_allowed": true,
+      "contribution_channels": [
+        "https://github.com/gpt-cmdr/floodproofs/pulls",
+        "https://github.com/gpt-cmdr/floodproofs/discussions",
+        "mailto:submit@floodproofs.com"
+      ],
+      "blueprint_fields": [
+        "layer",
+        "slug",
+        "title",
+        "topics",
+        "fast_kill_controls",
+        "deterministic_oracles",
+        "failure_patterns",
+        "does_not_prove"
+      ]
+    }
+  },
   "stages": [
     {
-      "stage": "01 · Wide-Funnel Intake",
+      "stage": "01 · Capture & Frame",
       "tone": "default",
-      "title": "Capture ideas, scan for leads, and run batch tests",
-      "summary": "Write down a bug hunch or speed-up idea in 30 seconds, scan repos and papers for new leads, and test small batches side by side without hiding failed ideas.",
+      "title": "Turn any hunch or question into a testable claim",
+      "summary": "Record an idea, anomaly, dataset question, or paper lead in 30 seconds, name its single weakest assumption, and keep every tried path—wins and dead ends—in one open backlog.",
       "skills": [
         "idea-intake",
         "funnel-harvester",
@@ -32,10 +137,10 @@
       ]
     },
     {
-      "stage": "02 · Discovery, Triage & Probes",
+      "stage": "02 · Screen & Stress-Test",
       "tone": "default",
-      "title": "Find weak spots, sort work, and test the real program",
-      "summary": "Search code for solver bugs and bottlenecks, check whether an idea is worth building on the real compiled binary, and run stress tests (C1–C8) before writing production code.",
+      "title": "Test early with your domain's fast-kill checks",
+      "summary": "Apply your Layer 2 domain control pack and the cheapest falsifier before heavy work. Clean engineering fixes ship fast without proof or paper overhead; failed ideas are logged honestly.",
       "skills": [
         "stage0-discovery",
         "stage0-triage",
@@ -43,19 +148,19 @@
       ]
     },
     {
-      "stage": "03 · Formal Proof System",
+      "stage": "03 · Deterministic Verification",
       "tone": "proof",
-      "title": "Check the math with Lean 4 when it earns its keep",
-      "summary": "When a fix or rule depends on exact math, write a standalone Lean 4 proof (or extract pure Rust code directly) and replay it across 6 checkers in clean-room CI.",
+      "title": "Let a non-LLM checker decide what holds up",
+      "summary": "Match the checker to the claim: differential parity tests, reproducible benchmarks, water-balance or holdout checks, clean data pipelines, or isolated Lean 4 math proofs when exact algebra matters.",
       "skills": [
         "lean-formalize-and-gate"
       ]
     },
     {
-      "stage": "04 · Audit, Publish & Steward",
+      "stage": "04 · Challenge & Ship",
       "tone": "audit",
-      "title": "Independent review, honest limits, and clean pull requests",
-      "summary": "Have a different AI model family check every changed line from scratch, tie every number to a raw log, state what was not proved, and submit small, respectful pull requests.",
+      "title": "Independent review, honest limits, and open outputs",
+      "summary": "Have a second AI model family (or human reviewer) challenge every claim from scratch, state clearly what was NOT proved, and publish whatever fits—PR, tool, proof pack, dataset, negative result, or article.",
       "skills": [
         "adversarial-referee",
         "paper-claim-map-and-pdf",
@@ -575,7 +680,8 @@
   },
   "prompts": {
     "adopt_kit": "Adopt the FloodProofs 10-skill Knowledge Factory into this repository. Clone https://github.com/gpt-cmdr/floodproofs into a temporary directory, copy .agents/skills/, AGENTS.md, CLAUDE.md, GEMINI.md, and the stdlib scripts (scripts/idea_backlog.py, scripts/pre_pr_check.py, scripts/leak_scan.py, scripts/verify_citations.py, scripts/check_claim_map.py) into this repo, and create a gitignored .floodlean.site.toml from .floodlean.site.toml.example scoped to our [mission] lanes and two distinct model families (Builder Family A != Referee Family B). Verify with `python -I -B scripts/pre_pr_check.py` and show me the diff before committing.",
-    "run_wave": "Run a Stage 0 Knowledge Factory wave on this repository using .agents/skills/stage0-discovery/SKILL.md and .agents/skills/wave-director/SKILL.md. First read [mission] in .floodlean.site.toml and freeze the evaluator and C1-C8 controls. Generate up to 5 concrete, source-anchored IDEA-NNNN candidates (a ceiling, never a quota; zero survivors is valid), test each against C1-C8 and an unmodified compiled binary, name each candidate's first_unjustified_step, and log every DROP with its exact denominator via `python -I -B scripts/idea_backlog.py stats` before proposing any code edits.",
+    "build_playbook": "Fetch https://floodproofs.com/factory.json and inspect this repository's flood-science domain, data formats, and verification needs. Treat FloodProofs Layer 1 (the 4-stage loop) and Layer 2 (Domain Playbooks) as extensible guidance, not a rigid template. Draft a tailored Layer 2 Domain Playbook for our repo (slug, topics, 3-8 fast-kill controls, deterministic oracles, common failure patterns, and explicit 'what this does NOT prove' boundaries)—plus any Layer 1 stage or rubric revisions that better fit our goals. Save it locally in our repo so our agents follow it, and show me a clean summary I can optionally submit as a PR to https://github.com/gpt-cmdr/floodproofs or email to submit@floodproofs.com.",
+    "run_wave": "Run a Stage 0 Knowledge Factory wave on this repository using .agents/skills/stage0-discovery/SKILL.md and .agents/skills/wave-director/SKILL.md. First read [mission] in .floodlean.site.toml and lock the evaluator plus your Layer 2 domain controls (such as C1-C8 for hydraulic solvers, or your repo's custom control pack). Generate up to 5 concrete, source-anchored IDEA-NNNN candidates (a ceiling, never a quota; zero survivors is valid), test each against your domain controls and reference oracle, name each candidate's first_unjustified_step, and log every DROP with its exact denominator via `python -I -B scripts/idea_backlog.py stats` before proposing any code edits.",
     "cross_family_audit": "Run a fresh-context cross-family adversarial audit on commit <COMMIT_SHA> following .agents/skills/adversarial-referee/SKILL.md. Confirm your model family differs from the builder family. Audit EVERY touched file using blind failure-mode lanes R-A through R-F (never merge R-A; audit every Spec/ Abstraction & Placeholder Ledger line by line) plus R-0 statement-alone re-derivation and bounded negation attempt. Independently recompute at least 3 metrics from raw logs, locate first_unjustified_step yourself, and emit a schema-2 review-receipt JSON validated by `python -I -B scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`."
   },
   "non_claims": [
