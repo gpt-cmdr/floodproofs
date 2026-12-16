@@ -268,6 +268,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotIn("CLB Engineering", paper_html.rsplit("<footer", 1)[-1])
         index_html = self.read("index.html")
         self.assertIn("Benchmark __ASOF__ ratio check", index_html)
+        self.assertRegex(index_html, r'href="/style\.css\?v=[0-9a-f]{10}"')
+        self.assertRegex(index_html, r'src="/site\.js\?v=[0-9a-f]{10}"')
         self.assertNotIn("<style>", self.read("favicon.svg"))
         self.assertIn("Rendered directly from the public registry file", self.read("ledger.html"))
         self.assertNotIn("in-progress", self.read("ledger.html").split('id="denominators"')[1].split('id="sprint"')[0])
