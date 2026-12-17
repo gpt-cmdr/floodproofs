@@ -1,0 +1,93 @@
+{
+  "schema": "floodproofs-reassessment-register/1",
+  "doctrine": "Discovery is never done; it is only paused to formalize findings and then return to research and discovery, to continue pushing the frontier.",
+  "spec": "docs/ITERATIVE_DISCOVERY_SPIRAL.md",
+  "updated_at": "2026-12-17",
+  "verdicts": [
+    "finalized_kill",
+    "reopened",
+    "promoted"
+  ],
+  "entries": [
+    {
+      "id": "REASSESS-0001",
+      "title": "Sparse Cholesky subnormal traps shifting direct/iterative crossover",
+      "hypothesis": "Sparse direct Cholesky factorization remains competitive with preconditioned Krylov solves across medium-scale 2D shallow-water systems once subnormal arithmetic traps are removed.",
+      "phase_logged": "05_reassessment",
+      "mechanism": "IEEE-754 subnormal underflow during sparse triangular back-substitution caused 3-6x microarchitectural stalls on low-magnitude entries, artificially depressing direct-solver throughput and shifting the apparent direct-vs-iterative crossover downward.",
+      "assumptions_tested": [
+        "Original profiling assumed default IEEE-754 gradual-underflow latency reflected intrinsic sparse-factorization bandwidth limits.",
+        "Matrices carried unscaled near-zero off-diagonal entries produced by dry/wet boundary decay."
+      ],
+      "measurements": "Enabling symmetric diagonal equilibration or subnormal flushing eliminated the back-substitution stall and shifted the empirical direct/iterative crossover upward on representative sparse test matrices.",
+      "verdict": "reopened",
+      "reopen_triggers": [
+        "Baseline roofline shifts after diagonal equilibration or subnormal-trap mitigation eliminates back-substitution stalls.",
+        "New matrix ordering cuts symbolic fill enough to change direct-vs-iterative break-even size."
+      ],
+      "evidence_checkpoint": {
+        "kind": "lean_l1_plus_empirical_probe",
+        "ref": "domains/faer_direct_accel",
+        "summary": "Symmetric diagonal equilibration invariants frozen in Lean 4 (L1); empirical solver crossover re-measured under matched tolerances before any new solver path promotes."
+      },
+      "reassessment_note": "Re-opened in Phase 05 after equilibration and subnormal profiling invalidated the earlier assumption that direct back-substitution was strictly memory-bandwidth bound at medium sizes.",
+      "next_frontier_hypotheses": [
+        "Test equilibrated single-precision Cholesky factors as inner preconditioners for mixed-precision iterative refinement under C3 and C6 controls."
+      ],
+      "updated_at": "2026-12-17"
+    },
+    {
+      "id": "REASSESS-0002",
+      "title": "RTZ fixed-point quantization preserving SDD M-matrix invariance",
+      "hypothesis": "Round-to-zero (RTZ) fixed-point quantization of nonnegative sparse off-diagonal weights preserves strict diagonal dominance (SDD) and M-matrix positivity, whereas round-to-nearest can break row dominance.",
+      "phase_logged": "04_formalization_checkpoint",
+      "mechanism": "Truncating nonnegative off-diagonal weights toward zero can only decrease or preserve off-diagonal row sums while leaving nonnegative diagonal slack intact; round-to-nearest can round multiple off-diagonal weights upward and invert the row-dominance margin.",
+      "assumptions_tested": [
+        "Input matrix has nonnegative off-diagonal weights and positive diagonal dominance margin prior to quantization.",
+        "Fixed-point scaling factor is positive and avoids integer overflow on the modeled range."
+      ],
+      "measurements": "Exact-arithmetic Lean 4 proof confirms SDD preservation under RTZ alongside a concrete counterexample showing round-to-nearest breaks strict row dominance; paired with sequential C99 trust-core tests.",
+      "verdict": "promoted",
+      "reopen_triggers": [
+        "Extend to finite-width overflow bounds or approximate back-substitution error budgets when targeting L4 float/fixed-point verification."
+      ],
+      "evidence_checkpoint": {
+        "kind": "lean_l1_and_l15_trust_core",
+        "ref": "domains/rtz_quantized_sdd_kron + code_proof/trust_core/rtz_q016_quantizer.c",
+        "summary": "Frozen Lean 4 model theorems plus C99 trust-core contract; does not prove compiled solver speedup, CUDA concurrency, or full IEEE-754 back-substitution accuracy."
+      },
+      "reassessment_note": "Formalization checkpoint completed and promoted; locks in the quantization-mode invariant so subsequent preconditioner waves do not re-test round-to-nearest on SDD systems.",
+      "next_frontier_hypotheses": [
+        "Evaluate RTZ-quantized coarse-level operators inside multigrid and Kron-condensed preconditioners with C3/C6 parity probes."
+      ],
+      "updated_at": "2026-12-17"
+    },
+    {
+      "id": "REASSESS-0003",
+      "title": "Unguarded coarse-grid temporal extrapolation under steep localized nonlinearity",
+      "hypothesis": "Global coarse-grid temporal extrapolation can skip fine-grid nonlinear updates across rapid wetting-front and structure-transition steps without losing convergence.",
+      "phase_logged": "05_reassessment",
+      "mechanism": "Steep localized nonlinearity introduces high-frequency Jacobian curvature invisible on the coarse grid; unguarded global coarse increments overshoot the localized front and induce 2-cycle stalling or extra fine-grid recovery iterations.",
+      "assumptions_tested": [
+        "Assumed coarse-grid time evolution stays contractive across localized dry-to-wet and regime-switch fronts.",
+        "Evaluated under matched tolerances and every-step conservation checks."
+      ],
+      "measurements": "Pre-registered startup and jump controls (C2, C8) triggered overshoot and non-monotone residual oscillation, requiring more total nonlinear solves than the baseline implicit step.",
+      "verdict": "finalized_kill",
+      "reopen_triggers": [
+        "A localized adaptive sub-stepping scheme isolates steep wetting-front cells from the global coarse predictor.",
+        "A cheap residual-gated dual certificate (e.g., Fenchel gap bound) deterministically rejects unsafe coarse predictions before committing an update."
+      ],
+      "evidence_checkpoint": {
+        "kind": "refutation_and_controls",
+        "ref": "domains/fenchel_zero_solve_cert",
+        "summary": "Unguarded global coarse extrapolation remains finalized_kill; only a certificate-gated or locally sub-stepped reformulation may open a new candidate."
+      },
+      "reassessment_note": "Re-assessed after Fenchel dual-gap certificate formalization: unguarded extrapolation remains finalized_kill, while certificate-gated solve skipping proceeds as a separate constrained hypothesis.",
+      "next_frontier_hypotheses": [
+        "Measure accept/skip rates of a dual-certificate gated predictor on smooth versus steep-front hydrograph segments under C8."
+      ],
+      "updated_at": "2026-12-17"
+    }
+  ]
+}
