@@ -26,7 +26,7 @@ Hydraulic modeling rests on distinct layers of verification and validation, whic
 
 Lean 4 is extraordinarily strong at the first two layers. In `domains/swmm` (covering `OpenSWMM Engine, developed by HydroCouple`), machine-checked proofs pin down exact branch-boundary conditions across all positive heads and depths — catching subtle edge cases that random fuzzing can miss. In `domains/benchmark1d2d`, 63 frozen theorems lock down classical analytical shallow-water solutions (Ritter, Stoker, Bélanger, MacDonald, Thacker) as machine-verified reference benchmarks.
 
-## Five things a Lean proof never does
+## Six things a Lean proof never does
 
 Every FloodProofs domain pack and paper ships with an explicit **"What Lean Does NOT Prove"** table because overclaiming destroys trust faster than a bug:
 
@@ -35,6 +35,7 @@ Every FloodProofs domain pack and paper ships with an explicit **"What Lean Does
 3. **It is not agency endorsement or regulatory acceptance.** FloodProofs publishes neutral, reproducible technical evidence — never a solver ranking or pass/fail seal for FEMA, USACE, or any agency.
 4. **An `L1` model does not automatically cover modified upstream code.** When an upstream maintainer adopts a refined version of a fix (as documented on our `T13` disclosure), the frozen proof still proves only the frozen pre-review specification until a fresh `T13b` pack is written.
 5. **It does not replace compiled-binary testing (`L2`).** As our Sprint 1 Chord-Newton refutation showed, a formula can be algebraically root-equivalent in Lean and still lose wall-clock time on real wetting fronts.
+6. **It does not verify the informal derivation in a paper or textbook.** Lean checks that a formal proof establishes the formal theorem statement under its stated definitions — not whether a paper's prose derivation is error-free, nor whether the Lean proof even followed the same steps (an agent can take a completely different algebraic shortcut or quietly rely on Lean's `x / 0 = 0` convention). As Sean Welleck highlights in his CMU tutorial [*Lean for Machine Learning Researchers*](https://youtu.be/kV598ytepMI), you still have to inspect the formal definitions first (before asking an agent to prove anything) and audit prose arguments independently.
 
 > Lean 4 proves that your stated mathematical logic holds without gaps. It never measures a single drop of rain in a watershed.
 

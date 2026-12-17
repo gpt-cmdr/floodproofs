@@ -1,6 +1,6 @@
 ---
 name: lean-formalize-and-gate
-description: Author L1 exact-arithmetic Lean 4 (v4.36.0) specs, non-vacuity witnesses, Challenge/Solution separation, comparator.json, SHA256SUMS.txt, bubblewrap --paranoid verification (official kernel + 5 distributed external checkers), Tier A SLSA CI, proof-plan headers with first_unjustified_step, declared trusted Spec/ statement surface, the documented Tier A+ four-criterion target, and What Lean Does NOT Prove tables.
+description: Author L1 exact-arithmetic Lean 4 (v4.36.0) specs with a Turn-1 Statement-Only Stop, non-vacuity witnesses, Challenge/Solution separation, either-direction (*_neg) refutation packs, 3-tier proof automation (grind, LeanHammer/LLMlean, minimal harnesses), comparator.json, SHA256SUMS.txt, bubblewrap --paranoid verification (official kernel + 5 distributed external checkers), Tier A SLSA CI, proof-plan headers with first_unjustified_step, declared trusted Spec/ statement surface, the documented Tier A+ four-criterion target, and What Lean Does NOT Prove tables.
 ---
 
 # Lean Formalize & Gate (`L1` Exact Arithmetic → Tier A SLSA Attestation) — FloodProofs v2.2
@@ -40,7 +40,7 @@ domains/<name>/
    Lemmas: slot_wave_speed_pos (proved) · <mu_bound_lemma> (open)
    first_unjustified_step: <mu_bound_lemma> assumes `L > 0` is carried by the validity hypothesis. -/
    ```
-6. **Disprove-first budget:** Before investing prover rounds in a frozen `Challenge/` theorem, spend a small bounded budget trying to prove its negation or to build a counterexample instance (an exact-rational input or a control object `C1–C8`). A false engineering conjecture caught here costs minutes, not prover rounds.
+6. **Disprove-first budget & either-direction (`*_neg`) refutation packs:** Before investing prover rounds in a frozen `Challenge/` theorem, spend a small bounded budget trying to prove its negation or to build a counterexample instance (an exact-rational input or a control object `C1–C8`). A false engineering conjecture caught here costs minutes, not prover rounds. When a conjecture is false, you can freeze its logical negation (`<name>_neg`) or an explicit counterexample existence theorem in `Challenge/` and `comparator.json` so `gate/gate.sh` + `lake comparator --paranoid` attest a **kernel-verified refutation** through the same Tier A SLSA pipeline (matching the either-direction `proof` / `refutation` comparator design in CMU L3 Lab's `ReuF2F`, `arXiv:2610.27046`), and log the outcome in the Campaign Ledger.
 7. **Declared trusted statement surface:** `Challenge/` files import project-local `Spec/` definitions (there is no upstream Mathlib definition of a culvert, slot, or limiter). Those `Spec/` files are therefore **trusted statement surface**, not proof surface — unlike a Mathlib-only challenge file. Freeze them in `spec/SHA256SUMS.txt`, list them as trusted in every receipt and public summary, prefer Mathlib definitions wherever one exists, and audit them for Lean total-function conventions (e.g. `x / 0 = 0` on reals) that silently change hydraulic meaning near dry or zero-width states (control `C3`).
 8. **Placeholder blindness & the Abstraction & Placeholder Ledger:** *Lean finds defects only in what is modeled — never in what is left as an abstract parameter or a skipped branch.* A theorem over an abstract coefficient, a stubbed function, or a branch the model never enters says nothing about the real value or the real branch. Every `Spec/*.lean` header MUST therefore carry an **Abstraction & Placeholder Ledger** listing every (a) abstract input or opaque parameter, (b) skipped branch (e.g. a `continue` guard or early-return in the solver), and (c) startup or boundary override, each with its solver source pointer and its paired `L2` probe:
    ```lean
@@ -52,6 +52,7 @@ domains/<name>/
    ```
    **No abstract placeholder without a paired `L2` boundary probe.** A ledger row with an empty probe column blocks the `Spec/` freeze; lane `R-A` ([`adversarial-referee`](../adversarial-referee/SKILL.md) §1a) audits the ledger line by line.
 9. **Paired sign/magnitude checks:** Every `L1` sign or monotonicity theorem MUST ship with a companion **step-magnitude or extreme-parameter `L2` probe** (for example `|Δy|` at small `dt`, tiny openings, near-zero depths), because a sign proof does not bound the size of a jump. Declare the pair in the proof-plan header and test it against control `C8` (startup / step growth).
+10. **Two-Turn Statement-Only Stop:** Never ask an agent to author `Spec/` + `Challenge/` definitions and prove the theorems in a single unreviewed turn. In **Turn 1**, draft only `Spec/*.lean`, `Challenge/*.lean` (with `sorry`), `Witness/*.lean`, and the Abstraction & Placeholder Ledger — **and stop there**. Have a human or cross-family referee audit every definition and Lean total-function edge case (e.g., `x / 0 = 0`, `0 * Real.log 0 = 0`) and run Blind Back-Translation *before* issuing **Turn 2** to prove the frozen statements. *(Adapted from Sean Welleck's CMU tutorial, "Lean for Machine Learning Researchers", Dec 2026.)*
 
 ## 2. Claim-Ladder Discipline (`L1–L4`)
 
@@ -61,6 +62,15 @@ Declare the exact rung on every theorem and table:
 - **`L2` (`Oracle-Tested`):** `L1` + compiled-engine differential/unit tests matching the frozen spec.
 - **`L3` (`Trace-Replayed`):** `L2` + exact rational execution traces replayed through `lean --run`.
 - **`L4` (`Float-Verified`):** `L1` + machine-checked IEEE-754 floating-point error bounds. When targeting `L4`, leverage Lean `v4.36.0` `Init.Data.Float.Model` and/or `FloatLib` (`arXiv:2609.19352`) rather than hand-waving rounding error.
+
+## 2a. Proof-Automation Stack & Blueprint Discipline
+
+To stay within the `<= 3` prover-round and `15 min` gate budget cap without weakening specs, work up a three-tier automation stack (adapted from Sean Welleck & CMU L3 Lab, Dec 2026):
+
+1. **Tier 1 — Built-in domain tactics (zero extra dependencies; default first reach):** Prefer Lean 4's built-in `grind` tactic alongside `omega`, `linarith`, `ring`, and `positivity` to close routine algebraic, congruence, and case-split subgoals cleanly inside our pinned `v4.36.0` toolchain.
+2. **Tier 2 — Optional single-proof helpers (drafting only):** Premise-selection hammers such as [`LeanHammer`](https://cmu-l3.github.io/lean-hammer/) and interactive tactic assistants such as [`LLMlean`](https://github.com/cmu-l3/llmlean) (`llmqed` / `llmstep` / proof optimization) may be used during exploratory drafting. Final committed `Proof/*.lean` files MUST NOT import external LLM helper packages and must compile cleanly against pinned `lean-toolchain` + `lake-manifest.json` alone.
+3. **Tier 3 — Agentic formalization & fair benchmarking:** Use a general-purpose coding agent with terminal + `lake comparator` feedback for full domain packs, or a minimal standardized harness such as [`Leanimum-agent`](https://github.com/cmu-l3/Leanimum-agent) (`arXiv:2610.27046`) when running apples-to-apples comparisons across Builder models.
+4. **Lightweight Blueprint dependency list (multi-lemma packs):** For domain packs with `> 10` theorems or deep lemma chains, include a compact `Blueprint` dependency list or DAG (`Spec def -> helper lemma -> headline theorem`) in the domain `README.md` or root `Proof/` doc comment so reviewers can trace which open lemmas block each headline claim.
 
 ## 3. Running the 7-Step Gate & Tier A SLSA Attestation
 
@@ -97,5 +107,6 @@ Copy and customize this table into every domain `README.md`, Track 2 PR, and Tra
 | IEEE-754 floating-point rounding & cancellation | No | `L2` compiled-engine tests (or `L4` via `Init.Data.Float.Model` / `FloatLib`) |
 | Guard tolerances & floor clamps (`FUDGE`, `MinRouteStep`, wet/dry cutoffs) | No (outside modeled branch) | Explicit hypothesis boundary + `L2` boundary unit tests |
 | Unmodeled solver branches & outer nonlinear loops | No | Stage 2 Blind Back-Translation diff against engine source |
+| Informal paper/textbook derivation steps & proof-path equivalence | No | Lean checks only that the formal proof establishes the formal statement — not that an informal prose argument is valid, nor that the formal proof followed the same steps (e.g., an agent may take a different algebraic route or rely on total-function conventions like `x / 0 = 0`). Audit prose derivations separately via `CLAIM_MAP.md` and cross-family review. |
 | Convergence on arbitrary real-world meshes | No | Stage 4 empirical `ledger.json` (all runs disclosed) |
 | Physical validation, PE seal, or regulatory approval | No | Validation is outside code verification (ASME VVUQ 1-2022; Oberkampf & Roy 2010; NASA-STD-7009B) |
