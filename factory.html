@@ -18,7 +18,7 @@
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
 <link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
-<link rel="stylesheet" href="/style.css?v=5cc17ea171">
+<link rel="stylesheet" href="/style.css?v=66eaf9f32d">
 <script src="/site.js?v=189fe84743"></script>
 </head>
 <body>
@@ -55,12 +55,12 @@
 <p class="crumbs"><a href="index.html">Home</a> / Knowledge Factory</p>
 <p class="eyebrow">Open Knowledge Factory &middot; Extensible Two-Layer Guidance Framework</p>
 <h1>The FloodProofs Knowledge Factory</h1>
-<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is an <strong>extensible two-layer guidance framework</strong> for running coding agents honestly across all of flood science&mdash;hydraulics, hydrology, coastal modeling, GIS and terrain pipelines, flood AI/ML, and open engineering workflows. <strong>Layer 1</strong> is a general four-stage loop; <strong>Layer 2</strong> holds pluggable Domain Playbooks that you and your coding agents can adapt, build from scratch, or propose back to the community.</p>
-<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Layer 1: Core loop</a></li><li><a href="#playbooks">Layer 2: Domain playbooks</a></li><li><a href="#extend-factory">Propose Layer 1 / 2</a></li><li><a href="#adopt">Agent prompts</a></li><li><a href="#skills">Starter skills</a></li><li><a href="#reference-playbook">Reference playbook (Hydraulics)</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li></ul>
+<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is an <strong>extensible two-layer guidance framework</strong> for running coding agents honestly across all of flood science&mdash;hydraulics, hydrology, coastal modeling, GIS and terrain pipelines, flood AI/ML, and open engineering workflows. <strong>Layer 1</strong> pairs a universal four-stage habit with the <strong>Iterative Discovery&ndash;Formalization&ndash;Re-Assessment Spiral</strong>; <strong>Layer 2</strong> holds pluggable Domain Playbooks that you and your coding agents can adapt, build from scratch, or propose back to the community.</p>
+<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Layer 1: Core loop</a></li><li><a href="#spiral">Discovery spiral</a></li><li><a href="#reassessment-register">Re-assessment register</a></li><li><a href="#playbooks">Layer 2: Domain playbooks</a></li><li><a href="#extend-factory">Propose Layer 1 / 2</a></li><li><a href="#adopt">Agent prompts</a></li><li><a href="#skills">Starter skills</a></li><li><a href="#reference-playbook">Reference playbook (Hydraulics)</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="factory-machine-h">
 <h2 id="factory-machine-h">Machine-readable blueprint for AI agents: <a href="factory.json"><code>/factory.json</code></a></h2>
-<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read the <strong>Layer 1</strong> four-stage guidance, all <strong>Layer 2</strong> Domain Playbooks, the extensibility schema for building custom playbooks or Layer 1 revisions, all 10 starter skills synced from <code>.agents/skills/*/SKILL.md</code>, our hydraulic reference controls (<code>C1&ndash;C8</code>), review lanes (<code>R-A&hellip;R-F</code> + <code>R-0</code>), and copy-paste prompts.</p>
+<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read the <strong>Layer 1</strong> four-stage guidance, the 6-phase <strong>Iterative Discovery&ndash;Formalization&ndash;Re-Assessment Spiral</strong> and living <strong>Re-Assessment &amp; Dead-End Register</strong> schema, all <strong>Layer 2</strong> Domain Playbooks, the extensibility schema for building custom playbooks or Layer 1 revisions, all 10 starter skills synced from <code>.agents/skills/*/SKILL.md</code>, our hydraulic reference controls (<code>C1&ndash;C8</code>), review lanes (<code>R-A&hellip;R-F</code> + <code>R-0</code>), and copy-paste prompts.</p>
 <pre><code>curl -fsSL https://floodproofs.com/factory.json</code></pre>
 </section>
 
@@ -125,6 +125,136 @@
 <article class="factory-stage audit"><span class="stage-num">04 · Challenge &amp; Ship</span><h3>Independent review, honest limits, and open outputs</h3><p>Have a second AI model family (or human reviewer) challenge every claim from scratch, state clearly what was NOT proved, and publish whatever fits—PR, tool, proof pack, dataset, negative result, or article.</p><div class="skill-tags"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/adversarial-referee/SKILL.md" rel="noopener noreferrer">adversarial-referee</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/paper-claim-map-and-pdf/SKILL.md" rel="noopener noreferrer">paper-claim-map-and-pdf</a><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/upstream-pr-etiquette/SKILL.md" rel="noopener noreferrer">upstream-pr-etiquette</a></div></article>
 </div>
 <p class="small muted">Layer 1 is meant to evolve with the community. Adapt stages, scoring rules, or review checklists inside your own repository&mdash;or <a href="#extend-factory">propose a Layer 1 revision</a> back to <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer"><code>gpt-cmdr/floodproofs</code></a> so other contributors benefit.</p>
+
+<section id="spiral" aria-labelledby="spiral-h">
+<h2 id="spiral-h">Layer 1 Principle: The Iterative Discovery&ndash;Formalization&ndash;Re-Assessment Spiral</h2>
+<div class="callout ok">
+<p><strong>Discovery Is Never Done — It Only Pauses to Formalize</strong></p>
+<p class="pull">&ldquo;Discovery is never done; it is only paused to formalize findings and then return to research and discovery, to continue pushing the frontier.&rdquo;</p>
+<p>Formalization—frozen Lean 4 theorems, machine-checked refutations, opt-in L1.5 C99 trust-core bindings, compiled-binary parity checks, and claim-bound papers—is a checkpoint that locks in ground truth so the next cycle of research and discovery starts from a higher, unshakeable floor.</p>
+</div>
+<figure class="pipeline-figure">
+<svg viewBox="0 0 880 336" role="img" aria-labelledby="fp-spiral-t fp-spiral-d" focusable="false">
+<title id="fp-spiral-t">FloodProofs Iterative Discovery-Formalization-Re-Assessment Spiral</title>
+<desc id="fp-spiral-d">Six-phase iterative Layer 1 research spiral: 01 Frontier Brainstorming and Literature Mining, 02 Fast Empirical Kill-Testing and Profiling, 03 Mechanism Extraction from Both Wins and Failures, 04 Formalization Checkpoint pausing discovery to lock Lean 4 theorems, L1.5 C99 trust cores, refutations, and claims, 05 Trigger-Driven Re-Assessment Pass auditing the Dead-End Register to Finalize Kill or Re-Open with a new approach, and 06 Frontier Expansion and Open Knowledge Sharing looping back into Cycle k+1 from a higher verified floor.</desc>
+<defs>
+<marker id="fp-sp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="fp-head" fill="#1D3A5F" d="M 0 1 L 10 5 L 0 9 z"/>
+</marker>
+<marker id="fp-sp-arr-h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="fp-head-h" fill="#B5651D" d="M 0 1 L 10 5 L 0 9 z"/>
+</marker>
+<marker id="fp-sp-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="fp-head-p" fill="#1E6B3A" d="M 0 1 L 10 5 L 0 9 z"/>
+</marker>
+<marker id="fp-sp-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="fp-head-a" fill="#5B3F8C" d="M 0 1 L 10 5 L 0 9 z"/>
+</marker>
+</defs>
+<rect class="fp-box" x="14" y="18" width="268" height="88" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>
+<text class="fp-stage-lbl" x="26" y="37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F6E74">01 · FRONTIER MINING</text>
+<text class="fp-lbl" x="26" y="57" font-family="Georgia, Times New Roman, serif" font-size="13.5" font-weight="700" fill="#14202B">Brainstorm &amp; Roofline</text>
+<text class="fp-sub" x="26" y="75" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">cross-domain search + roofline anchor</text>
+<text class="fp-sub" x="26" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">frame IDEA-NNNN + weakest step</text>
+<line class="fp-arrow" x1="282" y1="62" x2="304" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-sp-arr)"/>
+<rect class="fp-box" x="306" y="18" width="268" height="88" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>
+<text class="fp-stage-lbl" x="318" y="37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F6E74">02 · FAST KILL-TESTING</text>
+<text class="fp-lbl" x="318" y="57" font-family="Georgia, Times New Roman, serif" font-size="13.5" font-weight="700" fill="#14202B">1-Day Empirical Probes</text>
+<text class="fp-sub" x="318" y="75" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">falsifiable binary &amp; math probes</text>
+<text class="fp-sub" x="318" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">exact hardware/numerical measurements</text>
+<line class="fp-arrow" x1="574" y1="62" x2="596" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-sp-arr)"/>
+<rect class="fp-box" x="598" y="18" width="268" height="88" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>
+<text class="fp-stage-lbl" x="610" y="37" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#0F6E74">03 · MECHANISM EXTRACTION</text>
+<text class="fp-lbl" x="610" y="57" font-family="Georgia, Times New Roman, serif" font-size="13.5" font-weight="700" fill="#14202B">From Wins AND Failures</text>
+<text class="fp-sub" x="610" y="75" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">extract math/physical mechanism</text>
+<text class="fp-sub" x="610" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">never log only &quot;worked / failed&quot;</text>
+<line class="fp-arrow fp-arrow-proof" x1="732" y1="106" x2="732" y2="144" stroke="#1E6B3A" stroke-width="1.5" marker-end="url(#fp-sp-arr-p)"/>
+<text class="fp-sub" x="742" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">pause to lock truth</text>
+<rect class="fp-box fp-box-proof" x="598" y="146" width="268" height="90" rx="3" fill="#F6F4EE" stroke="#1E6B3A" stroke-width="1.5"/>
+<text class="fp-stage-lbl fp-proof-txt" x="610" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#1E6B3A">04 · FORMALIZATION CHECKPOINT</text>
+<text class="fp-lbl" x="610" y="185" font-family="Georgia, Times New Roman, serif" font-size="13.5" font-weight="700" fill="#14202B">Freeze &amp; Lock Higher Floor</text>
+<text class="fp-sub" x="610" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">Lean 4 + L1.5 C99 + refutations</text>
+<text class="fp-sub" x="610" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">publish claims on FloodProofs.com</text>
+<line class="fp-arrow fp-arrow-reassess" x1="598" y1="191" x2="576" y2="191" stroke="#B5651D" stroke-width="1.5" marker-end="url(#fp-sp-arr-h)"/>
+<rect class="fp-box fp-box-reassess" x="306" y="146" width="268" height="90" rx="3" fill="#FDF6EC" stroke="#B5651D" stroke-width="1.5"/>
+<text class="fp-stage-lbl fp-reassess-txt" x="318" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#B5651D">05 · TRIGGER RE-ASSESSMENT</text>
+<text class="fp-lbl" x="318" y="185" font-family="Georgia, Times New Roman, serif" font-size="13.5" font-weight="700" fill="#14202B">Audit Dead-End Register</text>
+<text class="fp-sub" x="318" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">new win/theorem shifts baseline?</text>
+<text class="fp-sub" x="318" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">Finalize Kill OR Re-Open Path</text>
+<line class="fp-arrow fp-arrow-audit" x1="306" y1="191" x2="284" y2="191" stroke="#5B3F8C" stroke-width="1.5" marker-end="url(#fp-sp-arr-a)"/>
+<rect class="fp-box fp-box-audit" x="14" y="146" width="268" height="90" rx="3" fill="#F6F4EE" stroke="#5B3F8C" stroke-width="1.5"/>
+<text class="fp-stage-lbl fp-audit-txt" x="26" y="165" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#5B3F8C">06 · FRONTIER EXPANSION</text>
+<text class="fp-lbl" x="26" y="185" font-family="Georgia, Times New Roman, serif" font-size="13.5" font-weight="700" fill="#14202B">Next Cycle &amp; Open Sharing</text>
+<text class="fp-sub" x="26" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">propose next-gen hypotheses</text>
+<text class="fp-sub" x="26" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">share living register + proofs</text>
+<line class="fp-arrow fp-arrow-audit" x1="148" y1="146" x2="148" y2="108" stroke="#5B3F8C" stroke-width="1.75" marker-end="url(#fp-sp-arr-a)"/>
+<text class="fp-stage-lbl fp-audit-txt" x="158" y="131" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#5B3F8C">CYCLE k+1 &#8593; HIGHER VERIFIED FLOOR</text>
+<rect class="fp-box fp-box-reassess" x="14" y="264" width="852" height="58" rx="3" fill="#FDF6EC" stroke="#B5651D" stroke-width="1.5"/>
+<text class="fp-stage-lbl fp-reassess-txt" x="26" y="284" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#B5651D">LIVING RE-ASSESSMENT &amp; DEAD-END REGISTER (reopen_triggers · mechanism · evidence_checkpoint)</text>
+<text class="fp-sub" x="26" y="305" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#3E4C59">verdict: finalized_kill  |  reopened (distinct new approach)  |  promoted (checkpoint unlocks next frontier)</text>
+<line class="fp-arrow-reassess-dash" x1="732" y1="236" x2="732" y2="262" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-sp-arr-h)"/>
+<line class="fp-arrow-reassess-dash" x1="440" y1="264" x2="440" y2="238" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-sp-arr-h)"/>
+<line class="fp-arrow-reassess-dash" x1="148" y1="236" x2="148" y2="262" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-sp-arr-h)"/>
+</svg>
+<figcaption><span>Formalization is a checkpoint that raises the verified floor for Cycle k+1 &mdash; never a finish line</span> <span><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/docs/ITERATIVE_DISCOVERY_SPIRAL.md" rel="noopener noreferrer"><code>docs/ITERATIVE_DISCOVERY_SPIRAL.md</code></a></span></figcaption>
+</figure>
+<div class="spiral-phases">
+<article class="spiral-phase" id="spiral-phase-frontier-brainstorming"><span class="stage-num">Phase 01</span><h3>Frontier Brainstorming &amp; Literature Mining</h3><p>Run cross-domain literature search, source reading, and hardware/mathematical roofline anchoring to frame source-anchored hypotheses and separate fundamental bounds from legacy overhead.</p><p class="spiral-out"><strong>Output:</strong> Roofline-anchored IDEA-NNNN hypotheses + first_unjustified_step</p></article>
+<article class="spiral-phase" id="spiral-phase-fast-empirical-kill-testing"><span class="stage-num">Phase 02</span><h3>Fast Empirical Kill-Testing &amp; Profiling</h3><p>Execute time-boxed (typically 1-day) falsifiable experiments against real compiled binaries and exact-rational probes; log exact hardware and numerical measurements with pre-registered pass/kill rules.</p><p class="spiral-out"><strong>Output:</strong> Hashed raw runtime, memory, and numerical parity logs</p></article>
+<article class="spiral-phase" id="spiral-phase-mechanism-extraction"><span class="stage-num">Phase 03</span><h3>Mechanism Extraction from Both Wins AND Failures</h3><p>Never record only &#x27;worked&#x27; or &#x27;failed.&#x27; Extract the underlying mathematical, numerical, or hardware mechanism, the exact assumptions tested, and the boundary where behavior changed.</p><p class="spiral-out"><strong>Output:</strong> Structured mechanism notes for both formal specs and dead-end records</p></article>
+<article class="spiral-phase proof" id="spiral-phase-formalization-checkpoint"><span class="stage-num">Phase 04</span><h3>Formalization Checkpoint (Pause Discovery)</h3><p>Pause discovery to lock in ground truth: freeze Lean 4 theorems and counterexamples (L1), bind opt-in L1.5 C99 trust cores, clear independent cross-family review, and publish shareable claims on FloodProofs.com.</p><p class="spiral-out"><strong>Output:</strong> Frozen Lean 4 pack, L1.5 contract, review receipt, or claim-bound note</p></article>
+<article class="spiral-phase reassess" id="spiral-phase-trigger-driven-reassessment"><span class="stage-num">Phase 05</span><h3>Trigger-Driven Re-Assessment Pass</h3><p>Whenever a new win, hardware measurement, or frozen theorem invalidates an assumption behind a prior dead end or shifts the baseline roofline, explicitly re-audit the Dead-End Register against its reopen_triggers to Finalize Kill or Re-Open with a new approach.</p><p class="spiral-out"><strong>Output:</strong> Updated register verdicts: finalized_kill or reopened (distinct approach)</p></article>
+<article class="spiral-phase audit" id="spiral-phase-frontier-expansion-sharing"><span class="stage-num">Phase 06</span><h3>Frontier Expansion &amp; Open Knowledge Sharing</h3><p>Propose the next generation of hypotheses unlocked by the new mechanisms, and publish the living Re-Assessment &amp; Dead-End Register alongside frozen proofs so the wider community builds on both successes and falsified paths.</p><p class="spiral-out"><strong>Output:</strong> Cycle k+1 frontier queue + open register published on FloodProofs.com</p></article>
+</div>
+</section>
+
+<section id="reassessment-register" aria-labelledby="reassessment-h">
+<h2 id="reassessment-h">Living Re-Assessment &amp; Dead-End Register (<code>floodproofs-reassessment-register/1</code>)</h2>
+<p>Logging only &ldquo;dropped&rdquo; stops duplicate work today, but hides <em>when</em> a closed path becomes viable again. Every entry records the extracted <code>mechanism</code>, explicit <code>assumptions_tested</code>, an immutable <code>evidence_checkpoint</code>, and concrete <code>reopen_triggers</code> alongside one of three verdicts: <code>finalized_kill</code>, <code>reopened</code> (with a distinct new approach and fresh verification gates), or <code>promoted</code> (unlocking next-generation hypotheses).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID &amp; verdict</th><th>Hypothesis</th><th>Extracted mechanism</th><th>Re-open triggers</th><th>Evidence checkpoint</th></tr></thead>
+<tbody>
+<tr><td><code>REASSESS-0001</code><br><span class="pill hold">reopened</span></td><td><strong>Sparse Cholesky subnormal traps shifting direct/iterative crossover</strong><br><span class="small muted">Sparse direct Cholesky factorization remains competitive with preconditioned Krylov solves across medium-scale 2D shallow-water systems once subnormal arithmetic traps are removed.</span></td><td class="small">IEEE-754 subnormal underflow during sparse triangular back-substitution caused 3-6x microarchitectural stalls on low-magnitude entries, artificially depressing direct-solver throughput and shifting the apparent direct-vs-iterative crossover downward.</td><td class="small">Baseline roofline shifts after diagonal equilibration or subnormal-trap mitigation eliminates back-substitution stalls.; New matrix ordering cuts symbolic fill enough to change direct-vs-iterative break-even size.</td><td class="small"><code>domains/faer_direct_accel</code><br>Symmetric diagonal equilibration invariants frozen in Lean 4 (L1); empirical solver crossover re-measured under matched tolerances before any new solver path promotes.</td></tr>
+<tr><td><code>REASSESS-0002</code><br><span class="pill ok">promoted</span></td><td><strong>RTZ fixed-point quantization preserving SDD M-matrix invariance</strong><br><span class="small muted">Round-to-zero (RTZ) fixed-point quantization of nonnegative sparse off-diagonal weights preserves strict diagonal dominance (SDD) and M-matrix positivity, whereas round-to-nearest can break row dominance.</span></td><td class="small">Truncating nonnegative off-diagonal weights toward zero can only decrease or preserve off-diagonal row sums while leaving nonnegative diagonal slack intact; round-to-nearest can round multiple off-diagonal weights upward and invert the row-dominance margin.</td><td class="small">Extend to finite-width overflow bounds or approximate back-substitution error budgets when targeting L4 float/fixed-point verification.</td><td class="small"><code>domains/rtz_quantized_sdd_kron + code_proof/trust_core/rtz_q016_quantizer.c</code><br>Frozen Lean 4 model theorems plus C99 trust-core contract; does not prove compiled solver speedup, CUDA concurrency, or full IEEE-754 back-substitution accuracy.</td></tr>
+<tr><td><code>REASSESS-0003</code><br><span class="pill refute">finalized_kill</span></td><td><strong>Unguarded coarse-grid temporal extrapolation under steep localized nonlinearity</strong><br><span class="small muted">Global coarse-grid temporal extrapolation can skip fine-grid nonlinear updates across rapid wetting-front and structure-transition steps without losing convergence.</span></td><td class="small">Steep localized nonlinearity introduces high-frequency Jacobian curvature invisible on the coarse grid; unguarded global coarse increments overshoot the localized front and induce 2-cycle stalling or extra fine-grid recovery iterations.</td><td class="small">A localized adaptive sub-stepping scheme isolates steep wetting-front cells from the global coarse predictor.; A cheap residual-gated dual certificate (e.g., Fenchel gap bound) deterministically rejects unsafe coarse predictions before committing an update.</td><td class="small"><code>domains/fenchel_zero_solve_cert</code><br>Unguarded global coarse extrapolation remains finalized_kill; only a certificate-gated or locally sub-stepped reformulation may open a new candidate.</td></tr>
+</tbody></table></div>
+<p class="small muted">Loaded directly from <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/ideas/reassessment_register.example.json" rel="noopener noreferrer"><code>ideas/reassessment_register.example.json</code></a> &middot; full 6-phase specification and Markdown drop-in template in <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/docs/ITERATIVE_DISCOVERY_SPIRAL.md" rel="noopener noreferrer"><code>docs/ITERATIVE_DISCOVERY_SPIRAL.md</code></a>.</p>
+<details><summary>Inspect the Re-Assessment &amp; Dead-End Register JSON schema template (<code>floodproofs-reassessment-register/1</code>)</summary>
+<pre><code>{
+  &quot;schema&quot;: &quot;floodproofs-reassessment-register/1&quot;,
+  &quot;doctrine&quot;: &quot;Discovery is never done; it is only paused to formalize findings and then return to research and discovery, to continue pushing the frontier.&quot;,
+  &quot;entries&quot;: [
+    {
+      &quot;id&quot;: &quot;REASSESS-NNNN&quot;,
+      &quot;title&quot;: &quot;Short descriptive title of the tested hypothesis or dead end&quot;,
+      &quot;hypothesis&quot;: &quot;Falsifiable 1-sentence claim tested in Phase 01/02&quot;,
+      &quot;phase_logged&quot;: &quot;04_formalization_checkpoint | 05_reassessment&quot;,
+      &quot;mechanism&quot;: &quot;Underlying mathematical, numerical, or hardware mechanism extracted from wins or failures&quot;,
+      &quot;assumptions_tested&quot;: [
+        &quot;Explicit assumption A active during the original measurement or proof&quot;,
+        &quot;Explicit assumption B (e.g., baseline roofline or matrix invariant)&quot;
+      ],
+      &quot;measurements&quot;: &quot;Exact hardware/numerical measurements or exact-rational counterexample bound&quot;,
+      &quot;verdict&quot;: &quot;finalized_kill | reopened | promoted&quot;,
+      &quot;reopen_triggers&quot;: [
+        &quot;Concrete theorem, roofline shift, or reformulation that invalidates an assumption above&quot;
+      ],
+      &quot;evidence_checkpoint&quot;: {
+        &quot;kind&quot;: &quot;lean_l1 | l15_trust_core | empirical_probe | refutation_note&quot;,
+        &quot;ref&quot;: &quot;Frozen domain path, commit SHA, or public receipt identifier&quot;,
+        &quot;summary&quot;: &quot;What is locked in and what remains outside scope&quot;
+      },
+      &quot;reassessment_note&quot;: &quot;Why this entry was finalized, reopened with a distinct approach, or promoted&quot;,
+      &quot;next_frontier_hypotheses&quot;: [
+        &quot;Follow-on Cycle k+1 hypothesis unlocked by this mechanism&quot;
+      ],
+      &quot;updated_at&quot;: &quot;YYYY-MM-DD&quot;
+    }
+  ]
+}</code></pre>
+<p class="small muted">Re-opening a dead end never lowers verification gates and never edits a frozen <code>domains/&lt;name&gt;/</code> pack in place: reopened candidates re-enter Phase 01/02 as unverified <code>HYPOTHESIS</code> entries.</p>
+</details>
+</section>
 
 <h2 id="playbooks">Layer 2: Pluggable Domain Playbooks (adapt or build your own)</h2>
 <p>Different flood-science problems fail in different ways. A 2D hydraulic solver fails on dry-bed wetting and weir transitions; a GIS terrain pipeline fails on CRS shifts and nodata edges; a hydrology or ML study fails on water-budget leaks or split-sample overfitting. <strong>Layer 2</strong> captures those topic-specific stress tests, deterministic checkers, and scope limits as modular playbooks&mdash;so the factory stays broad enough for every contributor without forcing one subfield's rules onto another.</p>
@@ -347,7 +477,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <p class="skill-cmd"><code>python -I -B scripts/pre_pr_check.py --review-receipt &lt;receipt.json&gt; --min-receipt-schema 2 --require-c8</code></p>
 <p class="foot"><a href="https://github.com/gpt-cmdr/floodproofs/blob/main/.agents/skills/adversarial-referee/SKILL.md" rel="noopener noreferrer">Read SKILL.md &rarr;</a> &middot; <code>.agents/skills/adversarial-referee/SKILL.md</code></p>
 </article>
-<article class="skill-card role-referee" id="skill-paper-claim-map-and-pdf" data-stage="audit" data-search="paper-claim-map-and-pdf Tie every paper claim to exact evidence Links every number and claim in a draft paper to exact source lines and log hashes, checks DOIs live, writes an AI-use disclosure, and checks the PDF before human co-author approval. 04 · Audit, Publish &amp; Steward Builder + Referee Track 3 Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs with mandatory raw-byte &amp; URI link checks, and produce human+agent REVIEW_GUIDE.md. python -I -B scripts/pre_pr_check.py --live-dois --paper papers/&lt;slug&gt;">
+<article class="skill-card role-referee" id="skill-paper-claim-map-and-pdf" data-stage="audit" data-search="paper-claim-map-and-pdf Tie every paper claim to exact evidence Links every number and claim in a draft paper to exact source lines and log hashes, checks DOIs live, writes an AI-use disclosure, and checks the PDF before human co-author approval. 04 · Audit, Publish &amp; Steward Builder + Referee Track 3 Build mandatory Plain-Language Executive Summaries, line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs with mandatory raw-byte &amp; URI link checks, and produce human+agent REVIEW_GUIDE.md. python -I -B scripts/pre_pr_check.py --live-dois --paper papers/&lt;slug&gt;">
 <div class="pills"><span class="pill human">BUILDER + REFEREE</span><span class="pill">04 · Audit, Publish &amp; Steward</span><span class="pill">Track 3</span></div>
 <h3>Tie every paper claim to exact evidence <span class="small muted"><code>paper-claim-map-and-pdf</code></span></h3>
 <p>Links every number and claim in a draft paper to exact source lines and log hashes, checks DOIs live, writes an AI-use disclosure, and checks the PDF before human co-author approval.</p>
@@ -588,7 +718,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm</code></pre>
 <li><a href="submit.html">Submit your work</a> &middot; <a href="screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="llms.txt">llms.txt</a> &middot; <a href="feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Published by <a href="index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
+<p>Published by <a href="index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-17.</p>
 </div>
 </div>
 </footer>
