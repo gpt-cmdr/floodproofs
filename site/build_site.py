@@ -894,10 +894,13 @@ FACTORY_AUDIT_PROMPT = (
 
 FACTORY_STATEMENT_FIRST_PROMPT = (
     "Follow .agents/skills/lean-formalize-and-gate/SKILL.md (Rule 10: Two-Turn Statement-Only Stop). "
-    "Turn 1 ONLY: read the target solver formula or paper equations and draft ONLY Spec/*.lean (with an Abstraction & Placeholder Ledger), "
-    "Challenge/*.lean (theorem signatures with `sorry`), and Witness/*.lean (non-vacuity witnesses) — then STOP before attempting any proofs. "
+    "Turn 1 ONLY: read the target solver formula or paper equations and draft Spec/*.lean (with an Abstraction & Placeholder Ledger), "
+    "Challenge/*.lean (theorem signatures with `sorry`), and proved Witness/*.lean non-vacuity witnesses (so non-vacuity is demonstrated "
+    "before approval) — then STOP before attempting any Challenge/ proofs. "
     "Show every definition and flag any Lean total-function edge cases (such as `x / 0 = 0` or `0 * Real.log 0 = 0`) for human and blind "
-    "back-translation review. Wait for explicit approval before Turn 2 (proving the frozen statements or freezing a `*_neg` refutation pack)."
+    "back-translation review. Wait for explicit approval before Turn 2 (proving the frozen Challenge/ statements). If Turn 2 instead finds "
+    "a counterexample and drafts a new `*_neg` refutation statement, stop and obtain a fresh statement-only review and explicit approval "
+    "before freezing or proving that refutation statement."
 )
 
 # value, label, sub (receipt), filter category, refute-colored
@@ -982,7 +985,7 @@ NOT_PROVED_ROWS = [
     ("Unmodeled solver branches", "No",
      "Flap gates, unrelaxed pumps, outer nonlinear loops and similar paths are excluded by the spec and found by blind back-translation, not assumed away."),
     ("Informal paper derivation steps and proof-path equivalence", "No",
-     "Lean checks only that the formal proof establishes the formal statement&mdash;not that an informal prose derivation in a paper or textbook is valid, nor that the formal proof followed the same steps. Prose arguments are audited separately via <code>CLAIM_MAP.md</code> and cross-family review."),
+     "Lean checks only that the formal proof establishes the formal statement&mdash;not that an informal prose derivation in a paper or textbook is valid, nor that the formal proof followed the same steps. <code>CLAIM_MAP.md</code> provides claim traceability and <code>R-0</code> independently re-derives a key result; auditing informal derivation steps requires a separate review."),
     ("Convergence on arbitrary real-world meshes or networks", "No",
      "Measured empirically, with negative results kept in a ledger."),
     ("Solution verification, physical validation, regulatory acceptance, a P.E. seal", "No",
