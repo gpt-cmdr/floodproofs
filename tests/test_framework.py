@@ -378,6 +378,65 @@ class FrameworkStructureTests(unittest.TestCase):
         for name in ("QUICKSTART_FOR_AGENTS.md", "ATTRIBUTION.md", "METHODOLOGY.md", "LICENSE", "LICENSE-DOCS", "CITATION.cff"):
             self.assertTrue(os.path.isfile(os.path.join(REPO, name)), f"Missing {name}")
 
+    def test_iterative_discovery_spiral_layer1_docs_and_schema(self):
+        spec_path = os.path.join(REPO, "docs", "ITERATIVE_DISCOVERY_SPIRAL.md")
+        reg_path = os.path.join(REPO, "ideas", "reassessment_register.example.json")
+        self.assertTrue(os.path.isfile(spec_path), "docs/ITERATIVE_DISCOVERY_SPIRAL.md missing")
+        self.assertTrue(os.path.isfile(reg_path), "ideas/reassessment_register.example.json missing")
+
+        with open(spec_path, encoding="utf-8") as fh:
+            spec_text = fh.read()
+        for token in (
+            "Discovery Is Never Done — It Only Pauses to Formalize",
+            "Discovery is never done; it is only paused to formalize findings",
+            "Frontier Brainstorming & Literature Mining",
+            "Fast Empirical Kill-Testing & Profiling",
+            "Mechanism Extraction from Both Wins AND Failures",
+            "Formalization Checkpoint",
+            "Trigger-Driven Re-Assessment Pass",
+            "Frontier Expansion & Open Knowledge Sharing",
+            "floodproofs-reassessment-register/1",
+            "reopen_triggers",
+            "mechanism",
+            "finalized_kill",
+            "reopened",
+            "promoted",
+            "evidence_checkpoint",
+        ):
+            self.assertIn(token, spec_text, f"Missing {token!r} in docs/ITERATIVE_DISCOVERY_SPIRAL.md")
+
+        with open(reg_path, encoding="utf-8") as fh:
+            reg_data = json.load(fh)
+        self.assertEqual(reg_data.get("schema"), "floodproofs-reassessment-register/1")
+        self.assertEqual(reg_data.get("verdicts"), ["finalized_kill", "reopened", "promoted"])
+        entries = reg_data.get("entries", [])
+        self.assertGreaterEqual(len(entries), 3)
+        self.assertEqual({e["verdict"] for e in entries}, {"finalized_kill", "reopened", "promoted"})
+        for entry in entries:
+            for req in ("id", "title", "hypothesis", "mechanism", "assumptions_tested", "measurements",
+                        "verdict", "reopen_triggers", "evidence_checkpoint", "reassessment_note",
+                        "next_frontier_hypotheses", "updated_at"):
+                self.assertIn(req, entry, f"Missing {req!r} in {entry.get('id')}")
+            self.assertTrue(entry["mechanism"].strip())
+            self.assertIsInstance(entry["reopen_triggers"], list)
+            self.assertGreaterEqual(len(entry["reopen_triggers"]), 1)
+            ckpt = entry["evidence_checkpoint"]
+            self.assertTrue(all(str(ckpt.get(k, "")).strip() for k in ("kind", "ref", "summary")))
+
+        for rel, expected_tokens in (
+            ("METHODOLOGY.md", ("ITERATIVE_DISCOVERY_SPIRAL.md", "reassessment_register.example.json", "reopen_triggers")),
+            ("AGENTS.md", ("ITERATIVE_DISCOVERY_SPIRAL.md", "reassessment_register.example.json", "finalized_kill")),
+            ("ideas/README.md", ("reassessment_register.example.json", "ITERATIVE_DISCOVERY_SPIRAL.md", "reopen_triggers")),
+            (
+                "site/src/articles/inside-the-floodproofs-knowledge-factory.md",
+                ("Discovery is never done", "factory.html#spiral", "factory.html#reassessment-register"),
+            ),
+        ):
+            with open(os.path.join(REPO, *rel.split("/")), encoding="utf-8") as fh:
+                doc_text = fh.read()
+            for tok in expected_tokens:
+                self.assertIn(tok, doc_text, f"Missing {tok!r} in {rel}")
+
     def test_rebrand_canonical_urls_and_gitattributes_lf(self):
         tier1_url_docs = (
             ("README.md",),

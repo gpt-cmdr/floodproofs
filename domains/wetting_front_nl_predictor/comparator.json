@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanWettingFrontNlPredictor.explicit_wfp_sliver_overshoot_counterexample",
+    "FloodLeanWettingFrontNlPredictor.pod_zero_support_obstruction",
+    "FloodLeanWettingFrontNlPredictor.pointImplicit_strictMono_and_bijective",
+    "FloodLeanWettingFrontNlPredictor.pwl_pointImplicit_strictMono_and_inv",
+    "FloodLeanWettingFrontNlPredictor.nlJacobiStep_monotone",
+    "FloodLeanWettingFrontNlPredictor.nlJacobi_unconditional_dmp",
+    "FloodLeanWettingFrontNlPredictor.nlJacobi_fo_1e12_sliver_no_overshoot",
+    "FloodLeanWettingFrontNlPredictor.nlJacobi_strict_one_ring_wetting",
+    "FloodLeanWettingFrontNlPredictor.rising_limb_subsolution_sandwich",
+    "FloodLeanWettingFrontNlPredictor.front_aspin_local_existence_uniqueness_sandwich",
+    "FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_sound",
+    "FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_wetting_sound",
+    "FloodLeanWettingFrontNlPredictor.sliver_fo2000_rat_verified"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
