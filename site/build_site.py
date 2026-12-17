@@ -219,6 +219,7 @@ PACKS = [
     ("domains/differential_direct_pod", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "differential_direct_pod"),
     ("domains/storage_scaled_tile_ic", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "storage_scaled_tile_ic"),
     ("domains/algebraic_tnnmg_multirate", 25, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "algebraic_tnnmg_multirate"),
+    ("domains/wetting_front_nl_predictor", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "wetting_front_nl_predictor"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -246,6 +247,7 @@ PACK_SCOPES = {
     "differential_direct_pod": "The model bounds the effect of storage changes and characterizes energy-optimal predictions in a fixed subspace.",
     "storage_scaled_tile_ic": "A storage-relative row budget bounds the generalized Rayleigh quotient spread. A four-cell chain defeats diagonal scaling. Historical snapshots vanish on newly wet cells outside their support.",
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
+    "wetting_front_nl_predictor": "Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -400,6 +402,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "General nonlinear convergence, parallel execution order or runtime speedup.",
             "Compiled-engine parity, physical validation or Tier A attestation.",
+        ],
+    },
+    "wetting_front_nl_predictor": {
+        "package": "FloodLeanWettingFrontNlPredictor",
+        "title": "Point-implicit wetting-front prediction and front-cluster pre-solving",
+        "scope": PACK_SCOPES["wetting_front_nl_predictor"],
+        "does_not_prove": [
+            "Floating-point rounding, stage-dependent face conductance updates, or recession-limb drainage reversals.",
+            "Compiled-engine parity, empirical Newton speedup, physical validation or Tier A attestation.",
         ],
     },
 }
