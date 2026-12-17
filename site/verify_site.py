@@ -1354,9 +1354,16 @@ def main() -> int:
         nav_hrefs = [h for h, _ in scans[page].nav_links]
         check(nav_hrefs == [prefix + h for h, _ in NAV_EXPECTED], "%s: primary nav mismatch %s" % (page, nav_hrefs))
         check('id="theme"' in text, page + ": theme toggle missing")
-        # upstream credit: every prose mention carries the exact credit (BibTeX literal title {{OpenSWMM Engine}} excluded)
-        bare = len(re.findall(r"OpenSWMM Engine(?!, developed by HydroCouple|\}\})", text))
-        check(bare == 0, page + ": 'OpenSWMM Engine' without exact upstream credit x%d" % bare)
+        # upstream credit: every prose mention on site-owned pages (and flagship Paper 8)
+        # carries the exact credit (BibTeX literal title {{OpenSWMM Engine}} excluded);
+        # community preprint bodies in papers/*.html carry authors' own verbatim license/NOTICE
+        # text (for example Apache-2.0 copyright lines), so check their site chrome only.
+        if not page.startswith("papers/") or page == "papers/floodproofs-flagship.html":
+            bare = len(re.findall(r"OpenSWMM Engine(?!, developed by HydroCouple|\}\})", text))
+            check(bare == 0, page + ": 'OpenSWMM Engine' without exact upstream credit x%d" % bare)
+        else:
+            bare_chrome = len(re.findall(r"OpenSWMM Engine(?!, developed by HydroCouple|\}\})", chrome_html))
+            check(bare_chrome == 0, page + ": 'OpenSWMM Engine' without exact upstream credit in chrome x%d" % bare_chrome)
 
     # nav labels (checked on the index markup)
     for href, label in NAV_EXPECTED:

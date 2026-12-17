@@ -258,6 +258,7 @@ class SiteBuildTests(unittest.TestCase):
         })
         self.put(f"papers/{slug}/manuscript.md",
                  "# Title\n\nAuthor affiliation: CLB Engineering Corporation (https://clbengineering.com/llm-forward).\n\n"
+                 "## Licences\n\n- **OpenSWMM Engine** (Apache-2.0; OpenSWMM Engine, Copyright 2026 HydroCouple Developers).\n\n"
                  "## Results\n\nRatio 0.85\u20131.15\u00d7.\n\n## Results-1\n\nSecond.\n\n## Results\n\nThird.\n")
         self.put(f"papers/{slug}/screening/r1-test.json", {
             "model_family": "google-gemini", "decision": "POST", "findings": None,
@@ -265,6 +266,7 @@ class SiteBuildTests(unittest.TestCase):
         self.build_and_verify("--preprints-dir", self.preprints)
         paper_html = self.read(f"papers/{slug}.html")
         self.assertIn("CLB Engineering Corporation", paper_html)
+        self.assertIn("OpenSWMM Engine, Copyright 2026 HydroCouple Developers", paper_html)
         self.assertNotIn("CLB Engineering", paper_html.rsplit("<footer", 1)[-1])
         index_html = self.read("index.html")
         self.assertIn("Benchmark __ASOF__ ratio check", index_html)
