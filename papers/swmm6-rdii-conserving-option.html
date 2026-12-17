@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An opt-in OpenSWMM 6 option, RDII_UH_METHOD CONSERVING, makes the RTK unit hydrograph sum to R | FloodProofs</title>
+<meta name="description" content="Changing how the RTK triangle is turned into rain-interval ordinates, from a mid-point sample to the triangle&#x27;s area over each interval, makes the RDII volume exactly R times the rain for any rain interval. It is proved in Lean and run as an option in OpenSWMM 6 that is off by default, so existing models give the same answer. A model calibrated under the old rule has its R tied to the old volume and would need checking before switching. OpenSWMM Engine, developed by HydroCouple.">
+<link rel="canonical" href="https://floodproofs.com/papers/swmm6-rdii-conserving-option.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FloodProofs">
+<meta property="og:title" content="An opt-in OpenSWMM 6 option, RDII_UH_METHOD CONSERVING, makes the RTK unit hydrograph sum to R | FloodProofs">
+<meta property="og:description" content="Changing how the RTK triangle is turned into rain-interval ordinates, from a mid-point sample to the triangle&#x27;s area over each interval, makes the RDII volume exactly R times the rain for any rain interval. It is proved in Lean and run as an option in OpenSWMM 6 that is off by default, so existing models give the same answer. A model calibrated under the old rule has its R tied to the old volume and would need checking before switching. OpenSWMM Engine, developed by HydroCouple.">
+<meta property="og:url" content="https://floodproofs.com/papers/swmm6-rdii-conserving-option.html">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/feeds/hub.json" title="Paper Hub feed">
+<link rel="alternate" type="application/rss+xml" href="/feeds/articles.xml" title="FloodProofs Articles RSS">
+<link rel="stylesheet" href="/style.css?v=5cc17ea171">
+<script src="/site.js?v=189fe84743"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<div class="brand-block">
+<div class="brand-row">
+<a class="wordmark" href="../index.html" aria-label="FloodProofs Paper Hub home"><svg class="brand-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path class="bm-frame" d="M 14 4 H 50 L 60 14 V 50 L 50 60 H 14 L 4 50 V 14 Z"></path><path class="bm-fill" d="M 12 48 V 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44 V 48 Z"></path><path class="bm-crest" d="M 12 45 C 17 45, 20 20, 25 20 C 29 20, 34 42, 52 44"></path><path class="bm-axes" d="M 12 18 V 48 H 52"></path><rect class="bm-qed" x="42" y="16" width="10" height="10"></rect></svg><span class="wm-text">Flood<span>Proofs</span></span></a>
+<span class="ai-tag">OPEN FLOOD SCIENCE &amp; GIS</span>
+</div>
+<p class="tagline">Lean into the LLM Forward Future of Flood Science with Formal Verifications</p>
+</div>
+<div class="masthead-controls">
+<form class="nav-search" role="search" action="../index.html#hub-h" method="get">
+<input id="nav-search" type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search papers &amp; proofs&hellip;" aria-label="Search FloodProofs papers, software, and proofs">
+<button type="submit">Search</button>
+</form>
+<nav aria-label="Primary">
+<a href="../index.html">Home</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../preprints.html" aria-current="page">Preprints</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../articles.html">Articles</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../factory.html">Knowledge Factory</a>
+<span class="nav-sep" aria-hidden="true">|</span>
+<a href="../submit.html">Submit</a>
+<button type="button" class="theme" id="theme" aria-label="Switch between the Day Paper and Night Survey themes">Night Survey</button>
+</nav>
+</div>
+</header>
+<main id="main" class="page">
+<p class="crumbs"><a href="../index.html">Home</a> / <a href="../preprints.html">Preprints</a> / Submission</p><h1>An opt-in OpenSWMM 6 option, RDII_UH_METHOD CONSERVING, makes the RTK unit hydrograph sum to R</h1><p>Robert Dickinson</p><p class="small muted"><strong>Contributors (non-author credit):</strong> <a href="https://github.com/HydroCouple/openswmm.engine" rel="noopener noreferrer">OpenSWMM Engine, developed by HydroCouple (RDII.cpp, Copyright 2026 Caleb Buahin, Apache-2.0)</a>; <a href="https://github.com/USEPA/Stormwater-Management-Model" rel="noopener noreferrer">EPA SWMM 5.2.4 (rdii.c, US EPA, public domain)</a></p><span class="pill info">lean-proof</span> <span class="pill info">v1</span> <span class="pill info">Lean compiles</span> <span class="pill info">posted</span> <span class="pill info">Human-Directed · Agent-Verified</span> <p class="lead">Changing how the RTK triangle is turned into rain-interval ordinates, from a mid-point sample to the triangle&#x27;s area over each interval, makes the RDII volume exactly R times the rain for any rain interval. It is proved in Lean and run as an option in OpenSWMM 6 that is off by default, so existing models give the same answer. A model calibrated under the old rule has its R tied to the old volume and would need checking before switching. OpenSWMM Engine, developed by HydroCouple.</p><p><a href="https://github.com/gpt-cmdr/floodproofs-preprints/pull/38" rel="noopener noreferrer">Source pull request</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/282a09173f3cb39b68d39f398f53ca90abd5b7a5" rel="noopener noreferrer">Source repository</a> · <a href="https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/swmm6-rdii-conserving-option" rel="noopener noreferrer">Submission files</a></p><aside class="card"><h2>What This Does NOT Show</h2><p>Proved only on the stated domain (exact rationals, single fixed-parameter hydrograph set, one rain pulse, 0 &lt; tPeak &lt;= tBase, any h &gt; 0, ceil(tBase/h) periods); stored tBase &lt; tPeak (K &lt; 0) stays on the legacy path and is not conserved. Nothing about floating-point arithmetic beyond 13 measured decks; nothing about monthly hydrograph sets, initial abstraction or storms longer than one rain interval as theorems; uhCum being the area under the ordinate is hand calculus, not Lean. Per-deck .rdii hashes, the .rpt comparison and the unit-test logs are not attached. Not validated against flow data. The GeoPackage reader and writer, the Python bindings and the GUI are not patched. One swmm6_rel commit.</p></aside><h3 id="work-the-finding">The finding</h3>
+<p>The RTK unit hydrograph in EPA SWMM 5.2.4 and in OpenSWMM 6 returns <code>R × S</code>, not <code>R</code>, when the rain interval does not divide the triangle&#x27;s peak and base times (see the companion submission <code>swmm5-rtk-unit-hydrograph-sum</code>). This submission proves that a different rule for the ordinates does return exactly <code>R</code>, and shows it running as an option in OpenSWMM 6 that is off by default.</p>
+<p>The rule: period <code>p</code> gets the area of the unit triangle between <code>(p−1)·h</code> and <code>p·h</code>, where <code>h</code> is the RDII rain interval, and the loop runs to <code>⌈tBase / h⌉</code> periods in place of <code>⌊tBase / h⌋</code>. The sum of the period areas telescopes to the running area at <code>⌈tBase / h⌉·h</code>, which is 1.</p>
+<p><strong>Where this is proved.</strong> Over exact rationals, for one unit of excess rain held for one rain interval, a single fixed-parameter hydrograph set, <code>0 &lt; tPeak ≤ tBase</code> and any <code>h &gt; 0</code>. No alignment is needed. In Lean:</p>
+<ul>
+<li><code>uhSumPeriod_exact</code> (<code>lean/SwmmRdii/V6Option.lean</code>): for rational <code>0 &lt; t1 ≤ tB</code> and <code>h &gt; 0</code>, once <code>n·h ≥ tB</code> the sum of the first <code>n</code> patched periods is exactly 1.</li>
+<li><code>v6_conserving_exact</code> (same file): the same for integer-second <code>tPeak</code>, <code>tBase</code> and <code>h</code>, with the <code>⌈tBase / h⌉</code> periods the patch keeps.</li>
+</ul>
+<p>Stored <code>tBase &lt; tPeak</code> (<code>K &lt; 0</code>) is outside this domain. The patch leaves such a response on the legacy ordinates and the legacy period count.</p>
+<p><strong>What each period returns.</strong> <code>uhPeriod_eq</code> proves that the patched function returns, for every period, exactly the triangle&#x27;s area over that period&#x27;s interval. <code>cons_eq_mid_rise</code> and <code>cons_eq_mid_fall</code> prove that on a period lying wholly on one limb that area equals the legacy mid-point ordinate, so only the period holding the peak and the one holding the end of the base differ from the legacy value.</p>
+<h3 id="work-the-lines-that-change">The lines that change</h3>
+<p>The legacy mid-point sample and ordinate count, in OpenSWMM 6 (<code>RDII.cpp</code> 710-712 and 131, commit 03becde):</p>
+<pre><code>                    double t = (static_cast&lt;double&gt;(p) - 0.5) * static_cast&lt;double&gt;(ri);
+                    double u = uhOrdinate(uh, m, k, t) * uh.r[m % 12][k];
+                    rdii_group += u * v;
+...
+        int n = static_cast&lt;int&gt;(uh.tBase[m][k] / rainInterval) + 1;</code></pre>
+<p>The patch adds <code>RDIISolver::uhPeriodOrdinate</code>, which for a period <code>[t0, t1]</code> returns the mean ordinate. The part that matters:</p>
+<pre><code>    const double t0 = static_cast&lt;double&gt;(period - 1) * ri;
+    const double t1 = static_cast&lt;double&gt;(period) * ri;
+    if (t0 &gt;= tBase)
+        return 0.0;
+    if (t1 &lt;= tp || (t0 &gt;= tp &amp;&amp; t1 &lt;= tBase))
+        return uhOrdinate(uh, month, response, tMid);
+    ...
+    return (area(t1) - area(t0)) * 3600.0 / ri;</code></pre>
+<p>It is selected by a new <code>[OPTIONS]</code> key:</p>
+<pre><code>RDII_UH_METHOD  MIDPOINT     ;; default: legacy, parity with EPA SWMM 5
+RDII_UH_METHOD  CONSERVING   ;; interval-area ordinates that sum to R</code></pre>
+<p>The patch is <code>code/rdii-uh-method-conserving.patch</code>: 11 files, 411 lines added, 6 removed, against <code>swmm6_rel</code> commit 03becde. It is a patch file only. Nothing has been proposed to the OpenSWMM maintainers.</p>
+<h3 id="work-what-is-proved">What is proved</h3>
+<p>Lean 4, core only, no Mathlib. Every theorem depends only on <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. No <code>sorry</code>, no <code>native_decide</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Theorem</th><th>Says</th></tr></thead>
+<tbody>
+<tr><td><code>uhSumPeriod_exact</code></td><td>For rational <code>0 &lt; t1 ≤ tB</code>, <code>h &gt; 0</code> and <code>tB ≤ n·h</code>, the first <code>n</code> patched periods sum to exactly 1</td></tr>
+<tr><td><code>v6_conserving_exact</code></td><td>The same in integer seconds with <code>⌈tBase / h⌉</code> periods, for any <code>h &gt; 0</code> and <code>0 &lt; tPeak ≤ tBase</code></td></tr>
+<tr><td><code>uhPeriod_eq</code></td><td>Each patched period equals the triangle&#x27;s area over its interval</td></tr>
+<tr><td><code>cons_eq_mid_rise</code>, <code>cons_eq_mid_fall</code></td><td>On a period wholly on one limb the area equals the legacy mid-point ordinate</td></tr>
+<tr><td><code>uhSumCum_exact</code>, <code>engine_cum_exact</code></td><td>The underlying running-area form sums to exactly 1 for every <code>t1 ≤ tB</code> and <code>h &gt; 0</code></td></tr>
+<tr><td><code>v6c_ex_*</code> (6)</td><td>Kernel-computed sums of the patched loop for decks B, C, E, F, H and I, each exactly 1</td></tr>
+</tbody></table></div>
+<p>The theorems about the legacy sum (<code>uhSum_closed</code>, <code>engine_sum</code>, <code>exact_iff</code>, <code>not_always_one</code> and the <code>ex_*</code> and <code>v6_ex_*</code> values) are in the companion submission and are included here only because the files import each other.</p>
+<h3 id="work-engine-check">Engine check</h3>
+<p>Thirteen decks, built by <code>code/gen_decks.py</code>: one gage, one junction with RDII, 1000 ha, 10 mm/h for one hour, three days, SHORT hydrograph only, R = 0.1, no initial abstraction, SI units. <code>S</code> is the saved RDII interface file summed at full REAL4 precision, divided by <code>R × rain volume</code>. OpenSWMM Engine, developed by HydroCouple, at <code>swmm6_rel</code> commit 03becde (6.0.0-alpha.4), patched, built with GeoPackage, HDF5, 2D and the GPU plugin off.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Deck</th><th>Exact S under MIDPOINT (Lean)</th><th>Engine S, MIDPOINT</th><th>Engine S, CONSERVING</th><th>RDII produced, MIDPOINT → CONSERVING (10⁶ L)</th></tr></thead>
+<tbody>
+<tr><td>A_aligned (control)</td><td>1</td><td>1.0000004</td><td>1.0000004</td><td>10.000 → 10.000</td></tr>
+<tr><td>A2_aligned_1h (control)</td><td>1</td><td>1.0000004</td><td>1.0000004</td><td>10.000 → 10.000</td></tr>
+<tr><td>B_over_5min</td><td>10/9</td><td>1.1111116</td><td>1.0000004</td><td>11.111 → 10.000</td></tr>
+<tr><td>C_over_1h_K1</td><td>10/9</td><td>1.1111116</td><td>1.0000004</td><td>11.111 → 10.000</td></tr>
+<tr><td>D_over_1h_K2</td><td>28/27</td><td>1.0370375</td><td>1.0000004</td><td>10.370 → 10.000</td></tr>
+<tr><td>E_under_1h</td><td>470/551</td><td>0.8529949</td><td>1.0000004</td><td>8.530 → 10.000</td></tr>
+<tr><td>F_under_worst</td><td>6400/9401</td><td>0.6807789</td><td>1.0000004</td><td>6.808 → 10.000</td></tr>
+<tr><td>G_typical</td><td>1.000355</td><td>1.0003552</td><td>1.0000004</td><td>10.004 → 10.000</td></tr>
+<tr><td>H_trunc</td><td>0.981658</td><td>0.9816588</td><td>1.0000004</td><td>9.817 → 10.000</td></tr>
+<tr><td>I_K0</td><td>25/81</td><td>0.3086421</td><td>1.0000004</td><td>3.086 → 10.000</td></tr>
+<tr><td>J_sub_divides</td><td>1</td><td>1.0000004</td><td>1.0000004</td><td>10.000 → 10.000</td></tr>
+<tr><td>K_sub_ragged</td><td>1</td><td>1.0000004</td><td>1.0000004</td><td>10.000 → 10.000</td></tr>
+<tr><td>L_negK (K &lt; 0)</td><td>1/2</td><td>0.5000002</td><td>0.5000002</td><td>5.000 → 5.000</td></tr>
+</tbody></table></div>
+<p>Every triangle deck under CONSERVING returns the same 1.0000004 as the aligned controls. The 4×10⁻⁷ above 1 is the offset seen in the controls too, and its source was not traced. Deck L, with <code>K &lt; 0</code>, is unchanged, as the patch leaves it alone.</p>
+<p>Null controls, from the attached files:</p>
+<ul>
+<li>Option absent: for all 13 decks the <code>.out</code> SHA-256 prefix and the engine S from the patched engine equal those of the unpatched engine (<code>data/results_v6_patched_default.json</code> against <code>data/results_v6.json</code>).</li>
+<li>CONSERVING on the aligned decks (A, A2, J, K) and on deck L: the <code>.out</code> SHA-256 prefix equals the option-absent value (<code>data/results_v6_conserving.json</code> against <code>data/results_v6_patched_default.json</code>).</li>
+<li>Deck A run twice with CONSERVING gives byte-identical <code>.out</code> and <code>.rdii</code> files (hash prefixes in the null-control block of <code>data/results_v6_conserving.json</code>). The <code>.rdii</code> prefix, <code>53327b9ad817fde6</code>, is also the value for stock EPA SWMM 5.2.4 and for the unpatched engine.</li>
+</ul>
+<p>With CONSERVING the <code>.rpt</code> Analysis Options block gains one line, <code>RDII UH Method ........... CONSERVING</code>, recorded in the <code>rpt_method_echo</code> field. The routing continuity error moves within ±0.26% on every deck, so it does not show the change.</p>
+<p>Not attached, and so resting on the authoring session&#x27;s own runs: the per-deck <code>.rdii</code> byte comparison on the other 12 decks, the <code>.rpt</code> comparison, and the unit-test counts below.</p>
+<h3 id="work-tests-written-first">Tests written first</h3>
+<p>The patch adds 18 GoogleTest cases, written before the engine was changed; they are in the patch file. The 9 that assert new behaviour were run and failed first, because CONSERVING returned the legacy 10/9, 470/551, 0.98166 and 25/81 and the key was not parsed. The other 9 are guards that hold before and after. In the authoring session <code>test_engine_rdii</code> went from 89 to 100 passing, <code>test_engine_options</code> from 75 to 79 and <code>test_engine_inp_writer_roundtrip</code> from 56 to 59. The whole unit suite was built and run against the patched engine: 230 programs, 224 passed. The 6 that did not are caused by the build, which has 2D, HDF5 and GeoPackage off: 3 do not link without 2D, and 3 fail on 17 cases that need those modules, which also fail on an unpatched checkout built the same way. The suite has not been run with those modules on. The test logs are not attached.</p>
+<h3 id="work-what-this-does-not-show">What this does not show</h3>
+<ul>
+<li>The theorems are over exact rationals. Agreement with the engine&#x27;s doubles is measured on 13 decks, not proved. The solver-level tests hold the returned fraction within 10⁻¹² of 1 on five cases.</li>
+<li>That <code>uhCum</code> is the area under the legacy ordinate function is hand calculus, not a Lean theorem. Lean checks that the branches meet at the peak and that the sum is 1.</li>
+<li>One hydrograph set, the same every month. With monthly sets the patched period count and the interval are taken across all active sets, and <code>v6_conserving_exact</code> assumes the single-set count.</li>
+<li><code>K &lt; 0</code> is left on the legacy path, so a response with <code>tBase &lt; tPeak</code> is not conserved. <code>K = 0</code> is conserved (deck I, <code>v6c_ex_K0</code>).</li>
+<li>An RDII interval shorter than the wet step is covered by two decks (J and K, both unchanged because they were already exact), not by a theorem.</li>
+<li>Lean models the response to one interval of rain. That a storm is the sum of such responses is read from the loop, not proved.</li>
+<li>Initial abstraction, OpenSWMM 6&#x27;s <code>[RDII_DECAY]</code> exponential initial abstraction, the <code>ZERO_RDII</code> cut-off and responses cut off by the end of the run are outside the model and the decks.</li>
+<li>Hydrograph shape: CONSERVING changes the ordinate of the period that holds the peak. The decks use one hour of constant rain, so their peak-flow changes are not a general statement about peaks.</li>
+<li><strong>Not validated against flow data.</strong> CONSERVING makes the volume equal <code>R</code> times the rain. Whether that fits a monitored sewershed better is a separate question. A model calibrated under MIDPOINT has the factor S inside its R, and would need R looked at again before switching.</li>
+<li>One <code>swmm6_rel</code> commit (03becde), on the same 13 decks. Not done in the patch: the GeoPackage reader and writer (a <code>.gpkg</code> model does not carry the option, and that code was not compiled), the Python bindings and the GUI. The C options API knows the key.</li>
+<li>EPA SWMM 5.2.4 refuses a deck carrying the key (<code>ERROR 205: invalid keyword RDII_UH_METHOD</code>). An unpatched OpenSWMM 6 stores unknown <code>[OPTIONS]</code> keys and runs the deck with the legacy method without saying so. This was observed in the authoring session and is not in the attached files.</li>
+<li>No real models and no observed flow.</li>
+</ul>
+<h3 id="work-rerun">Rerun</h3>
+<p>python tools/submit.py lean papers/swmm6-rdii-conserving-option python3 code/model.py          # exact-fraction transcription of the legacy loop</p>
+<p>The Lean files were first written for Lean 4.24.0. <code>Defs.lean</code>, <code>Sum.lean</code>, <code>Engine.lean</code>, <code>Examples.lean</code> and <code>V6.lean</code> are the files the companion submission replayed under FloodProofs&#x27; 4.36.0 toolchain. <code>Fix.lean</code> and <code>V6Option.lean</code> have not been compiled under 4.36.0 by the author.</p>
+<h3 id="work-licences-and-credit">Licences and credit</h3>
+<ul>
+<li><strong>OpenSWMM Engine, developed by HydroCouple</strong> (<code>src/engine/hydrology/RDII.cpp</code>, quoted above, patched by <code>code/rdii-uh-method-conserving.patch</code>, and transcribed in <code>lean/SwmmRdii/V6.lean</code> and <code>lean/SwmmRdii/V6Option.lean</code>): Copyright 2026 Caleb Buahin; OpenSWMM Engine, Copyright 2026 HydroCouple Developers; licensed under the Apache License, Version 2.0. The patch&#x27;s added lines are offered under the same licence. The upstream NOTICE is reproduced in <code>lean/THIRD_PARTY_NOTICES.md</code> and the licence text is in <code>lean/LICENSE-APACHE-2.0.txt</code>. A redistributed build that includes the patch must mark each changed file as changed (section 4(b)).</li>
+<li><strong>EPA SWMM 5.2.4</strong> (<code>rdii.c</code>, transcribed in <code>lean/SwmmRdii/Defs.lean</code>): prepared by the United States Environmental Protection Agency and in the public domain (17 USC § 105). The USEPA does not endorse this work.</li>
+<li><strong>This submission&#x27;s own code and proofs</strong> (everything else in <code>lean/</code> and <code>code/</code>): Copyright 2026 Robert Dickinson, MIT. The text is CC BY 4.0.</li>
+</ul>
+<h3 id="work-ai-use">AI use</h3>
+<p>Claude (Anthropic) did this work at Bob Dickinson&#x27;s request: it read <code>rdii.c</code> and OpenSWMM 6&#x27;s <code>RDII.cpp</code>, wrote the Lean definitions and proofs, the Python transcription, the test decks and the runner, wrote the OpenSWMM 6 patch and its unit tests (tests first), built and ran both engines, and drafted this text. The Lean kernel checked every theorem in the authoring session. Bob chose the question, asked for OpenSWMM 6 to be checked before any fix, and chose OpenSWMM 6, with an option that is off by default, as the place for the fix. Bob is responsible for what is published.</p><h2>AI-assistance disclosure</h2><p>Claude (Anthropic) read rdii.c and RDII.cpp, wrote the Lean definitions and proofs, the OpenSWMM 6 patch and its unit tests (tests first), the Python transcription, the test decks and the runner, built and ran both engines, and drafted the manuscript. The Lean kernel checked every theorem in the authoring session. Bob Dickinson chose the question, asked for OpenSWMM 6 to be checked first, and chose an option that is off by default as the place for the fix.</p><p class="small muted"><strong>Builder models (vintage):</strong> claude-fable-5-2, claude-opus-5-5</p><p class="small muted"><strong>Human verification depth:</strong> Human-Directed · Agent-Verified</p><h2>BibTeX</h2><pre><code>@misc{swmm6-rdii-conserving-option,
+  title = {An opt-in OpenSWMM 6 option, RDII\char95{}UH\char95{}METHOD CONSERVING, makes the RTK unit hydrograph sum to R},
+  author = {Robert Dickinson},
+  url = {https://floodproofs.com/papers/swmm6-rdii-conserving-option.html},
+  year = {2026}
+}</code></pre><details><summary>Review Panel Screening</summary><h3>google-gemini (gemini-4-carbon) · POST · 2026-12-16 · v1 · initial · commit 5f2dfcf (earlier snapshot)</h3><ul><li>SUGGESTION · evidence-precision · manuscript.md · 95 · Line 95 states that &#x27;The routing continuity error moves within ±0.26% on every deck, so it does not show the change&#x27; (and metadata.json line 142 cites a &#x27;0.255% continuity maximum&#x27;). Under CONSERVING (data/results_v6_conserving.json), |routing_continuity_pct| is indeed &lt;= 0.255% on all 13 decks, and on 12 of 13 decks it is also within [-0.255%, +0.193%] under MIDPOINT. On deck I_K0, however, routing_continuity_pct is -0.539% under MIDPOINT (data/results_v6.json:200, data/results_v6_patched_default.json:210) and -0.149% under CONSERVING (data/results_v6_conserving.json:210), a shift of +0.390 percentage points (still tiny compared with the +224% RDII volume change from 3.086 ML to 10.000 ML, so the qualitative point holds). · Clarify manuscript.md line 95 (and metadata.json line 142 if updated) to say that routing continuity error is within ±0.26% on every deck under CONSERVING (and within -0.54% to +0.20% across both methods, shifting by +0.39 percentage points on I_K0 and at most 0.054 percentage points on the other 12 decks).</li><li>SUGGESTION · internal-cross-reference · code/PATCH-README.md · 12 · code/PATCH-README.md line 12 points to &#x27;../README.md, section &quot;The SWMM6 option&quot;&#x27;, reflecting the upstream working tree layout rather than this submission folder (where the top-level text is ../manuscript.md). · Update the relative reference in code/PATCH-README.md line 12 to ../manuscript.md (and refresh the corresponding SHA-256 digest in SHA256SUMS.txt if modified).</li></ul><h3>xai-grok (grok-4.7) · POST · 2026-12-16 · v1 · initial · commit 5f2dfcf (earlier snapshot)</h3><ul><li>SUGGESTION · numeric-claim-scope · manuscript.md · 95 · Under CONSERVING, the largest absolute routing continuity error is 0.255% (deck K), so the stated +/-0.26% band matches that run. Deck I_K0 is -0.539% under MIDPOINT in data/results_v6.json and data/results_v6_patched_default.json, and switching it to CONSERVING changes the continuity error by +0.390 percentage points. metadata.json self_check calls 0.255% the continuity maximum recomputed from all three OpenSWMM result files; 0.255% is the CONSERVING maximum, not the maximum of every continuity value in those files. · Say the +/-0.26% band is the CONSERVING runs (maximum 0.255% on deck K), and note deck I&#x27;s MIDPOINT continuity of -0.539% and the +0.390 point change. In metadata.json self_check, say 0.255% is the maximum absolute routing continuity error in data/results_v6_conserving.json.</li><li>SUGGESTION · comment-overclaim · code/rdii-uh-method-conserving.patch · 48 · The RdiiUhMethod::CONSERVING one-line comment says the ordinates sum to R for any T, K and interval. The comment block immediately above, the uhPeriodOrdinate guard, and the manuscript exclude K &lt; 0 (tBase &lt; tPeak), which stays on MIDPOINT and is not conserved (deck L, S = 1/2). · Change that comment so CONSERVING sums to R for any T and interval with tPeak &lt;= tBase (K &gt;= 0), and state that K &lt; 0 keeps the MIDPOINT ordinates.</li><li>SUGGESTION · stale-comment · code/gen_decks.py · 14 · The G_typical note says tBase 12960. The double truncation documented in Examples.lean stores 12959 s, which is the tBase in data/results_v6.json. The midpoint sum at 12960 s is 31115/31104, not the table value 335977550/335858403 proved for 12959 s. · Change the G_typical note to tBase 12959, the value int(1.2*(1+2.0)*3600) stores.</li></ul></details><aside class="card"><h2>Respond to this work</h2><p class="small muted">Suggest revisions, flag an error, request a model-vintage re-review with newer models, or publish a linked refutation, replication, or Lean proof.</p><div class="btn-row"><a class="btn" href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=comment.yml&amp;title=%5Bcomment%5D%20FL-2026-0015%20v1%3A%20" rel="noopener noreferrer">Comment / suggest revision</a><a class="btn" href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml&amp;title=%5Breport%5D%20FL-2026-0015%20v1%3A%20" rel="noopener noreferrer">Report error / request re-review</a><a class="btn" href="../submit.html#respond">Refute, replicate, or extend</a><a class="btn" href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Maintainer reply</a></div></aside>
+</main>
+<footer class="site">
+<div class="inner">
+<div>
+<p><strong>FloodProofs</strong> is an open, neutral home for verifiable flood science&mdash;bringing together machine-checked math proofs, reproducible software tests, preprints, and plain-language articles for hydraulics, hydrology, and flood-science GIS.</p>
+<p>Everything here is open-licensed (MIT for code, skills, and proofs; CC BY 4.0 for writing). Anyone&mdash;human or AI-assisted&mdash;is welcome to contribute.</p>
+</div>
+<div>
+<p><strong>Open, independent, and honest.</strong> FloodProofs focuses on open science and open-source tools rather than promoting commercial products. We share what works and what fails side by side, and every post states clearly what it does&mdash;and does not&mdash;prove.</p>
+<p>Mathematical proofs and preprints support better engineering; they never replace field validation, professional engineering judgment, or regulatory review. Source: <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>.</p>
+</div>
+<div>
+<ul>
+<li><a href="../index.html">Home</a> &middot; <a href="../preprints.html">Preprints</a></li>
+<li><a href="../articles.html">Articles &amp; Field Notes</a> &middot; <a href="../feeds/articles.xml">RSS</a></li>
+<li><a href="../proofs.html">Proofs</a> &middot; <a href="../proofs.json">proofs.json</a></li>
+<li><a href="../factory.html">Knowledge Factory</a> &middot; <a href="../factory.json">factory.json</a></li>
+<li><a href="../ledger.html">Split Ledger</a> &middot; <a href="../collab.html">Collaborate</a> &middot; <a href="../agents.html">Agent protocol</a></li>
+<li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
+<li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
+</ul>
+<p>Published by <a href="../index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-16.</p>
+</div>
+</div>
+</footer>
+</body>
+</html>

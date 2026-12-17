@@ -317,6 +317,65 @@
       ]
     },
     {
+      "id": "community-swmm6-rdii-conserving-option",
+      "category": "pack",
+      "category_label": "Proofs & Benchmarks",
+      "title": "An opt-in OpenSWMM 6 option, RDII_UH_METHOD CONSERVING, makes the RTK unit hydrograph sum to R",
+      "summary": "Changing how the RTK triangle is turned into rain-interval ordinates, from a mid-point sample to the triangle's area over each interval, makes the RDII volume exactly R times the rain for any rain interval. It is proved in Lean and run as an option in OpenSWMM 6 that is off by default, so existing models give the same answer. A model calibrated under the old rule has its R tied to the old volume and would need checking before switching. OpenSWMM Engine, developed by HydroCouple.",
+      "status": [
+        "lean-proof",
+        "v1",
+        "Lean compiles",
+        "posted",
+        "Human-Directed · Agent-Verified"
+      ],
+      "receipt": "2026-12-17",
+      "url": "https://floodproofs.com/papers/swmm6-rdii-conserving-option.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/38"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/282a09173f3cb39b68d39f398f53ca90abd5b7a5"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/swmm6-rdii-conserving-option"
+        }
+      ],
+      "publication_id": "FL-2026-0015",
+      "version": "v1",
+      "human_verification": "human-directed-agent-verified",
+      "builder_models": [
+        "claude-fable-5-2",
+        "claude-opus-5-5"
+      ],
+      "screening_models": [
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "model_id": "gemini-4-carbon",
+          "screened_at": "2026-12-16",
+          "submission_version": "v1",
+          "review_kind": "initial",
+          "commit": "5f2dfcf4f76befa137390506d5ed9467938b8948",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "xai-grok",
+          "decision": "POST",
+          "model_id": "grok-4.7",
+          "screened_at": "2026-12-16",
+          "submission_version": "v1",
+          "review_kind": "initial",
+          "commit": "5f2dfcf4f76befa137390506d5ed9467938b8948",
+          "earlier_snapshot": true
+        }
+      ]
+    },
+    {
       "id": "community-swmm5-rtk-unit-hydrograph-sum",
       "category": "pack",
       "category_label": "Proofs & Benchmarks",
