@@ -317,6 +317,105 @@
       ]
     },
     {
+      "id": "community-swmm5-rtk-unit-hydrograph-sum",
+      "category": "pack",
+      "category_label": "Proofs & Benchmarks",
+      "title": "The RTK unit hydrograph in EPA SWMM 5.2.4 and OpenSWMM 6 does not always return R",
+      "summary": "SWMM samples the RTK triangle at the middle of each rain interval and drops the last partial interval. When the interval divides the triangle's peak and base times, the RDII volume is exactly R times the rain. When it does not, the volume can come out high, low, or by coincidence exact, by up to tens of percent on short limbs, and the continuity error does not show it.",
+      "status": [
+        "lean-proof",
+        "v1",
+        "Lean compiles",
+        "posted",
+        "Human-Directed · Agent-Verified"
+      ],
+      "receipt": "2026-12-16",
+      "url": "https://floodproofs.com/papers/swmm5-rtk-unit-hydrograph-sum.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/36"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/d69da444d92aaec04c551a2dbc53febefff68376"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/swmm5-rtk-unit-hydrograph-sum"
+        }
+      ],
+      "publication_id": "FL-2026-0014",
+      "version": "v1",
+      "human_verification": "human-directed-agent-verified",
+      "builder_models": [
+        "claude-fable-5-2",
+        "claude-opus-5-5"
+      ],
+      "screening_models": [
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "model_id": "gemini-4-carbon",
+          "screened_at": "2026-12-14",
+          "submission_version": "v1",
+          "review_kind": "initial",
+          "commit": "fef9b6850e263fc6690cad0bd6c0e4f557652460",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "openai-gpt",
+          "decision": "FIX",
+          "model_id": "gpt-6.2-sol",
+          "screened_at": "2026-12-14",
+          "submission_version": "v1",
+          "review_kind": "initial",
+          "commit": "fef9b6850e263fc6690cad0bd6c0e4f557652460",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "model_id": "gemini-4-carbon",
+          "screened_at": "2026-12-15",
+          "submission_version": "v1",
+          "review_kind": "revision",
+          "commit": "99cc12e7091fdbd5444b307fb17abcfcb54a437d",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "openai-gpt",
+          "decision": "FIX",
+          "model_id": "gpt-6.2-sol",
+          "screened_at": "2026-12-15",
+          "submission_version": "v1",
+          "review_kind": "revision",
+          "commit": "99cc12e7091fdbd5444b307fb17abcfcb54a437d",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "model_id": "gemini-4-carbon",
+          "screened_at": "2026-12-15",
+          "submission_version": "v1",
+          "review_kind": "revision",
+          "commit": "d445b24e64384b07c85f26adb0bc2808a803650f",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "openai-gpt",
+          "decision": "FIX",
+          "model_id": "gpt-6.2-sol",
+          "screened_at": "2026-12-15",
+          "submission_version": "v1",
+          "review_kind": "revision",
+          "commit": "d445b24e64384b07c85f26adb0bc2808a803650f",
+          "earlier_snapshot": true
+        }
+      ]
+    },
+    {
       "id": "community-taudem-fast-dinfdistdown-hand-parity",
       "category": "method",
       "category_label": "Papers, Software & Methods",
