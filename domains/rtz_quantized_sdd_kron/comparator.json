@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.rtz_quant_bounds",
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.rtz_preserves_rowNormSdd",
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.rtz_gershgorin_disks",
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.rtz_rayleigh_in_open_0_2",
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.rtn_breaks_sdd_counterexample",
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.fourier_energy_bounds",
+    "FloodLeanRtzQuantizedSddKron.RtzQuantization.fourier_jacobi_rayleigh_bounds",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.kron_step_preserves_sdd_m_matrix",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.kron_sliver_condensation_preserves_sdd_m_matrix",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.sliver_back_substitution_residual_zero",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.kron_back_substitution_exact",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.perm_congruence_preserves_symmetric",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.perm_congruence_preserves_spd",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.perm_congruence_preserves_sdd_m_matrix",
+    "FloodLeanRtzQuantizedSddKron.KronCondensation.dry_tile_exact_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
