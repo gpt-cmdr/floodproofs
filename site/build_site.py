@@ -40,7 +40,7 @@ SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
 
 SITE = "https://floodproofs.com"
-AS_OF = "2026-12-16"
+AS_OF = "2026-12-17"
 
 GH = "https://github.com/gpt-cmdr/floodproofs"
 # PR #6 (the v2.2 documentation set: AGENT_COLLAB.md, C1-C8, R-A..R-F) is MERGED into main at d9c063a.
@@ -217,6 +217,7 @@ PACKS = [
     ("domains/fenchel_zero_solve_cert", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "fenchel_zero_solve_cert"),
     ("domains/rtz_quantized_sdd_kron", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "rtz_quantized_sdd_kron"),
     ("domains/differential_direct_pod", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "differential_direct_pod"),
+    ("domains/storage_scaled_tile_ic", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "storage_scaled_tile_ic"),
     ("domains/algebraic_tnnmg_multirate", 25, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "algebraic_tnnmg_multirate"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
@@ -243,6 +244,7 @@ PACK_SCOPES = {
     "fenchel_zero_solve_cert": "A rational duality-gap checker bounds the energy error of a candidate stage profile under the stated feasibility assumptions.",
     "rtz_quantized_sdd_kron": "Truncating nonnegative weights preserves strict row dominance. A counterexample shows how rounding to nearest can break it. Exact condensation preserves the modeled matrix structure.",
     "differential_direct_pod": "The model bounds the effect of storage changes and characterizes energy-optimal predictions in a fixed subspace.",
+    "storage_scaled_tile_ic": "A storage-relative row budget bounds the generalized Rayleigh quotient spread. A four-cell chain defeats diagonal scaling. Historical snapshots vanish on newly wet cells outside their support.",
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
 }
 PACK_METADATA = {
@@ -379,6 +381,15 @@ PACK_METADATA = {
         "scope": PACK_SCOPES["differential_direct_pod"],
         "does_not_prove": [
             "The cost of updating a factorization or the predictive quality of a learned basis.",
+            "Compiled-engine parity, physical validation or Tier A attestation.",
+        ],
+    },
+    "storage_scaled_tile_ic": {
+        "package": "FloodLeanStorageScaledTileIC",
+        "title": "Storage-scaled tile dropping for incomplete Cholesky",
+        "scope": PACK_SCOPES["storage_scaled_tile_ic"],
+        "does_not_prove": [
+            "Floating-point pivot safety, the construction of a drop mask or end-to-end solver speed.",
             "Compiled-engine parity, physical validation or Tier A attestation.",
         ],
     },

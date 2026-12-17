@@ -7,7 +7,7 @@ read_minutes: 7
 badge: L1-CODE
 summary: Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.
 pull_quote: An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.
-anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; proofs.html | All 16 Lean 4 Proof Packs | 5 Tier A SLSA + 11 additional isolated packages on main | ok
+anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; proofs.html | All 17 Lean 4 Proof Packs | 5 Tier A SLSA + 12 additional isolated packages on main | ok
 ---
 
 One of the sharpest criticisms of formal verification in scientific computing is the **transcription gap**: you can prove a gorgeous Lean 4 theorem about a shallow-water formula or an orifice rating curve, yet still ship a subtle integer overflow, sign flip, or boundary clamp bug in the production C, Fortran, or Rust implementation.
@@ -18,7 +18,7 @@ With **Charon and Aeneas**, we can now take the next step for pure Rust engine m
 
 ## Our first two live `L1-code` domain packs
 
-Sixteen isolated Lean 4 packages now live on `main` in [gpt-cmdr/floodproofs](https://github.com/gpt-cmdr/floodproofs), including our first two Charon/Aeneas `L1-code` packs:
+Seventeen isolated Lean 4 packages now live on `main` in [gpt-cmdr/floodproofs](https://github.com/gpt-cmdr/floodproofs), including our first two Charon/Aeneas `L1-code` packs:
 
 1. **`domains/h5_limits_l1code` (16 theorems):** Extracts pinned Rust HDF5 resource-limit guard functions directly from shipping code, proving overflow safety, cap monotonicity, and non-zero bound preservation over exact machine integer semantics.
 2. **`domains/calendar_hinnant_l1code` (23 theorems):** Extracts pinned Rust civil-calendar conversion routines shared across hydrological time-series readers, proving leap-year invariants and exact round-trip bijections across century boundaries.
