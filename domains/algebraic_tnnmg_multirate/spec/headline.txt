@@ -1,0 +1,28 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/algebraic_tnnmg_multirate.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Theorems without a named hypothesis bundle (tnnmg_guarded_coarse_monotone,
+# coupled_uncolored_update_increases_energy, fineSubsteps_closed_form, fluxRegister_sum_eq_total,
+# multirate_unregistered_async_defect, unbuffered_explicit_flux_negative_volume,
+# theta_parareal_stiff_limit, theta_parareal_witness_three_fifths,
+# theta_parareal_witness_seven_tenths, exp_backward_euler_discrepancy_bound,
+# unaligned_doubling_overshoots_slab) are frozen in ../comparator.json.
+
+# Module 1: Algebraic TNNMG composite descent & multicolor nonlinear coordinate descent (TM.1–TM.2)
+FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulli_stationary_is_global_min          FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.CasulliEnergyValid         FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulliEnergyValid_witness
+FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.tnnmg_composite_strict_descent            FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.CasulliEnergyValid         FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulliEnergyValid_witness
+FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_decoupling_identity            FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.CasulliEnergyValid         FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulliEnergyValid_witness
+FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_simultaneous_min_iff           FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.CasulliEnergyValid         FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulliEnergyValid_witness
+FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_coordinate_descent_strict      FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.CasulliStrictConvex        FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulliStrictConvex_witness
+FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_sweep_is_monotone_smoother     FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.ProperColoring             FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.properColoring_witness
+
+# Module 2: Multirate flux-register conservation & coupled 1-ring implicit buffer positivity (TM.3–TM.4)
+FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.multirate_flux_register_global_conservation  FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.MultirateFluxValid         FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.multirateFluxValid_witness
+FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_single_step_positivity        FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.CoupledBufferValid         FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupledBufferValid_witness
+FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_flatbed_positivity            FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.CoupledBufferValid         FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupledBufferValid_witness
+FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_multistep_positivity          FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.CoupledBufferValid         FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupledBufferValid_witness
+
+# Module 3: Same-theta Parareal refutation, L-stable coarse contraction & dyadic slab alignment (TM.5–TM.6)
+FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_stiff_divergence                 FloodLeanAlgebraicTnnmgMultirate.LStableParareal.SameThetaStiffValid              FloodLeanAlgebraicTnnmgMultirate.LStableParareal.sameThetaStiffValid_witness
+FloodLeanAlgebraicTnnmgMultirate.LStableParareal.backward_euler_parareal_contraction             FloodLeanAlgebraicTnnmgMultirate.LStableParareal.BackwardEulerPararealValid       FloodLeanAlgebraicTnnmgMultirate.LStableParareal.backwardEulerPararealValid_witness
+FloodLeanAlgebraicTnnmgMultirate.LStableParareal.lstable_coarse_parareal_uniform_contraction     FloodLeanAlgebraicTnnmgMultirate.LStableParareal.LStableFineValid                 FloodLeanAlgebraicTnnmgMultirate.LStableParareal.lStableFineValid_witness
+FloodLeanAlgebraicTnnmgMultirate.LStableParareal.dyadic_courant_slab_alignment                   FloodLeanAlgebraicTnnmgMultirate.LStableParareal.DyadicSlabSchedule               FloodLeanAlgebraicTnnmgMultirate.LStableParareal.dyadicSlabSchedule_witness

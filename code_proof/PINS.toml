@@ -1,0 +1,54 @@
+# Upstream pins for the FloodProofs L1.5 Code-Proof Middle Layer (opt-in).
+#
+# Every value below was read from the public upstream repositories on 2026-12-16 (see
+# docs/L15_CODE_PROOF_LAYER.md, "Upstream facts"). Nothing here is vendored: FloodProofs does not
+# redistribute any upstream file. gate/code_proof_gate.sh reads `lean_toolchain` from this file to
+# check that ProofCert/code-proof receipts were produced by the sidecar toolchain, which is
+# deliberately DIFFERENT from the L1 gate toolchain pinned in gate/gate.sh (leanprover/lean4:v4.36.0).
+
+[sidecar]
+# Lean toolchain used by code-proof (skills/code-proof/semantics/lean-toolchain), proofcert
+# (README: "Lean core only") and leanified-hoare-logic (lean-toolchain).
+lean_toolchain = "leanprover/lean4:v4.35.0"
+# The L1 gate toolchain, for reference only; the two must never be mixed in one Lake workspace.
+l1_gate_toolchain = "leanprover/lean4:v4.36.0"
+
+[code_proof]
+repo = "https://github.com/facebookresearch/code-proof"
+# `git ls-remote ... HEAD` from a Linux batch node on 2026-12-16 (later than skill_commit below,
+# which is the commit the skill itself records in skills/code-proof/PINS.toml)
+head_at_retrieval = "cfc4616452dbd273e2a14286441f40b89d174c9f"
+# skills/code-proof/PINS.toml, [skill] commit
+skill_commit = "92ed6607cb29a05a2d372ce3742ce59ab352938b"
+# skills/code-proof/PINS.toml, [semantics] source_commit / tree
+semantics_source_commit = "421fcfbb04e84b8ac830e5a95e162aa2ad53d115"
+semantics_tree = "9e2c592f8f1106163f12fa23303974053fbdb907"
+# skills/code-proof/PINS.toml, [breeze] leanified_hl_commit
+breeze_leanified_hl_commit = "6c0c255fe849e9b4255942679578d6bd95608e1d"
+# skills/code-proof/PINS.toml, [proofcert] source_commit / tree
+proofcert_source_commit = "3dff3fb728c303b69e338c2f668bf82db7025e6a"
+proofcert_tree = "e1936c94a7ae86124bbd6fb2e8d5dc3b8fbdc218"
+# Flight lane only (Lake-fetched at build time, never vendored)
+mathlib_rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+floatlib_rev = "acba2057e452f32f4ed4f06bb0adbeda5342ba92"
+license = "Apache-2.0 (repository); LGPL-2.1-or-later for files translated from CompCert 3.17 under skills/code-proof/proofcert/"
+
+[proofcert]
+repo = "https://github.com/facebookresearch/proofcert"
+head_at_retrieval = "f1eefd7661ea377a7e7467a07a749886bf274939"
+compcert_semantics = "CompCert 3.17 Csem, ported to Lean 4"
+# EXPORT_PINS.toml on main at retrieval time
+export_source_commit = "05d2e18eb2a0916d0aff6194b96323b29d4287b2"
+license = "Apache-2.0, except CompCert-derived files (LGPL-2.1-or-later; per-file list in MANIFEST.tsv)"
+
+[leanified_hoare_logic]
+repo = "https://github.com/facebookresearch/leanified-hoare-logic"
+head_at_retrieval = "1cd8c69c00f9295cbe2bd82861cafbd2684ea480"
+lean_toolchain = "leanprover/lean4:v4.35.0"
+license = "Apache-2.0"
+
+[excluded]
+# Deliberately NOT a dependency: lean-compcert (leanprover/lean4:v4.36.0) is distributed under the
+# INRIA Non-Commercial License Agreement only. The L1.5c lane uses proofcert's LGPL/Apache Csem
+# port instead and must never pull lean-compcert into a FloodProofs workflow.
+lean_compcert = "https://github.com/facebookresearch/lean-compcert"

@@ -1,0 +1,16 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/differential_direct_pod.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems are frozen in ../comparator.json.
+
+# DD.1 Fixed-factor Rayleigh bound independent of the conditioning of T
+FloodLeanDifferentialDirectPod.DifferentialDirectPod.fixedLLT_rayleigh_bound            FloodLeanDifferentialDirectPod.DifferentialDirectPod.FixedLLTValid            FloodLeanDifferentialDirectPod.DifferentialDirectPod.fixedLLTValid_witness
+# DD.2 Untouched elimination-tree subtree Cholesky invariance
+FloodLeanDifferentialDirectPod.DifferentialDirectPod.untouched_subtree_chol_invariance  FloodLeanDifferentialDirectPod.DifferentialDirectPod.UntouchedSubtreeValid  FloodLeanDifferentialDirectPod.DifferentialDirectPod.untouchedSubtreeValid_witness
+# DD.3 Exact congruence timestep-shift invariance and affine Ritz-Gram update
+FloodLeanDifferentialDirectPod.DifferentialDirectPod.dt_shift_congruence_invariance     FloodLeanDifferentialDirectPod.DifferentialDirectPod.DtShiftValid           FloodLeanDifferentialDirectPod.DifferentialDirectPod.dtShiftValid_witness
+# DD.4 Energy-optimal Galerkin subspace predictor Pythagorean identity
+FloodLeanDifferentialDirectPod.DifferentialDirectPod.pod_galerkin_pythagorean           FloodLeanDifferentialDirectPod.DifferentialDirectPod.PodValid               FloodLeanDifferentialDirectPod.DifferentialDirectPod.podValid_witness
+# DD.5 Exact one-step piecewise-linear Newton termination
+FloodLeanDifferentialDirectPod.DifferentialDirectPod.piecewise_newton_one_step_exact    FloodLeanDifferentialDirectPod.DifferentialDirectPod.PiecewiseNewtonValid   FloodLeanDifferentialDirectPod.DifferentialDirectPod.piecewiseNewtonValid_witness
+# DD.6 Unmasked second-outer-pass skip exactness
+FloodLeanDifferentialDirectPod.DifferentialDirectPod.outer2_skip_exact                  FloodLeanDifferentialDirectPod.DifferentialDirectPod.OuterSkipValid         FloodLeanDifferentialDirectPod.DifferentialDirectPod.outerSkipValid_witness

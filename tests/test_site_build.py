@@ -75,7 +75,7 @@ class SiteBuildTests(unittest.TestCase):
             for p in (REPO / "domains").glob("*/lakefile.toml")
         }
         self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
-        self.assertEqual(len(packs), 11)
+        self.assertEqual(len(packs), 16)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
                                         "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
@@ -117,9 +117,9 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue((self.dist / "preprints.html").is_file())
         proofs_json = json.loads(self.read("proofs.json"))
         self.assertEqual(proofs_json["schema"], "floodproofs-proofs/1")
-        self.assertEqual(proofs_json["summary"]["core_packs"], 11)
-        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 341)
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 341)
+        self.assertEqual(proofs_json["summary"]["core_packs"], 16)
+        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 412)
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 412)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")
@@ -258,6 +258,7 @@ class SiteBuildTests(unittest.TestCase):
         })
         self.put(f"papers/{slug}/manuscript.md",
                  "# Title\n\nAuthor affiliation: CLB Engineering Corporation (https://clbengineering.com/llm-forward).\n\n"
+                 "## Licences\n\n- **OpenSWMM Engine** (Apache-2.0; OpenSWMM Engine, Copyright 2026 HydroCouple Developers).\n\n"
                  "## Results\n\nRatio 0.85\u20131.15\u00d7.\n\n## Results-1\n\nSecond.\n\n## Results\n\nThird.\n")
         self.put(f"papers/{slug}/screening/r1-test.json", {
             "model_family": "google-gemini", "decision": "POST", "findings": None,
@@ -265,6 +266,7 @@ class SiteBuildTests(unittest.TestCase):
         self.build_and_verify("--preprints-dir", self.preprints)
         paper_html = self.read(f"papers/{slug}.html")
         self.assertIn("CLB Engineering Corporation", paper_html)
+        self.assertIn("OpenSWMM Engine, Copyright 2026 HydroCouple Developers", paper_html)
         self.assertNotIn("CLB Engineering", paper_html.rsplit("<footer", 1)[-1])
         index_html = self.read("index.html")
         self.assertIn("Benchmark __ASOF__ ratio check", index_html)

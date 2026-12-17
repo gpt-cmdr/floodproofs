@@ -14,6 +14,10 @@ build/
 *.trace
 *.hash
 *.c
+# L1.5 Trust Core C99 sources are hand-written and tracked (not Lean-generated C)
+!code_proof/trust_core/*.c
+# Scratch run directories written by the upstream code-proof skill (keep reviewed receipts elsewhere)
+.code-proof/
 
 # Python caches & tests
 __pycache__/

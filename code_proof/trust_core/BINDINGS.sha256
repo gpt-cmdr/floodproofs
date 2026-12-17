@@ -1,0 +1,28 @@
+# L1.5c Trust Core SHA-256 binding manifest (checked by gate/code_proof_gate.sh --bindings).
+#
+# Format: <sha256 | PENDING>  <role>  <repo-relative path>
+# Hashes are LF-normalised SHA-256 (identical to gate/gate.sh lfsum), so CRLF checkouts match.
+# A PENDING row is never a pass: the gate fails on it unless --allow-pending is given, and every
+# public statement about this Trust Core must list the pending rows.
+#
+# Roles: c_source c_header c_test contract l1_spec l1_challenge proofcert_statement
+#        proofcert_proof receipt
+
+# --- C99 reference implementations and their contract (bound) ---------------------------------
+2d7fbb99e4b644c839286ffd66d1f7d3dd2e9b6ad7f1d1dc30c2047dfb815b1c  c_header  code_proof/trust_core/rtz_q016_quantizer.h
+ebdb5aba588a7c595c2a3cfbd0801104169cc14eeb332040a73b1659d3116bdd  c_source  code_proof/trust_core/rtz_q016_quantizer.c
+41d34354d6387df871a3669509450df19d1a755dc21a03322c89b3646123d9bc  c_header  code_proof/trust_core/fenchel_zero_solve_checker.h
+a0f56b2b9da7edebff5d6cae40ab624d20627c01c224326e7ed45a19c5829997  c_source  code_proof/trust_core/fenchel_zero_solve_checker.c
+7f83d3849addde5176ff5bc447262c4d8888e586d728226d7c668f8707b0115f  c_test  code_proof/trust_core/test_trust_core.c
+330ca7f85de720287bac5355f169d56c03d1421c775b43972a377333fb371b7d  contract  code_proof/trust_core/SPEC_CONTRACTS.md
+
+# --- Frozen L1 targets (C refinement remains a proof obligation) ----------------
+# Bind the domain's frozen-statement manifest, which itself hashes every Spec/ and Challenge/ file.
+ab5162559e96a15f605c424ee3328b504fec04af7295f5a74cde2f6b20775164  l1_spec  domains/fenchel_zero_solve_cert/spec/SHA256SUMS.txt
+a2722b1fb32d6d1de668acdbfcf8a364c8d5222d4ed0764aafc9ba2f6e950e66  l1_spec  domains/rtz_quantized_sdd_kron/spec/SHA256SUMS.txt
+
+# --- ProofCert (L1.5c) statement and proof (PENDING: not produced yet) -------------------------
+PENDING  proofcert_statement  code_proof/proofcert/fenchel_zero_solve_checker/Statement.lean
+PENDING  proofcert_proof  code_proof/proofcert/fenchel_zero_solve_checker/Proof.lean
+PENDING  proofcert_statement  code_proof/proofcert/rtz_q016_quantizer/Statement.lean
+PENDING  proofcert_proof  code_proof/proofcert/rtz_q016_quantizer/Proof.lean

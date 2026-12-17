@@ -1,0 +1,10 @@
+module
+
+public import FloodLeanAlgebraicTnnmgMultirate.Proof.AlgebraicTnnmgDescent
+public import FloodLeanAlgebraicTnnmgMultirate.Witness.AlgebraicTnnmgDescent
+public import FloodLeanAlgebraicTnnmgMultirate.Proof.MultirateFluxRegister
+public import FloodLeanAlgebraicTnnmgMultirate.Witness.MultirateFluxRegister
+public import FloodLeanAlgebraicTnnmgMultirate.Proof.LStableParareal
+public import FloodLeanAlgebraicTnnmgMultirate.Witness.LStableParareal
+
+/-! Solution root for `domains/algebraic_tnnmg_multirate` checked by `lake comparator`. -/

@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulli_stationary_is_global_min",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.tnnmg_guarded_coarse_monotone",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.tnnmg_composite_strict_descent",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_decoupling_identity",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_simultaneous_min_iff",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_coordinate_descent_strict",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_sweep_is_monotone_smoother",
+    "FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.coupled_uncolored_update_increases_energy",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.fineSubsteps_closed_form",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.fluxRegister_sum_eq_total",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.multirate_flux_register_global_conservation",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.multirate_unregistered_async_defect",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_single_step_positivity",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_flatbed_positivity",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_multistep_positivity",
+    "FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.unbuffered_explicit_flux_negative_volume",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_stiff_limit",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_stiff_divergence",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_witness_three_fifths",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_witness_seven_tenths",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.exp_backward_euler_discrepancy_bound",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.backward_euler_parareal_contraction",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.lstable_coarse_parareal_uniform_contraction",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.dyadic_courant_slab_alignment",
+    "FloodLeanAlgebraicTnnmgMultirate.LStableParareal.unaligned_doubling_overshoots_slab"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

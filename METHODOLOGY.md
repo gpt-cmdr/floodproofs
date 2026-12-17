@@ -66,6 +66,8 @@ Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
 | **`L3`** | **`Trace-Replayed`** | `L2` + exact rational solver execution traces replayed step-by-step through `lean --run`. | IEEE-754 rounding outside rationalized steps → `L4`. |
 | **`L4`** | **`Float-Verified`** | `L1` + machine-checked IEEE-754 rounding / interval error bounds (e.g., Lean `v4.36.0` `Init.Data.Float.Model` or `FloatLib`). | Physical modeling & field validation (outside code verification; ASME V&V 20 governs validation uncertainty for CFD). |
 
+**Opt-in `L1.5` Code-Proof evidence lane.** Source-level evidence that sits between the `L1` model and the `L2` binary: `L1.5a` (breeze) and `L1.5b` (flight + `muta-assist`) find bugs in real code; `L1.5c` (ProofCert, CompCert 3.17 `Csem`, C only) targets UB-freedom and a functional contract for a small sequential C99 Trust Core, bound to its `L1` statement by SHA-256 through `gate/code_proof_gate.sh`. Both reference routines still lack a ProofCert statement and proof. The proof toolchain runs on a separate Lean `v4.35.0` sidecar toolchain, is reported beside a rung rather than as one, and has its own "What L1.5 Code Proof Does NOT Prove" table (CUDA concurrency, signed-overflow wrap in `Csem`, termination, stack, compiler backends, hardware faults). Specification: [`docs/L15_CODE_PROOF_LAYER.md`](docs/L15_CODE_PROOF_LAYER.md).
+
 ---
 
 ## 4. Dual-Tier Kernel Verification (Tier A vs. Tier B)
