@@ -76,3 +76,15 @@ Every JSONL line is a single UTF-8 JSON object validated by `scripts/idea_backlo
 | `mission_lane` | Non-empty string | `[mission]` lane from `.floodlean.site.toml` (`core`, `adjacent`, or named lane). |
 | `public` | Boolean (default `false`) | Only `"public": true` open records export via `export-wanted` after passing best-effort leak/deny-list checks (human review still required before publishing). |
 | `drop_reason` | String (mandatory on `dropped`) | Exact refutation / low-ROI failure mode and campaign denominator note. |
+
+---
+
+## 4. Living Re-Assessment & Dead-End Register (`reassessment_register.example.json`)
+
+**Discovery is never done — it only pauses to formalize.** Alongside the wide-funnel `IDEA-NNNN` backlog, [`ideas/reassessment_register.example.json`](reassessment_register.example.json) provides the Layer 1 template (`floodproofs-reassessment-register/1`) for capturing the **mechanism**, **assumptions tested**, **`evidence_checkpoint`**, and **`reopen_triggers`** behind both promoted checkpoints and dropped paths:
+
+- **`finalized_kill`:** Mechanism and counterexample confirmed; stays closed unless a documented `reopen_triggers` condition fires.
+- **`reopened`:** A new win, roofline shift, or frozen theorem invalidated an assumption behind a prior dead end; re-enters Phase 01/02 with a concretely distinct approach and fresh verification gates.
+- **`promoted`:** Cleared the Phase 04 Formalization Checkpoint (frozen Lean 4 pack, `L1.5` trust core, or verified `L2` artifact) and generated `next_frontier_hypotheses` for the next discovery cycle.
+
+See [`docs/ITERATIVE_DISCOVERY_SPIRAL.md`](../docs/ITERATIVE_DISCOVERY_SPIRAL.md) for the complete 6-phase spiral specification and Markdown/JSON templates.

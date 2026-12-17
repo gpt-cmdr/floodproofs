@@ -1565,8 +1565,12 @@ def main() -> int:
     check(not os.path.exists(os.path.join(DIST, "methodology.html")), "dist must not emit retired methodology.html (use _redirects -> /factory)")
     kf_html = texts["factory.html"]
     check(THESIS_HEADING in kf_html, "factory.html: locked thesis heading missing")
-    for needle in ('id="machine-index"', 'href="factory.json"', 'id="factory"', 'id="pipeline"', 'id="playbooks"',
-                   'id="extend-factory"', 'id="reference-playbook"', 'id="skills"',
+    for needle in ('id="machine-index"', 'href="factory.json"', 'id="factory"', 'id="pipeline"', 'id="spiral"',
+                   'id="reassessment-register"', 'id="fp-spiral-t"', 'id="fp-spiral-d"',
+                   'Discovery Is Never Done', 'floodproofs-reassessment-register/1',
+                   'finalized_kill', 'reopened', 'promoted', 'reopen_triggers', 'evidence_checkpoint',
+                   'REASSESS-0001', 'REASSESS-0002', 'REASSESS-0003',
+                   'id="playbooks"', 'id="extend-factory"', 'id="reference-playbook"', 'id="skills"',
                    'id="skills-search"', 'id="skills-count"', 'id="adopt"', 'id="factory-prompt-adopt"',
                    'id="factory-prompt-extend"', 'id="factory-prompt-wave"', 'id="factory-prompt-audit"',
                    'id="backlog"', 'id="patterns"', 'id="controls"', 'id="referees"', 'id="not-proved"',
@@ -1930,9 +1934,10 @@ def main() -> int:
         check(factory_feed.get("page") == SITE + "/factory", "factory.json: page URL mismatch")
         check("UNTRUSTED-DATA NOTICE" in factory_feed.get("notice", ""), "factory.json: untrusted-data notice missing")
         fs = factory_feed.get("summary", {})
-        check(fs.get("skill_count") == 10 and fs.get("stages") == 4 and fs.get("playbooks") == 5
-              and fs.get("controls") == 8 and fs.get("referee_lanes") == 7 and fs.get("tracks") == 3
-              and fs.get("example_backlog_items") == 4,
+        check(fs.get("skill_count") == 10 and fs.get("stages") == 4 and fs.get("spiral_phases") == 6
+              and fs.get("playbooks") == 5 and fs.get("controls") == 8 and fs.get("referee_lanes") == 7
+              and fs.get("tracks") == 3 and fs.get("example_backlog_items") == 4
+              and fs.get("example_reassessment_entries") == 3,
               "factory.json: summary counts mismatch")
         farch = factory_feed.get("architecture", {})
         check(len(farch.get("layer1_core", [])) == 4
@@ -1940,6 +1945,18 @@ def main() -> int:
               and farch.get("reference_playbook_slug") == "hydraulics-solvers"
               and farch.get("extensibility", {}).get("local_override_allowed") is True,
               "factory.json: extensible Layer 1 / Layer 2 architecture missing or incomplete")
+        fspiral = factory_feed.get("discovery_spiral", {})
+        check("Discovery is never done" in str(fspiral.get("doctrine", ""))
+              and len(fspiral.get("phases", [])) == 6
+              and [p.get("number") for p in fspiral.get("phases", [])] == ["01", "02", "03", "04", "05", "06"],
+              "factory.json: discovery_spiral missing doctrine or 6 phases")
+        freassess = factory_feed.get("reassessment_register", {})
+        check(freassess.get("schema") == "floodproofs-reassessment-register/1"
+              and freassess.get("verdicts") == ["finalized_kill", "reopened", "promoted"]
+              and {"reopen_triggers", "mechanism", "verdict", "evidence_checkpoint"} <= set(freassess.get("required_fields", []))
+              and len(freassess.get("entries", [])) == 3
+              and {e.get("verdict") for e in freassess.get("entries", [])} == {"finalized_kill", "reopened", "promoted"},
+              "factory.json: reassessment_register missing schema, verdicts, required_fields, or worked entries")
         fskills = factory_feed.get("skills", [])
         check(len(fskills) == 10 and all(s.get("slug") and s.get("title") and s.get("plain_summary")
                                          and s.get("description") and s.get("github_url", "").startswith(GH)

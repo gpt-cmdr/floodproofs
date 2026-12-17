@@ -9,7 +9,7 @@ This guide explains how FloodProofs's (formerly **FloodLean**; repository at [`g
 FloodProofs separates every engineering or scientific task into **Layer 1 (Portable Core)** and **Layer 2 (Local Site Profile)**:
 
 - **Layer 1 (`floodproofs`, formerly `floodlean`, public MIT + CC-BY-4.0 + DCO):**
-  - Cross-tool agent entrypoints (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) and the **7-skill portable kit** (`.agents/skills/`).
+  - Cross-tool agent entrypoints (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), the **10-skill portable kit** (`.agents/skills/`), and the **Iterative Discovery–Formalization–Re-Assessment Spiral** ([`docs/ITERATIVE_DISCOVERY_SPIRAL.md`](docs/ITERATIVE_DISCOVERY_SPIRAL.md) + [`ideas/reassessment_register.example.json`](ideas/reassessment_register.example.json)).
   - Isolated per-domain Lean `v4.36.0` packages (`domains/<name>/`) with independent `FORMAL_TREE_SHA256` hashes so updating one domain never invalidates another domain's receipts.
   - Hardened `GATE_SH_VERSION=3` runner kit (`GATE_PARANOID=1 bash gate/gate.sh --domain domains/swmm`, `gate/AxiomAudit.lean`, `gate/runners/{local_bwrap,docker,slurm}` — always pass the `domains/<name>` path, never bare `<name>`).
   - Lightweight pre-PR & publication QA/QC scripts (`scripts/pre_pr_check.py`, `scripts/leak_scan.py`, `scripts/verify_citations.py`, `scripts/check_claim_map.py`, `scripts/validate_registry.py`, `scripts/build_claims.py`).
@@ -52,6 +52,19 @@ Target Codebase / Workload (scoped to .floodlean.site.toml [mission])
                + CLAIM_MAP.md + Live DOIs + SHA-256 logs + "What Lean Does NOT Prove"
                + AI_DISCLOSURE.md + PDF Raw-Byte/URI Check + Cross-Family ACCEPT + Co-Author Consent
 ```
+
+### 2.1 Iterative Discovery–Formalization–Re-Assessment Spiral (Layer 1 Core Principle)
+
+> *"Discovery is never done; it is only paused to formalize findings and then return to research and discovery, to continue pushing the frontier."*
+
+Formalization — frozen Lean 4 theorems (`L1`), machine-checked refutations, opt-in `L1.5` C99 trust-core contracts, `L2` compiled-engine parity checks, and claim-bound technical notes — is a **checkpoint**, not a finish line. Each checkpoint locks in verified ground truth so the next cycle of research and discovery starts from a higher, unshakeable floor. Layer 1 organizes this ongoing loop into six explicit phases (full specification: [`docs/ITERATIVE_DISCOVERY_SPIRAL.md`](docs/ITERATIVE_DISCOVERY_SPIRAL.md)):
+
+1. **Frontier Brainstorming & Literature Mining:** Cross-domain literature search and hardware/mathematical roofline anchoring.
+2. **Fast Empirical Kill-Testing & Profiling:** Falsifiable 1-day experiments on real code and exact-rational probes, logging exact hardware and numerical measurements.
+3. **Mechanism Extraction from Both Wins AND Failures:** Never record only *"worked"* or *"failed"* — record the underlying mathematical, numerical, or hardware mechanism and every assumption tested.
+4. **Formalization Checkpoint:** Pause discovery to freeze Lean 4 theorems and counterexamples, bind `L1.5` C99 trust cores where warranted, run cross-family review, and publish claim-bound findings on [floodproofs.com](https://floodproofs.com).
+5. **Trigger-Driven Re-Assessment Pass:** Whenever a new win, hardware measurement, or frozen theorem invalidates an assumption behind a prior dead end or shifts the baseline roofline, explicitly re-audit the **Re-Assessment & Dead-End Register** ([`ideas/reassessment_register.example.json`](ideas/reassessment_register.example.json)) against its `reopen_triggers` to either **`finalized_kill`** or **`reopened`** (with a concretely distinct approach).
+6. **Frontier Expansion & Open Knowledge Sharing:** Propose the next generation of hypotheses unlocked by the new mechanisms, and publish the living **Re-Assessment & Dead-End Register** (`finalized_kill | reopened | promoted`) alongside frozen proofs so the wider community builds on both successes and falsified paths.
 
 ---
 

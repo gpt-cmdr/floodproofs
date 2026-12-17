@@ -228,18 +228,38 @@ html:not(.js) .nojs-note { display: block; }
 .pipeline-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
 .fp-box { fill: var(--paper); stroke: var(--depth); stroke-width: 1.5; }
 .fp-box-proof { stroke: var(--ok); }
+.fp-box-reassess { stroke: var(--hold); fill: var(--hold-tint); }
 .fp-box-audit { stroke: var(--human); }
 .fp-box-refute { stroke: var(--refute); fill: var(--refute-tint); }
 .fp-arrow { stroke: var(--depth); stroke-width: 1.5; }
+.fp-arrow-proof { stroke: var(--ok); }
+.fp-arrow-reassess { stroke: var(--hold); }
+.fp-arrow-reassess-dash { stroke: var(--hold); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.fp-arrow-audit { stroke: var(--human); }
 .fp-arrow-refute { stroke: var(--refute); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .fp-head { fill: var(--depth); }
+.fp-head-p { fill: var(--ok); }
+.fp-head-h { fill: var(--hold); }
+.fp-head-a { fill: var(--human); }
 .fp-head-r { fill: var(--refute); }
 .fp-stage-lbl { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; fill: var(--stage); }
 .fp-proof-txt { fill: var(--ok); }
+.fp-reassess-txt { fill: var(--hold); }
 .fp-audit-txt { fill: var(--human); }
 .fp-refute-txt { fill: var(--refute); }
 .fp-lbl { font-family: var(--serif); font-size: 14px; font-weight: 700; fill: var(--ink); }
 .fp-sub { font-family: var(--mono); font-size: 10px; fill: var(--ink-2); }
+.spiral-phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+.spiral-phase { background: var(--raised); border: 1px solid var(--rule); border-top: 3px solid var(--depth); border-radius: 2px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.spiral-phase.proof { border-top-color: var(--ok); }
+.spiral-phase.reassess { border-top-color: var(--hold); }
+.spiral-phase.audit { border-top-color: var(--human); }
+.spiral-phase.proof .stage-num { color: var(--ok); }
+.spiral-phase.reassess .stage-num { color: var(--hold); }
+.spiral-phase.audit .stage-num { color: var(--human); }
+.spiral-phase h3 { font-size: 16px; margin: 0; line-height: 1.25; }
+.spiral-phase p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.spiral-phase .spiral-out { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
 .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin: 12px 0; }
 .skill-card { background: var(--raised); border: 1px solid var(--rule); border-top: 3px solid var(--info); border-radius: 2px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .skill-card.role-referee { border-top-color: var(--human); }
@@ -414,13 +434,13 @@ html:not(.js) .article-filter-bar .chips { display: none; }
 @media (max-width: 960px) {
   .monograph-layout, .article-layout, .featured-article, .grid.two, .grid.three { grid-template-columns: 1fr; }
   .monograph-toc, .article-rail { position: static; max-height: none; }
-  .factory-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .factory-stages, .spiral-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .hub-intro { grid-template-columns: 1fr; }
   .split { grid-template-columns: 1fr; }
   .ticker { grid-template-columns: repeat(2, 1fr); }
-  .ed-strip-grid, .factory-stages { grid-template-columns: 1fr; }
+  .ed-strip-grid, .factory-stages, .spiral-phases { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   body { font-size: 15.5px; }
