@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanStorageScaledTileIC.wet_components",
+    "FloodLeanStorageScaledTileIC.drop_safe",
+    "FloodLeanStorageScaledTileIC.storage_bound",
+    "FloodLeanStorageScaledTileIC.diagonal_failure",
+    "FloodLeanStorageScaledTileIC.front_obstruction",
+    "FloodLeanStorageScaledTileIC.certificate"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

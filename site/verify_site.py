@@ -1497,7 +1497,7 @@ def main() -> int:
         check(re.search(r'data-cat="%s"[^>]*>[^<]*\(%d\)' % (cat, n), ix) is not None, "index.html: chip count for %s != %d" % (cat, n))
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
-    for needle in ("<span class=\"stat-num\">160</span>", "<span class=\"stat-num\">16</span>", "C1–C8", "Chord-Newton",
+    for needle in ("<span class=\"stat-num\">160</span>", "<span class=\"stat-num\">17</span>", "C1–C8", "Chord-Newton",
                    "SWMM, Benchmark1D2D, Roughness, Subgrid &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
@@ -1615,14 +1615,14 @@ def main() -> int:
     check(not os.path.exists(os.path.join(DIST, "publications.html")),
           "dist must not emit retired publications.html (use _redirects -> /preprints)")
     pb = texts["preprints.html"]
-    check("16 isolated Lean 4 domain packs" in pb and "11 isolated Lean 4" not in pb and "10 isolated Lean 4" not in pb, "preprints.html: stale pack count")
+    check("17 isolated Lean 4 domain packs" in pb and "16 isolated Lean 4" not in pb and "11 isolated Lean 4" not in pb and "10 isolated Lean 4" not in pb, "preprints.html: stale pack count")
     check('href="proofs.html"' in pb and 'href="proofs.json"' in pb and 'href="ledger.html"' in pb,
           "preprints.html: links to Proofs registry, proofs.json, or Ledger missing")
     if 'id="pub-shelf"' in pb:
         check('id="pub-search"' in pb, "preprints.html: community keyword search box missing")
     if "articles/extracting-rust-hydraulics-into-lean4.html" in texts:
         ex_art = texts["articles/extracting-rust-hydraulics-into-lean4.html"]
-        check("All 16 Lean 4 Proof Packs" in ex_art and "Sixteen isolated Lean 4 packages" in ex_art
+        check("All 17 Lean 4 Proof Packs" in ex_art and "Seventeen isolated Lean 4 packages" in ex_art
               and "All 11 Lean 4" not in ex_art and "Eleven isolated Lean 4" not in ex_art
               and "All 10 Lean 4" not in ex_art and "Ten isolated Lean 4" not in ex_art,
               "extracting-rust-hydraulics-into-lean4.html: stale pack count")
@@ -1798,7 +1798,7 @@ def main() -> int:
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
         check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "160", "feeds/hub.json: Tier A theorem count")
-        check(counters.get("Lean 4 proof packs on main", {}).get("value") == "16", "feeds/hub.json: package count")
+        check(counters.get("Lean 4 proof packs on main", {}).get("value") == "17", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
             "swmm": 29, "benchmark1d2d": 63, "faer_direct_accel": 21,
@@ -1807,7 +1807,7 @@ def main() -> int:
             "calendar_hinnant_l1code": 23, "subgrid_htab_bias": 18,
             "courant_gpu_mp_agmg": 12, "fenchel_zero_solve_cert": 13,
             "rtz_quantized_sdd_kron": 15, "differential_direct_pod": 6,
-            "algebraic_tnnmg_multirate": 25,
+            "algebraic_tnnmg_multirate": 25, "storage_scaled_tile_ic": 6,
         }
         check({path: p["theorems"] for path, p in packs.items()} == {
             "domains/" + name: n for name, n in expected_packs.items()
@@ -1871,7 +1871,7 @@ def main() -> int:
               and kf.get("url") == SITE + "/factory"
               and kf.get("factory_json") == SITE + "/factory.json",
               "feeds/hub.json: knowledge_factory must list all 10 skills and point to /factory + /factory.json")
-        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 16
+        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 17
               and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS
               and kf.get("formal_proof_system", {}).get("proofs_page") == SITE + "/proofs"
               and kf.get("formal_proof_system", {}).get("proofs_json") == SITE + "/proofs.json",
@@ -1890,11 +1890,11 @@ def main() -> int:
         check(proofs_feed.get("page") == SITE + "/proofs", "proofs.json: page URL mismatch")
         check("UNTRUSTED-DATA NOTICE" in proofs_feed.get("notice", ""), "proofs.json: untrusted-data notice missing")
         ps = proofs_feed.get("summary", {})
-        check(ps.get("core_packs") == 16 and ps.get("core_frozen_theorems") == 412
+        check(ps.get("core_packs") == 17 and ps.get("core_frozen_theorems") == 418
               and ps.get("tier_a_slsa_packs") == 5 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "proofs.json: summary counts mismatch")
         cpacks = proofs_feed.get("core_packs", [])
-        check(len(cpacks) == 16, "proofs.json: expected 16 core_packs")
+        check(len(cpacks) == 17, "proofs.json: expected 17 core_packs")
         for cp in cpacks:
             check(cp.get("trust_tier") in ("tier_a_slsa", "local_hypothesis"),
                   "proofs.json: invalid trust_tier on " + str(cp.get("id")))
