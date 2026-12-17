@@ -1,0 +1,15 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/wetting_front_nl_predictor.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems (explicit_wfp_sliver_overshoot_counterexample,
+# nlJacobi_fo_1e12_sliver_no_overshoot, sliver_fo2000_rat_verified) are frozen in ../comparator.json.
+
+FloodLeanWettingFrontNlPredictor.pod_zero_support_obstruction                     FloodLeanWettingFrontNlPredictor.ZeroSupportValid            FloodLeanWettingFrontNlPredictor.zeroSupportValid_witness
+FloodLeanWettingFrontNlPredictor.pointImplicit_strictMono_and_bijective           FloodLeanWettingFrontNlPredictor.PointImplicitValid          FloodLeanWettingFrontNlPredictor.pointImplicitValid_witness
+FloodLeanWettingFrontNlPredictor.pwl_pointImplicit_strictMono_and_inv             FloodLeanWettingFrontNlPredictor.RatPwlPhiValid              FloodLeanWettingFrontNlPredictor.ratPwlPhiValid_witness
+FloodLeanWettingFrontNlPredictor.nlJacobiStep_monotone                            FloodLeanWettingFrontNlPredictor.NlJacobiSystemValid         FloodLeanWettingFrontNlPredictor.nlJacobiSystemValid_witness
+FloodLeanWettingFrontNlPredictor.nlJacobi_unconditional_dmp                       FloodLeanWettingFrontNlPredictor.NlJacobiSystemValid         FloodLeanWettingFrontNlPredictor.nlJacobiSystemValid_witness
+FloodLeanWettingFrontNlPredictor.nlJacobi_strict_one_ring_wetting                 FloodLeanWettingFrontNlPredictor.DryCellWettingValid         FloodLeanWettingFrontNlPredictor.dryCellWettingValid_witness
+FloodLeanWettingFrontNlPredictor.rising_limb_subsolution_sandwich                 FloodLeanWettingFrontNlPredictor.RisingLimbSubsolutionValid  FloodLeanWettingFrontNlPredictor.risingLimbSubsolutionValid_witness
+FloodLeanWettingFrontNlPredictor.front_aspin_local_existence_uniqueness_sandwich  FloodLeanWettingFrontNlPredictor.FrontAspinValid             FloodLeanWettingFrontNlPredictor.frontAspinValid_witness
+FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_sound                            FloodLeanWettingFrontNlPredictor.RatWfpValid                 FloodLeanWettingFrontNlPredictor.ratWfpValid_witness
+FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_wetting_sound                    FloodLeanWettingFrontNlPredictor.RatWfpWettingValid          FloodLeanWettingFrontNlPredictor.ratWfpWettingValid_witness
