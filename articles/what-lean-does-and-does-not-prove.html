@@ -72,7 +72,7 @@
 <li><strong>Physical validation &amp; engineering judgment (outside Lean):</strong> Does the watershed hydrology, bathymetry, roughness calibration, and boundary condition represent the real river during a historic or design storm?</li>
 </ul>
 <p>Lean 4 is extraordinarily strong at the first two layers. In <code>domains/swmm</code> (covering <code>OpenSWMM Engine, developed by HydroCouple</code>), machine-checked proofs pin down exact branch-boundary conditions across all positive heads and depths — catching subtle edge cases that random fuzzing can miss. In <code>domains/benchmark1d2d</code>, 63 frozen theorems lock down classical analytical shallow-water solutions (Ritter, Stoker, Bélanger, MacDonald, Thacker) as machine-verified reference benchmarks.</p>
-<h2 id="five-things-a-lean-proof-never-does">Five things a Lean proof never does</h2>
+<h2 id="six-things-a-lean-proof-never-does">Six things a Lean proof never does</h2>
 <p>Every FloodProofs domain pack and paper ships with an explicit <strong>&quot;What Lean Does NOT Prove&quot;</strong> table because overclaiming destroys trust faster than a bug:</p>
 <ol>
 <li><strong>It is not physical validation.</strong> Proving a 1D/2D shallow-water formula is mathematically consistent does not validate terrain survey quality, Manning&#x27;s <em>n</em> calibration, or storm meteorology.</li>
@@ -80,6 +80,7 @@
 <li><strong>It is not agency endorsement or regulatory acceptance.</strong> FloodProofs publishes neutral, reproducible technical evidence — never a solver ranking or pass/fail seal for FEMA, USACE, or any agency.</li>
 <li><strong>An <code>L1</code> model does not automatically cover modified upstream code.</strong> When an upstream maintainer adopts a refined version of a fix (as documented on our <code>T13</code> disclosure), the frozen proof still proves only the frozen pre-review specification until a fresh <code>T13b</code> pack is written.</li>
 <li><strong>It does not replace compiled-binary testing (<code>L2</code>).</strong> As our Sprint 1 Chord-Newton refutation showed, a formula can be algebraically root-equivalent in Lean and still lose wall-clock time on real wetting fronts.</li>
+<li><strong>It does not verify the informal derivation in a paper or textbook.</strong> Lean checks that a formal proof establishes the formal theorem statement under its stated definitions — not whether a paper&#x27;s prose derivation is error-free, nor whether the Lean proof even followed the same steps (an agent can take a completely different algebraic shortcut or quietly rely on Lean&#x27;s <code>x / 0 = 0</code> convention). As Sean Welleck highlights in his CMU tutorial <a href="https://youtu.be/kV598ytepMI" rel="noopener noreferrer"><em>Lean for Machine Learning Researchers</em></a>, you still have to inspect the formal definitions first (before asking an agent to prove anything) and audit prose arguments independently.</li>
 </ol>
 <blockquote>
 <p>Lean 4 proves that your stated mathematical logic holds without gaps. It never measures a single drop of rain in a watershed.</p>
