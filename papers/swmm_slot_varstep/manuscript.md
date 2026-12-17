@@ -19,6 +19,18 @@
 
 ---
 
+## Plain-Language Executive Summary
+
+**What happens in the model:** Many modelers enable EPA SWMM's adaptive time step (`VARIABLE_STEP`) with the Preissmann slot (`SURCHARGE_METHOD SLOT`) expecting the step to shrink automatically when pipes pressurize. In EPA SWMM 5.2.4, once a pipe reach is full and its interior manholes surcharge above crown, variable-step checks skip every full pipe and surcharged node—so whenever no other link or node imposes a smaller limit, the model runs at the full user-entered `ROUTING_STEP`. On a three-pipe pressurized line with a 60-second step, unmodified SWMM fails to converge on 99.72% of steps and ends with −13,330% continuity error while reporting *"All links are stable"*.
+
+**Why it happens:** In a narrow Preissmann slot, pressure waves travel far faster than open-channel gravity waves (often 25–30 m/s), yet SWMM skips full pipes (zero Froude number) and nodes above crown. Without a smaller step, the default eight-iteration solver accepts unconverged iterates and leaks the residual into continuity error.
+
+**What practitioners should check and what fixes it:** Under `SLOT` + `VARIABLE_STEP`, always check the status report's non-convergence percentage and continuity error—even when SWMM reports *"All links are stable"*—and verify `MinRouteStep` is not overriding step control (Section 3). In the EPA SWMM 5.2.4 prototype, adding a compact `SLOT`-only limiter (`getPressureStep()`) keeps `EXTRAN` models (39/39) and unsurcharged `SLOT` runs (23/23) bit-identical, cuts `routing/test4.inp` depth error 73×–212×, and holds continuity error to ≤ 1.22% across the eight synthetic stress cases (Section 5.3; real-network tests still show mixed trade-offs, including 12.851% on Fehraltorf and ~20–21% on lengthened Bellinge). The merged OpenSWMM Engine implementation (`HydroCouple/openswmm.engine#245`) differs: it gates the limiter to `EXPLICIT` nodes with `storageArea == 0`, so `SEMI_IMPLICIT` runs are unthrottled (leaving the 60 s three-pipe `SEMI_IMPLICIT` case at 99.72% non-converging steps).
+
+**What was checked—and what was not:** Automated mathematical proofs verify the linearized stability threshold and local step limiter, and compiled-engine tests cover synthetic networks, EPA benchmarks, and two real urban drainage models. The proofs do not cover unrelaxed pumps, nonlinear structures, `MinRouteStep` overrides, rounding, or field validation (Section 4.3).
+
+---
+
 ## Abstract
 
 When EPA Storm Water Management Model (SWMM) version 5.2.4 is configured with dynamic-wave routing (`DYNWAVE`), Preissmann-slot pressurization (`SURCHARGE_METHOD SLOT`), and adaptive time stepping (`VARIABLE_STEP > 0`), fully surcharged pipe reaches impose no limit on the routing step: `getLinkStep()` skips full closed conduits because `link_getFroude()` returns $0 \le 0.01$, and `getNodeStep()` skips every node at or above its crown. Consequently, the under-relaxed link-then-node Picard iteration ($\omega = 0.5$) can be driven past its convergence threshold, accept the unconverged iterate after `MAX_TRIALS` (default 8), and complete without raising an error while reporting `"All links are stable"`. On a three-pipe pressurized chain (`USEPA/Stormwater-Management-Model#247`), unmodified SWMM 5.2.4 with `ROUTING_STEP 60 s` and `VARIABLE_STEP 0.75` fails to converge on $99.72\%$ of steps and yields $-13{,}330\%$ routing continuity error; `HydroCouple/openswmm.engine` reproduces the same bypass on both `develop` and `swmm6_rel`.

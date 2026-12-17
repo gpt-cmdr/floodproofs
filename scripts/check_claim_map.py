@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate CLAIM_MAP.md line references, heading anchors, scope table, and retired-term hygiene.
+"""Validate CLAIM_MAP.md line references, heading anchors, scope table, plain-language summary, and retired-term hygiene.
 
 Usage:
   python scripts/check_claim_map.py papers/<slug>
@@ -124,15 +124,69 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
     if total_lines == 0:
         errors.append("manuscript is empty: %s" % manuscript_path)
 
-    # Check mandatory "What Lean Does NOT Prove" Markdown heading outside code fences & HTML comments
+    # Check mandatory "What Lean Does NOT Prove" and "Plain-Language Executive Summary"
+    # Markdown headings outside code fences & HTML comments.
+    # Rules enforced for Plain-Language Executive Summary:
+    #   1. Complete heading match (optional "Executive", no stray surrounding text).
+    #   2. Must appear immediately before "## Abstract" whenever an Abstract heading exists.
+    #   3. Word count must fall within the required 250-400 word window.
     has_non_prove_heading = False
+    has_plain_lang_heading = False
+    plain_lang_heading_count = 0
+    plain_lang_heading_idx: int | None = None
+    abstract_heading_idx: int | None = None
+    heading_idx = 0
+    in_plain_lang_section = False
+    plain_lang_lines: list[str] = []
     for line in _iter_non_code_lines(manuscript_text):
         hm = HEADING_RE.match(line)
-        if hm and re.search(r"what\s+lean\s+does\s+not\s+prove", hm.group(1), re.I):
-            has_non_prove_heading = True
-            break
+        if hm:
+            heading_text = hm.group(1).strip()
+            if in_plain_lang_section:
+                in_plain_lang_section = False
+            if re.search(r"what\s+lean\s+does\s+not\s+prove", heading_text, re.I):
+                has_non_prove_heading = True
+            if re.fullmatch(r"plain[- ]language\s+(?:executive\s+)?summary", heading_text, re.I):
+                has_plain_lang_heading = True
+                plain_lang_heading_count += 1
+                if plain_lang_heading_idx is None:
+                    plain_lang_heading_idx = heading_idx
+                    in_plain_lang_section = True
+            elif re.fullmatch(r"abstract", heading_text, re.I) and abstract_heading_idx is None:
+                abstract_heading_idx = heading_idx
+            heading_idx += 1
+            continue
+        if in_plain_lang_section:
+            stripped = line.strip()
+            if stripped and not re.fullmatch(r"[-*_]{3,}", stripped):
+                plain_lang_lines.append(stripped)
     if not has_non_prove_heading:
         errors.append("manuscript missing mandatory 'What Lean Does NOT Prove' heading: %s" % manuscript_path)
+    if not has_plain_lang_heading:
+        errors.append(
+            "manuscript missing mandatory 'Plain-Language Executive Summary' heading: %s" % manuscript_path
+        )
+    else:
+        if plain_lang_heading_count > 1:
+            errors.append(
+                "manuscript has duplicate 'Plain-Language Executive Summary' headings (%d): %s"
+                % (plain_lang_heading_count, manuscript_path)
+            )
+        plain_lang_words = len(re.findall(r"[A-Za-z0-9]+(?:[-'\u2019][A-Za-z0-9]+)*", "\n".join(plain_lang_lines)))
+        if plain_lang_words == 0:
+            errors.append(
+                "manuscript 'Plain-Language Executive Summary' section is empty: %s" % manuscript_path
+            )
+        elif not (250 <= plain_lang_words <= 400):
+            errors.append(
+                "manuscript 'Plain-Language Executive Summary' word count (%d) outside required 250-400 word range: %s"
+                % (plain_lang_words, manuscript_path)
+            )
+        if abstract_heading_idx is not None and plain_lang_heading_idx != abstract_heading_idx - 1:
+            errors.append(
+                "manuscript 'Plain-Language Executive Summary' must appear immediately before 'Abstract': %s"
+                % manuscript_path
+            )
 
     # Check retired status words in both files (with narrow proper-name allow-list)
     for label_file, content in ((claim_map_path, claim_text), (manuscript_path, manuscript_text)):

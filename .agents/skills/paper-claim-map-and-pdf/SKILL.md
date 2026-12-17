@@ -1,6 +1,6 @@
 ---
 name: paper-claim-map-and-pdf
-description: Build line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs with mandatory raw-byte & URI link checks, and produce human+agent REVIEW_GUIDE.md.
+description: Build mandatory Plain-Language Executive Summaries, line-anchored CLAIM_MAP.md, run live Crossref/arXiv DOI checks, auto-generate journal-compliant AI_DISCLOSURE.md, enforce Pre-Submission Draft co-author consent banners, render clean academic PDFs with mandatory raw-byte & URI link checks, and produce human+agent REVIEW_GUIDE.md.
 ---
 
 # Paper Claim Map, Citations, AI Disclosure & PDF Packaging (Track 3)
@@ -23,6 +23,19 @@ Every manuscript draft under `papers/<slug>/manuscript.md` MUST begin with an ex
 > Do not distribute, upload to EarthArXiv/arXiv, or submit to any journal without explicit written consent from all named co-authors.
 ```
 
+## 1a. Mandatory Plain-Language Executive Summary (Practitioner-First Entry)
+
+Every Track 3 manuscript MUST include a **`## Plain-Language Executive Summary`** (250–400 words, placed immediately before `## Abstract`) written for a practicing hydraulic or civil engineer rather than a formal-methods or computer-science specialist. Formal proofs, exact arithmetic, and claim-ladder verification stay intact in the technical body — the Plain-Language Executive Summary ensures a busy practitioner can grasp the core finding on a first read without needing an LLM to translate it.
+
+Required four-part structure:
+
+1. **What happens in the model:** State the concrete, surprising, or actionable model behavior up front in plain units (e.g., multiple discharges at one water level, sudden jumps, oscillations, or mass-balance errors).
+2. **Why it happens (intuitive physics, zero Greek symbols):** Give one intuitive physical or hydraulic picture of the mechanism without equations, proof-assistant terminology, or CS jargon (avoid untranslated `L1`/`L2`, `Picard`, `bifurcation`, `antitonicity`, `Stieltjes`, or `SLSA`).
+3. **What practitioners should check or do tomorrow:** Give a concrete, plain-English screening check, guardrail, or rule of thumb (at most one simple arithmetic check instead of formal equations) and point to the technical section for details.
+4. **What was tested/proved — and what was not:** State in one or two plain sentences what the math check and engine tests actually cover versus what stays out of scope (synthetic flumes vs. real models, no physical validation or P.E. seal).
+
+Where a finding is also shared with a broader practitioner community (e.g., *The RAS Solution* or a software blog post), author a separate conversational companion post that leads with the engineering story and links back to the full technical note for proofs and reproduction artifacts.
+
 ## 2. Line-Anchored `CLAIM_MAP.md`
 
 Create a sibling `papers/<slug>/CLAIM_MAP.md` binding every empirical number, theorem reference, and key technical claim to its exact line range in `manuscript.md` and its backing artifact SHA-256:
@@ -37,7 +50,7 @@ Validate deterministically with:
 python scripts/check_claim_map.py papers/<slug>
 ```
 
-`check_claim_map.py` fails if any `L<a>-L<b>`, `manuscript.md:L<n>`, or `#L<n>` reference exceeds the manuscript's line count, if any `](#heading-anchor)` / `manuscript.md#heading-anchor` link is missing, if retired overclaim words appear, or if the mandatory **"What Lean Does NOT Prove"** section is absent.
+`check_claim_map.py` fails if any `L<a>-L<b>`, `manuscript.md:L<n>`, or `#L<n>` reference exceeds the manuscript's line count, if any `](#heading-anchor)` / `manuscript.md#heading-anchor` link is missing, if retired overclaim words appear, if the mandatory **"What Lean Does NOT Prove"** section is absent, or if the mandatory **"Plain-Language Executive Summary"** section is absent or empty.
 
 ## 3. Live Citation & DOI Verification
 
