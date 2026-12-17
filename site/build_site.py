@@ -218,6 +218,7 @@ PACKS = [
     ("domains/rtz_quantized_sdd_kron", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "rtz_quantized_sdd_kron"),
     ("domains/differential_direct_pod", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "differential_direct_pod"),
     ("domains/algebraic_tnnmg_multirate", 25, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "algebraic_tnnmg_multirate"),
+    ("domains/ensemble_batched_precond", 12, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "ensemble_batched_precond"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -244,6 +245,7 @@ PACK_SCOPES = {
     "rtz_quantized_sdd_kron": "Truncating nonnegative weights preserves strict row dominance. A counterexample shows how rounding to nearest can break it. Exact condensation preserves the modeled matrix structure.",
     "differential_direct_pod": "The model bounds the effect of storage changes and characterizes energy-optimal predictions in a fixed subspace.",
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
+    "ensemble_batched_precond": "Entrywise geometric-mean ensemble preconditioning achieves unique minimax square-root distortion, shared Boolean prolongation preserves M-matrix mass conservation across storms, and log-cluster partitioning pairs with a sound exact-rational verifier.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -388,6 +390,15 @@ PACK_METADATA = {
         "scope": PACK_SCOPES["algebraic_tnnmg_multirate"],
         "does_not_prove": [
             "General nonlinear convergence, parallel execution order or runtime speedup.",
+            "Compiled-engine parity, physical validation or Tier A attestation.",
+        ],
+    },
+    "ensemble_batched_precond": {
+        "package": "FloodLeanEnsembleBatchedPrecond",
+        "title": "Multi-storm ensemble geometric-mean preconditioning and shared Boolean coarsening",
+        "scope": PACK_SCOPES["ensemble_batched_precond"],
+        "does_not_prove": [
+            "Floating-point rounding, dynamic dry-edge activation inside a cluster, multi-step Krylov iteration counts or hardware throughput projections.",
             "Compiled-engine parity, physical validation or Tier A attestation.",
         ],
     },

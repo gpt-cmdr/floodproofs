@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanEnsembleBatchedPrecond.ensemble_geometric_mean_spectral_equiv",
+    "FloodLeanEnsembleBatchedPrecond.geometric_mean_unique_minimax",
+    "FloodLeanEnsembleBatchedPrecond.monotone_return_period_sqrt_kappa",
+    "FloodLeanEnsembleBatchedPrecond.arithmetic_mean_linear_degradation",
+    "FloodLeanEnsembleBatchedPrecond.arithmetic_mean_suboptimal_witness_R100",
+    "FloodLeanEnsembleBatchedPrecond.shared_boolean_P_m_matrix_and_mass_conservation",
+    "FloodLeanEnsembleBatchedPrecond.dry_edge_zero_envelope_precond_blowup",
+    "FloodLeanEnsembleBatchedPrecond.dry_edge_non_envelope_coarse_blowup",
+    "FloodLeanEnsembleBatchedPrecond.log_cluster_partition_bound",
+    "FloodLeanEnsembleBatchedPrecond.verifyEnsembleCert_sound",
+    "FloodLeanEnsembleBatchedPrecond.returnPeriod4_checker_verified",
+    "FloodLeanEnsembleBatchedPrecond.returnPeriod4_geom_beats_arith_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
