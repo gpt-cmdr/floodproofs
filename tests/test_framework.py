@@ -725,6 +725,22 @@ class CheckClaimMapTests(unittest.TestCase):
             errs_wc = check_claim_map.check_claim_map(cm, ms)
             self.assertTrue(any("outside required 250-400 word range" in e for e in errs_wc), (bad_count, errs_wc))
 
+        # Duplicate summary headings must not pool word counts across sections
+        _write(
+            ms,
+            "# Title\n\n"
+            "## Plain-Language Executive Summary\n\n"
+            f"{self._plain_summary(10)}\n\n"
+            "## Abstract\n\nAbstract text.\n\n"
+            "## Plain-Language Executive Summary\n\n"
+            f"{self._plain_summary(260)}\n\n"
+            "## What Lean Does NOT Prove\n\nScope note.\n",
+        )
+        _write(cm, "| C1 | #L5 |\n")
+        errs_dup = check_claim_map.check_claim_map(cm, ms)
+        self.assertTrue(any("duplicate 'Plain-Language Executive Summary'" in e for e in errs_dup), errs_dup)
+        self.assertTrue(any("outside required 250-400 word range" in e for e in errs_dup), errs_dup)
+
     def test_issue_refs_pass_rung_only_fails_and_emdash_slug(self):
         tmp = tempfile.mkdtemp(prefix="floodlean-cm-reg-")
         self.addCleanup(shutil.rmtree, tmp, True)

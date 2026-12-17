@@ -132,6 +132,7 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
     #   3. Word count must fall within the required 250-400 word window.
     has_non_prove_heading = False
     has_plain_lang_heading = False
+    plain_lang_heading_count = 0
     plain_lang_heading_idx: int | None = None
     abstract_heading_idx: int | None = None
     heading_idx = 0
@@ -147,9 +148,10 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
                 has_non_prove_heading = True
             if re.fullmatch(r"plain[- ]language\s+(?:executive\s+)?summary", heading_text, re.I):
                 has_plain_lang_heading = True
+                plain_lang_heading_count += 1
                 if plain_lang_heading_idx is None:
                     plain_lang_heading_idx = heading_idx
-                in_plain_lang_section = True
+                    in_plain_lang_section = True
             elif re.fullmatch(r"abstract", heading_text, re.I) and abstract_heading_idx is None:
                 abstract_heading_idx = heading_idx
             heading_idx += 1
@@ -165,6 +167,11 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
             "manuscript missing mandatory 'Plain-Language Executive Summary' heading: %s" % manuscript_path
         )
     else:
+        if plain_lang_heading_count > 1:
+            errors.append(
+                "manuscript has duplicate 'Plain-Language Executive Summary' headings (%d): %s"
+                % (plain_lang_heading_count, manuscript_path)
+            )
         plain_lang_words = len(re.findall(r"[A-Za-z0-9]+(?:[-'\u2019][A-Za-z0-9]+)*", "\n".join(plain_lang_lines)))
         if plain_lang_words == 0:
             errors.append(
