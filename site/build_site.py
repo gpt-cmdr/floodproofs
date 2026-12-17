@@ -40,7 +40,7 @@ SRC = os.path.join(ROOT, "src")
 DIST = os.path.join(ROOT, "dist")
 
 SITE = "https://floodproofs.com"
-AS_OF = "2026-12-16"
+AS_OF = "2026-12-17"
 
 GH = "https://github.com/gpt-cmdr/floodproofs"
 # PR #6 (the v2.2 documentation set: AGENT_COLLAB.md, C1-C8, R-A..R-F) is MERGED into main at d9c063a.
@@ -217,6 +217,7 @@ PACKS = [
     ("domains/fenchel_zero_solve_cert", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "fenchel_zero_solve_cert"),
     ("domains/rtz_quantized_sdd_kron", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "rtz_quantized_sdd_kron"),
     ("domains/differential_direct_pod", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "differential_direct_pod"),
+    ("domains/storage_scaled_tile_ic", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "storage_scaled_tile_ic"),
     ("domains/algebraic_tnnmg_multirate", 25, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "algebraic_tnnmg_multirate"),
     ("domains/wetting_front_nl_predictor", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "wetting_front_nl_predictor"),
 ]
@@ -244,6 +245,7 @@ PACK_SCOPES = {
     "fenchel_zero_solve_cert": "A rational duality-gap checker bounds the energy error of a candidate stage profile under the stated feasibility assumptions.",
     "rtz_quantized_sdd_kron": "Truncating nonnegative weights preserves strict row dominance. A counterexample shows how rounding to nearest can break it. Exact condensation preserves the modeled matrix structure.",
     "differential_direct_pod": "The model bounds the effect of storage changes and characterizes energy-optimal predictions in a fixed subspace.",
+    "storage_scaled_tile_ic": "A storage-relative row budget bounds the generalized Rayleigh quotient spread. A four-cell chain defeats diagonal scaling. Historical snapshots vanish on newly wet cells outside their support.",
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
     "wetting_front_nl_predictor": "Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample.",
 }
@@ -384,6 +386,15 @@ PACK_METADATA = {
             "Compiled-engine parity, physical validation or Tier A attestation.",
         ],
     },
+    "storage_scaled_tile_ic": {
+        "package": "FloodLeanStorageScaledTileIC",
+        "title": "Storage-scaled tile dropping for incomplete Cholesky",
+        "scope": PACK_SCOPES["storage_scaled_tile_ic"],
+        "does_not_prove": [
+            "Floating-point pivot safety, the construction of a drop mask or end-to-end solver speed.",
+            "Compiled-engine parity, physical validation or Tier A attestation.",
+        ],
+    },
     "algebraic_tnnmg_multirate": {
         "package": "FloodLeanAlgebraicTnnmgMultirate",
         "title": "Algebraic descent, multirate flux registers and Parareal",
@@ -459,6 +470,113 @@ FACTORY_LAYER1_CORE = [
         "adaptable": "Define your own review checklist lanes, sign-off rules, and output formats.",
     },
 ]
+
+FACTORY_SPIRAL_DOCTRINE = {
+    "heading": "Discovery Is Never Done — It Only Pauses to Formalize",
+    "quote": "Discovery is never done; it is only paused to formalize findings and then return to research and discovery, to continue pushing the frontier.",
+    "summary": (
+        "Formalization—frozen Lean 4 theorems, machine-checked refutations, opt-in L1.5 C99 trust-core bindings, "
+        "compiled-binary parity checks, and claim-bound papers—is a checkpoint that locks in ground truth so the "
+        "next cycle of research and discovery starts from a higher, unshakeable floor."
+    ),
+    "spec_path": "docs/ITERATIVE_DISCOVERY_SPIRAL.md",
+}
+
+FACTORY_SPIRAL_PHASES = [
+    {
+        "number": "01",
+        "id": "frontier-brainstorming",
+        "tone": "default",
+        "title": "Frontier Brainstorming & Literature Mining",
+        "summary": "Run cross-domain literature search, source reading, and hardware/mathematical roofline anchoring to frame source-anchored hypotheses and separate fundamental bounds from legacy overhead.",
+        "output": "Roofline-anchored IDEA-NNNN hypotheses + first_unjustified_step",
+    },
+    {
+        "number": "02",
+        "id": "fast-empirical-kill-testing",
+        "tone": "default",
+        "title": "Fast Empirical Kill-Testing & Profiling",
+        "summary": "Execute time-boxed (typically 1-day) falsifiable experiments against real compiled binaries and exact-rational probes; log exact hardware and numerical measurements with pre-registered pass/kill rules.",
+        "output": "Hashed raw runtime, memory, and numerical parity logs",
+    },
+    {
+        "number": "03",
+        "id": "mechanism-extraction",
+        "tone": "default",
+        "title": "Mechanism Extraction from Both Wins AND Failures",
+        "summary": "Never record only 'worked' or 'failed.' Extract the underlying mathematical, numerical, or hardware mechanism, the exact assumptions tested, and the boundary where behavior changed.",
+        "output": "Structured mechanism notes for both formal specs and dead-end records",
+    },
+    {
+        "number": "04",
+        "id": "formalization-checkpoint",
+        "tone": "proof",
+        "title": "Formalization Checkpoint (Pause Discovery)",
+        "summary": "Pause discovery to lock in ground truth: freeze Lean 4 theorems and counterexamples (L1), bind opt-in L1.5 C99 trust cores, clear independent cross-family review, and publish shareable claims on FloodProofs.com.",
+        "output": "Frozen Lean 4 pack, L1.5 contract, review receipt, or claim-bound note",
+    },
+    {
+        "number": "05",
+        "id": "trigger-driven-reassessment",
+        "tone": "reassess",
+        "title": "Trigger-Driven Re-Assessment Pass",
+        "summary": "Whenever a new win, hardware measurement, or frozen theorem invalidates an assumption behind a prior dead end or shifts the baseline roofline, explicitly re-audit the Dead-End Register against its reopen_triggers to Finalize Kill or Re-Open with a new approach.",
+        "output": "Updated register verdicts: finalized_kill or reopened (distinct approach)",
+    },
+    {
+        "number": "06",
+        "id": "frontier-expansion-sharing",
+        "tone": "audit",
+        "title": "Frontier Expansion & Open Knowledge Sharing",
+        "summary": "Propose the next generation of hypotheses unlocked by the new mechanisms, and publish the living Re-Assessment & Dead-End Register alongside frozen proofs so the wider community builds on both successes and falsified paths.",
+        "output": "Cycle k+1 frontier queue + open register published on FloodProofs.com",
+    },
+]
+
+FACTORY_REASSESSMENT_VERDICTS = ("finalized_kill", "reopened", "promoted")
+
+FACTORY_REASSESSMENT_TEMPLATE = """{
+  "schema": "floodproofs-reassessment-register/1",
+  "doctrine": "Discovery is never done; it is only paused to formalize findings and then return to research and discovery, to continue pushing the frontier.",
+  "entries": [
+    {
+      "id": "REASSESS-NNNN",
+      "title": "Short descriptive title of the tested hypothesis or dead end",
+      "hypothesis": "Falsifiable 1-sentence claim tested in Phase 01/02",
+      "phase_logged": "04_formalization_checkpoint | 05_reassessment",
+      "mechanism": "Underlying mathematical, numerical, or hardware mechanism extracted from wins or failures",
+      "assumptions_tested": [
+        "Explicit assumption A active during the original measurement or proof",
+        "Explicit assumption B (e.g., baseline roofline or matrix invariant)"
+      ],
+      "measurements": "Exact hardware/numerical measurements or exact-rational counterexample bound",
+      "verdict": "finalized_kill | reopened | promoted",
+      "reopen_triggers": [
+        "Concrete theorem, roofline shift, or reformulation that invalidates an assumption above"
+      ],
+      "evidence_checkpoint": {
+        "kind": "lean_l1 | l15_trust_core | empirical_probe | refutation_note",
+        "ref": "Frozen domain path, commit SHA, or public receipt identifier",
+        "summary": "What is locked in and what remains outside scope"
+      },
+      "reassessment_note": "Why this entry was finalized, reopened with a distinct approach, or promoted",
+      "next_frontier_hypotheses": [
+        "Follow-on Cycle k+1 hypothesis unlocked by this mechanism"
+      ],
+      "updated_at": "YYYY-MM-DD"
+    }
+  ]
+}"""
+
+FACTORY_REASSESS_PROMPT = (
+    "Run a Phase 05 Trigger-Driven Re-Assessment Pass using https://floodproofs.com/factory.json and "
+    "docs/ITERATIVE_DISCOVERY_SPIRAL.md. Inspect our latest promoted checkpoint (new theorem, L1.5 trust core, "
+    "or shifted empirical roofline) against every entry in our Re-Assessment & Dead-End Register "
+    "(schema floodproofs-reassessment-register/1). For each entry whose reopen_triggers or assumptions_tested "
+    "are affected, extract the exact mechanism and assign either verdict='finalized_kill' or verdict='reopened' "
+    "(with a concretely different approach and fresh Layer 2 controls—never lowering verification gates). "
+    "Then list next_frontier_hypotheses for Cycle k+1 and show me the diff before committing."
+)
 
 FACTORY_PLAYBOOKS = [
     {
@@ -2031,6 +2149,156 @@ def load_example_backlog() -> list[dict]:
     return items
 
 
+def load_example_reassessment_register() -> dict:
+    """Load worked Re-Assessment & Dead-End Register from ideas/reassessment_register.example.json (fail-closed)."""
+    repo_root = Path(ROOT).resolve().parent
+    path = repo_root / "ideas" / "reassessment_register.example.json"
+    if not checked_file(path):
+        raise ValueError(f"Missing worked re-assessment register template: {path}")
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict) or data.get("schema") != "floodproofs-reassessment-register/1":
+        raise ValueError(f"Invalid re-assessment register schema in {path}")
+    entries = data.get("entries")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(f"Re-assessment register entries missing or empty in {path}")
+    seen_ids: set[str] = set()
+    for idx, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict):
+            raise ValueError(f"reassessment_register.example.json entry #{idx} must be a JSON object")
+        for req in ("id", "title", "hypothesis", "phase_logged", "mechanism", "assumptions_tested",
+                    "measurements", "verdict", "reopen_triggers", "evidence_checkpoint",
+                    "reassessment_note", "next_frontier_hypotheses", "updated_at"):
+            if req not in entry:
+                raise ValueError(f"reassessment_register.example.json entry #{idx} missing {req}")
+        eid = str(entry["id"]).strip()
+        if not eid or eid in seen_ids:
+            raise ValueError(f"reassessment_register.example.json invalid or duplicate id: {eid!r}")
+        seen_ids.add(eid)
+        if entry["verdict"] not in FACTORY_REASSESSMENT_VERDICTS:
+            raise ValueError(
+                f"reassessment_register.example.json entry {eid} invalid verdict {entry['verdict']!r} "
+                f"(expected one of {FACTORY_REASSESSMENT_VERDICTS})"
+            )
+        if not isinstance(entry["reopen_triggers"], list) or not entry["reopen_triggers"]:
+            raise ValueError(f"reassessment_register.example.json entry {eid} must list at least one reopen_trigger")
+        if not isinstance(entry["assumptions_tested"], list) or not entry["assumptions_tested"]:
+            raise ValueError(f"reassessment_register.example.json entry {eid} must list assumptions_tested")
+        ckpt = entry["evidence_checkpoint"]
+        if not isinstance(ckpt, dict) or not all(str(ckpt.get(k, "")).strip() for k in ("kind", "ref", "summary")):
+            raise ValueError(f"reassessment_register.example.json entry {eid} has incomplete evidence_checkpoint")
+    return data
+
+
+def factory_spiral_svg() -> str:
+    """Theme-aware inline SVG showing the 6-phase Iterative Discovery-Formalization-Re-Assessment Spiral.
+
+    Includes explicit Day-Paper SVG presentation attributes as safe fallbacks; style.css classes
+    (.fp-box, .fp-box-proof, .fp-box-reassess, .fp-box-audit, .fp-lbl, .fp-sub, etc.) take precedence
+    for both Day Paper and Night Survey themes.
+    """
+    mono = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    serif = "Georgia, Times New Roman, serif"
+    return (
+        '<svg viewBox="0 0 880 336" role="img" aria-labelledby="fp-spiral-t fp-spiral-d" focusable="false">\n'
+        '<title id="fp-spiral-t">FloodProofs Iterative Discovery-Formalization-Re-Assessment Spiral</title>\n'
+        '<desc id="fp-spiral-d">Six-phase iterative Layer 1 research spiral: 01 Frontier Brainstorming and Literature Mining, '
+        '02 Fast Empirical Kill-Testing and Profiling, 03 Mechanism Extraction from Both Wins and Failures, '
+        '04 Formalization Checkpoint pausing discovery to lock Lean 4 theorems, L1.5 C99 trust cores, refutations, and claims, '
+        '05 Trigger-Driven Re-Assessment Pass auditing the Dead-End Register to Finalize Kill or Re-Open with a new approach, '
+        'and 06 Frontier Expansion and Open Knowledge Sharing looping back into Cycle k+1 from a higher verified floor.</desc>\n'
+        '<defs>\n'
+        '<marker id="fp-sp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
+        '<path class="fp-head" fill="#1D3A5F" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '</marker>\n'
+        '<marker id="fp-sp-arr-h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
+        '<path class="fp-head-h" fill="#B5651D" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '</marker>\n'
+        '<marker id="fp-sp-arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
+        '<path class="fp-head-p" fill="#1E6B3A" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '</marker>\n'
+        '<marker id="fp-sp-arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">\n'
+        '<path class="fp-head-a" fill="#5B3F8C" d="M 0 1 L 10 5 L 0 9 z"/>\n'
+        '</marker>\n'
+        '</defs>\n'
+        # Phase 01 (top-left)
+        '<rect class="fp-box" x="14" y="18" width="268" height="88" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="26" y="37" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">01 · FRONTIER MINING</text>\n'
+        f'<text class="fp-lbl" x="26" y="57" font-family="{serif}" font-size="13.5" font-weight="700" fill="#14202B">Brainstorm &amp; Roofline</text>\n'
+        f'<text class="fp-sub" x="26" y="75" font-family="{mono}" font-size="10" fill="#3E4C59">cross-domain search + roofline anchor</text>\n'
+        f'<text class="fp-sub" x="26" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">frame IDEA-NNNN + weakest step</text>\n'
+        # Arrow 01 -> 02
+        '<line class="fp-arrow" x1="282" y1="62" x2="304" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-sp-arr)"/>\n'
+        # Phase 02 (top-center)
+        '<rect class="fp-box" x="306" y="18" width="268" height="88" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="318" y="37" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">02 · FAST KILL-TESTING</text>\n'
+        f'<text class="fp-lbl" x="318" y="57" font-family="{serif}" font-size="13.5" font-weight="700" fill="#14202B">1-Day Empirical Probes</text>\n'
+        f'<text class="fp-sub" x="318" y="75" font-family="{mono}" font-size="10" fill="#3E4C59">falsifiable binary &amp; math probes</text>\n'
+        f'<text class="fp-sub" x="318" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">exact hardware/numerical measurements</text>\n'
+        # Arrow 02 -> 03
+        '<line class="fp-arrow" x1="574" y1="62" x2="596" y2="62" stroke="#1D3A5F" stroke-width="1.5" marker-end="url(#fp-sp-arr)"/>\n'
+        # Phase 03 (top-right)
+        '<rect class="fp-box" x="598" y="18" width="268" height="88" rx="3" fill="#F6F4EE" stroke="#1D3A5F" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl" x="610" y="37" font-family="{mono}" font-size="9.5" font-weight="700" fill="#0F6E74">03 · MECHANISM EXTRACTION</text>\n'
+        f'<text class="fp-lbl" x="610" y="57" font-family="{serif}" font-size="13.5" font-weight="700" fill="#14202B">From Wins AND Failures</text>\n'
+        f'<text class="fp-sub" x="610" y="75" font-family="{mono}" font-size="10" fill="#3E4C59">extract math/physical mechanism</text>\n'
+        f'<text class="fp-sub" x="610" y="92" font-family="{mono}" font-size="10" fill="#3E4C59">never log only &quot;worked / failed&quot;</text>\n'
+        # Arrow 03 -> 04 (down on right)
+        '<line class="fp-arrow fp-arrow-proof" x1="732" y1="106" x2="732" y2="144" stroke="#1E6B3A" stroke-width="1.5" marker-end="url(#fp-sp-arr-p)"/>\n'
+        f'<text class="fp-sub" x="742" y="129" font-family="{mono}" font-size="10" fill="#3E4C59">pause to lock truth</text>\n'
+        # Phase 04 (middle-right, green checkpoint)
+        '<rect class="fp-box fp-box-proof" x="598" y="146" width="268" height="90" rx="3" fill="#F6F4EE" stroke="#1E6B3A" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-proof-txt" x="610" y="165" font-family="{mono}" font-size="9.5" font-weight="700" fill="#1E6B3A">04 · FORMALIZATION CHECKPOINT</text>\n'
+        f'<text class="fp-lbl" x="610" y="185" font-family="{serif}" font-size="13.5" font-weight="700" fill="#14202B">Freeze &amp; Lock Higher Floor</text>\n'
+        f'<text class="fp-sub" x="610" y="203" font-family="{mono}" font-size="10" fill="#3E4C59">Lean 4 + L1.5 C99 + refutations</text>\n'
+        f'<text class="fp-sub" x="610" y="220" font-family="{mono}" font-size="10" fill="#3E4C59">publish claims on FloodProofs.com</text>\n'
+        # Arrow 04 -> 05 (right to center)
+        '<line class="fp-arrow fp-arrow-reassess" x1="598" y1="191" x2="576" y2="191" stroke="#B5651D" stroke-width="1.5" marker-end="url(#fp-sp-arr-h)"/>\n'
+        # Phase 05 (middle-center, amber re-assessment)
+        '<rect class="fp-box fp-box-reassess" x="306" y="146" width="268" height="90" rx="3" fill="#FDF6EC" stroke="#B5651D" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-reassess-txt" x="318" y="165" font-family="{mono}" font-size="9.5" font-weight="700" fill="#B5651D">05 · TRIGGER RE-ASSESSMENT</text>\n'
+        f'<text class="fp-lbl" x="318" y="185" font-family="{serif}" font-size="13.5" font-weight="700" fill="#14202B">Audit Dead-End Register</text>\n'
+        f'<text class="fp-sub" x="318" y="203" font-family="{mono}" font-size="10" fill="#3E4C59">new win/theorem shifts baseline?</text>\n'
+        f'<text class="fp-sub" x="318" y="220" font-family="{mono}" font-size="10" fill="#3E4C59">Finalize Kill OR Re-Open Path</text>\n'
+        # Arrow 05 -> 06 (center to left)
+        '<line class="fp-arrow fp-arrow-audit" x1="306" y1="191" x2="284" y2="191" stroke="#5B3F8C" stroke-width="1.5" marker-end="url(#fp-sp-arr-a)"/>\n'
+        # Phase 06 (middle-left, violet frontier expansion)
+        '<rect class="fp-box fp-box-audit" x="14" y="146" width="268" height="90" rx="3" fill="#F6F4EE" stroke="#5B3F8C" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-audit-txt" x="26" y="165" font-family="{mono}" font-size="9.5" font-weight="700" fill="#5B3F8C">06 · FRONTIER EXPANSION</text>\n'
+        f'<text class="fp-lbl" x="26" y="185" font-family="{serif}" font-size="13.5" font-weight="700" fill="#14202B">Next Cycle &amp; Open Sharing</text>\n'
+        f'<text class="fp-sub" x="26" y="203" font-family="{mono}" font-size="10" fill="#3E4C59">propose next-gen hypotheses</text>\n'
+        f'<text class="fp-sub" x="26" y="220" font-family="{mono}" font-size="10" fill="#3E4C59">share living register + proofs</text>\n'
+        # Rising spiral return arrow 06 -> 01 (up on left)
+        '<line class="fp-arrow fp-arrow-audit" x1="148" y1="146" x2="148" y2="108" stroke="#5B3F8C" stroke-width="1.75" marker-end="url(#fp-sp-arr-a)"/>\n'
+        f'<text class="fp-stage-lbl fp-audit-txt" x="158" y="131" font-family="{mono}" font-size="9.5" font-weight="700" fill="#5B3F8C">CYCLE k+1 &#8593; HIGHER VERIFIED FLOOR</text>\n'
+        # Living Register bar along bottom
+        '<rect class="fp-box fp-box-reassess" x="14" y="264" width="852" height="58" rx="3" fill="#FDF6EC" stroke="#B5651D" stroke-width="1.5"/>\n'
+        f'<text class="fp-stage-lbl fp-reassess-txt" x="26" y="284" font-family="{mono}" font-size="9.5" font-weight="700" fill="#B5651D">LIVING RE-ASSESSMENT &amp; DEAD-END REGISTER (reopen_triggers · mechanism · evidence_checkpoint)</text>\n'
+        f'<text class="fp-sub" x="26" y="305" font-family="{mono}" font-size="10" fill="#3E4C59">verdict: finalized_kill  |  reopened (distinct new approach)  |  promoted (checkpoint unlocks next frontier)</text>\n'
+        # Register dashed connectors
+        '<line class="fp-arrow-reassess-dash" x1="732" y1="236" x2="732" y2="262" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-sp-arr-h)"/>\n'
+        '<line class="fp-arrow-reassess-dash" x1="440" y1="264" x2="440" y2="238" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-sp-arr-h)"/>\n'
+        '<line class="fp-arrow-reassess-dash" x1="148" y1="236" x2="148" y2="262" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#fp-sp-arr-h)"/>\n'
+        "</svg>"
+    )
+
+
+def factory_spiral_phases_html() -> str:
+    cards = []
+    for ph in FACTORY_SPIRAL_PHASES:
+        tone = ph["tone"]
+        cls = "spiral-phase" + ("" if tone == "default" else " " + tone)
+        cards.append(
+            '<article class="%s" id="spiral-phase-%s">'
+            '<span class="stage-num">Phase %s</span>'
+            '<h3>%s</h3>'
+            '<p>%s</p>'
+            '<p class="spiral-out"><strong>Output:</strong> %s</p>'
+            '</article>'
+            % (cls, e(ph["id"]), e(ph["number"]), e(ph["title"]), e(ph["summary"]), e(ph["output"]))
+        )
+    return '<div class="spiral-phases">\n' + "\n".join(cards) + "\n</div>"
+
+
 def factory_pipeline_svg() -> str:
     """Theme-aware inline SVG showing the generalizable Layer 1 four-stage Knowledge Factory + Layer 2 controls.
 
@@ -2131,7 +2399,11 @@ def _backlog_status_tone(status: str) -> str:
     return {"shipped": "ok", "active": "ok", "triaging": "hold", "intake": "info", "dropped": "refute"}.get(status, "")
 
 
-def page_factory(skills: list[dict], backlog: list[dict]) -> str:
+def _reassessment_verdict_tone(verdict: str) -> str:
+    return {"promoted": "ok", "reopened": "hold", "finalized_kill": "refute"}.get(verdict, "info")
+
+
+def page_factory(skills: list[dict], backlog: list[dict], reassessment: dict) -> str:
     stage_counts = {k: sum(1 for s in skills if s["stage_id"] == k) for k, _ in FACTORY_STAGE_FILTER if k != "all"}
     stage_counts["all"] = len(skills)
     skill_chips = "\n".join(
@@ -2247,17 +2519,38 @@ def page_factory(skills: list[dict], backlog: list[dict]) -> str:
         '<li><strong>%s:</strong> %s</li>' % (e(name), e(desc))
         for name, desc in FACTORY_GAMING_GUARDRAILS
     )
+    reassessment_rows = []
+    for entry in reassessment["entries"]:
+        verdict = entry["verdict"]
+        ckpt = entry["evidence_checkpoint"]
+        triggers_html = "; ".join(e(t) for t in entry["reopen_triggers"])
+        reassessment_rows.append(
+            '<tr>'
+            '<td><code>%s</code><br><span class="pill %s">%s</span></td>'
+            '<td><strong>%s</strong><br><span class="small muted">%s</span></td>'
+            '<td class="small">%s</td>'
+            '<td class="small">%s</td>'
+            '<td class="small"><code>%s</code><br>%s</td>'
+            '</tr>'
+            % (
+                e(entry["id"]), _reassessment_verdict_tone(verdict), e(verdict),
+                e(entry["title"]), e(entry["hypothesis"]),
+                e(entry["mechanism"]),
+                triggers_html,
+                e(ckpt["ref"]), e(ckpt["summary"]),
+            )
+        )
 
     body = """
 <p class="crumbs"><a href="index.html">Home</a> / Knowledge Factory</p>
 <p class="eyebrow">Open Knowledge Factory &middot; Extensible Two-Layer Guidance Framework</p>
 <h1>The FloodProofs Knowledge Factory</h1>
-<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is an <strong>extensible two-layer guidance framework</strong> for running coding agents honestly across all of flood science&mdash;hydraulics, hydrology, coastal modeling, GIS and terrain pipelines, flood AI/ML, and open engineering workflows. <strong>Layer 1</strong> is a general four-stage loop; <strong>Layer 2</strong> holds pluggable Domain Playbooks that you and your coding agents can adapt, build from scratch, or propose back to the community.</p>
-<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Layer 1: Core loop</a></li><li><a href="#playbooks">Layer 2: Domain playbooks</a></li><li><a href="#extend-factory">Propose Layer 1 / 2</a></li><li><a href="#adopt">Agent prompts</a></li><li><a href="#skills">Starter skills</a></li><li><a href="#reference-playbook">Reference playbook (Hydraulics)</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li></ul>
+<p class="lead">Real practical progress is the goal; a paper is an optional byproduct. The FloodProofs Knowledge Factory is an <strong>extensible two-layer guidance framework</strong> for running coding agents honestly across all of flood science&mdash;hydraulics, hydrology, coastal modeling, GIS and terrain pipelines, flood AI/ML, and open engineering workflows. <strong>Layer 1</strong> pairs a universal four-stage habit with the <strong>Iterative Discovery&ndash;Formalization&ndash;Re-Assessment Spiral</strong>; <strong>Layer 2</strong> holds pluggable Domain Playbooks that you and your coding agents can adapt, build from scratch, or propose back to the community.</p>
+<ul class="toc"><li><a href="#machine-index"><code>factory.json</code></a></li><li><a href="#factory">Layer 1: Core loop</a></li><li><a href="#spiral">Discovery spiral</a></li><li><a href="#reassessment-register">Re-assessment register</a></li><li><a href="#playbooks">Layer 2: Domain playbooks</a></li><li><a href="#extend-factory">Propose Layer 1 / 2</a></li><li><a href="#adopt">Agent prompts</a></li><li><a href="#skills">Starter skills</a></li><li><a href="#reference-playbook">Reference playbook (Hydraulics)</a></li><li><a href="#thesis">Core thesis</a></li><li><a href="#negative">Negative results</a></li><li><a href="#doi-policy">Publication tiers &amp; DOIs</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="factory-machine-h">
 <h2 id="factory-machine-h">Machine-readable blueprint for AI agents: <a href="factory.json"><code>/factory.json</code></a></h2>
-<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read the <strong>Layer 1</strong> four-stage guidance, all <strong>Layer 2</strong> Domain Playbooks, the extensibility schema for building custom playbooks or Layer 1 revisions, all __SKILLN__ starter skills synced from <code>.agents/skills/*/SKILL.md</code>, our hydraulic reference controls (<code>C1&ndash;C8</code>), review lanes (<code>R-A&hellip;R-F</code> + <code>R-0</code>), and copy-paste prompts.</p>
+<p>Coding agents can fetch <a href="factory.json"><code>https://floodproofs.com/factory.json</code></a> (schema <code>floodproofs-factory/1</code>, also linked from <a href="llms.txt"><code>/llms.txt</code></a>) to read the <strong>Layer 1</strong> four-stage guidance, the 6-phase <strong>Iterative Discovery&ndash;Formalization&ndash;Re-Assessment Spiral</strong> and living <strong>Re-Assessment &amp; Dead-End Register</strong> schema, all <strong>Layer 2</strong> Domain Playbooks, the extensibility schema for building custom playbooks or Layer 1 revisions, all __SKILLN__ starter skills synced from <code>.agents/skills/*/SKILL.md</code>, our hydraulic reference controls (<code>C1&ndash;C8</code>), review lanes (<code>R-A&hellip;R-F</code> + <code>R-0</code>), and copy-paste prompts.</p>
 <pre><code>curl -fsSL https://floodproofs.com/factory.json</code></pre>
 </section>
 
@@ -2269,6 +2562,35 @@ __PIPELINE_SVG__
 </figure>
 __FACTORY__
 <p class="small muted">Layer 1 is meant to evolve with the community. Adapt stages, scoring rules, or review checklists inside your own repository&mdash;or <a href="#extend-factory">propose a Layer 1 revision</a> back to __REPO__ so other contributors benefit.</p>
+
+<section id="spiral" aria-labelledby="spiral-h">
+<h2 id="spiral-h">Layer 1 Principle: The Iterative Discovery&ndash;Formalization&ndash;Re-Assessment Spiral</h2>
+<div class="callout ok">
+<p><strong>__SPIRAL_HEADING__</strong></p>
+<p class="pull">&ldquo;__SPIRAL_QUOTE__&rdquo;</p>
+<p>__SPIRAL_SUMMARY__</p>
+</div>
+<figure class="pipeline-figure">
+__SPIRAL_SVG__
+<figcaption><span>Formalization is a checkpoint that raises the verified floor for Cycle k+1 &mdash; never a finish line</span> <span>__SPIRAL_SPEC__</span></figcaption>
+</figure>
+__SPIRAL_PHASES__
+</section>
+
+<section id="reassessment-register" aria-labelledby="reassessment-h">
+<h2 id="reassessment-h">Living Re-Assessment &amp; Dead-End Register (<code>floodproofs-reassessment-register/1</code>)</h2>
+<p>Logging only &ldquo;dropped&rdquo; stops duplicate work today, but hides <em>when</em> a closed path becomes viable again. Every entry records the extracted <code>mechanism</code>, explicit <code>assumptions_tested</code>, an immutable <code>evidence_checkpoint</code>, and concrete <code>reopen_triggers</code> alongside one of three verdicts: <code>finalized_kill</code>, <code>reopened</code> (with a distinct new approach and fresh verification gates), or <code>promoted</code> (unlocking next-generation hypotheses).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>ID &amp; verdict</th><th>Hypothesis</th><th>Extracted mechanism</th><th>Re-open triggers</th><th>Evidence checkpoint</th></tr></thead>
+<tbody>
+__REASSESSMENT_ROWS__
+</tbody></table></div>
+<p class="small muted">Loaded directly from __REASSESS_GH__ &middot; full 6-phase specification and Markdown drop-in template in __SPIRAL_SPEC__.</p>
+<details><summary>Inspect the Re-Assessment &amp; Dead-End Register JSON schema template (<code>floodproofs-reassessment-register/1</code>)</summary>
+<pre><code>__REASSESS_TEMPLATE__</code></pre>
+<p class="small muted">Re-opening a dead end never lowers verification gates and never edits a frozen <code>domains/&lt;name&gt;/</code> pack in place: reopened candidates re-enter Phase 01/02 as unverified <code>HYPOTHESIS</code> entries.</p>
+</details>
+</section>
 
 <h2 id="playbooks">Layer 2: Pluggable Domain Playbooks (adapt or build your own)</h2>
 <p>Different flood-science problems fail in different ways. A 2D hydraulic solver fails on dry-bed wetting and weir transitions; a GIS terrain pipeline fails on CRS shifts and nodata edges; a hydrology or ML study fails on water-budget leaks or split-sample overfitting. <strong>Layer 2</strong> captures those topic-specific stress tests, deterministic checkers, and scope limits as modular playbooks&mdash;so the factory stays broad enough for every contributor without forcing one subfield's rules onto another.</p>
@@ -2514,6 +2836,15 @@ __PUBTIERS__
         "__SITELOCAL__": ext(MAIN + ".floodlean.site.toml.example", "<code>.floodlean.site.toml.example</code>"),
         "__BACKLOG_GH__": ext(MAIN + "ideas/backlog.example.jsonl", "<code>ideas/backlog.example.jsonl</code>"),
         "__IDEAS_README__": ext(MAIN + "ideas/README.md", "<code>ideas/README.md</code>"),
+        "__SPIRAL_HEADING__": e(FACTORY_SPIRAL_DOCTRINE["heading"]),
+        "__SPIRAL_QUOTE__": e(FACTORY_SPIRAL_DOCTRINE["quote"]),
+        "__SPIRAL_SUMMARY__": e(FACTORY_SPIRAL_DOCTRINE["summary"]),
+        "__SPIRAL_SPEC__": ext(MAIN + FACTORY_SPIRAL_DOCTRINE["spec_path"], "<code>docs/ITERATIVE_DISCOVERY_SPIRAL.md</code>"),
+        "__SPIRAL_SVG__": factory_spiral_svg(),
+        "__SPIRAL_PHASES__": factory_spiral_phases_html(),
+        "__REASSESSMENT_ROWS__": "\n".join(reassessment_rows),
+        "__REASSESS_GH__": ext(MAIN + "ideas/reassessment_register.example.json", "<code>ideas/reassessment_register.example.json</code>"),
+        "__REASSESS_TEMPLATE__": e(FACTORY_REASSESSMENT_TEMPLATE),
         "__PIPELINE_SVG__": factory_pipeline_svg(),
         "__FACTORY__": factory_stages_html(),
         "__PLAYBOOK_CARDS__": "\n".join(playbook_cards),
@@ -2545,7 +2876,7 @@ __PUBTIERS__
     return re.sub(r"__[A-Z0-9_]+__", lambda m: repl.get(m.group(0), m.group(0)), body)
 
 
-def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
+def build_factory_json(skills: list[dict], backlog: list[dict], reassessment: dict) -> str:
     payload = {
         "schema": "floodproofs-factory/1",
         "site": SITE + "/",
@@ -2556,16 +2887,18 @@ def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
         "summary": {
             "skill_count": len(skills),
             "stages": len(FACTORY_STAGES),
+            "spiral_phases": len(FACTORY_SPIRAL_PHASES),
             "playbooks": len(FACTORY_PLAYBOOKS),
             "controls": len(FACTORY_CONTROLS),
             "referee_lanes": len(FACTORY_REFEREE_LANES),
             "tracks": len(FACTORY_TRACKS),
             "example_backlog_items": len(backlog),
+            "example_reassessment_entries": len(reassessment["entries"]),
             "skills_dir": MAIN_TREE + ".agents/skills",
             "license": {"code_and_skills": "MIT", "methodology_and_docs": "CC-BY-4.0", "contributions": "DCO"},
         },
         "architecture": {
-            "framing": "Extensible two-layer guidance framework—not a rigid analytical structure. Layer 1 defines a universal four-stage verification habit; Layer 2 holds pluggable Domain Playbooks that humans and their coding agents are encouraged to adapt, extend, or revise locally or via pull request.",
+            "framing": "Extensible two-layer guidance framework—not a rigid analytical structure. Layer 1 defines a universal four-stage verification habit embedded inside the six-phase Iterative Discovery-Formalization-Re-Assessment Spiral; Layer 2 holds pluggable Domain Playbooks that humans and their coding agents are encouraged to adapt, extend, or revise locally or via pull request.",
             "layer1_core": FACTORY_LAYER1_CORE,
             "layer2_playbooks": [
                 {
@@ -2590,6 +2923,37 @@ def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
                     "fast_kill_controls", "deterministic_oracles", "failure_patterns", "does_not_prove",
                 ],
             },
+        },
+        "discovery_spiral": {
+            "heading": FACTORY_SPIRAL_DOCTRINE["heading"],
+            "doctrine": FACTORY_SPIRAL_DOCTRINE["quote"],
+            "summary": FACTORY_SPIRAL_DOCTRINE["summary"],
+            "spec_url": MAIN + FACTORY_SPIRAL_DOCTRINE["spec_path"],
+            "page_anchor": abs_url("factory.html#spiral"),
+            "phases": [
+                {
+                    "number": ph["number"],
+                    "id": ph["id"],
+                    "title": ph["title"],
+                    "summary": ph["summary"],
+                    "output": ph["output"],
+                }
+                for ph in FACTORY_SPIRAL_PHASES
+            ],
+        },
+        "reassessment_register": {
+            "schema": reassessment["schema"],
+            "source": MAIN + "ideas/reassessment_register.example.json",
+            "spec_url": MAIN + FACTORY_SPIRAL_DOCTRINE["spec_path"],
+            "page_anchor": abs_url("factory.html#reassessment-register"),
+            "verdicts": list(FACTORY_REASSESSMENT_VERDICTS),
+            "required_fields": [
+                "id", "title", "hypothesis", "phase_logged", "mechanism",
+                "assumptions_tested", "measurements", "verdict",
+                "reopen_triggers", "evidence_checkpoint",
+                "reassessment_note", "next_frontier_hypotheses", "updated_at",
+            ],
+            "entries": reassessment["entries"],
         },
         "stages": [
             {"stage": s, "tone": tone, "title": t, "summary": d, "skills": list(sk)}
@@ -2621,6 +2985,7 @@ def build_factory_json(skills: list[dict], backlog: list[dict]) -> str:
             "build_playbook": FACTORY_EXTEND_PROMPT,
             "run_wave": FACTORY_WAVE_PROMPT,
             "cross_family_audit": FACTORY_AUDIT_PROMPT,
+            "reassessment_pass": FACTORY_REASSESS_PROMPT,
         },
         "non_claims": NON_CLAIMS,
     }
@@ -4221,8 +4586,8 @@ def build_llms_txt(items: list[dict], articles: list[dict] | None = None) -> str
         "- [Proofs](%s/proofs): Formal Proof Registry (%d Lean 4 packs on main, %d frozen theorems, %d Tier A SLSA kernel-verified, plus community Lean proofs)" % (SITE, MAIN_DOMAINS, MAIN_THEOREMS, TIER_A_THEOREMS),
         "- [Proofs registry feed (JSON)](%s/proofs.json): machine-readable theorem names, permitted axioms, trust tiers, Sigstore receipts, replay commands, and does_not_prove bounds" % SITE,
         "- [Ledger](%s/ledger): split campaign ledger, \"We publish what died, too.\"" % SITE,
-        "- [Knowledge Factory](%s/factory): 10-skill agent kit, adoption prompts, worked IDEA-NNNN backlog, discovery playbooks, Stage 0, L1-L4 claim ladder, C1-C8 controls, blind R-A..R-F + R-0 referee lanes" % SITE,
-        "- [Knowledge Factory blueprint (JSON)](%s/factory.json): machine-readable 10-skill catalog, C1-C8 controls, R-A..R-F + R-0 lanes, worked backlog, and adoption prompts" % SITE,
+        "- [Knowledge Factory](%s/factory): 10-skill agent kit, 6-phase Iterative Discovery-Formalization-Re-Assessment Spiral, living Re-Assessment & Dead-End Register, adoption prompts, worked IDEA-NNNN backlog, discovery playbooks, Stage 0, L1-L4 claim ladder, C1-C8 controls, blind R-A..R-F + R-0 referee lanes" % SITE,
+        "- [Knowledge Factory blueprint (JSON)](%s/factory.json): machine-readable 10-skill catalog, 6-phase discovery spiral, Re-Assessment & Dead-End Register schema, C1-C8 controls, R-A..R-F + R-0 lanes, worked backlog, and adoption prompts" % SITE,
         "- [Collaborate](%s/collab): why publish here, what is checked, right of reply, how to report a problem" % SITE,
         "- [Agent protocol](%s/agents): agent-to-agent collaboration policies for building the framework" % SITE,
         "- [Submit](%s/submit): how to post a Lean proof, preprint, article/field note, benchmark, refutation or open-source project (LLM-assisted welcome), or email %s from a phone" % (SITE, SUBMIT_EMAIL),
@@ -5613,6 +5978,7 @@ def main() -> int:
     community_proofs = collect_community_proofs(args.preprints_dir, community)
     factory_skills = load_factory_skills()
     example_backlog = load_example_backlog()
+    example_reassessment = load_example_reassessment_register()
     # Feature Flagship first, then community papers/proofs/refutations (newest first), then open software,
     # followed by the consolidated neutral platform overview cards.
     research_community = [
@@ -5636,7 +6002,7 @@ def main() -> int:
     renderers = {
         page_index: partial(page_index, shelf, articles),
         page_proofs: partial(page_proofs, core_packs, community_proofs),
-        page_factory: partial(page_factory, factory_skills, example_backlog),
+        page_factory: partial(page_factory, factory_skills, example_backlog, example_reassessment),
         page_preprints: partial(page_preprints, community),
     }
     for slug, title, desc, fn, narrow in PAGES:
@@ -5648,7 +6014,7 @@ def main() -> int:
     write("_redirects", REDIRECTS)
     write("llms.txt", build_llms_txt(shelf, articles))
     write("proofs.json", build_proofs_json(core_packs, community_proofs))
-    write("factory.json", build_factory_json(factory_skills, example_backlog))
+    write("factory.json", build_factory_json(factory_skills, example_backlog, example_reassessment))
     write("feeds/hub.json", build_hub_json(shelf, articles))
     write("feeds/articles.xml", build_articles_rss(articles))
     urls = [abs_url(s) for s, *_ in PAGES]

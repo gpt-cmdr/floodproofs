@@ -25,6 +25,17 @@ Whether you are profiling a raster terrain pipeline, auditing a rainfall-runoff 
 3. **Verify with a Deterministic Checker:** Replace AI confidence with a repeatable non-LLM check matched to what the claim actually asserts. Depending on the topic, that checker might be pixel-for-pixel GIS parity, a matched-tolerance benchmark, a closed water-budget or out-of-basin holdout check, a reproducible CLI workflow, or—when exact algebra or stability is on the line—an isolated Lean 4 math proof. Every result states explicitly **what it does NOT prove**.
 4. **Independent Challenge & Ship:** An AI model reviewing its own output tends to share its own blind spots (`Builder ≠ Reviewer ≠ Deterministic Checker`). A fresh reviewer from a different model family (or a human domain expert) challenges the work, recomputes key numbers from raw logs, and caps the review loop cleanly before shipping whatever artifact fits—a PR, open tool, benchmark, dataset, proof pack, negative result, field note, or preprint.
 
+## Discovery is never done—it only pauses to formalize
+
+Formalization is not a dusty shelf at the end of a research project; it is a **checkpoint** that locks in ground truth so the next cycle of discovery starts from a higher, unshakeable floor. Layer 1 wraps the four operational habits inside a six-phase [Iterative Discovery–Formalization–Re-Assessment Spiral](../factory.html#spiral):
+
+1. **Frontier Brainstorming & Literature Mining** (cross-domain search anchored to hardware and mathematical rooflines).
+2. **Fast Empirical Kill-Testing & Profiling** (1-day falsifiable experiments with exact measured logs).
+3. **Mechanism Extraction from Wins & Failures** (recording *why* something worked or broke and which assumptions were tested—never just pass/fail).
+4. **Formalization Checkpoint** (pausing discovery to freeze Lean 4 theorems and counterexamples, bind opt-in `L1.5` C99 trust cores, and publish shareable claims on FloodProofs.com).
+5. **Trigger-Driven Re-Assessment Pass** (whenever a new win or theorem shifts the baseline roofline or invalidates an earlier assumption, auditing the [Re-Assessment & Dead-End Register](../factory.html#reassessment-register) to either **`finalized_kill`** or **`reopened`** with a new approach).
+6. **Frontier Expansion & Open Knowledge Sharing** (proposing the next generation of hypotheses unlocked by the new mechanisms and publishing the living register beside frozen proofs so the community builds on both).
+
 ## Layer 2: Pluggable Domain Playbooks across flood science
 
 Different flood-science domains break in completely different ways, so a single hard-coded test list cannot serve everyone. Layer 2 turns topic-specific stress tests, deterministic oracles, and known failure traps into modular **Domain Playbooks**:

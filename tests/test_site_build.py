@@ -33,6 +33,10 @@ class SiteBuildTests(unittest.TestCase):
         shutil.copytree(REPO / ".agents" / "skills", self.root / ".agents" / "skills")
         (self.root / "ideas").mkdir()
         shutil.copy2(REPO / "ideas" / "backlog.example.jsonl", self.root / "ideas" / "backlog.example.jsonl")
+        shutil.copy2(
+            REPO / "ideas" / "reassessment_register.example.json",
+            self.root / "ideas" / "reassessment_register.example.json",
+        )
         for comp in (REPO / "domains").glob("*/comparator.json"):
             dst = self.root / "domains" / comp.parent.name
             dst.mkdir(parents=True, exist_ok=True)
@@ -75,7 +79,7 @@ class SiteBuildTests(unittest.TestCase):
             for p in (REPO / "domains").glob("*/lakefile.toml")
         }
         self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
-        self.assertEqual(len(packs), 17)
+        self.assertEqual(len(packs), 18)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
                                         "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
@@ -117,9 +121,9 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue((self.dist / "preprints.html").is_file())
         proofs_json = json.loads(self.read("proofs.json"))
         self.assertEqual(proofs_json["schema"], "floodproofs-proofs/1")
-        self.assertEqual(proofs_json["summary"]["core_packs"], 17)
-        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 425)
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 425)
+        self.assertEqual(proofs_json["summary"]["core_packs"], 18)
+        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 431)
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 431)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")
@@ -128,9 +132,84 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(len(factory_json["controls"]), 8)
         self.assertEqual(len(factory_json["referee_lanes"]), 7)
         self.assertEqual(len(factory_json["example_backlog"]["items"]), 4)
+        self.assertEqual(factory_json["summary"]["spiral_phases"], 6)
+        self.assertEqual(factory_json["summary"]["example_reassessment_entries"], 3)
+        self.assertEqual(len(factory_json["discovery_spiral"]["phases"]), 6)
+        self.assertEqual(
+            factory_json["reassessment_register"]["schema"],
+            "floodproofs-reassessment-register/1",
+        )
         self.assertIn("/domains /proofs 301", self.read("_redirects"))
         self.assertIn("/methodology /factory 301", self.read("_redirects"))
         self.assertIn("/publications /preprints 301", self.read("_redirects"))
+
+    def test_factory_iterative_discovery_spiral_and_reassessment_register(self):
+        import importlib.util
+
+        self.build_and_verify()
+        kf_html = self.read("factory.html")
+        for token in (
+            'id="spiral"',
+            'id="reassessment-register"',
+            'id="fp-spiral-t"',
+            'id="fp-spiral-d"',
+            "Discovery Is Never Done",
+            "Discovery is never done; it is only paused to formalize findings",
+            "Frontier Brainstorming &amp; Literature Mining",
+            "Fast Empirical Kill-Testing &amp; Profiling",
+            "Mechanism Extraction from Both Wins AND Failures",
+            "Formalization Checkpoint (Pause Discovery)",
+            "Trigger-Driven Re-Assessment Pass",
+            "Frontier Expansion &amp; Open Knowledge Sharing",
+            "floodproofs-reassessment-register/1",
+            "REASSESS-0001",
+            "REASSESS-0002",
+            "REASSESS-0003",
+            "finalized_kill",
+            "reopened",
+            "promoted",
+            "reopen_triggers",
+            "evidence_checkpoint",
+        ):
+            self.assertIn(token, kf_html)
+
+        # Inline spiral SVG is valid standalone XML, strict-CSP clean, and carries explicit fallback attributes
+        svg_matches = re.findall(r'<svg\b[^>]*aria-labelledby="fp-spiral-t fp-spiral-d".*?</svg>', kf_html, re.S)
+        self.assertEqual(len(svg_matches), 1)
+        spiral_svg = svg_matches[0]
+        for fallback_attr in ('fill="#F6F4EE"', 'stroke="#1D3A5F"', 'stroke="#1E6B3A"', 'stroke="#B5651D"', 'font-family='):
+            self.assertIn(fallback_attr, spiral_svg)
+        spec = importlib.util.spec_from_file_location("vs_spiral_svg", self.site / "verify_site.py")
+        vs_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vs_mod)
+        self.assertEqual(vs_mod._svg_csp_problems(spiral_svg), [])
+
+        # factory.json exposes the 6-phase spiral, register schema, worked entries, and re-assessment prompt
+        factory_json = json.loads(self.read("factory.json"))
+        spiral = factory_json["discovery_spiral"]
+        self.assertIn("Discovery is never done", spiral["doctrine"])
+        self.assertEqual([p["number"] for p in spiral["phases"]], ["01", "02", "03", "04", "05", "06"])
+        self.assertTrue(spiral["spec_url"].endswith("/docs/ITERATIVE_DISCOVERY_SPIRAL.md"))
+        reg = factory_json["reassessment_register"]
+        self.assertEqual(reg["schema"], "floodproofs-reassessment-register/1")
+        self.assertEqual(reg["verdicts"], ["finalized_kill", "reopened", "promoted"])
+        self.assertTrue(
+            {"reopen_triggers", "mechanism", "verdict", "evidence_checkpoint"} <= set(reg["required_fields"])
+        )
+        self.assertEqual(len(reg["entries"]), 3)
+        self.assertEqual({e["verdict"] for e in reg["entries"]}, {"finalized_kill", "reopened", "promoted"})
+        self.assertTrue(factory_json["prompts"].get("reassessment_pass"))
+
+        # Fail-closed: an invalid verdict or missing register file stops build_site.py cleanly
+        reg_path = self.root / "ideas" / "reassessment_register.example.json"
+        bad_data = json.loads(reg_path.read_text(encoding="utf-8"))
+        bad_data["entries"][0]["verdict"] = "maybe_later"
+        reg_path.write_text(json.dumps(bad_data), encoding="utf-8")
+        out_bad = self.run_python(self.site / "build_site.py", expected=1)
+        self.assertIn("invalid verdict", out_bad)
+        reg_path.unlink()
+        out_missing = self.run_python(self.site / "build_site.py", expected=1)
+        self.assertIn("Missing worked re-assessment register template", out_missing)
 
     def test_community_preprint_and_software_are_safe_and_listed(self):
         slug = "rainfall-note"
