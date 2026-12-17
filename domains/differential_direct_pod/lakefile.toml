@@ -1,0 +1,22 @@
+name = "FloodLeanDifferentialDirectPod"
+defaultTargets = ["FloodLeanDifferentialDirectPod"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FloodLeanDifferentialDirectPod"
+globs = ["FloodLeanDifferentialDirectPod.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"

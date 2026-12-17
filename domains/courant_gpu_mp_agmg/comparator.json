@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanCourantGpuMpAgmg.CourantDtScalingInvariance.casulliMat_isSymmetric",
+    "FloodLeanCourantGpuMpAgmg.CourantDtScalingInvariance.casulliMat_sdd_m_matrix",
+    "FloodLeanCourantGpuMpAgmg.CourantDtScalingInvariance.casulliMat_strong_coupling_dt_invariant",
+    "FloodLeanCourantGpuMpAgmg.CourantDtScalingInvariance.casulliMat_storage_free_ratio_dt_invariant",
+    "FloodLeanCourantGpuMpAgmg.CourantDtScalingInvariance.casulliMat_flux_telescoping_column_sum",
+    "FloodLeanCourantGpuMpAgmg.CourantDtScalingInvariance.guardedWarmStart_residual_nonworsening",
+    "FloodLeanCourantGpuMpAgmg.MixedPrecisionFcgPrecond.fp64_true_residual_error_bound",
+    "FloodLeanCourantGpuMpAgmg.MixedPrecisionFcgPrecond.galerkin_preserves_symmetry_spd",
+    "FloodLeanCourantGpuMpAgmg.MixedPrecisionFcgPrecond.bool_galerkin_preserves_sdd_m_matrix",
+    "FloodLeanCourantGpuMpAgmg.MixedPrecisionFcgPrecond.sdd_m_matrix_row_norm_bounded",
+    "FloodLeanCourantGpuMpAgmg.MixedPrecisionFcgPrecond.fcg_line_search_energy_identity",
+    "FloodLeanCourantGpuMpAgmg.MixedPrecisionFcgPrecond.fcg_line_search_strict_descent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

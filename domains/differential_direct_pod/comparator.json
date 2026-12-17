@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanDifferentialDirectPod.DifferentialDirectPod.fixedLLT_rayleigh_bound",
+    "FloodLeanDifferentialDirectPod.DifferentialDirectPod.untouched_subtree_chol_invariance",
+    "FloodLeanDifferentialDirectPod.DifferentialDirectPod.dt_shift_congruence_invariance",
+    "FloodLeanDifferentialDirectPod.DifferentialDirectPod.pod_galerkin_pythagorean",
+    "FloodLeanDifferentialDirectPod.DifferentialDirectPod.piecewise_newton_one_step_exact",
+    "FloodLeanDifferentialDirectPod.DifferentialDirectPod.outer2_skip_exact"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

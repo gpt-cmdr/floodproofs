@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanFenchelZeroSolveCert.casulliEnergy_convexOn_and_root_min",
+    "FloodLeanFenchelZeroSolveCert.casulliEnergy_strictConvexOn_and_unique_root",
+    "FloodLeanFenchelZeroSolveCert.c4_decreasing_slope_survives_fc1",
+    "FloodLeanFenchelZeroSolveCert.fenchel_primal_dual_gap_bound",
+    "FloodLeanFenchelZeroSolveCert.fenchel_primal_dual_gap_exact_at_root",
+    "FloodLeanFenchelZeroSolveCert.zero_solve_skip_soundness",
+    "FloodLeanFenchelZeroSolveCert.inexact_newton_componentwise_monotone",
+    "FloodLeanFenchelZeroSolveCert.sdd_zmatrix_invPos",
+    "FloodLeanFenchelZeroSolveCert.inexact_newton_normwise_counterexample",
+    "FloodLeanFenchelZeroSolveCert.dry_basin_trichotomy",
+    "FloodLeanFenchelZeroSolveCert.verifyZeroSolveGap_sound",
+    "FloodLeanFenchelZeroSolveCert.cascade5_checker_verified",
+    "FloodLeanFenchelZeroSolveCert.cascade5_zero_solve_error_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
