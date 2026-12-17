@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formal Proof Registry | FloodProofs</title>
-<meta name="description" content="Formal Proof Registry: 17 Lean 4 v4.36.0 proof packs on main (418 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta name="description" content="Formal Proof Registry: 18 Lean 4 v4.36.0 proof packs on main (431 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <link rel="canonical" href="https://floodproofs.com/proofs">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="Formal Proof Registry | FloodProofs">
-<meta property="og:description" content="Formal Proof Registry: 17 Lean 4 v4.36.0 proof packs on main (418 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta property="og:description" content="Formal Proof Registry: 18 Lean 4 v4.36.0 proof packs on main (431 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <meta property="og:url" content="https://floodproofs.com/proofs">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -54,7 +54,7 @@
 
 <p class="crumbs"><a href="index.html">Home</a> / Proofs</p>
 <h1>Formal Proof Registry</h1>
-<p class="lead"><strong>17 Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>418 frozen comparator theorems</strong>. Tier A SLSA covers <strong>160 kernel-verified theorems across 5 domains</strong>. The remaining packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
+<p class="lead"><strong>18 Lean 4 v4.36.0 proof packs</strong> on public <code>main</code> contain <strong>431 frozen comparator theorems</strong>. Tier A SLSA covers <strong>160 kernel-verified theorems across 5 domains</strong>. The remaining packs carry package-specific evidence, including local replay records for two Rust-to-Lean packs, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
 <ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#subgrid_htab_bias">subgrid_htab_bias</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="machine-index-h">
@@ -67,10 +67,10 @@
 <div class="hub-tools">
 <div class="search-row">
 <div class="search-wrap">
-<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter 17 core packs, 418 theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
+<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter 18 core packs, 431 theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
 <kbd aria-hidden="true">/</kbd>
 </div>
-<span id="proofs-count" role="status" aria-live="polite">20 proof packs</span>
+<span id="proofs-count" role="status" aria-live="polite">21 proof packs</span>
 </div>
 </div>
 <div class="empty-state" id="proofs-empty" hidden>No matching proof packs or theorem names. Try <code>subgrid</code>, <code>Ritter</code>, <code>orifice</code>, <code>HAND</code>, or <code>calendar</code>.</div>
@@ -94,6 +94,7 @@
 <tr data-proof-row="core" data-search="differential_direct_pod domains/differential_direct_pod FloodLeanDifferentialDirectPod Direct-solver reuse and subspace prediction The model bounds the effect of storage changes and characterizes energy-optimal predictions in a fixed subspace. L1 Local replay · HYPOTHESIS FloodLeanDifferentialDirectPod.DifferentialDirectPod.fixedLLT_rayleigh_bound FloodLeanDifferentialDirectPod.DifferentialDirectPod.untouched_subtree_chol_invariance FloodLeanDifferentialDirectPod.DifferentialDirectPod.dt_shift_congruence_invariance FloodLeanDifferentialDirectPod.DifferentialDirectPod.pod_galerkin_pythagorean FloodLeanDifferentialDirectPod.DifferentialDirectPod.piecewise_newton_one_step_exact FloodLeanDifferentialDirectPod.DifferentialDirectPod.outer2_skip_exact"><td><a href="#differential_direct_pod"><strong>Direct-solver reuse and subspace prediction</strong></a><br><span class="small muted"><code>domains/differential_direct_pod</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr data-proof-row="core" data-search="storage_scaled_tile_ic domains/storage_scaled_tile_ic FloodLeanStorageScaledTileIC Storage-scaled tile dropping for incomplete Cholesky A storage-relative row budget bounds the generalized Rayleigh quotient spread. A four-cell chain defeats diagonal scaling. Historical snapshots vanish on newly wet cells outside their support. L1 Local replay · HYPOTHESIS FloodLeanStorageScaledTileIC.wet_components FloodLeanStorageScaledTileIC.drop_safe FloodLeanStorageScaledTileIC.storage_bound FloodLeanStorageScaledTileIC.diagonal_failure FloodLeanStorageScaledTileIC.front_obstruction FloodLeanStorageScaledTileIC.certificate"><td><a href="#storage_scaled_tile_ic"><strong>Storage-scaled tile dropping for incomplete Cholesky</strong></a><br><span class="small muted"><code>domains/storage_scaled_tile_ic</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr data-proof-row="core" data-search="algebraic_tnnmg_multirate domains/algebraic_tnnmg_multirate FloodLeanAlgebraicTnnmgMultirate Algebraic descent, multirate flux registers and Parareal The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration. L1 Local replay · HYPOTHESIS FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.casulli_stationary_is_global_min FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.tnnmg_guarded_coarse_monotone FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.tnnmg_composite_strict_descent FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_decoupling_identity FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_simultaneous_min_iff FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_coordinate_descent_strict FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.multicolor_sweep_is_monotone_smoother FloodLeanAlgebraicTnnmgMultirate.AlgebraicTnnmgDescent.coupled_uncolored_update_increases_energy FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.fineSubsteps_closed_form FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.fluxRegister_sum_eq_total FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.multirate_flux_register_global_conservation FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.multirate_unregistered_async_defect FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_single_step_positivity FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_flatbed_positivity FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.coupled_buffer_multistep_positivity FloodLeanAlgebraicTnnmgMultirate.MultirateFluxRegister.unbuffered_explicit_flux_negative_volume FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_stiff_limit FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_stiff_divergence FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_witness_three_fifths FloodLeanAlgebraicTnnmgMultirate.LStableParareal.theta_parareal_witness_seven_tenths FloodLeanAlgebraicTnnmgMultirate.LStableParareal.exp_backward_euler_discrepancy_bound FloodLeanAlgebraicTnnmgMultirate.LStableParareal.backward_euler_parareal_contraction FloodLeanAlgebraicTnnmgMultirate.LStableParareal.lstable_coarse_parareal_uniform_contraction FloodLeanAlgebraicTnnmgMultirate.LStableParareal.dyadic_courant_slab_alignment FloodLeanAlgebraicTnnmgMultirate.LStableParareal.unaligned_doubling_overshoots_slab"><td><a href="#algebraic_tnnmg_multirate"><strong>Algebraic descent, multirate flux registers and Parareal</strong></a><br><span class="small muted"><code>domains/algebraic_tnnmg_multirate</code></span></td><td class="num">25</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr data-proof-row="core" data-search="wetting_front_nl_predictor domains/wetting_front_nl_predictor FloodLeanWettingFrontNlPredictor Point-implicit wetting-front prediction and front-cluster pre-solving Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample. L1 Local replay · HYPOTHESIS FloodLeanWettingFrontNlPredictor.explicit_wfp_sliver_overshoot_counterexample FloodLeanWettingFrontNlPredictor.pod_zero_support_obstruction FloodLeanWettingFrontNlPredictor.pointImplicit_strictMono_and_bijective FloodLeanWettingFrontNlPredictor.pwl_pointImplicit_strictMono_and_inv FloodLeanWettingFrontNlPredictor.nlJacobiStep_monotone FloodLeanWettingFrontNlPredictor.nlJacobi_unconditional_dmp FloodLeanWettingFrontNlPredictor.nlJacobi_fo_1e12_sliver_no_overshoot FloodLeanWettingFrontNlPredictor.nlJacobi_strict_one_ring_wetting FloodLeanWettingFrontNlPredictor.rising_limb_subsolution_sandwich FloodLeanWettingFrontNlPredictor.front_aspin_local_existence_uniqueness_sandwich FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_sound FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_wetting_sound FloodLeanWettingFrontNlPredictor.sliver_fo2000_rat_verified"><td><a href="#wetting_front_nl_predictor"><strong>Point-implicit wetting-front prediction and front-cluster pre-solving</strong></a><br><span class="small muted"><code>domains/wetting_front_nl_predictor</code></span></td><td class="num">13</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 </tbody></table></div>
 <p class="small muted">The five Tier A receipts cover 29 SWMM, 63 Benchmark1D2D, 21 faer_direct_accel, 29 ep45_flow_roughness and 18 subgrid_htab_bias theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
 
@@ -687,6 +688,25 @@
 <li><code>FloodLeanAlgebraicTnnmgMultirate.LStableParareal.lstable_coarse_parareal_uniform_contraction</code></li>
 <li><code>FloodLeanAlgebraicTnnmgMultirate.LStableParareal.dyadic_courant_slab_alignment</code></li>
 <li><code>FloodLeanAlgebraicTnnmgMultirate.LStableParareal.unaligned_doubling_overshoots_slab</code></li>
+</ul></details>
+
+<h3 id="wetting_front_nl_predictor">Point-implicit wetting-front prediction and front-cluster pre-solving <span class="pill info">13 theorems &middot; L1</span></h3>
+<p><code>domains/wetting_front_nl_predictor</code> (FloodLeanWettingFrontNlPredictor): Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/wetting_front_nl_predictor/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/wetting_front_nl_predictor/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
+<p class="small muted"><strong>Not proved:</strong> Floating-point rounding, stage-dependent face conductance updates, or recession-limb drainage reversals. Compiled-engine parity, empirical Newton speedup, physical validation or Tier A attestation.</p>
+<details><summary>Inspect all 13 frozen theorem names (<code>domains/wetting_front_nl_predictor</code>)</summary><ul class="tight">
+<li><code>FloodLeanWettingFrontNlPredictor.explicit_wfp_sliver_overshoot_counterexample</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.pod_zero_support_obstruction</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.pointImplicit_strictMono_and_bijective</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.pwl_pointImplicit_strictMono_and_inv</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.nlJacobiStep_monotone</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.nlJacobi_unconditional_dmp</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.nlJacobi_fo_1e12_sliver_no_overshoot</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.nlJacobi_strict_one_ring_wetting</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.rising_limb_subsolution_sandwich</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.front_aspin_local_existence_uniqueness_sandwich</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_sound</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.ratNlJacobiStep_wetting_sound</code></li>
+<li><code>FloodLeanWettingFrontNlPredictor.sliver_fo2000_rat_verified</code></li>
 </ul></details>
 
 

@@ -64,7 +64,7 @@
 <p>For our first wave of domain packs (<code>domains/swmm</code>, <code>domains/benchmark1d2d</code>, and <code>domains/faer_direct_accel</code>), we closed as much of that gap as possible by pairing handwritten <code>L1</code> Lean models with <code>L2</code> empirical differential probes against unmodified compiled binaries, plus explicit Abstraction &amp; Placeholder Ledgers documenting every simplification.</p>
 <p>With <strong>Charon and Aeneas</strong>, we can now take the next step for pure Rust engine modules: <strong>extracting the shipping Rust source directly into Lean 4 (<code>L1-code</code>)</strong>.</p>
 <h2 id="our-first-two-live-l1-code-domain-packs">Our first two live <code>L1-code</code> domain packs</h2>
-<p>Seventeen isolated Lean 4 packages now live on <code>main</code> in <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>, including our first two Charon/Aeneas <code>L1-code</code> packs:</p>
+<p>Eighteen isolated Lean 4 packages now live on <code>main</code> in <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>, including our first two Charon/Aeneas <code>L1-code</code> packs:</p>
 <ol>
 <li><strong><code>domains/h5_limits_l1code</code> (16 theorems):</strong> Extracts pinned Rust HDF5 resource-limit guard functions directly from shipping code, proving overflow safety, cap monotonicity, and non-zero bound preservation over exact machine integer semantics.</li>
 <li><strong><code>domains/calendar_hinnant_l1code</code> (23 theorems):</strong> Extracts pinned Rust civil-calendar conversion routines shared across hydrological time-series readers, proving leap-year invariants and exact round-trip bijections across century boundaries.</li>
@@ -92,7 +92,7 @@
 <div class="rail-links">
 <a class="anchor-card tone-info" href="../proofs.html#h5_limits_l1code"><strong>domains/h5_limits_l1code</strong><span>16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS</span></a>
 <a class="anchor-card tone-info" href="../proofs.html#calendar_hinnant_l1code"><strong>domains/calendar_hinnant_l1code</strong><span>23 theorems extracted from Rust civil-calendar code · HYPOTHESIS</span></a>
-<a class="anchor-card tone-ok" href="../proofs.html"><strong>All 17 Lean 4 Proof Packs</strong><span>5 Tier A SLSA + 12 additional isolated packages on main</span></a>
+<a class="anchor-card tone-ok" href="../proofs.html"><strong>All 18 Lean 4 Proof Packs</strong><span>5 Tier A SLSA + 13 additional isolated packages on main</span></a>
 </div>
 </div>
 <div class="rail-card">
