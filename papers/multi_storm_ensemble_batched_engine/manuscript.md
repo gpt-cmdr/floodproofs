@@ -1,11 +1,11 @@
 > **PRE-SUBMISSION DRAFT — CO-AUTHOR CONSENT REQUIRED**
 > Do not distribute, upload to EarthArXiv/arXiv, or submit to any journal without explicit written consent from all named co-authors.
 
-# Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics: Machine-Checked Lean 4 Theory and Analytical Roofline Blueprint
+# Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics: Machine-Checked Lean 4 Theory, Analytical Roofline Blueprint, and First Measured CPU and GPU Linear-Solve Benchmarks
 
 **Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`ORCID: 0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)  
 **Document Type:** Living technical report and formal-methods architecture draft (`Track 3` pre-submission draft; default venue: self-published versioned technical report, held from external journal or preprint submission pending human review, `L2` compiled-engine benchmarks, and cross-family referee sign-off).  
-**Verification Status:** `HYPOTHESIS` / local Slurm Lean `v4.36.0` `GATE_PARANOID=1` replay (`L1` exact arithmetic: 12 frozen theorems, 6 non-vacuity witnesses, `0 sorry`, 3-axiom standard allowlist, 6 independent checkers passing; Tier A SLSA attestation runs in GitHub Actions CI upon PR/merge; `L2` compiled-engine probes `PENDING-L2`). **Every hardware throughput, memory footprint, and study wall-time figure in Section 5 is an unmeasured analytical roofline projection (`PENDING-L2`), not a measured benchmark.**  
+**Verification Status:** `HYPOTHESIS` / local Slurm Lean `v4.36.0` `GATE_PARANOID=1` replay (`L1` exact arithmetic: 12 frozen theorems, 6 non-vacuity witnesses, `0 sorry`, 3-axiom standard allowlist, 6 independent checkers passing; Tier A SLSA attestation runs in GitHub Actions CI upon PR/merge). **Section 5 now separates two kinds of numbers.** Sections 5.1–5.3 report `MEASURED` compiled-kernel linear-solve benchmarks (CPU `E-MM-PCG` on synthetic 100k/292k/980k-cell grid systems; GPU `Ensemble-AGMG-B` on one anonymized captured 292k-cell and one anonymized captured 980k-cell Newton system). These are single-linear-system benchmarks, not end-to-end runs, stage parity, or `L2` engine parity, and the engine source is not yet public. Every throughput, VRAM, and study wall-time figure in Section 5.5 remains an unmeasured analytical roofline projection (`PENDING-L2`).  
 **Review Package:** [`CLAIM_MAP.md`](./CLAIM_MAP.md) (line- and heading-anchored evidence ledger), [`REVIEW_GUIDE.md`](./REVIEW_GUIDE.md) (human and coding-agent reproduction guide), [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) (2026–2027 editorial disclosure), [`references.bib`](./references.bib) (bibliography), and [`domains/ensemble_batched_precond/`](../../domains/ensemble_batched_precond/) (frozen Lean `v4.36.0` proof pack).
 
 ---
@@ -16,15 +16,15 @@
 
 **Why simple averaging fails and geometric balancing works:** Even though all storms share the same terrain, a 10-year storm stays mostly inside the main channel while a 500-year flood inundates wide overbanks, so cell storage areas and face flow capacities can differ by a factor of 100 between storms. Using a simple halfway average between the small and large floods produces a reference solver skewed heavily toward the 500-year flood, causing a 50.5-fold mismatch on the 10-year storm. Choosing the geometric midpoint instead (multiplying low and high values and taking the square root) balances both extremes evenly, cutting the worst mismatch from 50.5 down to 10—and grouping storms into two magnitude bands drops that spread further to about 3.2.
 
-**What modelers and solver teams should check:** When solving multiple storms together on shared terrain, check three safeguards: use the geometric midpoint rather than the arithmetic average for any shared preconditioner, build shared coarse-grid groupings from the wettest flood envelope so no overbank channel is missed when smaller storms stay dry, and split wide return-period suites into two or three magnitude bands before factoring. Sections 3 and 4 spell out these rules in full.
+**What modelers and solver teams should check:** When solving multiple storms together on shared terrain, check three safeguards: use the geometric midpoint rather than the arithmetic average for any shared preconditioner, build shared coarse-grid groupings from the wettest flood envelope so no overbank channel is missed when smaller storms stay dry, and split wide return-period suites into two or three magnitude bands before factoring (Sections 3 and 4).
 
-**What was checked—and what was not:** An automated exact-arithmetic mathematical check verifies the geometric-midpoint balance, the shared coarse-grid water-volume conservation, the two-band grouping formula, and explicit counterexamples showing how simple averaging or missing dry-storm channels break down. However, no compiled hydraulic engine has been benchmarked on a live watershed yet; every throughput and memory estimate in Section 5 is an unmeasured analytical projection, and nothing here provides computer-rounding guarantees, physical field validation, or a Professional Engineer sign-off.
+**What was checked—and what was not:** An automated exact-arithmetic check verifies the geometric-midpoint balance, shared coarse-grid water-volume conservation, the two-band grouping formula, and counterexamples showing how simple averaging or missing dry-storm channels fail. First solver measurements (Section 5) are mixed. On a graphics card, eight storms solved together ran 2.6 to 3.3 times faster per storm than separate solves on a 980k-cell mesh, but only 1.4 to 1.6 times faster on an easy 292k-cell mesh. On a processor, geometric balancing halved iterations versus simple averaging yet never beat a fast direct solver run storm by storm. These test single equations, not full flood runs. Nothing here provides computer-rounding guarantees, physical field validation, or a Professional Engineer sign-off.
 
 ---
 
 ## Abstract
 
-Operational flood-hazard engineering—such as FEMA Base Level Engineering and NOAA Atlas 14 design-storm studies—executes $B = 8\text{–}50$ return-period or temporal-pattern storms on an identical 2D subgrid watershed mesh. Single-storm semi-implicit 2D diffusion-wave solves are memory-bandwidth starved on sparse triangular backsolves (`TRSV`, $\approx 0.25\text{ FLOP/B}$) and launch-latency limited on datacenter GPUs. Naive single-matrix multi-right-hand-side solves ($A X = R$) are mathematically invalid for heterogeneous flood ensembles because each storm $s \in \{1,\dots,B\}$ produces distinct wetted storage areas $D^{(s)}$ and face conductances $T^{(s)}$ ($A^{(1)} \ne \dots \ne A^{(B)}$). This paper develops and formally verifies the exact-arithmetic mathematical foundation for a **Multi-Storm Ensemble Batched Engine** combining (i) shared-geometry `AoSoA-32×B` state co-scheduling, (ii) **Geometric-Mean Ensemble Preconditioning (`E-MM-PCG`)** enabling BLAS-3 multi-RHS triangular solves (`TRSM`/`GEMM`), and (iii) **Shared Max-Envelope Boolean Prolongation (`Ensemble-AGMG-B8`)**. In Lean `v4.36.0` (`domains/ensemble_batched_precond`, 12 frozen theorems, 6 non-vacuity witnesses, `0 sorry`, 3-axiom standard allowlist, 6-checker `GATE_PARANOID=1` replay), we prove six theorem families (`EN.1`–`EN.6`): entrywise geometric-mean preconditioning $\bar{A} = \bar{D} + \bar{T}$ is SPD SDD M-matrix and satisfies $\frac{1}{\sqrt{R}}\bar{A} \preceq A^{(s)} \preceq \sqrt{R}\bar{A}$ across all $B$ storms (`EN.1`); the geometric mean uniquely minimizes two-sided distortion at $\sqrt{R}$ and yields endpoint condition number $\le \sqrt{R}$ on monotone return-period chains (`EN.2`), whereas arithmetic-mean preconditioning degrades linearly as $(1+R)/2$ (`50.5` vs `10` at $R=100$, `EN.3`); a single surjective Boolean aggregation $\mathbf{P}$ preserves symmetry, SDD M-matrix structure, SPD, exact coarse Laplacian volume conservation $\mathbf{1}^T(\mathbf{P}^T T^{(s)}\mathbf{P}) = \mathbf{0}^T$, total storage conservation, and constant near-nullspace simultaneously for all $B$ storms (`EN.4`), whereas single-storm non-envelope templates suffer unbounded preconditioner (`1 + 2W`) and two-grid approximation (`>= W/4`) blowup on dry-in-template edges (`EN.5`); and $G$-cluster logarithmic partitioning collapses per-cluster geometric distortion to $R^{1/(2G)}$, paired with a sound, kernel-evaluated exact-rational verifier applied to a 4-cell, 4-storm coupled return-period watershed (`EN.6`). All hardware throughput and memory estimates (Section 5) are explicitly separated as unmeasured analytical roofline projections (`PENDING-L2`) paired with a pre-registered 1-day empirical kill-test.
+Operational flood-hazard engineering—such as FEMA Base Level Engineering and NOAA Atlas 14 design-storm studies—executes $B = 8\text{–}50$ return-period or temporal-pattern storms on an identical 2D subgrid watershed mesh. Single-storm semi-implicit 2D diffusion-wave solves are memory-bandwidth starved on sparse triangular backsolves (`TRSV`, $\approx 0.25\text{ FLOP/B}$) and launch-latency limited on datacenter GPUs. Naive single-matrix multi-right-hand-side solves ($A X = R$) are mathematically invalid for heterogeneous flood ensembles because each storm $s \in \{1,\dots,B\}$ produces distinct wetted storage areas $D^{(s)}$ and face conductances $T^{(s)}$ ($A^{(1)} \ne \dots \ne A^{(B)}$). This paper develops and formally verifies the exact-arithmetic mathematical foundation for a **Multi-Storm Ensemble Batched Engine** combining (i) shared-geometry `AoSoA-32×B` state co-scheduling, (ii) **Geometric-Mean Ensemble Preconditioning (`E-MM-PCG`)** enabling BLAS-3 multi-RHS triangular solves (`TRSM`/`GEMM`), and (iii) **Shared Max-Envelope Boolean Prolongation (`Ensemble-AGMG-B8`)**. In Lean `v4.36.0` (`domains/ensemble_batched_precond`, 12 frozen theorems, 6 non-vacuity witnesses, `0 sorry`, 3-axiom standard allowlist, 6-checker `GATE_PARANOID=1` replay), we prove six theorem families (`EN.1`–`EN.6`): entrywise geometric-mean preconditioning $\bar{A} = \bar{D} + \bar{T}$ is SPD SDD M-matrix and satisfies $\frac{1}{\sqrt{R}}\bar{A} \preceq A^{(s)} \preceq \sqrt{R}\bar{A}$ across all $B$ storms (`EN.1`); the geometric mean uniquely minimizes two-sided distortion at $\sqrt{R}$ and yields endpoint condition number $\le \sqrt{R}$ on monotone return-period chains (`EN.2`), whereas arithmetic-mean preconditioning degrades linearly as $(1+R)/2$ (`50.5` vs `10` at $R=100$, `EN.3`); a single surjective Boolean aggregation $\mathbf{P}$ preserves symmetry, SDD M-matrix structure, SPD, exact coarse Laplacian volume conservation $\mathbf{1}^T(\mathbf{P}^T T^{(s)}\mathbf{P}) = \mathbf{0}^T$, total storage conservation, and constant near-nullspace simultaneously for all $B$ storms (`EN.4`), whereas single-storm non-envelope templates suffer unbounded preconditioner (`1 + 2W`) and two-grid approximation (`>= W/4`) blowup on dry-in-template edges (`EN.5`); and $G$-cluster logarithmic partitioning collapses per-cluster geometric distortion to $R^{1/(2G)}$, paired with a sound, kernel-evaluated exact-rational verifier applied to a 4-cell, 4-storm coupled return-period watershed (`EN.6`). First measured compiled-kernel linear-solve benchmarks (Section 5) give a mixed verdict on the pre-registered kill-test. On the GPU, eight storms solved together on one shared max-envelope hierarchy with interleaved `[nnz][B]` values ran `2.58–3.32×` faster per storm than eight sequential own-hierarchy solves on an anonymized captured 980k-cell system: 1,409 MiB solver VRAM, every storm at true relative residual `< 1e-12`, and results bitwise identical to `B = 1` solves on the same hierarchy. An 80%-dry storm converged on the wet envelope hierarchy, consistent with `EN.4`. On a nearly uncoupled captured 292k-cell system, the gain was only `1.35–1.64×`. On a 4-thread CPU with synthetic grids, geometric-mean `E-MM-PCG` cut maximum PCG iterations `2.1–2.2×` against the arithmetic mean on monotone `R = 100` ensembles, as `EN.2`/`EN.3` predict. It gave no gain on non-monotone ensembles and never beat per-storm supernodal factorization (best `0.915×`). The CPU throughput projection is therefore falsified for the tested regime. All remaining throughput and study wall-time figures stay unmeasured roofline projections (`PENDING-L2`).
 
 **Keywords:** semi-implicit 2D diffusion wave; multi-storm flood ensembles; geometric-mean preconditioning; aggregation-based algebraic multigrid; M-matrix conservation; BLAS-3 multi-RHS; Lean 4 formal verification; roofline analysis.
 
@@ -150,7 +150,7 @@ When an ensemble spans $R = 100$ (e.g., 10% through 0.2% AEP), partitioning the 
 
 ## 4. Proposed Ensemble Solver Architecture (Analytical Design, `PENDING-L2`)
 
-This section translates the `L1` invariants (`EN.1`–`EN.6`) into a concrete CPU/GPU systems blueprint. **None of the software kernels below have been compiled or benchmarked yet (`PENDING-L2`).**
+This section translates the `L1` invariants (`EN.1`–`EN.6`) into a concrete CPU/GPU systems blueprint. **Two kernels have since been prototyped and benchmarked at the single-linear-system level:** the CPU geometric-mean `E-MM-PCG` path of Section 4.2 (single cluster, $G = 1$) and the GPU shared frozen-$\mathbf{P}$ path of Section 4.3. Section 5 reports those results. The `AoSoA-32×B` assembly layout (Section 4.1), $G \ge 2$ clustering, tensor-core backsolves, and the 1D–2D overlap (Section 4.4) remain unbuilt (`PENDING-L2`).
 
 ### 4.1 Shared-Geometry `AoSoA-32×B` Memory Layout and Bandwidth Sharing
 
@@ -169,7 +169,7 @@ For small-to-medium meshes or high-contrast torture matrices where direct Choles
 
 For larger meshes ($N \ge 1\text{M}$) or widely divergent storms where iterative multigrid dominates:
 1. Build ONE unscaled Boolean prolongation hierarchy $\{\mathbf{P}_\ell\}$ on the max-envelope operator $A^{\max} = \max_s A^{(s)}$. By `EN.4`, $\mathbf{P}_\ell^T A_\ell^{(s)} \mathbf{P}_\ell$ is guaranteed symmetric, SPD, SDD M-matrix, and exactly mass-conserving on every coarse level for every storm $s$, even when smaller storms are largely dry inside a coarse aggregate; `EN.5b` explains why the max-envelope is essential to prevent coarse-grid approximation collapse.
-2. Share CSR pointers and coarse-prolongation indices across all $B = 8$ storms while interleaving numerical matrix values as `[nnz][8]`, executing fused batched Chebyshev smoothers, batched `SpMV`, and a batched persistent coarse-grid megakernel to cut kernel-launch overhead by $B\times$.
+2. Share CSR pointers and coarse-prolongation indices across all $B = 8$ storms while interleaving numerical matrix values as `[nnz][8]`, executing fused batched Chebyshev smoothers, batched `SpMV`, and a batched persistent coarse-grid megakernel to cut kernel-launch overhead by $B\times$. (Measured in Section 5.2: the prototype issues `6.7–7.5×` fewer graph launches for $B = 8$ than for eight sequential solves. The interleaved layout's advantage over a blocked `[B][nnz]` layout comes from memory coalescing, not from launch count, which is identical for the two layouts.)
 
 ### 4.4 Double-Buffered 1D–2D Cross-Storm Overlap and Minimal-Cut Interface
 
@@ -177,7 +177,95 @@ On coupled 1D–2D watersheds with hydraulic structures (bridges, culverts, inli
 
 ---
 
-## 5. Analytical Roofline Projections (Unmeasured; `PENDING-L2`)
+## 5. Measured Linear-Solve Benchmarks, Kill-Test Scorecard, and Analytical Roofline Projections
+
+> **EPISTEMIC NOTICE — TWO KINDS OF NUMBERS:**
+> Sections 5.1–5.3 report **measured** compiled-kernel benchmarks of one Newton linear system per storm: wall-clock medians, iteration counts, residuals, VRAM, and launch counts from internal job logs. They are **not** end-to-end flood runs, **not** stage or water-surface parity, **not** `L2` engine parity, and **not** proved by Lean 4. The engine source they ran is not yet public, so a reader cannot yet reproduce them. Section 5.5 keeps the original **unmeasured** analytical roofline projections (`PENDING-L2`), annotated where a measurement now contradicts or bounds them.
+
+### 5.1 Measured CPU `E-MM-PCG` (Synthetic Grid Systems, 4 Threads)
+
+**Setup.** A Rust benchmark of the Section 4.2 path (engine development revision `e699697`, unreleased; internal job `117257`) ran on one 8-core Intel Core i7-11700K node limited to 4 threads. Both the per-storm baseline and the shared preconditioner use the same parallel supernodal sparse Cholesky (`faer`). The baseline is $B$ independent numeric factorizations plus $B$ single solves. `geo` is one factorization of the entrywise geometric mean $\sqrt{\text{lo}\cdot\text{hi}}$ of the ensemble envelope, followed by batched PCG on all $B$ exact storm operators; each preconditioner application is one multi-column (BLAS-3) solve over the storms still iterating. `arith` is the same with $(\text{lo}+\text{hi})/2$. Every storm is solved to relative residual `1e-10` with a single cluster ($G = 1$).
+
+Systems are three synthetic subgrid diffusion-wave grid systems (100,000, 292,068, and 980,316 cells: an incised sinuous channel, ponds, dry upland with a 2% storage floor, 1% breakline slivers, diagonal faces on a quarter of the cells, and an imposed-stage outlet; Fourier numbers about `1e-3` to `1e3`). Two ensemble types are tested:
+- **`mono`:** a Loewner-monotone return-period chain; storm $s$ scales every entry by $R^{t_s u}$ with $t_s = s/(B-1)$ and $u \in [0.25, 1]$ per entry.
+- **`mixed`:** each storm scales each entry independently by $R^{v}$, $v \sim U[0,1]$.
+
+**Table 2.** Measured CPU results, 980k-cell synthetic system, $B = 8$ (iterations are max / mean over storms).
+
+| Ensemble | $R$ | `geo` PCG iters | `arith` PCG iters | `geo` ms / storm | Per-storm direct ms / storm | `geo` vs direct throughput |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `mono` | 4 | 12 / 8.9 | 14 / 9.1 | 363.2 | 332.1 | `0.915×` |
+| `mono` | 16 | 17 / 12.1 | 26 / 14.5 | 509.8 | 320.8 | `0.63×` |
+| `mono` | 100 | 26 / 16.5 | 55 / 25.8 | 810.8 | 322.7 | `0.40×` |
+| `mixed` | 4 | 21 / 20.1 | 21 / 20.1 | 669.8 | 327.9 | `0.49×` |
+| `mixed` | 16 | 44 / 41.8 | 43 / 41.2 | 1,353.7 | 320.3 | `0.24×` |
+| `mixed` | 100 | 105 / 99.6 | 102 / 96.6 | 3,192.6 | 327.1 | `0.10×` |
+
+**Findings.**
+1. **`EN.2`/`EN.3` direction confirmed on monotone chains.** At $R = 100$ the geometric mean needed 26 maximum PCG iterations against 55–57 for the arithmetic mean on all three system sizes (`2.12–2.19×`; `2.15×` at 292k). Mean iterations fell `1.56–1.60×`. This is close to the $\sqrt{5.05} \approx 2.25\times$ iteration penalty implied by `EN.3b`.
+2. **No gain on non-monotone ensembles.** On `mixed` ensembles the geometric and arithmetic means were within ±4% of each other, and iterations grew to about 100 at $R = 100$. This is the Section 7 scope caveat in practice: intermediate storms that saturate out of order are bounded only by $\kappa \le R$, so clustering along the dominant scaling direction is required before `E-MM-PCG` can help.
+3. **Honest CPU regime boundary.** `E-MM-PCG` never beat per-storm direct factorization in any tested configuration, including $B \in \{4, 8\}$, all three sizes, and $R \in \{4, 16, 100\}$; the best case was `0.915×` (980k, `mono`, $R = 4$, $B = 8$). The cause is the speed of the direct baseline:
+   - one 4-thread supernodal factorization at 980k cells cost 264–308 ms (one outlier at 886 ms);
+   - a single-column backsolve cost 120–124 ms;
+   - one grouped 8-column backsolve cost 174–221 ms, or 22–28 ms per storm per application.
+
+   One PCG iteration costs about 27.5 ms per storm and the batch runs until its slowest storm converges. Shared factorization therefore breaks even only below about 11 PCG iterations, which only tightly clustered monotone ensembles reach (below $R = 4$; untested). On CPU, `E-MM-PCG` belongs to narrow storm clusters. Wide-contrast ensembles belong on the GPU shared-hierarchy path (Section 5.2).
+
+### 5.2 Measured GPU `Ensemble-AGMG-B` (Captured 292k- and 980k-Cell Systems)
+
+**Setup.** A CUDA benchmark of the Section 4.3 path (engine revision `b532cb8`, not yet public; internal jobs `117443`–`117448`) builds one shared max-envelope pairwise-aggregation hierarchy for all $B$ storms. It applies batched Galerkin coarse operators on the shared pattern and runs batched PCG with a Chebyshev (degree 2) smoothed V-cycle and a per-storm active mask. Fixed-order reductions make each batched storm bitwise identical to a $B = 1$ solve on the same hierarchy.
+
+Two Newton systems captured from real production 2D models were tested, identified here only by size:
+- **980k:** 980,635 cells, 3.07M upper nonzeros, 1.82M wet couplings;
+- **292k:** 292,677 cells, 0.93M upper nonzeros, only 2,076 wet couplings at the captured step, so nearly uncoupled.
+
+Each system has eight storms:
+- storm 7 is the captured system itself (the wettest, 500-year-like envelope);
+- storms 1–6 form a Loewner-monotone chain below it, scaled by $R^{-(1 - t_s)u}$;
+- storm 0 is an **80.3%-dry storm**: dry cell blocks keep 2% storage and lose every dry-dry coupling.
+
+The baseline is eight sequential $B = 1$ solves, each on its own hierarchy. Timings are solve-phase medians of 3 solves after a warm-up, with the hierarchy frozen across repeats as it would be across time steps; hierarchy setup is reported separately. Every storm reached true relative residual `< 1e-12`, recomputed on the host. Two GPUs were used: NVIDIA GeForce GTX 1660 Ti (6 GB, 288 GB/s) and NVIDIA Quadro P2200 (5 GB, 200 GB/s).
+
+**Table 3.** Measured GPU solve-phase results, $B = 8$ interleaved `[nnz][B]` against 8 sequential own-hierarchy $B = 1$ solves (ms per storm; `bl` is the blocked `[B][nnz]` speedup; $\Delta x$ is the maximum absolute difference from the own-hierarchy $B = 1$ solution).
+
+| System | $R$ | 1660 Ti $B{=}1$ → $B{=}8$ | 1660 Ti speedup (`bl`) | P2200 $B{=}1$ → $B{=}8$ | P2200 speedup (`bl`) | Mean iters $B{=}1$ / $B{=}8$ | Max $\Delta x$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 980k | 2 | 341.9 → 117.1 | **`2.92×`** (`1.19×`) | 801.8 → 241.4 | **`3.32×`** (`1.34×`) | 34.6 / 34.1 | `1.1e-14` |
+| 980k | 10 | 360.4 → 129.2 | **`2.79×`** (`1.21×`) | 848.1 → 266.5 | **`3.18×`** (`1.36×`) | 36.2 / 35.6 | `2.3e-14` |
+| 980k | 100 | 402.1 → 155.6 | **`2.58×`** (`1.22×`) | 947.7 → 320.8 | **`2.95×`** (`1.38×`) | 39.5 / 39.2 | `1.2e-13` |
+| 292k | 2 | 14.0 → 8.9 | `1.57×` (`1.39×`) | 22.9 → 14.0 | `1.64×` (`1.34×`) | 15.1 / 15.1 | `3.6e-14` |
+| 292k | 10 | 13.9 → 9.4 | `1.48×` (`1.35×`) | 20.6 → 14.7 | `1.40×` (`1.19×`) | 15.0 / 15.4 | `2.6e-13` |
+| 292k | 100 | 13.8 → 9.4 | `1.47×` (`1.35×`) | 20.4 → 15.1 | `1.35×` (`1.18×`) | 14.9 / 15.1 | `2.7e-13` |
+
+**Findings.**
+1. **980k-cell system: `2.58–3.32×` per storm** for $B = 8$ interleaved, with mean iterations 0.6–1.7% *below* the own-hierarchy baseline (`39.2` vs `39.5` at $R = 100$). $B = 4$ (two batches of four) reached `2.15–2.34×`.
+2. **Shared-hierarchy memory and setup.** At 980k cells, the 8-storm solver held 1,409 MiB of VRAM (device peak 1,502–1,512 MiB). Eight co-resident own hierarchies would need 2,184–2,222 MiB. Building one shared hierarchy took 0.60–0.70 s against 4.5–5.1 s for eight own hierarchies (about 7×). $B = 8$ issued 116–142 CUDA-graph launches against 866–948 for eight sequential solves (`6.7–7.5×` fewer).
+3. **Interleaved vs blocked.** Launch counts and setup are identical for the two layouts. The interleaved layout's `2.58–3.32×` against the blocked layout's `1.19–1.38×` at 980k cells comes from coalesced access to each nonzero's $B$ storm values.
+4. **Live consistency with `EN.4`/`EN.5b`.** The 80.3%-dry storm converged on the wet max-envelope hierarchy in 18–20 iterations at 980k cells, fewer than on its own hierarchy (21–22), with no coarse-grid collapse. This is evidence consistent with the theorems, not a proof that the compiled kernels satisfy their hypotheses.
+5. **Exactness.** Every batched storm was bitwise identical to a $B = 1$ solve on the same shared hierarchy (identical iteration counts). Differences from the own-hierarchy $B = 1$ solutions stayed at or below `2.7e-13`.
+6. **GPU regime boundary.** On the nearly uncoupled 292k-cell system (about 15 iterations, 14–23 ms per storm, a 4-level hierarchy with operator complexity 1.001), batching gained only `1.35–1.64×`. Small or weakly coupled systems are launch- and latency-floor bound even after batching.
+
+**Provenance note.** In the two 292k-cell GPU jobs, the bench item passed its own checks, but the job also ran the engine's unit tests. One single-storm solver test, which checks the error path for a missed tolerance, failed on both the ensemble revision and its base revision, so the job reported a non-zero overall status. The ensemble unit tests, including the bitwise batched-against-single comparison, passed.
+
+### 5.3 Pre-Registered Kill-Test Scorecard
+
+**Table 4.** Pre-registered criteria (Section 5.4) against the measurements in Sections 5.1–5.2.
+
+| Pre-registered criterion | Measured | Verdict |
+| :--- | :--- | :--- |
+| $\ge 3.0\times$ CPU storms/hr over matched single-storm execution | `0.10–0.915×` against per-storm supernodal direct solves (best: 980k, `mono`, $R = 4$, $B = 8$) | **FAIL**: the CPU `E-MM-PCG` projection is falsified for the tested regime |
+| $\ge 2.5\times$ GPU storms/hr | 980k: `2.58–3.32×` (solve phase); 292k: `1.35–1.64×` | **PASS** at 980k; **FAIL** at 292k |
+| 8-storm VRAM $\le 3.6\text{ GB}$ at 980k cells | 1,409 MiB solver; device peak at most 1,512 MiB (linear solver only; no geometry, state, or HTAB arrays) | **PASS** (solver scope only) |
+| Stage parity `< 1e-11` length units | Not measured; linear-solve parity only (bitwise against same-hierarchy $B = 1$; at most `2.7e-13` against own-hierarchy $B = 1$) | **NOT TESTED** |
+| Public 8-storm suite, matched `1e-12` tolerance, $G = 2$ | CPU: synthetic generator, `1e-10`, $G = 1$, 4 threads (an 8-thread rerun was cancelled); GPU: two non-public captured systems at `1e-12` | **PROTOCOL DEVIATION** |
+
+The pre-registration requires each failure to be logged in `registry/campaign_ledger.json`. That ledger's scope excludes private-workspace campaigns, so the entry is deferred until the engine source is public. The failure is recorded here and in [`CLAIM_MAP.md`](./CLAIM_MAP.md) in the meantime.
+
+### 5.4 Pre-Registered Kill-Test Definition
+
+**Pre-registered 1-day empirical kill-test:** Prototype `B = 8` shared-geometry `AoSoA-32×8` assembly plus geometric-mean $\bar{L}$ BLAS-3 `TRSM` PCG ($G = 2$) on a public 8-storm return-period 2D test suite at matched residual tolerance (`1e-12`). **Pass criterion:** $\ge 3.0\times$ CPU storms/hr over matched single-storm execution, $\ge 2.5\times$ GPU storms/hr, 8-storm VRAM $\le 3.6\text{ GB}$ at 980k cells, and exact stage parity within stated `L2` tolerance (`< 1e-11` length units). Failure on any criterion falsifies the corresponding roofline projection and must be logged in `registry/campaign_ledger.json`.
+
+### 5.5 Analytical Roofline Projections (Unmeasured; `PENDING-L2`)
 
 > **EPISTEMIC NOTICE — ANALYTICAL ROOFLINE PROJECTIONS ONLY (UNMEASURED; `PENDING-L2`):**
 > Every throughput (`storms/hr`), VRAM footprint, effective per-storm wall time, and 50-storm Atlas 14 study duration in Table 1 is an **analytical Roofline model projection** (Williams et al., 2009) derived from published hardware peak bandwidth/compute specifications and representative 980k-cell, 5,400-step single-storm scaling anchors—**NOT** a measured benchmark of a compiled ensemble engine, and **NOT** proved by Lean 4.
@@ -191,7 +279,10 @@ On coupled 1D–2D watersheds with hydraulic structures (bridges, culverts, inli
 | Projected A100 SXM (`FP64-TC E-MM-PCG` / `Ensemble-AGMG`) | 8–16 | `~6.5–9.0 s` | `~400–554` | `~5.4–7.5 min` | **Analytical Roofline Projection (`PENDING-L2`)** |
 | Projected H100 SXM (`FP64-TC E-MM-PCG` / `Ensemble-AGMG`) | 8–16 | `~3.0–4.3 s` | `~840–1,200` | `~2.5–3.6 min` | **Analytical Roofline Projection (`PENDING-L2`)** |
 
-**Pre-registered 1-day empirical kill-test (`PENDING-L2`):** Prototype `B = 8` shared-geometry `AoSoA-32×8` assembly plus geometric-mean $\bar{L}$ BLAS-3 `TRSM` PCG ($G = 2$) on a public 8-storm return-period 2D test suite at matched residual tolerance (`1e-12`). **Pass criterion:** $\ge 3.0\times$ CPU storms/hr over matched single-storm execution, $\ge 2.5\times$ GPU storms/hr, 8-storm VRAM $\le 3.6\text{ GB}$ at 980k cells, and exact stage parity within stated `L2` tolerance (`< 1e-11` length units). Failure on any criterion falsifies the corresponding roofline projection and must be logged in `registry/campaign_ledger.json`.
+**Measurement annotations to Table 1:**
+- **Projected 8-core CPU `E-MM-PCG` row:** contradicted. Section 5.1 measured `≤ 0.915×` the per-storm direct baseline (4 threads, $G = 1$, synthetic systems). The row's `~82–112` storms/hr should not be quoted until a $G \ge 2$, 8-thread rerun on narrow clusters says otherwise.
+- **Projected 6 GB consumer GPU row:** VRAM is bounded from below by measurement (1.41 GB for the 8-storm linear solver alone). Per-storm wall time and storms/hr for a full 5,400-step run remain unmeasured; the measured `2.58–3.32×` solve-phase gain at 980k cells covers only the linear solver.
+- **A100/H100 rows:** unmeasured.
 
 ---
 
@@ -232,9 +323,10 @@ Following ASME VVUQ 1-2022 (ASME, 2022), Oberkampf & Roy (2010), and NASA-STD-70
 | **IEEE-754 `f32`/`f64` rounding, `DGEMM`/`TRSM` blocking order, and GPU reduction non-determinism** | No | `EN.1`–`EN.6` operate over exact reals (`ℝ`) and exact rationals (`Rat`). Production batched solvers require FP64 outer residual checks and future `L4` float-model bounds (`PENDING-L2`). |
 | **Intermediate non-uniform storms inside a $B \ge 3$ ensemble box** | Partial (`\kappa \le R` via `EN.1`; `\kappa \le \sqrt{R}` for endpoints/one-sided storms via `EN.2b`) | If distinct sub-basins saturate out of order across return periods, an intermediate storm can exceed $\sqrt{R}$ (up to $R$) unless dynamic clustering groups storms along the dominant scaling direction (`PENDING-L2`). |
 | **Dynamic wet/dry edge activation (`wLo = 0 < wHi`) inside a cluster** | No (`EN.1` requires `wHi <= R * wLo`; `EN.5a` demonstrates the failure mode) | Production `E-MM-PCG` must assemble $\bar{A}_g$ on the cluster wet-union edge support with a positive conductance floor or re-cluster when major overbank edges activate (`PENDING-L2`). |
-| **Multi-step PCG iteration counts, finite-precision orthogonality loss, or multi-level AMG W-cycle rates** | No | `EN.1`, `EN.2b`, `EN.4`, and `EN.5b` bound static spectral equivalence, Galerkin M-matrix/mass conservation, and two-grid diagonal-norm approximation only (`PENDING-L2`). |
-| **Hardware throughput (`storms/hr`), `3.4 GB` VRAM, `8×` AI lift, Tensor-Core speedup, and 1D–2D overlap** | No | All Table 1 figures are **unmeasured analytical roofline projections** (`PENDING-L2`), subject to the pre-registered 1-day falsification kill-test in Section 5. |
-| **Compiled-engine `L2` parity, Tier A SLSA attestation on `main`, and cross-family referee sign-off** | Pending | Local Slurm `GATE_PARANOID=1` replay passed; Tier A `bubblewrap` + SLSA attestation runs in CI upon PR/merge, and fresh-context cross-family review + `L2` benchmarks remain open. |
+| **Multi-step PCG iteration counts, finite-precision orthogonality loss, or multi-level AMG W-cycle rates** | No | `EN.1`, `EN.2b`, `EN.4`, and `EN.5b` bound static spectral equivalence, Galerkin M-matrix/mass conservation, and two-grid diagonal-norm approximation only. Measured iteration counts (Sections 5.1–5.2) are empirical observations on specific systems, not consequences of these theorems. |
+| **Measured CPU/GPU linear-solve speedups, iteration ratios, VRAM, and launch counts (Sections 5.1–5.3)** | No | Measured on specific hardware, synthetic CPU systems, and two non-public captured GPU systems, with unreleased engine revisions. Lean proves none of these numbers, and they are not stage parity, end-to-end runs, or `L2` engine parity. |
+| **Hardware throughput (`storms/hr`), `3.4 GB` VRAM, `8×` AI lift, Tensor-Core speedup, and 1D–2D overlap** | No | Table 1 figures remain **unmeasured analytical roofline projections** (`PENDING-L2`). The CPU `E-MM-PCG` row is contradicted by Section 5.1, and the GPU solve-phase gain is measured only at the linear-solver level (Section 5.3). |
+| **Compiled-engine `L2` parity, Tier A SLSA attestation on `main`, and cross-family referee sign-off** | Pending | Local Slurm `GATE_PARANOID=1` replay passed; Tier A `bubblewrap` + SLSA attestation runs in CI upon PR/merge. Fresh-context cross-family review, a public reproducible benchmark suite, and end-to-end stage parity remain open. |
 | **Physical field validation, P.E. responsible charge, or regulatory approval** | No | Strictly outside mathematical and code verification (ASME VVUQ 1-2022; Oberkampf & Roy, 2010; NASA-STD-7009B). |
 
 ---
@@ -243,7 +335,7 @@ Following ASME VVUQ 1-2022 (ASME, 2022), Oberkampf & Roy (2010), and NASA-STD-70
 
 Heterogeneous multi-storm hydraulic ensembles cannot use naive single-matrix multi-RHS solves, yet they admit an exact-arithmetic shared-preconditioner and shared-prolongation structure with tight, machine-checked guarantees. Twelve frozen Lean `v4.36.0` theorems (`EN.1`–`EN.6`) establish that entrywise geometric-mean preconditioning uniquely minimizes two-sided spectral distortion at $\sqrt{R}$ (avoiding the linear $(1+R)/2$ degradation of arithmetic averaging), that a single max-envelope Boolean prolongator simultaneously preserves SDD M-matrix structure, SPD, and exact discrete volume conservation across all $B$ storms (while non-envelope single-storm templates suffer unbounded blowup on newly wetted edges), and that $G$-cluster logarithmic partitioning shrinks the distortion exponent to $R^{1/(2G)}$, verified end-to-end by a sound exact-rational checker on a coupled 4-cell, 4-storm watershed.
 
-Three concrete gates govern promotion beyond this pre-submission draft: (1) Tier A clean-room `bubblewrap --paranoid` + SLSA attestation on `main` via `.github/workflows/verify-domain.yml`; (2) independent fresh-context cross-family adversarial review (`R-A`–`R-F` + `R-0`); and (3) execution of the Section 5 1-day `L2` empirical kill-test on compiled CPU/GPU kernels to replace analytical roofline projections with measured, SHA-256-logged benchmarks.
+Three concrete gates govern promotion beyond this pre-submission draft: (1) Tier A clean-room `bubblewrap --paranoid` + SLSA attestation on `main` via `.github/workflows/verify-domain.yml`; (2) independent fresh-context cross-family adversarial review (`R-A`–`R-F` + `R-0`); and (3) completion of the Section 5 kill-test on a public, reproducible suite. The first compiled-kernel measurements (Section 5.3) already settle part of it. The GPU shared max-envelope hierarchy passes the `2.5×` criterion on a 980k-cell captured system (`2.58–3.32×`, 1.41 GB solver VRAM) but not on a nearly uncoupled 292k-cell system (`1.35–1.64×`). CPU `E-MM-PCG` fails the `3.0×` criterion against a fast supernodal direct baseline in every tested configuration, which confines it to narrow monotone storm clusters. Stage parity, $G \ge 2$ clustering, and end-to-end study throughput remain to be measured.
 
 ---
 
@@ -251,8 +343,8 @@ Three concrete gates govern promotion beyond this pre-submission draft: (1) Tier
 
 - **Pre-Submission & Co-Author Consent:** This manuscript is a pre-submission draft. No external journal, preprint server, or DOI minting is authorized without explicit written sign-off from all named human co-authors.
 - **Funding and Competing Interests:** To be finalized prior to any external submission. William M. Katzenmeyer is affiliated with CLB Engineering Corporation.
-- **Data and Code Availability:** All Lean `v4.36.0` specifications, proofs, witnesses, frozen SHA-256 manifests, and paper source files live in `gpt-cmdr/floodproofs` (`domains/ensemble_batched_precond/` and `papers/multi_storm_ensemble_batched_engine/`, MIT license for code/proofs, CC-BY-4.0 for documentation). An archival Zenodo DOI will be minted prior to any formal journal submission.
-- **AI Assistance Disclosure:** Prepared with generative AI assistance (Google Gemini for Lean formalization, diagram drafting, and prose drafting; deterministic Lean `v4.36.0` multi-checker verification across 6 checkers). No AI system is listed as a co-author; human authors retain full accountability. See [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) for complete role-separation details.
+- **Data and Code Availability:** All Lean `v4.36.0` specifications, proofs, witnesses, frozen SHA-256 manifests, and paper source files live in `gpt-cmdr/floodproofs` (`domains/ensemble_batched_precond/` and `papers/multi_storm_ensemble_batched_engine/`, MIT license for code/proofs, CC-BY-4.0 for documentation). An archival Zenodo DOI will be minted prior to any formal journal submission. The Section 5.1–5.3 benchmarks ran unreleased engine revisions (`e699697` CPU, `b532cb8` GPU) on synthetic and non-public captured systems. Their raw logs are held internally (jobs `117257` and `117443`–`117448`) and are not yet publicly reproducible; the benchmark sources and synthetic generators will be cited here once the engine is public.
+- **AI Assistance Disclosure:** Prepared with generative AI assistance (Google Gemini for Lean formalization, diagram drafting, and prose drafting; Anthropic Claude for transcribing the Section 5.1–5.3 measurements from job logs and drafting their prose; deterministic Lean `v4.36.0` multi-checker verification across 6 checkers). No AI system is listed as a co-author; human authors retain full accountability. See [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) for complete role-separation details.
 
 ---
 

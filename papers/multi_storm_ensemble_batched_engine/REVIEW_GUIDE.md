@@ -1,6 +1,6 @@
 # Review Guide: Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening
 
-**Draft title:** *Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics: Machine-Checked Lean 4 Theory and Analytical Roofline Blueprint*
+**Draft title:** *Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics: Machine-Checked Lean 4 Theory, Analytical Roofline Blueprint, and First Measured CPU and GPU Linear-Solve Benchmarks*
 
 **Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`ORCID: 0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)
 
@@ -29,7 +29,10 @@
    - `EN.3` (`arithmetic_mean_linear_degradation`) and `EN.5` (`dry_edge_zero_envelope_precond_blowup`, `dry_edge_non_envelope_coarse_blowup`) are genuine matrix-level hypothesis-free counterexamples.
    - `EN.4` (`shared_boolean_P_m_matrix_and_mass_conservation`) covers symmetry, SDD M-matrix, SPD, exact coarse Laplacian column conservation `1ᵀ (Pᵀ T^(s) P) = 0ᵀ`, total storage conservation, and constant near-nullspace simultaneously across all `B` storms.
    - `EN.6` (`log_cluster_partition_bound`, `verifyEnsembleCert_sound`, `returnPeriod4_checker_verified`, `returnPeriod4_geom_beats_arith_bound`) connects the `G`-cluster log bound and sound computable `Rat` checker on a concrete 4-cell, 4-storm coupled watershed.
-3. **Check epistemic boundaries (`manuscript.md` Sections 5 & 7; `CLAIM_MAP.md` Section 3).** Confirm that zero unmeasured hardware speedups or VRAM numbers are presented as measured benchmarks or formal theorems.
+3. **Check epistemic boundaries (`manuscript.md` Sections 5 & 7; `CLAIM_MAP.md` Sections 3–4).** Confirm the following:
+   - no unmeasured roofline number is presented as measured;
+   - the measured Section 5.1–5.3 numbers are scoped to single linear systems;
+   - the negative results (CPU `E-MM-PCG` below the direct baseline, GPU at 292k cells below `2.5×`, no gain on non-monotone CPU ensembles) are stated as plainly as the positive ones.
 
 ---
 
@@ -62,7 +65,13 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/ensemble_batched_precond
 
 1. **Tier A SLSA attestation:** Verify the GitHub Actions `verify-domain.yml` Tier A clean-room `bubblewrap --paranoid` run on this PR and on `main` after merge before upgrading the domain label from `HYPOTHESIS` to `KERNEL-VERIFIED (EXACT ARITHMETIC)` with a Tier A certificate.
 2. **Independent cross-family adversarial review:** Commission a fresh-context review from a non-Google model family (e.g., Anthropic Claude, lanes `R-A`–`R-F` + `R-0`) and record a schema-2 review receipt validated with `scripts/pre_pr_check.py --min-receipt-schema 2`.
-3. **Empirical `L2` kill-test execution:** Decide whether to keep this draft as an `L1` theory + roofline blueprint technical report or hold external release until the Section 5 1-day `L2` CPU/GPU ensemble benchmark is executed and logged with SHA-256 receipts.
+3. **Empirical kill-test completion:** Sections 5.1–5.3 report the first measured CPU and GPU linear-solve results and a mixed verdict:
+   - CPU `E-MM-PCG`: **FAIL** against the per-storm direct baseline;
+   - GPU: **PASS** at 980k cells and **FAIL** at 292k cells;
+   - VRAM: **PASS**;
+   - stage parity: **NOT TESTED**.
+
+   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run, and when the deferred `registry/campaign_ledger.json` entry is logged (on engine source release).
 4. **Co-authorship, venue, and archival DOI:** Confirm final author list, target venue (default: self-published living technical report), and Zenodo archival DOI before removing the pre-submission draft banner.
 
 ---
@@ -70,5 +79,10 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/ensemble_batched_precond
 ## Honest Limits of This Draft
 
 - All 12 theorems are `L1` exact-arithmetic proofs over `ℝ` and `Rat`; IEEE-754 floating-point rounding (`L4`), dynamic wet-union edge activation (`wLo = 0 < wHi`), and compiled-engine `L2` differential parity are outside `L1`.
-- Every throughput (`storms/hr`), VRAM footprint (`~3.4 GB`), arithmetic-intensity lift (`8×`), and 50-storm Atlas 14 wall-time estimate in Section 5 is an unmeasured analytical Roofline projection (`PENDING-L2`).
+- The measured results in Sections 5.1–5.3 are single-linear-system benchmarks:
+  - CPU: synthetic grid systems;
+  - GPU: two non-public captured systems, anonymized by cell count;
+  - both ran unreleased engine revisions, so they are not yet publicly reproducible;
+  - neither is an end-to-end run or stage parity.
+- Every throughput (`storms/hr`), full-run VRAM footprint (`~3.4 GB`), arithmetic-intensity lift (`8×`), and 50-storm Atlas 14 wall-time estimate in Section 5.5 is still an unmeasured analytical Roofline projection (`PENDING-L2`).
 - No rendered PDF (`manuscript.pdf`) is committed in this draft PR; PDF rendering and PyMuPDF raw-byte/URI audits will run only after human review and co-author sign-off.
