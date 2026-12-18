@@ -65,10 +65,10 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/ensemble_batched_precond
 
 1. **Tier A SLSA attestation:** Verify the GitHub Actions `verify-domain.yml` Tier A clean-room `bubblewrap --paranoid` run on this PR and on `main` after merge before upgrading the domain label from `HYPOTHESIS` to `KERNEL-VERIFIED (EXACT ARITHMETIC)` with a Tier A certificate.
 2. **Independent cross-family adversarial review:** Commission a fresh-context review from a non-Google model family (e.g., Anthropic Claude, lanes `R-A`–`R-F` + `R-0`) and record a schema-2 review receipt validated with `scripts/pre_pr_check.py --min-receipt-schema 2`.
-3. **Empirical kill-test completion:** Sections 5.1–5.3 report the first measured CPU and GPU linear-solve results and a mixed verdict:
-   - CPU `E-MM-PCG`: **FAIL** against the per-storm direct baseline;
-   - GPU: **PASS** at 980k cells and **FAIL** at 292k cells;
-   - VRAM: **PASS**;
+3. **Empirical kill-test completion:** Sections 5.1–5.3 report the first measured CPU and GPU linear-solve results. They inform the kill-test but do not complete it:
+   - CPU `E-MM-PCG`: **FAIL in the tested configuration** (4 threads, $G = 1$, single linear solves) against the per-storm direct baseline; the pre-registered 8-core, $G = 2$, full-run configuration is **NOT TESTED**;
+   - GPU full-run storms/hr: **NOT TESTED** (solve phase: above `2.5×` at 980k cells, below it at 292k cells);
+   - full-run VRAM: **NOT TESTED** (the solver alone uses 1,409 MiB);
    - stage parity: **NOT TESTED**.
 
    Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run, and when the deferred `registry/campaign_ledger.json` entry is logged (on engine source release).
