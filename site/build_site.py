@@ -903,6 +903,17 @@ FACTORY_AUDIT_PROMPT = (
     "emit a schema-2 review-receipt JSON validated by `python -I -B scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`."
 )
 
+FACTORY_STATEMENT_FIRST_PROMPT = (
+    "Follow .agents/skills/lean-formalize-and-gate/SKILL.md (Rule 10: Two-Turn Statement-Only Stop). "
+    "Turn 1 ONLY: read the target solver formula or paper equations and draft Spec/*.lean (with an Abstraction & Placeholder Ledger), "
+    "Challenge/*.lean (theorem signatures with `sorry`), and proved Witness/*.lean non-vacuity witnesses (so non-vacuity is demonstrated "
+    "before approval) — then STOP before attempting any Challenge/ proofs. "
+    "Show every definition and flag any Lean total-function edge cases (such as `x / 0 = 0` or `0 * Real.log 0 = 0`) for human and blind "
+    "back-translation review. Wait for explicit approval before Turn 2 (proving the frozen Challenge/ statements). If Turn 2 instead finds "
+    "a counterexample and drafts a new `*_neg` refutation statement, stop and obtain a fresh statement-only review and explicit approval "
+    "before freezing or proving that refutation statement."
+)
+
 # value, label, sub (receipt), filter category, refute-colored
 STATS = [
     (str(MAIN_DOMAINS), "Lean 4 proof packs on main", f"{len(TIER_A_RECEIPTS)} Tier A SLSA + {MAIN_DOMAINS - len(TIER_A_RECEIPTS)} additional packs", "pack", False),
@@ -984,6 +995,8 @@ NOT_PROVED_ROWS = [
      "Cut-off tolerances, wet/dry thresholds and minimum-step overrides sit outside the modeled branch. Each is written into the theorem's caveats and probed in <code>L2</code>."),
     ("Unmodeled solver branches", "No",
      "Flap gates, unrelaxed pumps, outer nonlinear loops and similar paths are excluded by the spec and found by blind back-translation, not assumed away."),
+    ("Informal paper derivation steps and proof-path equivalence", "No",
+     "Lean checks only that the formal proof establishes the formal statement&mdash;not that an informal prose derivation in a paper or textbook is valid, nor that the formal proof followed the same steps. <code>CLAIM_MAP.md</code> provides claim traceability and <code>R-0</code> independently re-derives a key result; auditing informal derivation steps requires a separate review."),
     ("Convergence on arbitrary real-world meshes or networks", "No",
      "Measured empirically, with negative results kept in a ledger."),
     ("Solution verification, physical validation, regulatory acceptance, a P.E. seal", "No",
@@ -2803,6 +2816,7 @@ __LANE_ROWS__
 
 <h2 id="ledger">Abstraction &amp; placeholder ledger</h2>
 <p>Rule 8 of the Lean pipeline: every abstract parameter, skipped branch and startup override named in a <code>Spec</code> header must be paired with its own executable boundary probe. A mandatory <code>Witness</code> file proves each hypothesis bundle is inhabited, so a theorem cannot pass by being vacuously true; the <code>faer_direct_accel</code> pack's ledger is a worked example (see <a href="proofs.html#faer">proof registry</a>). The <code>Spec</code> files are declared <em>trusted statement surface</em>, frozen by hash and vetted by blind back-translation.</p>
+<p class="small muted">Rule 10 adds a hard <strong>Two-Turn Statement-Only Stop</strong>: draft and audit <code>Spec/</code>, <code>Challenge/</code>, and <code>Witness/</code> before issuing the proof turn, prefer built-in <code>grind</code> automation to stay under the round budget, and freeze a <code>*_neg</code> refutation theorem when a conjecture fails. Contributors new to Lean 4 can start with Sean Welleck's CMU tutorial <a href="https://youtu.be/kV598ytepMI" rel="noopener noreferrer"><em>Lean for Machine Learning Researchers</em></a> (Dec 2026; <a href="https://github.com/wellecks/lean-tutorial" rel="noopener noreferrer">repo</a>), which directly informed these workflow rules.</p>
 
 <h2 id="not-proved">What Lean does NOT prove</h2>
 <p>Every FloodProofs claim&mdash;whether it uses Lean 4 or another Layer 2 oracle&mdash;states clearly what it covers and what it does NOT prove. For exact-arithmetic Lean proofs, the boundary is:</p>
@@ -2997,6 +3011,7 @@ def build_factory_json(skills: list[dict], backlog: list[dict], reassessment: di
             "run_wave": FACTORY_WAVE_PROMPT,
             "cross_family_audit": FACTORY_AUDIT_PROMPT,
             "reassessment_pass": FACTORY_REASSESS_PROMPT,
+            "statement_first_lean": FACTORY_STATEMENT_FIRST_PROMPT,
         },
         "non_claims": NON_CLAIMS,
     }
