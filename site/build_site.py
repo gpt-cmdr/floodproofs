@@ -220,6 +220,7 @@ PACKS = [
     ("domains/storage_scaled_tile_ic", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "storage_scaled_tile_ic"),
     ("domains/algebraic_tnnmg_multirate", 25, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "algebraic_tnnmg_multirate"),
     ("domains/wetting_front_nl_predictor", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "wetting_front_nl_predictor"),
+    ("domains/compensated_blr_cholesky", 9, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "compensated_blr_cholesky"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -248,6 +249,7 @@ PACK_SCOPES = {
     "storage_scaled_tile_ic": "A storage-relative row budget bounds the generalized Rayleigh quotient spread. A four-cell chain defeats diagonal scaling. Historical snapshots vanish on newly wet cells outside their support.",
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
     "wetting_front_nl_predictor": "Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample.",
+    "compensated_blr_cholesky": "Storage-scaled compensated BLR guarantees unconditional PSD perturbation, κ(T)-independent 1 + 2δmax spectral conditioning, Schur Loewner monotonicity, M-matrix tile-drop pivot survival, a sound rational Frobenius-budget verifier, and a 2×2 diagonal-scaled breakdown counterexample.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -411,6 +413,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "Floating-point rounding, stage-dependent face conductance updates, or recession-limb drainage reversals.",
             "Compiled-engine parity, empirical Newton speedup, physical validation or Tier A attestation.",
+        ],
+    },
+    "compensated_blr_cholesky": {
+        "package": "FloodLeanCompensatedBlrCholesky",
+        "title": "Storage-scaled compensated BLR Cholesky and M-matrix tile-drop",
+        "scope": PACK_SCOPES["compensated_blr_cholesky"],
+        "does_not_prove": [
+            "Wall-clock speedup at ≤ 1M cells on 4–8 CPU cores (empirically outperformed by exact supernodal Cholesky; SS-CBLR targets the 2.5M–10M+ cell asymptotic regime).",
+            "Floating-point RRQR rounding, empirical rank decay, compiled-engine parity, physical validation or Tier A attestation.",
         ],
     },
 }
