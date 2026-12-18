@@ -5428,10 +5428,14 @@ def _effective_pub_date(entry: dict, clean_vers: list[dict], *, withdrawn: bool)
     version_dates = [d for d in (_valid_iso_date(v.get("posted")) for v in clean_vers) if d]
     all_dates = [d for d in (posted_iso, revised_iso, *version_dates) if d]
     latest = max(all_dates) if all_dates else ""
-    if revised_iso and (not posted_iso or revised_iso > posted_iso):
-        display = f"Revised {revised_iso} · posted {posted_iso}" if posted_iso else f"Revised {revised_iso}"
-    elif version_dates and posted_iso and min(version_dates) < posted_iso:
-        display = f"Revised {posted_iso} · first posted {min(version_dates)}"
+    earliest = min(all_dates) if all_dates else ""
+    if latest and earliest and latest > earliest:
+        if posted_iso and posted_iso == earliest:
+            display = f"Revised {latest} · posted {posted_iso}"
+        else:
+            display = f"Revised {latest} · first posted {earliest}"
+    elif revised_iso and not posted_iso:
+        display = f"Revised {latest}"
     else:
         display = latest or posted_raw
     return latest, display

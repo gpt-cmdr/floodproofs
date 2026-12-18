@@ -1021,6 +1021,13 @@ class SiteBuildTests(unittest.TestCase):
                         "versions": [{"version": "v1", "posted": "2026-12-10"}],
                         "review_label": "Posted", "lean_label": "Lean compiles",
                     },
+                    {
+                        "id": "FL-2026-0007", "slug": "version-newer-than-revised", "version": "v3", "type": "preprint",
+                        "title": "Version Snapshot Newer Than Revised Field", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 7, "posted": "2026-12-11", "revised": "2026-12-15",
+                        "versions": [{"version": "v2", "posted": "2026-12-19"}],
+                        "review_label": "Posted", "lean_label": "No Lean",
+                    },
                 ]
             },
         )
@@ -1030,6 +1037,7 @@ class SiteBuildTests(unittest.TestCase):
             ("tie-early-z-slug", "preprint"),
             ("tie-late-a-slug", "lean-proof"),
             ("v2-revised-paper", "lean-proof"),
+            ("version-newer-than-revised", "preprint"),
         ):
             self.put(
                 f"papers/{slug}/metadata.json",
@@ -1048,6 +1056,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("Ordered newest published or revised first.", preprints_html)
 
         expected_order = [
+            "item-community-version-newer-than-revised",  # versions[0].posted 2026-12-19 > revised 2026-12-15
             "item-community-revised-via-field",  # revised 2026-12-18
             "item-community-v2-revised-paper",   # v2 posted 2026-12-17
             "item-community-tie-late-a-slug",    # 2026-12-16, FL-2026-0005 > FL-2026-0004 despite 'a' < 'z'
@@ -1057,7 +1066,8 @@ class SiteBuildTests(unittest.TestCase):
         positions = [preprints_html.index(item_id) for item_id in expected_order]
         self.assertEqual(positions, sorted(positions), msg=f"Unexpected preprints.html order: {positions}")
 
-        # Revised metadata labels clearly distinguish revision vs initial posting dates
+        # Revised metadata labels always use the latest date governing sort order
+        self.assertIn("Revised 2026-12-19 · posted 2026-12-11", preprints_html)
         self.assertIn("Revised 2026-12-18 · posted 2026-12-11", preprints_html)
         self.assertIn("Revised 2026-12-17 · first posted 2026-12-10", preprints_html)
 
