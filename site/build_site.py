@@ -3143,6 +3143,7 @@ def page_preprints(community: list[dict]) -> str:
     if community:
         community_section = (
             f'<h2 id="community">Community preprints, proofs, refutations &amp; software</h2>\n'
+            f'<p class="small muted">Ordered newest published or revised first.</p>\n'
             f'<div class="hub-tools"><div class="search-row"><div class="search-wrap">'
             f'<input id="pub-search" type="search" autocomplete="off" spellcheck="false" '
             f'placeholder="Filter community preprints, proofs, and software by keyword (e.g. HAND, TauDEM, HDF, DSS, SWMM)" '
@@ -5403,6 +5404,57 @@ def community_page(entry: dict, meta: dict, folder: Path, item: dict, *,
     )
 
 
+def _valid_iso_date(raw: object) -> str:
+    """Return a validated YYYY-MM-DD string, or empty string if absent/invalid."""
+    if not isinstance(raw, str):
+        return ""
+    s = raw.strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        return ""
+    try:
+        dt.date.fromisoformat(s)
+    except ValueError:
+        return ""
+    return s
+
+
+def _effective_pub_date(entry: dict, clean_vers: list[dict], *, withdrawn: bool) -> tuple[str, str]:
+    """Return (sort_date_iso, display_meta) using the latest published or revised date."""
+    posted_raw = str(entry.get("posted") or "").strip()
+    posted_iso = _valid_iso_date(posted_raw)
+    if withdrawn:
+        return posted_iso, posted_raw
+    revised_iso = _valid_iso_date(entry.get("revised")) or _valid_iso_date(entry.get("updated"))
+    version_dates = [d for d in (_valid_iso_date(v.get("posted")) for v in clean_vers) if d]
+    all_dates = [d for d in (posted_iso, revised_iso, *version_dates) if d]
+    latest = max(all_dates) if all_dates else ""
+    earliest = min(all_dates) if all_dates else ""
+    if latest and earliest and latest > earliest:
+        if posted_iso and posted_iso == earliest:
+            display = f"Revised {latest} · posted {posted_iso}"
+        else:
+            display = f"Revised {latest} · first posted {earliest}"
+    elif revised_iso and not posted_iso:
+        display = f"Revised {latest}"
+    else:
+        display = latest or posted_raw
+    return latest, display
+
+
+def _pub_id_sort_tuple(pub_id: object) -> tuple[int, int]:
+    if isinstance(pub_id, str):
+        m = re.fullmatch(r"FL-(\d{4})-(\d+)", pub_id.strip())
+        if m:
+            return (int(m.group(1)), int(m.group(2)))
+    return (0, 0)
+
+
+def _community_sort_key(item: dict) -> tuple[str, tuple[int, int], str]:
+    """Sort key for newest-published-or-revised-first ordering with publication ID tie-breaking."""
+    sort_date = _valid_iso_date(item.get("_sort_date")) or _valid_iso_date(item.get("meta"))
+    return (sort_date, _pub_id_sort_tuple(item.get("publication_id")), str(item.get("id") or ""))
+
+
 def community_publications(root: Path, write, flagship_responses_out: list[dict] | None = None) -> list[dict]:
     root = root.resolve()
     index = root / "publishing" / "publications.json"
@@ -5522,12 +5574,14 @@ def community_publications(root: Path, write, flagship_responses_out: list[dict]
         screening_html, screening_models = ("", []) if withdrawn else review_screening_data(folder, commit)
         inc = [] if withdrawn else incoming.get(pub_id, [])
         clean_vers = [] if withdrawn else _clean_versions(entry.get("versions"))
+        sort_date, meta_display = _effective_pub_date(entry, clean_vers, withdrawn=withdrawn)
         item = {
             "id": "community-" + slug, "title": title,
             "desc": desc, "cat": {"lean-proof": "pack", "refutation": "refutation"}.get(kind, "method"),
             "tone": "info", "href": f"papers/{slug}.html", "action": "Read submission", "links": links,
             "pills": pills, "tags": f"{slug} {pub_id} {version} {kind} {lean} {hv or ''}".strip(),
-            "meta": str(entry.get("posted") or ""),
+            "meta": meta_display,
+            "_sort_date": sort_date,
             "publication_id": pub_id or None,
             "version": version,
             "versions": clean_vers if clean_vers else None,
@@ -5552,6 +5606,7 @@ def community_publications(root: Path, write, flagship_responses_out: list[dict]
             narrow=True,
         ))
         items.append(item)
+    items.sort(key=_community_sort_key, reverse=True)
     return items
 
 
@@ -6001,8 +6056,8 @@ def main() -> int:
         if (item.get("pills") or [("", "")])[0][1] in {"preprint", "lean-proof", "refutation", "evidence"}
     ]
     software_community = [item for item in community if item not in research_community]
-    research_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
-    software_community.sort(key=lambda it: (it.get("meta") or "", it["id"]), reverse=True)
+    research_community.sort(key=_community_sort_key, reverse=True)
+    software_community.sort(key=_community_sort_key, reverse=True)
     flagship_hub_item = dict(ITEMS[0])
     if flagship_responses:
         flagship_hub_item["responses"] = [

@@ -985,6 +985,103 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("logo.png: ", out)
         self.assertIn("logo.png: forbidden token [retired ORCID]", out)
 
+    def test_preprints_and_hub_ordered_by_published_or_revised_date(self):
+        self.put(
+            "publishing/publications.json",
+            {
+                "publications": [
+                    {
+                        "id": "FL-2026-0002", "slug": "oldest-paper", "type": "preprint",
+                        "title": "Oldest Paper", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 2, "posted": "2026-12-11",
+                        "review_label": "Posted", "lean_label": "No Lean",
+                    },
+                    {
+                        "id": "FL-2026-0003", "slug": "revised-via-field", "type": "preprint",
+                        "title": "Older Paper Revised Later", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 3, "posted": "2026-12-11", "revised": "2026-12-18",
+                        "review_label": "Posted", "lean_label": "No Lean",
+                    },
+                    {
+                        "id": "FL-2026-0004", "slug": "tie-early-z-slug", "type": "preprint",
+                        "title": "Same Day Lower ID", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 4, "posted": "2026-12-16",
+                        "review_label": "Posted", "lean_label": "No Lean",
+                    },
+                    {
+                        "id": "FL-2026-0005", "slug": "tie-late-a-slug", "type": "lean-proof",
+                        "title": "Same Day Higher ID", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 5, "posted": "2026-12-16",
+                        "review_label": "Posted", "lean_label": "Lean compiles",
+                    },
+                    {
+                        "id": "FL-2026-0006", "slug": "v2-revised-paper", "version": "v2", "type": "lean-proof",
+                        "title": "V2 Revised Paper", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 6, "posted": "2026-12-17",
+                        "versions": [{"version": "v1", "posted": "2026-12-10"}],
+                        "review_label": "Posted", "lean_label": "Lean compiles",
+                    },
+                    {
+                        "id": "FL-2026-0007", "slug": "version-newer-than-revised", "version": "v3", "type": "preprint",
+                        "title": "Version Snapshot Newer Than Revised Field", "source_repo": "gpt-cmdr/floodproofs-preprints",
+                        "source_pr": 7, "posted": "2026-12-11", "revised": "2026-12-15",
+                        "versions": [{"version": "v2", "posted": "2026-12-19"}],
+                        "review_label": "Posted", "lean_label": "No Lean",
+                    },
+                ]
+            },
+        )
+        for slug, kind in (
+            ("oldest-paper", "preprint"),
+            ("revised-via-field", "preprint"),
+            ("tie-early-z-slug", "preprint"),
+            ("tie-late-a-slug", "lean-proof"),
+            ("v2-revised-paper", "lean-proof"),
+            ("version-newer-than-revised", "preprint"),
+        ):
+            self.put(
+                f"papers/{slug}/metadata.json",
+                {
+                    "title": slug, "type": kind, "plain_summary": f"Summary for {slug}.",
+                    "does_not_show": "Synthetic ordering check only.",
+                    "ai_assistance": {"used": False},
+                },
+            )
+            self.put(f"papers/{slug}/manuscript.md", f"# {slug}\n\nBody.\n")
+            if kind == "lean-proof":
+                self.put(f"papers/{slug}/lean/Check.lean", "theorem t : True := trivial\n")
+
+        feed = self.build_and_verify("--preprints-dir", self.preprints)
+        preprints_html = self.read("preprints.html")
+        self.assertIn("Ordered newest published or revised first.", preprints_html)
+
+        expected_order = [
+            "item-community-version-newer-than-revised",  # versions[0].posted 2026-12-19 > revised 2026-12-15
+            "item-community-revised-via-field",  # revised 2026-12-18
+            "item-community-v2-revised-paper",   # v2 posted 2026-12-17
+            "item-community-tie-late-a-slug",    # 2026-12-16, FL-2026-0005 > FL-2026-0004 despite 'a' < 'z'
+            "item-community-tie-early-z-slug",   # 2026-12-16, FL-2026-0004
+            "item-community-oldest-paper",       # 2026-12-11
+        ]
+        positions = [preprints_html.index(item_id) for item_id in expected_order]
+        self.assertEqual(positions, sorted(positions), msg=f"Unexpected preprints.html order: {positions}")
+
+        # Revised metadata labels always use the latest date governing sort order
+        self.assertIn("Revised 2026-12-19 · posted 2026-12-11", preprints_html)
+        self.assertIn("Revised 2026-12-18 · posted 2026-12-11", preprints_html)
+        self.assertIn("Revised 2026-12-17 · first posted 2026-12-10", preprints_html)
+
+        # Homepage hub shelf preserves the exact same newest-first order after the flagship item
+        hub_ids = [it["id"] for it in feed["items"] if it["id"].startswith("community-")]
+        self.assertEqual(hub_ids, [x.removeprefix("item-") for x in expected_order])
+
+        # proofs.json community proof entries also inherit newest-first order
+        proofs_json = json.loads(self.read("proofs.json"))
+        self.assertEqual(
+            [cp["slug"] for cp in proofs_json["community_proofs"]],
+            ["v2-revised-paper", "tie-late-a-slug"],
+        )
+
 
 class DeployWorkflowTests(unittest.TestCase):
     def test_checkout_is_pinned_and_pull_request_target_is_absent(self):
