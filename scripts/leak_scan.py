@@ -69,6 +69,10 @@ except ImportError:
         return [name for name, rx in _SECRET_RES if rx.search(text)]
 
 SKIP_DIRS = {".git", ".lake", "build", "__pycache__", ".pytest_cache", "dist"}
+# A regular file named `.git` is a gitlink pointer written by `git worktree` or a submodule
+# checkout (`gitdir: <absolute local path>`). Git refuses to track any path named `.git`, so it
+# can never reach a commit, but it always names the local checkout path and must not be scanned.
+SKIP_FILES = {".git"}
 # Retired public terminology is checked in prose AND in manuscript/Lean sources (DF-M6).
 PUBLIC_DOC_SUFFIXES = (".md", ".yml", ".yaml", ".tex", ".lean")
 
@@ -145,6 +149,8 @@ def scan_repo(root):
     for folder, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(files):
+            if name in SKIP_FILES:
+                continue
             full = os.path.join(folder, name)
             rel = os.path.relpath(full, root).replace(os.sep, "/")
             try:
