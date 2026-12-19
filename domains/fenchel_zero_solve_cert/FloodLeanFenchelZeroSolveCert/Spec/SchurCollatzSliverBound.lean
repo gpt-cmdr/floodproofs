@@ -5,8 +5,9 @@ public import FloodLeanFenchelZeroSolveCert.Spec.Common
 /-!
 # Spec `SchurCollatzSliverBound` — Row-Sum and Schur–Collatz Error Certificate Quantities
 
-Computable functions of the residual `r` that bound the error `e` of a linear system `A e = r`, over
-the `matVec`, `InvPos` and `SddZMatrix` definitions of `Spec/Common.lean`. They state:
+Exact-real certificate quantities of the residual `r` that bound the error `e` of a linear system
+`A e = r`, over the `matVec`, `InvPos` and `SddZMatrix` definitions of `Spec/Common.lean`. They
+state:
 
 1. `row_sum_slack_bound` — `|e_i| ≤ max_j |r_j| / s_j`, with `s = rowSum A > 0` everywhere.
 2. `schur_collatz_sliver_bound` — `|e_i| ≤ ρ_wet + δ_max` for an independent sliver set `S`,
@@ -20,11 +21,11 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 | Item | Kind | Source pointer | Paired L2 boundary probe |
 | :--- | :--- | :--- | :--- |
-| `InvPos A` with `rowSum A j = 0` on `S` | abstract-input | Casulli Jacobian with coupled dry cells | `PENDING-L2: dry-cell inverse-positivity probe` |
-| `0 ≤ rowSum A j` on `S` (needed: `A = [[1, -2], [0, 1]]`, `S = {0}`, `r = (0, 1)` gives `e_0 = 2 > 1`) | abstract-input | Non-negative storage slope on the diagonal | `PENDING-L2: negative row-slack rejection probe` |
-| `r` is the exact residual `A e` | abstract-input | Krylov stopping test on a recursive residual | `PENDING-L2: true versus recursive residual drift sweep` |
-| Choice of `S` (any finite set meeting the hypotheses) | abstract-input | Sliver and dry-cell selector | `PENDING-L2: selector independence check` |
-| `⨆` over an empty index type is `0` on `ℝ` (`S = ∅` or `S = univ`) | startup-override | Empty-set reduction in a certificate kernel | `PENDING-L2: empty sliver and all-sliver cases` |
+| `InvPos A` with `rowSum A j = 0` on `S` | abstract-input | Casulli Jacobian with coupled dry cells | `tests/test_schur_collatz_l2_probes.py::test_dry_cell_inverse_positivity_and_disconnected_rejection` |
+| `0 ≤ rowSum A j` on `S` (needed: `A = [[1, -2], [0, 1]]`, `S = {0}`, `r = (0, 1)` gives `e_0 = 2 > 1`) | abstract-input | Non-negative storage slope on the diagonal | `tests/test_schur_collatz_l2_probes.py::test_negative_row_slack_counterexample_and_rejection` |
+| `r` is the exact residual `A e` | abstract-input | Krylov stopping test on a recursive residual | `tests/test_schur_collatz_l2_probes.py::test_true_vs_recursive_residual_drift_margin` |
+| Choice of `S` (any finite set meeting the hypotheses) | abstract-input | Sliver and dry-cell selector | `tests/test_schur_collatz_l2_probes.py::test_selector_independence_and_cluster_margin` |
+| `⨆` over an empty index type is `0` on `ℝ` (`S = ∅` or `S = univ`) | startup-override | Empty-set reduction in a certificate kernel | `tests/test_schur_collatz_l2_probes.py::test_empty_sliver_and_all_sliver_boundary_cases` |
 -/
 
 @[expose] public section
