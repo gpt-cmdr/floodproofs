@@ -43,8 +43,8 @@ SITE = "https://floodproofs.com"
 # The date shown with the pack and statement counts, and the inventory it was set for. The build stops
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
-AS_OF = "2026-12-25"
-AS_OF_INVENTORY = (21, 478)  # packs, frozen statements
+AS_OF = "2026-12-26"
+AS_OF_INVENTORY = (21, 482)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "
                 "The public site is built from main only.")
@@ -221,7 +221,7 @@ PACKS = [
     ("domains/h5_limits_l1code", 16, "L1 (L1-code)", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "h5_limits_l1code"),
     ("domains/calendar_hinnant_l1code", 23, "L1 (L1-code)", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "calendar_hinnant_l1code"),
     ("domains/courant_gpu_mp_agmg", 12, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "courant_gpu_mp_agmg"),
-    ("domains/fenchel_zero_solve_cert", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "fenchel_zero_solve_cert"),
+    ("domains/fenchel_zero_solve_cert", 17, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "fenchel_zero_solve_cert"),
     ("domains/rtz_quantized_sdd_kron", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "rtz_quantized_sdd_kron"),
     ("domains/differential_direct_pod", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "differential_direct_pod"),
     ("domains/storage_scaled_tile_ic", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "storage_scaled_tile_ic"),
@@ -252,7 +252,7 @@ PACK_SCOPES = {
     "h5_limits_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust HDF5 resource-limit functions. The package records HYPOTHESIS pending the upstream, CI and review gates.",
     "calendar_hinnant_l1code": "Locally replayed Charon/Aeneas extraction of pinned Rust civil-calendar conversions from fast-dss and fast-hdf. The package records HYPOTHESIS pending CI and review gates.",
     "courant_gpu_mp_agmg": "Timestep scaling preserves selected coupling ratios. Boolean aggregation preserves diagonal dominance, and a guarded warm start bounds the Euclidean residual.",
-    "fenchel_zero_solve_cert": "A rational duality-gap checker bounds the energy error of a candidate stage profile under the stated feasibility assumptions.",
+    "fenchel_zero_solve_cert": "A rational duality-gap checker bounds the energy error of a candidate stage profile under the stated feasibility assumptions. Residual-based certificates bound the error of inverse-positive linear systems, including cells with zero row sum.",
     "rtz_quantized_sdd_kron": "Truncating nonnegative weights preserves strict row dominance. A counterexample shows how rounding to nearest can break it. Exact condensation preserves the modeled matrix structure.",
     "differential_direct_pod": "The model bounds the effect of storage changes and characterizes energy-optimal predictions in a fixed subspace.",
     "storage_scaled_tile_ic": "A storage-relative row budget bounds the generalized Rayleigh quotient spread. A four-cell chain defeats diagonal scaling. Historical snapshots vanish on newly wet cells outside their support.",

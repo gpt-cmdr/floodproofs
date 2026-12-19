@@ -125,9 +125,9 @@ class SiteBuildTests(unittest.TestCase):
         # and AS_OF_INVENTORY in site/build_site.py, then this line.
         self.assertEqual(
             (proofs_json["generated"], proofs_json["summary"]["core_packs"], proofs_json["summary"]["core_frozen_theorems"]),
-            ("2026-12-25", 21, 478),
+            ("2026-12-26", 21, 482),
         )
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 478)
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 482)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")
@@ -150,8 +150,8 @@ class SiteBuildTests(unittest.TestCase):
     def test_new_statements_cannot_appear_under_the_old_date(self):
         builder = self.site / "build_site.py"
         text = builder.read_text(encoding="utf-8")
-        self.assertIn("AS_OF_INVENTORY = (21, 478)", text)
-        builder.write_text(text.replace("AS_OF_INVENTORY = (21, 478)", "AS_OF_INVENTORY = (21, 477)"), encoding="utf-8")
+        self.assertIn("AS_OF_INVENTORY = (21, 482)", text)
+        builder.write_text(text.replace("AS_OF_INVENTORY = (21, 482)", "AS_OF_INVENTORY = (21, 481)"), encoding="utf-8")
         self.assertIn("Set AS_OF and AS_OF_INVENTORY together", self.run_python(builder, expected=1))
 
     def test_rust_packs_are_not_presented_as_reviewed_attested_or_about_compiled_code(self):
