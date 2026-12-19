@@ -1,0 +1,28 @@
+# AI Assistance Disclosure (`papers/multi_storm_ensemble_batched_engine`)
+
+Prepared in alignment with 2026–2027 editorial transparency standards for Elsevier, AGU, ASCE, and ITP computational-science venues.
+
+## 1. Human Authorship and Accountability
+
+- **No AI co-authors:** No generative AI system or coding agent is listed as an author. The named human author (William M. Katzenmeyer, P.E., C.F.M., ORCID `0009-0009-3288-8204`) holds full scientific, technical, and legal accountability for every mathematical statement, scope boundary, and manuscript claim prior to any external release or submission.
+- **Pre-submission status:** This directory is a **Pre-Submission Draft** held under co-author review and consent. No formal journal submission, arXiv/EarthArXiv posting, or archival DOI minting may occur without explicit human sign-off.
+
+## 2. Tools, Model Families, and Deterministic Verification Separation
+
+| Role | System / Tool | Exact Scope of Contribution | Independent Verification Arbiter |
+| :--- | :--- | :--- | :--- |
+| **Mathematical Formalization & Drafting (Builder)** | Google Gemini (agentic coding session) | Drafted Lean `v4.36.0` specifications, proofs, witnesses (`domains/ensemble_batched_precond`), vector SVG architecture/scaling diagrams, manuscript prose, `CLAIM_MAP.md`, and `REVIEW_GUIDE.md`. | Lean `v4.36.0` official kernel + 5 external proof checkers (`leanchecker`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`) + deterministic Python CI checks (`pre_pr_check.py`, `check_claim_map.py`, `leak_scan.py`, `verify_citations.py`). |
+| **Empirical Section Transcription & Drafting (Builder, 2026-12-18 revision)** | Anthropic Claude (agentic coding session) | Transcribed the measured CPU `E-MM-PCG` and GPU `Ensemble-AGMG-B` linear-solve results (manuscript Sections 5.1–5.3) from internal benchmark job logs, drafted the kill-test scorecard and scope-boundary updates, and updated `CLAIM_MAP.md` and `REVIEW_GUIDE.md`. No Lean statement, proof, or witness was changed. | Human author check against the raw job logs; deterministic CI checks. Because Anthropic Claude has now served as a Builder for this paper, the cross-family Referee for the empirical sections must come from a third model family or be a human reviewer. |
+| **Deterministic Machine Checkers (Non-LLM)** | Lean `v4.36.0`, `lake comparator --paranoid`, `AxiomAudit.lean`, `scripts/pre_pr_check.py`, `site/verify_site.py` | Independently verified all 12 frozen theorems (`0 sorry`, 3-axiom standard allowlist only, 6 non-vacuity witnesses, 0 warnings), line/anchor integrity of `CLAIM_MAP.md`, executive-summary word-count gate, citation syntax, and zero-leak hygiene. | Reproducible offline via one-command replay in `REVIEW_GUIDE.md` and GitHub Actions CI (`verify-domain.yml`, `ci.yml`). |
+| **Independent Cross-Family Audit (Referee)** | Fresh-context non-Google model family (e.g., Anthropic Claude) and/or human hydraulic reviewer | **Pending human-initiated pre-submission audit** prior to any journal or preprint submission (strictly separate model family from Builder: `Builder Family A != Referee Family B != Deterministic Kernel`). | Schema-2 review receipt validated by `scripts/pre_pr_check.py --review-receipt` (required before external submission). |
+
+## 3. Archival Provenance and Peer-Review Boundaries
+
+- **Archival DOI requirement:** Before submission to any journal requiring archival software citations (AGU, Elsevier, ACM), a release snapshot of `gpt-cmdr/floodproofs` including `domains/ensemble_batched_precond` and this paper package will be archived to a permanent Zenodo DOI rather than relying solely on a mutable GitHub branch URL.
+- **External peer-review boundary:** Any AI-assisted adversarial refereeing described in FloodProofs is strictly for pre-submission internal quality assurance on the authors' own work. Generative AI is never used to conduct confidential external peer review of other authors' manuscripts.
+- **Honest separation of evidence:** `manuscript.md` separates three kinds of evidence:
+  - machine-checked `L1` exact-arithmetic theorems (`EN.1`–`EN.6`);
+  - measured compiled-kernel linear-solve benchmarks (Sections 5.1–5.3), which are not reproducible until the engine is public and are not end-to-end runs or stage parity;
+  - unmeasured analytical roofline projections (Section 5.5, `PENDING-L2`).
+
+  None of the three is presented as another.
