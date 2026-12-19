@@ -18,7 +18,7 @@ a0f56b2b9da7edebff5d6cae40ab624d20627c01c224326e7ed45a19c5829997  c_source  code
 
 # --- Frozen L1 targets (C refinement remains a proof obligation) ----------------
 # Bind the domain's frozen-statement manifest, which itself hashes every Spec/ and Challenge/ file.
-ab5162559e96a15f605c424ee3328b504fec04af7295f5a74cde2f6b20775164  l1_spec  domains/fenchel_zero_solve_cert/spec/SHA256SUMS.txt
+c990c2ae6bd9e129333678108d7ff4e12c931d3ad82427d24fa14253924bfdff  l1_spec  domains/fenchel_zero_solve_cert/spec/SHA256SUMS.txt
 a2722b1fb32d6d1de668acdbfcf8a364c8d5222d4ed0764aafc9ba2f6e950e66  l1_spec  domains/rtz_quantized_sdd_kron/spec/SHA256SUMS.txt
 
 # --- ProofCert (L1.5c) statement and proof (PENDING: not produced yet) -------------------------
