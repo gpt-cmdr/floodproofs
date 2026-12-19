@@ -27,7 +27,7 @@ Structured around Bram Cohen's 4 Lean engineering principles (**Modularize** sha
 
 ## Extension — Row-Sum and Schur–Collatz Error Certificates
 
-[`Challenge/SchurCollatzSliverBound.lean`](Challenge/SchurCollatzSliverBound.lean) adds four proved theorems that bound the error `e` of `A e = r` from the residual `r`. The `FC.1`–`FC.6` statements are unchanged.
+[`Challenge/SchurCollatzSliverBound.lean`](Challenge/SchurCollatzSliverBound.lean) adds four frozen theorems, proved in [`Proof/SchurCollatzSliverBound.lean`](FloodLeanFenchelZeroSolveCert/Proof/SchurCollatzSliverBound.lean). The first three bound the error `e` of `A e = r` from the residual `r`. The `FC.1`–`FC.6` statements are unchanged.
 
 - `row_sum_slack_bound`: `|e_i| ≤ max_j |r_j| / s_j`, where `s = rowSum A > 0`.
 - `schur_collatz_sliver_bound`: `|e_i| ≤ ρ_wet + δ_max` for an independent sliver set `S`. Exactly dry cells (`s_j = 0`) are allowed on `S`.
@@ -35,8 +35,6 @@ Structured around Bram Cohen's 4 Lean engineering principles (**Modularize** sha
 - `rtz_entrywise_sdd_preservation`: truncating off-diagonal weights toward zero keeps the Z-matrix sign and never shrinks a row margin.
 
 Inverse-positivity of `A` is a hypothesis of the first three. `sdd_zmatrix_invPos` supplies it only when every row sum is strictly positive, so it must be justified separately when `S` contains dry cells. The sliver and cluster bounds also assume `s_j ≥ 0` on `S`.
-
-**Gate coverage.** These theorems are not listed in `comparator.json`. `gate/gate.sh` pins the file by hash and builds it in step 7, but its axiom audit and kernel replay (steps 5 and 6) cover only `FloodLeanFenchelZeroSolveCert/`. Check the module directly with `lake build --wfail Challenge.SchurCollatzSliverBound` and `lake env leanchecker Challenge.SchurCollatzSliverBound`.
 
 ## What Lean Does NOT Prove
 
