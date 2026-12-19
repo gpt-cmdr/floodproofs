@@ -184,8 +184,13 @@ A `cert`-lane theorem is relative to (upstream `code-proof` README and `SKILL.md
 
 ## 7. Authoring guide: four principles for L1 and L1.5 work
 
-The maintainers credit these four principles to Bram Cohen. A primary public source was **not**
-located on 2026-12-16; confirm the citation before quoting them in any Track 3 paper.
+These four principles (Modularize, Memoize, Program, Derive) are Bram Cohen's (GitHub
+[`@bramcohen`](https://github.com/bramcohen)). The maintainers confirmed him as the primary source
+of the attribution on 2026-12-18. No public written source, such as a post, talk or paper, is
+linked here yet. Until one is, Track 3 papers should credit the principles to Bram Cohen by name
+as a maintainer-confirmed attribution (personal communication) and paraphrase them. They should
+not quote the wording below as if it came from a publication. The elaborations under each
+principle are FloodProofs's own.
 
 1. **Modularize.** One small function per proof obligation; one domain per Lean package; one
    Trust Core routine per C file with its own header contract. Small units keep statements

@@ -74,6 +74,7 @@ Naming a person or project here acknowledges public work and inspiration; it doe
 - **Scott Jeffers (`@scott-jeffers`, [`scott-jeffers/benchmark1d2d`](https://github.com/scott-jeffers/benchmark1d2d)):** Publishes open 1D/2D hydraulic verification and validation benchmarks and structured evidence reporting that inspired FloodProofs's `domains/benchmark1d2d/` pilot stub and explicit `L1`/`L2` evidence separation.
 - **Bob Dickinson (`@dickinsonre`, [`dickinsonre/swmm5-xsect-lean`](https://github.com/dickinsonre/swmm5-xsect-lean)):** Published an independent Lean 4 formalization of EPA SWMM cross-section geometry; FloodProofs cites this public repository in Stage 0 prior-art checks as concurrent open-source formalization work on SWMM hydraulics.
 - **Qiusheng Wu (`@giswqs`, [`opengeos/terrio`](https://github.com/opengeos/terrio)) & Kyle Walker ([`walkerke/freestiler`](https://github.com/walkerke/freestiler)):** Maintain open geospatial Rust/Python tooling (`terrio`, `wasm32`, vector tiling, and benchmark suites) that directly enabled native Rust geospatial workflows in `ras-commander` and inspired FloodProofs's **Track 1 decoupling rule** and bare-metal profiling loop.
+- **Bram Cohen (`@bramcohen`):** Originated the four Lean proof-engineering principles FloodProofs follows: **Modularize, Memoize, Program, Derive**. The maintainers confirmed the attribution on 2026-12-18. It is credited as a personal communication until a public written source is linked (see [`docs/L15_CODE_PROOF_LAYER.md`](docs/L15_CODE_PROOF_LAYER.md) §7).
 
 ---
 
