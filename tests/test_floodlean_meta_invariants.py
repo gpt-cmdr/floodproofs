@@ -609,6 +609,21 @@ class ScannerBlindSpotTests(unittest.TestCase):
         self.assertIn("local-file-uri", self.scan("docs/a.md", "open file" + ":///home/x/report.pdf\n"))
         self.assertEqual(self.scan("docs/a.md", "see https://example.org/a and `file" + "://` URIs\n"), [])
 
+    def test_gitlink_pointer_file_is_skipped_but_tracked_files_are_not(self):
+        # `git worktree add` and submodules write a `.git` FILE holding the local checkout path.
+        root = tmpdir(self, "floodlean-leak-")
+        leaky = "gitdir: %s/work/repo/.git/worktrees/x\n" % DRIVE
+        write(os.path.join(root, ".git"), leaky)
+        write(os.path.join(root, "sub", ".git"), leaky)
+        self.assertEqual(leak_scan.scan_repo(root), [])
+        write(os.path.join(root, "docs", "a.md"), leaky)
+        self.assertEqual([label for _, _, label in leak_scan.scan_repo(root)], ["private-local-drive"])
+        # Only the exact name `.git` is skipped: tracked dotfiles that merely start with `.git` are still scanned.
+        write(os.path.join(root, ".gitignore"), leaky)
+        write(os.path.join(root, ".gitattributes"), leaky)
+        self.assertEqual(sorted(rel for rel, _, _ in leak_scan.scan_repo(root)),
+                         [".gitattributes", ".gitignore", "docs/a.md"])
+
     def test_orcid_checksum(self):
         good = "0009-0009-3288-8204"
         bad = "0009-0003-" + "2907-1906"
