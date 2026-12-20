@@ -2,6 +2,8 @@
 # Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
 # Hypothesis-free theorems (c4_decreasing_slope_survives_fc1, inexact_newton_normwise_counterexample,
 # cascade5_checker_verified, cascade5_zero_solve_error_bound) are frozen in ../comparator.json.
+# rtz_entrywise_sdd_preservation is also frozen there; its hypotheses are explicit (no bundle) and
+# rtz_entrywise_truncation_witness satisfies them.
 
 FloodLeanFenchelZeroSolveCert.casulliEnergy_convexOn_and_root_min             FloodLeanFenchelZeroSolveCert.CasulliEnergyValid      FloodLeanFenchelZeroSolveCert.casulliEnergyValid_c4_witness
 FloodLeanFenchelZeroSolveCert.casulliEnergy_strictConvexOn_and_unique_root    FloodLeanFenchelZeroSolveCert.CasulliEnergyCoercive   FloodLeanFenchelZeroSolveCert.casulliEnergyCoercive_c4_witness
@@ -12,3 +14,6 @@ FloodLeanFenchelZeroSolveCert.inexact_newton_componentwise_monotone           Fl
 FloodLeanFenchelZeroSolveCert.sdd_zmatrix_invPos                              FloodLeanFenchelZeroSolveCert.SddZMatrix              FloodLeanFenchelZeroSolveCert.sddZMatrix_witness
 FloodLeanFenchelZeroSolveCert.dry_basin_trichotomy                            FloodLeanFenchelZeroSolveCert.DryBasinValid           FloodLeanFenchelZeroSolveCert.dryBasinValid_witness
 FloodLeanFenchelZeroSolveCert.verifyZeroSolveGap_sound                        FloodLeanFenchelZeroSolveCert.RatCheckerValid         FloodLeanFenchelZeroSolveCert.ratCheckerValid_witness
+FloodLeanFenchelZeroSolveCert.row_sum_slack_bound                             FloodLeanFenchelZeroSolveCert.SddZMatrix              FloodLeanFenchelZeroSolveCert.sddZMatrix_witness
+FloodLeanFenchelZeroSolveCert.schur_collatz_sliver_bound                      FloodLeanFenchelZeroSolveCert.InvPos                  FloodLeanFenchelZeroSolveCert.schur_collatz_sliver_dry_witness
+FloodLeanFenchelZeroSolveCert.schur_collatz_cluster_bound                     FloodLeanFenchelZeroSolveCert.InvPos                  FloodLeanFenchelZeroSolveCert.schur_collatz_cluster_dry_witness

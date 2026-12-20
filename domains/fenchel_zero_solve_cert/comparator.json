@@ -14,7 +14,11 @@
     "FloodLeanFenchelZeroSolveCert.dry_basin_trichotomy",
     "FloodLeanFenchelZeroSolveCert.verifyZeroSolveGap_sound",
     "FloodLeanFenchelZeroSolveCert.cascade5_checker_verified",
-    "FloodLeanFenchelZeroSolveCert.cascade5_zero_solve_error_bound"
+    "FloodLeanFenchelZeroSolveCert.cascade5_zero_solve_error_bound",
+    "FloodLeanFenchelZeroSolveCert.row_sum_slack_bound",
+    "FloodLeanFenchelZeroSolveCert.schur_collatz_sliver_bound",
+    "FloodLeanFenchelZeroSolveCert.schur_collatz_cluster_bound",
+    "FloodLeanFenchelZeroSolveCert.rtz_entrywise_sdd_preservation"
   ],
   "permitted_axioms": [
     "propext",

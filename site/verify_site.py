@@ -1807,7 +1807,7 @@ def main() -> int:
             "ep45_flow_roughness": 29, "fluvial_pluvial": 55, "orifice_float_l4": 6,
             "subdomain_interface": 37, "hechms": 44, "h5_limits_l1code": 16,
             "calendar_hinnant_l1code": 23, "subgrid_htab_bias": 18,
-            "courant_gpu_mp_agmg": 12, "fenchel_zero_solve_cert": 13,
+            "courant_gpu_mp_agmg": 12, "fenchel_zero_solve_cert": 17,
             "rtz_quantized_sdd_kron": 15, "differential_direct_pod": 6,
             "algebraic_tnnmg_multirate": 25, "storage_scaled_tile_ic": 6,
             "wetting_front_nl_predictor": 13,
@@ -1893,7 +1893,7 @@ def main() -> int:
         check(proofs_feed.get("page") == SITE + "/proofs", "proofs.json: page URL mismatch")
         check("UNTRUSTED-DATA NOTICE" in proofs_feed.get("notice", ""), "proofs.json: untrusted-data notice missing")
         ps = proofs_feed.get("summary", {})
-        check(ps.get("core_packs") == 18 and ps.get("core_frozen_theorems") == 431
+        check(ps.get("core_packs") == 18 and ps.get("core_frozen_theorems") == 435
               and ps.get("tier_a_slsa_packs") == 5 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "proofs.json: summary counts mismatch")
         cpacks = proofs_feed.get("core_packs", [])
