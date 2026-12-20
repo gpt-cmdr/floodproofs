@@ -148,8 +148,10 @@ work and for every existing paper; `scripts/check_claim_map.py` accepts either.
 
 ## 6. Worked intake note: Rattle (December 2026)
 
-Illustrative only; no Rattle-based claim exists in FloodProofs. Facts below are from the upstream
-README at [`anthropics/rattle`](https://github.com/anthropics/rattle), retrieved 2026-12-20.
+Rattle is an **admitted** proof system: a Rattle/AnTT proof may support a FloodProofs claim today,
+declared under §2 and labelled by target and replay status. No Rattle-based FloodProofs claim exists
+yet. Facts below are from the upstream README at [`anthropics/rattle`](https://github.com/anthropics/rattle),
+retrieved 2026-12-20.
 
 | Field | Value |
 | :--- | :--- |
@@ -160,9 +162,21 @@ README at [`anthropics/rattle`](https://github.com/anthropics/rattle), retrieved
 | Floating-point evidence | Upstream's verified ray tracer: "Our proof bounds the IEEE 754 rounding error of each operation and then shows that the accumulated error stays within the tolerance", for vectorized single-precision code ([`rattle/examples/ray_tracer/README.md`](https://github.com/anthropics/rattle/blob/main/rattle/examples/ray_tracer/README.md)). Upstream also notes these theorems "do not bound the error of an individual image". |
 | Replay status today | Not attempted |
 
-Under this policy a Rattle proof would be **admitted**, labelled with its target and replay status,
-and its scope table would list each item in the trusted-base row. It is the first toolchain we have
-seen that could reach `L4 [target: binary]` (§3.4) — machine-checked rounding bounds on emitted x86
+A Rattle proof is labelled with its target and replay status, and its scope table lists each item
+in the trusted-base row. Rattle-specific declaration rules:
+
+- Pin the exact `anthropics/rattle` commit (full SHA). Upstream is unmaintained and may change without notice.
+- The `replay_command` runs the proofs (`bazel test` on the proving target). A build made with
+  `rattle build --unproved` is never evidence.
+- Calls into C or other foreign code take their declared contract as an axiom; list each one, because
+  the claim proves nothing past such a call.
+
+Hydraulic prior art: [`SWMMBobSWMM6/swmm5-xsect-rattle`](https://github.com/SWMMBobSWMM6/swmm5-xsect-rattle)
+(public, MIT, created 2026-12-19) ports EPA SWMM 5.2.4's circular cross-section lookup to Rattle, linked
+publicly by Robert Dickinson. Its README reports a specification checked bit-for-bit against EPA's compiled C,
+with the Rattle port "written, not yet compiled" and the program proofs not done (as of 2026-12-20).
+
+Rattle is a toolchain that could reach `L4 [target: binary]` (§3.4) — machine-checked rounding bounds on emitted x86
 code — which the ladder has so far reached only at target `model`. For FloodProofs that would mean a
 reference hydraulic kernel written in Rattle, not a proof about an upstream engine. Upstream performance figures are
 the project's own preliminary benchmarks and are unverified here.
