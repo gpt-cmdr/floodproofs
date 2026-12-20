@@ -95,6 +95,24 @@ proof covers only the code that was proved and the assumptions that were stated.
 | `maintainer-replayed` | A maintainer re-ran the declared `replay_command` in a sandbox and logged the output with SHA-256 | `sandbox_compiled` |
 | `supplied-not-replayed` | Accepted as submitted; nobody at FloodProofs re-ran it | `supplied` |
 
+### 3.4 `L4` and the proof target
+
+`L4` (`Float-Verified`) has so far meant machine-checked IEEE-754 rounding bounds on an
+exact-arithmetic **model** (Lean `Init.Data.Float.Model` or `FloatLib`). The bound then still has to
+be trusted to carry over to whatever compiler and hardware run the engine. With a declared
+verified-compiler toolchain, the same rung can be reached at target `binary`: the rounding bounds are
+proved for the code the compiler emits, against a stated processor and OS model. Report it as
+`L4 [target: binary]`.
+
+Two limits always apply and go in the scope table:
+
+- **Only the compiled kernel is covered.** An `L4 [target: binary]` proof covers the program that
+  toolchain compiled, such as a reference kernel rewritten in that language. It says nothing about an
+  upstream engine (HEC-RAS, SWMM, and others) built by a different compiler; `L2` differential tests
+  against that engine remain the evidence for the engine itself.
+- **The toolchain's trusted base is inherited.** Unverified checkers, a trusted front end, and a
+  tested-but-unproved hardware model are named, as in §4 item 5.
+
 ## 4. Intake Review checklist
 
 Run by a fresh-context reviewer from a different model family than the prover (see
@@ -139,15 +157,20 @@ README at [`anthropics/rattle`](https://github.com/anthropics/rattle), retrieved
 | Proof target | `binary` (x86-64 Linux, against a formal x86 and Linux model) |
 | Licence / status | Apache-2.0; "Research preview. Not maintained and not accepting contributions." |
 | Trusted base (upstream's own list) | Source-to-MIR front-end is trusted; AnTT is unverified; the x86/Linux model's match with real hardware is tested, not proved; known soundness holes exist |
+| Floating-point evidence | Upstream's verified ray tracer: "Our proof bounds the IEEE 754 rounding error of each operation and then shows that the accumulated error stays within the tolerance", for vectorized single-precision code ([`rattle/examples/ray_tracer/README.md`](https://github.com/anthropics/rattle/blob/main/rattle/examples/ray_tracer/README.md)). Upstream also notes these theorems "do not bound the error of an individual image". |
 | Replay status today | Not attempted |
 
 Under this policy a Rattle proof would be **admitted**, labelled with its target and replay status,
-and its scope table would list each item in the trusted-base row. Upstream performance figures are
+and its scope table would list each item in the trusted-base row. It is the first toolchain we have
+seen that could reach `L4 [target: binary]` (§3.4) — machine-checked rounding bounds on emitted x86
+code — which the ladder has so far reached only at target `model`. For FloodProofs that would mean a
+reference hydraulic kernel written in Rattle, not a proof about an upstream engine. Upstream performance figures are
 the project's own preliminary benchmarks and are unverified here.
 
 ## 7. Phase 2 (not in this change)
 
 - A gate adapter for a second proof system (candidate: Rocq or Isabelle), reaching Tier B first.
+- A pilot `L4 [target: binary]` reference kernel in a verified-compiler toolchain (candidate: Rattle; e.g. a single-precision Manning friction-slope evaluation with a stated tolerance), reported beside the Lean `L1` model of the same formula.
 - Registry fields for `proof_system`, `method_class`, `proof_target`, and `replay_status`.
 - A decision on status words for solver-backed and bounded results.
 - Updating the preprints submission guide ("Ask about Lean") to "Ask about a machine-checked proof".
