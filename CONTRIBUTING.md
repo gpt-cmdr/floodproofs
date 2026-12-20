@@ -41,7 +41,8 @@ FloodProofs follows **ASME VVUQ 1-2022** and **Oberkampf & Roy (2010)** terminol
 
 - Use **`KERNEL-VERIFIED (EXACT ARITHMETIC)`** together with the **`L1–L4` Claim Ladder** (`L1 Model-Proved`, `L2 Oracle-Tested`, `L3 Trace-Replayed`, `L4 Float-Verified`).
 - Never claim regulatory approval, PE sealing, physical validation, or broad solver guarantees beyond the exact mechanized hypotheses.
-- Every theorem PR and manuscript MUST include an explicit **"What Lean Does NOT Prove"** table:
+- Lean is the reference proof system, not the only one: other proof assistants and verification tools are welcome with a complete Proof-System Declaration and Intake Review ([`docs/PROOF_SYSTEMS.md`](docs/PROOF_SYSTEMS.md)).
+- Every theorem PR and manuscript MUST include an explicit **"What the Proof Does NOT Prove"** table naming the proof system (the legacy heading **"What Lean Does NOT Prove"** is still accepted). For Lean work:
 
 | Aspect | Covered by `L1` Lean Proof? | Required Companion Evidence |
 | :--- | :---: | :--- |
