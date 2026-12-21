@@ -19,9 +19,9 @@
   },
   "counters": [
     {
-      "value": "19",
+      "value": "20",
       "label": "Lean 4 proof packs on main",
-      "detail": "5 Tier A SLSA + 14 additional packs",
+      "detail": "5 Tier A SLSA + 15 additional packs",
       "category": "pack"
     },
     {
@@ -188,8 +188,8 @@
       "proofs_page": "https://floodproofs.com/proofs",
       "proofs_json": "https://floodproofs.com/proofs.json",
       "lean_toolchain": "v4.36.0",
-      "packages_on_main": 19,
-      "frozen_theorems_on_main": 440,
+      "packages_on_main": 20,
+      "frozen_theorems_on_main": 452,
       "tier_a_slsa_theorems": 160,
       "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)"
     }
@@ -349,6 +349,14 @@
       "tier": "Local replay · HYPOTHESIS",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#compensated_blr_cholesky"
+    },
+    {
+      "path": "domains/ensemble_batched_precond",
+      "theorems": 12,
+      "rungs": "L1",
+      "tier": "Local replay · HYPOTHESIS",
+      "toolchain": "Lean v4.36.0",
+      "url": "https://floodproofs.com/proofs#ensemble_batched_precond"
     }
   ],
   "items": [
@@ -1131,10 +1139,10 @@
       "category": "pack",
       "category_label": "Proofs & Benchmarks",
       "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
-      "summary": "19 isolated Lean 4 v4.36.0 proof packs on main — including 5 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), and subgrid storage & conveyance bias (18 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
+      "summary": "20 isolated Lean 4 v4.36.0 proof packs on main — including 5 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), and subgrid storage & conveyance bias (18 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
       "status": [
         "FORMAL PROOF REGISTRY",
-        "19 PACKS · 440 THEOREMS",
+        "20 PACKS · 452 THEOREMS",
         "160 TIER A SLSA"
       ],
       "receipt": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
@@ -1361,8 +1369,8 @@
           "url": "https://floodproofs.com/proofs#calendar_hinnant_l1code"
         },
         {
-          "title": "All 19 Lean 4 Proof Packs",
-          "subtitle": "5 Tier A SLSA + 14 additional isolated packages on main",
+          "title": "All 20 Lean 4 Proof Packs",
+          "subtitle": "5 Tier A SLSA + 15 additional isolated packages on main",
           "tone": "ok",
           "url": "https://floodproofs.com/proofs"
         }
