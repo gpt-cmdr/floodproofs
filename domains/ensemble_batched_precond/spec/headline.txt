@@ -1,0 +1,12 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/ensemble_batched_precond.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems (arithmetic_mean_linear_degradation, arithmetic_mean_suboptimal_witness_R100,
+# dry_edge_zero_envelope_precond_blowup, dry_edge_non_envelope_coarse_blowup,
+# returnPeriod4_checker_verified, returnPeriod4_geom_beats_arith_bound) are frozen in ../comparator.json.
+
+FloodLeanEnsembleBatchedPrecond.ensemble_geometric_mean_spectral_equiv             FloodLeanEnsembleBatchedPrecond.EnsembleBoxValid        FloodLeanEnsembleBatchedPrecond.ensembleBoxValid_witness
+FloodLeanEnsembleBatchedPrecond.geometric_mean_unique_minimax                      FloodLeanEnsembleBatchedPrecond.PositiveRangeValid      FloodLeanEnsembleBatchedPrecond.positiveRangeValid_witness
+FloodLeanEnsembleBatchedPrecond.monotone_return_period_sqrt_kappa                  FloodLeanEnsembleBatchedPrecond.MonotoneEndpointsValid  FloodLeanEnsembleBatchedPrecond.monotoneEndpointsValid_witness
+FloodLeanEnsembleBatchedPrecond.shared_boolean_P_m_matrix_and_mass_conservation    FloodLeanEnsembleBatchedPrecond.SharedHierarchyValid    FloodLeanEnsembleBatchedPrecond.sharedHierarchyValid_witness
+FloodLeanEnsembleBatchedPrecond.log_cluster_partition_bound                        FloodLeanEnsembleBatchedPrecond.LogClusterValid         FloodLeanEnsembleBatchedPrecond.logClusterValid_witness
+FloodLeanEnsembleBatchedPrecond.verifyEnsembleCert_sound                           FloodLeanEnsembleBatchedPrecond.RatEnsembleCertValid    FloodLeanEnsembleBatchedPrecond.ratEnsembleCertValid_witness

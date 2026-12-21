@@ -221,6 +221,7 @@ PACKS = [
     ("domains/algebraic_tnnmg_multirate", 25, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "algebraic_tnnmg_multirate"),
     ("domains/wetting_front_nl_predictor", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "wetting_front_nl_predictor"),
     ("domains/compensated_blr_cholesky", 9, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "compensated_blr_cholesky"),
+    ("domains/ensemble_batched_precond", 12, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "ensemble_batched_precond"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -250,6 +251,7 @@ PACK_SCOPES = {
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
     "wetting_front_nl_predictor": "Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample.",
     "compensated_blr_cholesky": "Storage-scaled compensated BLR guarantees unconditional PSD perturbation, κ(T)-independent 1 + 2δmax spectral conditioning, Schur Loewner monotonicity, M-matrix tile-drop pivot survival, a sound rational Frobenius-budget verifier, and a 2×2 diagonal-scaled breakdown counterexample.",
+    "ensemble_batched_precond": "Entrywise geometric-mean ensemble preconditioning achieves unique minimax square-root distortion, shared Boolean prolongation preserves M-matrix mass conservation across storms, and log-cluster partitioning pairs with a sound exact-rational verifier.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -422,6 +424,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "Wall-clock speedup at ≤ 1M cells on 4–8 CPU cores (empirically outperformed by exact supernodal Cholesky; SS-CBLR targets the 2.5M–10M+ cell asymptotic regime).",
             "Floating-point RRQR rounding, empirical rank decay, compiled-engine parity, physical validation or Tier A attestation.",
+        ],
+    },
+    "ensemble_batched_precond": {
+        "package": "FloodLeanEnsembleBatchedPrecond",
+        "title": "Multi-storm ensemble geometric-mean preconditioning and shared Boolean coarsening",
+        "scope": PACK_SCOPES["ensemble_batched_precond"],
+        "does_not_prove": [
+            "Floating-point rounding, dynamic dry-edge activation inside a cluster, multi-step Krylov iteration counts or hardware throughput projections.",
+            "Compiled-engine parity, physical validation or Tier A attestation.",
         ],
     },
 }

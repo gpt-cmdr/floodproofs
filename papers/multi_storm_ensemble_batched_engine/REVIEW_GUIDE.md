@@ -1,0 +1,88 @@
+# Review Guide: Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening
+
+**Draft title:** *Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics: Machine-Checked Lean 4 Theory, Analytical Roofline Blueprint, and First Measured CPU and GPU Linear-Solve Benchmarks*
+
+**Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`ORCID: 0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)
+
+> **PRE-SUBMISSION DRAFT — CO-AUTHOR CONSENT REQUIRED**
+> Do not distribute, upload to EarthArXiv/arXiv, or submit to any journal without explicit written consent from all named co-authors.
+
+## Package Inventory
+
+| File | Purpose |
+| :--- | :--- |
+| [`manuscript.md`](./manuscript.md) | Editable Markdown source of truth (Plain-Language Executive Summary, Abstract, `EN.1`–`EN.6`, Architecture, Roofline Projections, What Lean Does NOT Prove) |
+| [`CLAIM_MAP.md`](./CLAIM_MAP.md) | Line- and heading-anchored binding of every `L1` theorem (`EN.1a`–`EN.6d`) and every `PENDING-L2` analytical roofline projection |
+| [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) | 2026–2027 editorial AI assistance and role-separation disclosure |
+| [`references.bib`](./references.bib) | Verified BibTeX bibliography |
+| [`figures/fig1_ensemble_batched_architecture.svg`](./figures/fig1_ensemble_batched_architecture.svg) | CSP-safe vector architecture diagram (shared `AoSoA-32×B`, `E-MM-PCG`, `Ensemble-AGMG-B8`, double-buffered 1D–2D overlap) |
+| [`figures/fig2_spectral_minimax_and_clustering.svg`](./figures/fig2_spectral_minimax_and_clustering.svg) | CSP-safe vector scaling chart comparing `(1+R)/2`, `√R`, `R^(1/4)`, and `R^(1/6)` across `R ∈ [1, 100]` |
+| [`../../domains/ensemble_batched_precond/`](../../domains/ensemble_batched_precond/) | Frozen Lean `v4.36.0` proof pack (`12` frozen theorems, `6` non-vacuity witnesses, `0 sorry`) |
+
+---
+
+## Option A: Human Reviewer Checklist (15–20 Minutes)
+
+1. **Read the Plain-Language Executive Summary (`manuscript.md` lines 13–21).** Is the hydraulic intuition clear to practicing engineers with zero formal-methods jargon, and are the untested roofline projections clearly distinguished from the verified math?
+2. **Audit the frozen Lean statements (`domains/ensemble_batched_precond/Challenge/EnsembleBatchedPrecond.lean`).** Check that:
+   - `EN.1` (`ensemble_geometric_mean_spectral_equiv`) and `EN.2b` (`monotone_return_period_sqrt_kappa`) explicitly distinguish general box condition number `≤ R` from monotone-endpoint / one-sided `≤ √R`.
+   - `EN.3` (`arithmetic_mean_linear_degradation`) and `EN.5` (`dry_edge_zero_envelope_precond_blowup`, `dry_edge_non_envelope_coarse_blowup`) are genuine matrix-level hypothesis-free counterexamples.
+   - `EN.4` (`shared_boolean_P_m_matrix_and_mass_conservation`) covers symmetry, SDD M-matrix, SPD, exact coarse Laplacian column conservation `1ᵀ (Pᵀ T^(s) P) = 0ᵀ`, total storage conservation, and constant near-nullspace simultaneously across all `B` storms.
+   - `EN.6` (`log_cluster_partition_bound`, `verifyEnsembleCert_sound`, `returnPeriod4_checker_verified`, `returnPeriod4_geom_beats_arith_bound`) connects the `G`-cluster log bound and sound computable `Rat` checker on a concrete 4-cell, 4-storm coupled watershed.
+3. **Check epistemic boundaries (`manuscript.md` Sections 5 & 7; `CLAIM_MAP.md` Sections 3–4).** Confirm the following:
+   - no unmeasured roofline number is presented as measured;
+   - the measured Section 5.1–5.3 numbers are scoped to single linear systems;
+   - the negative results (CPU `E-MM-PCG` below the direct baseline, GPU at 292k cells below `2.5×`, no gain on non-monotone CPU ensembles) are stated as plainly as the positive ones.
+
+---
+
+## Option B: Five-Minute Deterministic Verification (Coding Agent or Local Shell)
+
+Run from the root of `gpt-cmdr/floodproofs`:
+
+```bash
+# 1. Pre-PR verification (leak scan, DCO, claim maps, offline citations, registry, Lean headers)
+python -I -B scripts/pre_pr_check.py --paper papers/multi_storm_ensemble_batched_engine
+
+# 2. Live Crossref/DataCite/arXiv DOI check (requires outbound HTTPS)
+python -I -B scripts/verify_citations.py --live papers/multi_storm_ensemble_batched_engine/references.bib
+
+# 3. Full Python test suite and site build/verification
+python -I -B -m unittest discover -s tests -v
+python -I -B site/build_site.py && python -I -B site/verify_site.py
+
+# 4. Full 7-step Lean v4.36.0 verification with 6-checker paranoid replay (Linux + bwrap or Docker)
+GATE_PARANOID=1 bash gate/gate.sh --domain domains/ensemble_batched_precond
+# Expected final receipts:
+#   FORMAL_TREE_SHA256_FINAL=71ffb77d25521bbb8816876d3857ec6b9561c92bec45ed6674bfad3423f599ae
+#   COMPARATOR_THEOREMS_SHA256=9fe3c4ddd73ccb5016308018193634b4cd6fd3a411ce36124a245bf563968ba4
+#   GATE PASS
+```
+
+---
+
+## Open Human Decisions Required Before External Release
+
+1. **Tier A SLSA attestation:** Verify the GitHub Actions `verify-domain.yml` Tier A clean-room `bubblewrap --paranoid` run on this PR and on `main` after merge before upgrading the domain label from `HYPOTHESIS` to `KERNEL-VERIFIED (EXACT ARITHMETIC)` with a Tier A certificate.
+2. **Independent cross-family adversarial review:** Commission a fresh-context review from a non-Google model family (e.g., Anthropic Claude, lanes `R-A`–`R-F` + `R-0`) and record a schema-2 review receipt validated with `scripts/pre_pr_check.py --min-receipt-schema 2`.
+3. **Empirical kill-test completion:** Sections 5.1–5.3 report the first measured CPU and GPU linear-solve results. They inform the kill-test but do not complete it:
+   - CPU `E-MM-PCG`: **FAIL in the tested configuration** (4 threads, $G = 1$, single linear solves) against the per-storm direct baseline; the pre-registered 8-core, $G = 2$, full-run configuration is **NOT TESTED**;
+   - GPU full-run storms/hr: **NOT TESTED** (solve phase: above `2.5×` at 980k cells, below it at 292k cells);
+   - full-run VRAM: **NOT TESTED** (the solver alone uses 1,409 MiB);
+   - stage parity: **NOT TESTED**.
+
+   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run, and when the deferred `registry/campaign_ledger.json` entry is logged (on engine source release).
+4. **Co-authorship, venue, and archival DOI:** Confirm final author list, target venue (default: self-published living technical report), and Zenodo archival DOI before removing the pre-submission draft banner.
+
+---
+
+## Honest Limits of This Draft
+
+- All 12 theorems are `L1` exact-arithmetic proofs over `ℝ` and `Rat`; IEEE-754 floating-point rounding (`L4`), dynamic wet-union edge activation (`wLo = 0 < wHi`), and compiled-engine `L2` differential parity are outside `L1`.
+- The measured results in Sections 5.1–5.3 are single-linear-system benchmarks:
+  - CPU: synthetic grid systems;
+  - GPU: two non-public captured systems, anonymized by cell count;
+  - both ran unreleased engine revisions, so they are not yet publicly reproducible;
+  - neither is an end-to-end run or stage parity.
+- Every throughput (`storms/hr`), full-run VRAM footprint (`~3.4 GB`), arithmetic-intensity lift (`8×`), and 50-storm Atlas 14 wall-time estimate in Section 5.5 is still an unmeasured analytical Roofline projection (`PENDING-L2`).
+- No rendered PDF (`manuscript.pdf`) is committed in this draft PR; PDF rendering and PyMuPDF raw-byte/URI audits will run only after human review and co-author sign-off.
