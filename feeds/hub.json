@@ -19,9 +19,9 @@
   },
   "counters": [
     {
-      "value": "18",
+      "value": "19",
       "label": "Lean 4 proof packs on main",
-      "detail": "5 Tier A SLSA + 13 additional packs",
+      "detail": "5 Tier A SLSA + 14 additional packs",
       "category": "pack"
     },
     {
@@ -188,8 +188,8 @@
       "proofs_page": "https://floodproofs.com/proofs",
       "proofs_json": "https://floodproofs.com/proofs.json",
       "lean_toolchain": "v4.36.0",
-      "packages_on_main": 18,
-      "frozen_theorems_on_main": 431,
+      "packages_on_main": 19,
+      "frozen_theorems_on_main": 440,
       "tier_a_slsa_theorems": 160,
       "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)"
     }
@@ -341,6 +341,14 @@
       "tier": "Local replay · HYPOTHESIS",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#wetting_front_nl_predictor"
+    },
+    {
+      "path": "domains/compensated_blr_cholesky",
+      "theorems": 9,
+      "rungs": "L1",
+      "tier": "Local replay · HYPOTHESIS",
+      "toolchain": "Lean v4.36.0",
+      "url": "https://floodproofs.com/proofs#compensated_blr_cholesky"
     }
   ],
   "items": [
@@ -531,46 +539,46 @@
       ]
     },
     {
-      "id": "community-taudem-fast-dinfdistdown-hand-parity",
+      "id": "community-fast-hdf-exact-or-refuse",
       "category": "method",
       "category_label": "Papers, Software & Methods",
-      "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
-      "summary": "HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.",
+      "title": "Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution",
+      "summary": "Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander's default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.",
       "status": [
         "preprint",
         "v1",
-        "Lean compiles",
+        "Companion Lean pack (HYPOTHESIS)",
         "posted"
       ],
       "receipt": "2026-12-12",
-      "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
+      "url": "https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html",
       "links": [
         {
           "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/6"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/29"
         },
         {
           "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/afe09ea6fcd3a9366ceea830e84dd5fba7683627"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/9283b03259a1c12736f217a0b80ca430f8267b07"
         },
         {
           "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast-dinfdistdown-hand-parity"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-hdf-exact-or-refuse"
         }
       ],
-      "publication_id": "FL-2026-0009",
+      "publication_id": "FL-2026-0013",
       "version": "v1",
       "screening_models": [
         {
-          "model_family": "google-gemini",
+          "model_family": "anthropic-claude",
           "decision": "POST",
-          "commit": "b775ad7302288d0aa1f372ff499796f22a8d6d7e",
+          "commit": "0f63aebe83e83a5991e54399d482c4acd794670e",
           "earlier_snapshot": true
         },
         {
           "model_family": "openai-gpt",
-          "decision": "FIX",
-          "commit": "b775ad7302288d0aa1f372ff499796f22a8d6d7e",
+          "decision": "POST",
+          "commit": "0f63aebe83e83a5991e54399d482c4acd794670e",
           "earlier_snapshot": true
         }
       ]
@@ -666,51 +674,6 @@
       ]
     },
     {
-      "id": "community-fast-hdf-exact-or-refuse",
-      "category": "method",
-      "category_label": "Papers, Software & Methods",
-      "title": "Exact or Refuse: A Memory-Safe Rust Engine and a DOI-Archived Conformance Corpus for HEC-RAS HDF5 Results, Mesh Topology and Compound Flood-Mechanism Attribution",
-      "summary": "Reading large 2D HEC-RAS flood-model HDF5 outputs in Python is slow, and layout changes across HEC-RAS versions can cause fast readers to misinterpret data silently. We describe ras-commander-fast-hdf (main commit 3ec9ea4; latest published release v0.5.2 at 5fbe074), a read-only Rust engine and Python extension that enforces typed capability qualification and pre-read refusal policies on covered dataset reads (while ordinary I/O or caller errors propagate and ras-commander's default auto mode falls back to h5py), alongside ras-hdf-test-corpus v1.0.1 (Zenodo DOI 10.5281/zenodo.23641996), a 147-file checksummed test corpus whose 949 routed oracle digests have an unconfirmed historical backend and are not yet run against the native engine in CI. All speedups reported here are recorded October 2026 single-workstation observations taken prior to the unreleased December 2026 exact-geometry hardening, and fresh pinned benchmark and conformance reruns remain scheduled in data/BENCHMARK_REPRO_PLAN.md.",
-      "status": [
-        "preprint",
-        "v1",
-        "Companion Lean pack (HYPOTHESIS)",
-        "posted"
-      ],
-      "receipt": "2026-12-12",
-      "url": "https://floodproofs.com/papers/fast-hdf-exact-or-refuse.html",
-      "links": [
-        {
-          "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/29"
-        },
-        {
-          "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/9283b03259a1c12736f217a0b80ca430f8267b07"
-        },
-        {
-          "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/fast-hdf-exact-or-refuse"
-        }
-      ],
-      "publication_id": "FL-2026-0013",
-      "version": "v1",
-      "screening_models": [
-        {
-          "model_family": "anthropic-claude",
-          "decision": "POST",
-          "commit": "0f63aebe83e83a5991e54399d482c4acd794670e",
-          "earlier_snapshot": true
-        },
-        {
-          "model_family": "openai-gpt",
-          "decision": "POST",
-          "commit": "0f63aebe83e83a5991e54399d482c4acd794670e",
-          "earlier_snapshot": true
-        }
-      ]
-    },
-    {
       "id": "community-fast-dss-pure-rust-hec-dss-vortex",
       "category": "method",
       "category_label": "Papers, Software & Methods",
@@ -751,6 +714,51 @@
           "model_family": "openai-gpt",
           "decision": "POST",
           "commit": "b9b82304c24a6b50a2c3e09076fe0fd56ddc399d",
+          "earlier_snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "community-taudem-fast-dinfdistdown-hand-parity",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "A Rust port of TauDEM's D-infinity distance down (HAND) matches C++ TauDEM 5.5.0 bit for bit in 216 of 216 comparisons",
+      "summary": "HAND is a map of how high each place sits above the nearest stream, and it is used to make quick flood maps. A widely used C++ program, TauDEM, computes it. We rewrote that last step in Rust for a faster toolkit and checked, cell by cell and bit by bit, that it gives exactly the same numbers as the C++ program in 216 test cases. It did, after one bug the tests found was fixed.",
+      "status": [
+        "preprint",
+        "v1",
+        "Lean compiles",
+        "posted"
+      ],
+      "receipt": "2026-12-12",
+      "url": "https://floodproofs.com/papers/taudem-fast-dinfdistdown-hand-parity.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/6"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/afe09ea6fcd3a9366ceea830e84dd5fba7683627"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/taudem-fast-dinfdistdown-hand-parity"
+        }
+      ],
+      "publication_id": "FL-2026-0009",
+      "version": "v1",
+      "screening_models": [
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "commit": "b775ad7302288d0aa1f372ff499796f22a8d6d7e",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "openai-gpt",
+          "decision": "FIX",
+          "commit": "b775ad7302288d0aa1f372ff499796f22a8d6d7e",
           "earlier_snapshot": true
         }
       ]
@@ -874,11 +882,11 @@
       ]
     },
     {
-      "id": "community-ras-commander-fast-map",
+      "id": "community-hms-commander",
       "category": "method",
       "category_label": "Papers, Software & Methods",
-      "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
-      "summary": "A fast map-maker for HEC-RAS 2D models: it turns the solver's cell results into flood depth rasters. Its repository documents timing and bit-for-bit comparisons with HEC-RAS RASMapper on stated fixtures; those were not re-run for this submission.",
+      "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
+      "summary": "A Python toolkit that scripts HEC-HMS hydrology models and links their output to HEC-RAS. Its own README labels it beta software that needs engineering oversight.",
       "status": [
         "software",
         "v1",
@@ -886,136 +894,38 @@
         "posted"
       ],
       "receipt": "2026-12-11",
-      "url": "https://floodproofs.com/papers/ras-commander-fast-map.html",
+      "url": "https://floodproofs.com/papers/hms-commander.html",
       "links": [
         {
           "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/14"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/11"
         },
         {
           "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/e0dbef375bf71a596d327bff108d3041412bcc5d"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/d3132fdb584ca61435a1472b080bfa4ba09ff25b"
         },
         {
           "label": "Software repository",
-          "url": "https://github.com/gpt-cmdr/ras-commander-fast-map"
+          "url": "https://github.com/gpt-cmdr/hms-commander"
         },
         {
           "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-map"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/hms-commander"
         }
       ],
-      "publication_id": "FL-2026-0005",
+      "publication_id": "FL-2026-0007",
       "version": "v1",
       "screening_models": [
         {
           "model_family": "google-gemini",
           "decision": "POST",
-          "commit": "83de652532dbae51f358d982d0d219ce04cace91",
+          "commit": "55344f1b76de87e59569c16c708e84dbeaf6cd07",
           "earlier_snapshot": true
         },
         {
           "model_family": "openai-gpt",
           "decision": "POST",
-          "commit": "83de652532dbae51f358d982d0d219ce04cace91",
-          "earlier_snapshot": true
-        }
-      ]
-    },
-    {
-      "id": "community-ras-commander-fast-hdf",
-      "category": "method",
-      "category_label": "Papers, Software & Methods",
-      "title": "ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files",
-      "summary": "A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.",
-      "status": [
-        "software",
-        "v1",
-        "Companion Lean pack (HYPOTHESIS)",
-        "posted"
-      ],
-      "receipt": "2026-12-11",
-      "url": "https://floodproofs.com/papers/ras-commander-fast-hdf.html",
-      "links": [
-        {
-          "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/12"
-        },
-        {
-          "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/1db0f69dbefb884a10e26ac780eb7b3f466d24f5"
-        },
-        {
-          "label": "Software repository",
-          "url": "https://github.com/gpt-cmdr/ras-commander-fast-hdf"
-        },
-        {
-          "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-hdf"
-        }
-      ],
-      "publication_id": "FL-2026-0003",
-      "version": "v1",
-      "screening_models": [
-        {
-          "model_family": "google-gemini",
-          "decision": "POST",
-          "commit": "13bbfc236605daabc45ce54242c356ce2c7f38ff",
-          "earlier_snapshot": true
-        },
-        {
-          "model_family": "openai-gpt",
-          "decision": "POST",
-          "commit": "13bbfc236605daabc45ce54242c356ce2c7f38ff",
-          "earlier_snapshot": true
-        }
-      ]
-    },
-    {
-      "id": "community-ras-commander-fast-dss",
-      "category": "method",
-      "category_label": "Papers, Software & Methods",
-      "title": "ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer",
-      "summary": "A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.",
-      "status": [
-        "software",
-        "v1",
-        "Companion Lean pack (HYPOTHESIS)",
-        "posted"
-      ],
-      "receipt": "2026-12-11",
-      "url": "https://floodproofs.com/papers/ras-commander-fast-dss.html",
-      "links": [
-        {
-          "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/13"
-        },
-        {
-          "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/cbfe20d3ea69bcffde63bfe6acdffef47b0b647b"
-        },
-        {
-          "label": "Software repository",
-          "url": "https://github.com/gpt-cmdr/ras-commander-fast-dss"
-        },
-        {
-          "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-dss"
-        }
-      ],
-      "publication_id": "FL-2026-0004",
-      "version": "v1",
-      "screening_models": [
-        {
-          "model_family": "google-gemini",
-          "decision": "POST",
-          "commit": "45f98131440ac418a692475c429ec20cdcc69e4a",
-          "earlier_snapshot": true
-        },
-        {
-          "model_family": "openai-gpt",
-          "decision": "POST",
-          "commit": "45f98131440ac418a692475c429ec20cdcc69e4a",
+          "commit": "55344f1b76de87e59569c16c708e84dbeaf6cd07",
           "earlier_snapshot": true
         }
       ]
@@ -1070,11 +980,11 @@
       ]
     },
     {
-      "id": "community-hms-commander",
+      "id": "community-ras-commander-fast-map",
       "category": "method",
       "category_label": "Papers, Software & Methods",
-      "title": "HMS Commander: an open-source Python library for HEC-HMS automation",
-      "summary": "A Python toolkit that scripts HEC-HMS hydrology models and links their output to HEC-RAS. Its own README labels it beta software that needs engineering oversight.",
+      "title": "ras-commander-fast-map: native Rust 2D flood inundation mapping from computed HEC-RAS results",
+      "summary": "A fast map-maker for HEC-RAS 2D models: it turns the solver's cell results into flood depth rasters. Its repository documents timing and bit-for-bit comparisons with HEC-RAS RASMapper on stated fixtures; those were not re-run for this submission.",
       "status": [
         "software",
         "v1",
@@ -1082,38 +992,136 @@
         "posted"
       ],
       "receipt": "2026-12-11",
-      "url": "https://floodproofs.com/papers/hms-commander.html",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-map.html",
       "links": [
         {
           "label": "Source pull request",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/11"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/14"
         },
         {
           "label": "Source repository",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/d3132fdb584ca61435a1472b080bfa4ba09ff25b"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/e0dbef375bf71a596d327bff108d3041412bcc5d"
         },
         {
           "label": "Software repository",
-          "url": "https://github.com/gpt-cmdr/hms-commander"
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-map"
         },
         {
           "label": "Submission files",
-          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/hms-commander"
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-map"
         }
       ],
-      "publication_id": "FL-2026-0007",
+      "publication_id": "FL-2026-0005",
       "version": "v1",
       "screening_models": [
         {
           "model_family": "google-gemini",
           "decision": "POST",
-          "commit": "55344f1b76de87e59569c16c708e84dbeaf6cd07",
+          "commit": "83de652532dbae51f358d982d0d219ce04cace91",
           "earlier_snapshot": true
         },
         {
           "model_family": "openai-gpt",
           "decision": "POST",
-          "commit": "55344f1b76de87e59569c16c708e84dbeaf6cd07",
+          "commit": "83de652532dbae51f358d982d0d219ce04cace91",
+          "earlier_snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "community-ras-commander-fast-dss",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "ras-commander-fast-dss: a native Rust HEC-DSS engine and gridded-data importer",
+      "summary": "A Rust and Python library for HEC-DSS, the file format HEC-RAS and HEC-HMS use for time series and grids. It reimplements the format from the public HEC-DSS source and copies no HEC code.",
+      "status": [
+        "software",
+        "v1",
+        "Companion Lean pack (HYPOTHESIS)",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-dss.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/13"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/cbfe20d3ea69bcffde63bfe6acdffef47b0b647b"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-dss"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-dss"
+        }
+      ],
+      "publication_id": "FL-2026-0004",
+      "version": "v1",
+      "screening_models": [
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "commit": "45f98131440ac418a692475c429ec20cdcc69e4a",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "openai-gpt",
+          "decision": "POST",
+          "commit": "45f98131440ac418a692475c429ec20cdcc69e4a",
+          "earlier_snapshot": true
+        }
+      ]
+    },
+    {
+      "id": "community-ras-commander-fast-hdf",
+      "category": "method",
+      "category_label": "Papers, Software & Methods",
+      "title": "ras-commander-fast-hdf: a native Rust reader for HEC-RAS HDF files",
+      "summary": "A fast reader for HEC-RAS output files, written in Rust and used by ras-commander in place of the general-purpose h5py library where it has been qualified. Where it refuses a read, ras-commander falls back to h5py.",
+      "status": [
+        "software",
+        "v1",
+        "Companion Lean pack (HYPOTHESIS)",
+        "posted"
+      ],
+      "receipt": "2026-12-11",
+      "url": "https://floodproofs.com/papers/ras-commander-fast-hdf.html",
+      "links": [
+        {
+          "label": "Source pull request",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/pull/12"
+        },
+        {
+          "label": "Source repository",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/1db0f69dbefb884a10e26ac780eb7b3f466d24f5"
+        },
+        {
+          "label": "Software repository",
+          "url": "https://github.com/gpt-cmdr/ras-commander-fast-hdf"
+        },
+        {
+          "label": "Submission files",
+          "url": "https://github.com/gpt-cmdr/floodproofs-preprints/tree/main/papers/ras-commander-fast-hdf"
+        }
+      ],
+      "publication_id": "FL-2026-0003",
+      "version": "v1",
+      "screening_models": [
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "commit": "13bbfc236605daabc45ce54242c356ce2c7f38ff",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "openai-gpt",
+          "decision": "POST",
+          "commit": "13bbfc236605daabc45ce54242c356ce2c7f38ff",
           "earlier_snapshot": true
         }
       ]
@@ -1123,10 +1131,10 @@
       "category": "pack",
       "category_label": "Proofs & Benchmarks",
       "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
-      "summary": "18 isolated Lean 4 v4.36.0 proof packs on main — including 5 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), and subgrid storage & conveyance bias (18 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
+      "summary": "19 isolated Lean 4 v4.36.0 proof packs on main — including 5 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), and subgrid storage & conveyance bias (18 theorems) — alongside two Charon/Aeneas Rust-to-Lean extractions and separate published community Lean proofs.",
       "status": [
         "FORMAL PROOF REGISTRY",
-        "18 PACKS · 431 THEOREMS",
+        "19 PACKS · 440 THEOREMS",
         "160 TIER A SLSA"
       ],
       "receipt": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
@@ -1353,8 +1361,8 @@
           "url": "https://floodproofs.com/proofs#calendar_hinnant_l1code"
         },
         {
-          "title": "All 18 Lean 4 Proof Packs",
-          "subtitle": "5 Tier A SLSA + 13 additional isolated packages on main",
+          "title": "All 19 Lean 4 Proof Packs",
+          "subtitle": "5 Tier A SLSA + 14 additional isolated packages on main",
           "tone": "ok",
           "url": "https://floodproofs.com/proofs"
         }
