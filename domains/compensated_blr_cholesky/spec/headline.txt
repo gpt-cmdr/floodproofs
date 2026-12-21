@@ -1,0 +1,12 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/compensated_blr_cholesky.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Hypothesis-free theorems (counterexample_diagonal_scaled_drop_fails,
+# counterexample_diagonal_scaled_drop_all_tau, sliver_floodplain_blr_rat_verified)
+# are frozen in ../comparator.json.
+
+FloodLeanCompensatedBlrCholesky.meijerink_tile_drop_m_matrix          FloodLeanCompensatedBlrCholesky.SddMMatrixValid           FloodLeanCompensatedBlrCholesky.sddMMatrixValid_witness
+FloodLeanCompensatedBlrCholesky.storage_scaled_ic_spectral_bound      FloodLeanCompensatedBlrCholesky.StorageScaledIcValid      FloodLeanCompensatedBlrCholesky.storageScaledIcValid_witness
+FloodLeanCompensatedBlrCholesky.compensated_blr_psd_shift             FloodLeanCompensatedBlrCholesky.CompensatedBlrShiftValid  FloodLeanCompensatedBlrCholesky.compensatedBlrShiftValid_witness
+FloodLeanCompensatedBlrCholesky.compensated_blr_kappa_free_condition  FloodLeanCompensatedBlrCholesky.CompensatedBlrValid       FloodLeanCompensatedBlrCholesky.compensatedBlrValid_witness
+FloodLeanCompensatedBlrCholesky.schur_monotonicity_under_psd_shift    FloodLeanCompensatedBlrCholesky.BlockLoewnerSchurValid    FloodLeanCompensatedBlrCholesky.blockLoewnerSchurValid_witness
+FloodLeanCompensatedBlrCholesky.verifyCompensatedBlrRat_sound         FloodLeanCompensatedBlrCholesky.RatCompensatedBlrValid    FloodLeanCompensatedBlrCholesky.ratCompensatedBlrValid_witness
