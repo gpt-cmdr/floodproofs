@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "thm-mass-conservation-krylov",
+  "kind": "thm",
+  "title": "Finite-volume mass balance, SPD Krylov validity and volume-table bias for semi-implicit steps",
+  "summary": "15 exact-arithmetic theorems. Shared face fluxes telescope. With positive storage slopes, positive scaling and nonnegative face weights, the frozen matrix is SPD and its solution belongs to the Nth Krylov space. Global volume bounds retain untested residuals or a storage remainder. A perturbed-table residual bound controls that table's defect and bounds the same step's reference defect with an extra term.",
+  "owner": "mass-conservation-krylov-domain",
+  "created": "2026-12-23",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/mass_conservation_krylov",
+    "claim_level": "L1",
+    "module": "FloodLeanMassConservationKrylov.Proof.FluxBalance",
+    "extra_modules": [
+      "FloodLeanMassConservationKrylov.Proof.KrylovSpd",
+      "FloodLeanMassConservationKrylov.Proof.TableQuantization"
+    ],
+    "declarations": [
+      "FloodLeanMassConservationKrylov.fv_internal_flux_telescoping",
+      "FloodLeanMassConservationKrylov.fv_subdomain_flux_balance",
+      "FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert",
+      "FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid",
+      "FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid",
+      "FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd",
+      "FloodLeanMassConservationKrylov.zero_storage_not_posDef",
+      "FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound",
+      "FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound",
+      "FloodLeanMassConservationKrylov.multi_step_mass_drift_bound",
+      "FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound",
+      "FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound",
+      "FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet",
+      "FloodLeanMassConservationKrylov.table_stage_shift_lower_bound",
+      "FloodLeanMassConservationKrylov.quantized_table_step_mass_bound"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/mass_conservation_krylov/README.md",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean",
+    "domains/mass_conservation_krylov/Challenge/MassConservationKrylov.lean",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Witness/MassConservationKrylov.lean",
+    "domains/mass_conservation_krylov/comparator.json",
+    "reviews/thm-mass-conservation-krylov/round-1/statement_dossier.md",
+    "reviews/thm-mass-conservation-krylov/round-1/audit.md"
+  ],
+  "caveat": "L1 only. No compiled-engine correspondence, floating-point guarantee or solver convergence. The preconditioned result requires a fixed invertible matrix. Each table multiplier stays fixed across stages. The 0.01 comparison is illustrative and carries no regulatory meaning."
+}

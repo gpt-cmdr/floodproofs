@@ -79,7 +79,7 @@ class SiteBuildTests(unittest.TestCase):
             for p in (REPO / "domains").glob("*/lakefile.toml")
         }
         self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
-        self.assertEqual(len(packs), 20)
+        self.assertEqual(len(packs), 21)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
                                         "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
@@ -121,9 +121,13 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue((self.dist / "preprints.html").is_file())
         proofs_json = json.loads(self.read("proofs.json"))
         self.assertEqual(proofs_json["schema"], "floodproofs-proofs/1")
-        self.assertEqual(proofs_json["summary"]["core_packs"], 20)
-        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 452)
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 452)
+        self.assertEqual(proofs_json["summary"]["core_packs"], 21)
+        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 467)
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 467)
+        mass = next(p for p in proofs_json["core_packs"] if p["id"] == "mass_conservation_krylov")
+        self.assertEqual(mass["trust_tier"], "local_hypothesis")
+        self.assertIsNone(mass["receipt"])
+        self.assertEqual(mass["theorem_count"], 15)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")

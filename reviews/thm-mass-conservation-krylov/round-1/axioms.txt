@@ -1,0 +1,58 @@
+'FloodLeanMassConservationKrylov.fv_internal_flux_telescoping' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.fv_subdomain_flux_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.multi_step_mass_drift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.zero_storage_not_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.table_stage_shift_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.quantized_table_step_mass_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.twoCellStep_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.casulliStellingValid_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.anchoredStorageValid_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.acceptedL2_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.acceptedCellwise_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.acceptedRun_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.inexactLinearSolve_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.quantizedTableValid_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.stageShiftValid_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FloodLeanMassConservationKrylov.untested_cell_defect_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FloodLeanMassConservationKrylov.mixed_sign_quantization_cancels_control' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

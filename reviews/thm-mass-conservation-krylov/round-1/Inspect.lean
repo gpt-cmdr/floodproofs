@@ -1,0 +1,56 @@
+import Solution
+open FloodLeanMassConservationKrylov
+set_option pp.all true
+#check fv_internal_flux_telescoping
+#check fv_subdomain_flux_balance
+#check discrete_global_mass_conservation_bound
+#check cellwise_tolerance_mass_bound
+#check multi_step_mass_drift_bound
+#check linearized_step_mass_conservation_bound
+#check casulli_stelling_linearization_spd_hilbert
+#check casulli_stelling_krylov_subspace_valid
+#check casulli_stelling_preconditioned_krylov_valid
+#check casulli_stelling_anchored_spd
+#check zero_storage_not_posDef
+#check subgrid_table_quantization_error_bound
+#check one_percent_table_shift_at_ten_feet
+#check table_stage_shift_lower_bound
+#check quantized_table_step_mass_bound
+#check twoCellStep_residual
+#check casulliStellingValid_witness
+#check anchoredStorageValid_witness
+#check acceptedL2_witness
+#check acceptedCellwise_witness
+#check acceptedRun_witness
+#check inexactLinearSolve_witness
+#check quantizedTableValid_witness
+#check stageShiftValid_witness
+#check untested_cell_defect_control
+#check mixed_sign_quantization_cancels_control
+set_option pp.all false
+#print axioms fv_internal_flux_telescoping
+#print axioms fv_subdomain_flux_balance
+#print axioms discrete_global_mass_conservation_bound
+#print axioms cellwise_tolerance_mass_bound
+#print axioms multi_step_mass_drift_bound
+#print axioms linearized_step_mass_conservation_bound
+#print axioms casulli_stelling_linearization_spd_hilbert
+#print axioms casulli_stelling_krylov_subspace_valid
+#print axioms casulli_stelling_preconditioned_krylov_valid
+#print axioms casulli_stelling_anchored_spd
+#print axioms zero_storage_not_posDef
+#print axioms subgrid_table_quantization_error_bound
+#print axioms one_percent_table_shift_at_ten_feet
+#print axioms table_stage_shift_lower_bound
+#print axioms quantized_table_step_mass_bound
+#print axioms twoCellStep_residual
+#print axioms casulliStellingValid_witness
+#print axioms anchoredStorageValid_witness
+#print axioms acceptedL2_witness
+#print axioms acceptedCellwise_witness
+#print axioms acceptedRun_witness
+#print axioms inexactLinearSolve_witness
+#print axioms quantizedTableValid_witness
+#print axioms stageShiftValid_witness
+#print axioms untested_cell_defect_control
+#print axioms mixed_sign_quantization_cancels_control
