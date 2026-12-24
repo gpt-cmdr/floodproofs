@@ -32,8 +32,8 @@
 <text x="330" y="253" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#0f766e">L1 PROVED (EXACT ARITHMETIC): EN.6a, EN.6b, EN.6c, EN.6d (Rat Checker)</text>
 
 <rect x="650" y="178" width="300" height="86" rx="6" fill="#fff6e8" stroke="#b45309" stroke-width="1.8"/>
-<text x="800" y="198" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">Mandatory Envelope Guard</text>
-<text x="800" y="215" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Omitting storm-active edge W &gt; 0 blows up</text>
+<text x="800" y="198" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">Wet-Union Envelope Guard</text>
+<text x="800" y="215" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Omitting storm-active edge W &gt; 0 can raise the</text>
 <text x="800" y="230" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Rayleigh ratio to 1 + 2W &amp; coarse error &gt;= W/4</text>
 <text x="800" y="253" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#b45309">L1 COUNTEREXAMPLES: EN.5a, EN.5b</text>
 
