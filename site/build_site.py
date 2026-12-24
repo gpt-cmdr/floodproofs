@@ -251,7 +251,7 @@ PACK_SCOPES = {
     "algebraic_tnnmg_multirate": "The model covers guarded descent, flux conservation across substeps, positivity conditions and stiff-limit behavior of time-parallel iteration.",
     "wetting_front_nl_predictor": "Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample.",
     "compensated_blr_cholesky": "Storage-scaled compensated BLR guarantees unconditional PSD perturbation, κ(T)-independent 1 + 2δmax spectral conditioning, Schur Loewner monotonicity, M-matrix tile-drop pivot survival, a sound rational Frobenius-budget verifier, and a 2×2 diagonal-scaled breakdown counterexample.",
-    "ensemble_batched_precond": "Entrywise geometric-mean ensemble preconditioning achieves unique minimax square-root distortion, shared Boolean prolongation preserves M-matrix mass conservation across storms, and log-cluster partitioning pairs with a sound exact-rational verifier.",
+    "ensemble_batched_precond": "For a scalar range, the geometric mean is the unique minimax midpoint. Used entrywise, it keeps every storm matrix within a square-root factor of one shared preconditioner, without a uniqueness claim for the matrix. Shared Boolean prolongation preserves M-matrix structure and coarse mass conservation across storms, and log-cluster partitioning of a scalar range pairs with a sound exact-rational verifier.",
 }
 PACK_METADATA = {
     "swmm": {

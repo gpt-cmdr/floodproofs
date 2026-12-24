@@ -1545,7 +1545,9 @@ def main() -> int:
             check(ok, "%s: unreconciled speed range %s" % (page, bad))
     check("Status values are as of that snapshot" not in lg and "Rendered directly from the public registry file" in lg,
           "ledger.html: ledger note must cite the live registry/campaign_ledger.json")
-    check("in-progress" not in lg.split('id="denominators"')[1].split('id="sprint"')[0],
+    ledger_rows = lg.split('id="denominators"')[1].split('id="sprint"')[0].split("<tr>")
+    dogfood_rows = [r for r in ledger_rows if "<code>floodproofs-self-dogfood-2026-12-10</code>" in r]
+    check(len(dogfood_rows) == 1 and ">completed</span>" in dogfood_rows[0],
           "ledger.html: self-dogfooding campaign must show completed status from live registry")
     check(">merged</span>" in lg and "staged" not in lg.split('id="denominators"')[1].split('id="sprint"')[0],
           "ledger.html: faer_direct_accel must show merged status in the denominators table")
@@ -1857,7 +1859,7 @@ def main() -> int:
         check(dp.get("decision") == "14a" and len(dp.get("floodproofs_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
         faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
         check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
-        check(len(feed.get("ledger", {}).get("campaigns", [])) == 7, "feeds/hub.json: ledger campaigns")
+        check(len(feed.get("ledger", {}).get("campaigns", [])) == 8, "feeds/hub.json: ledger campaigns")
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})

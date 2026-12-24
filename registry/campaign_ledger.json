@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ledger_id": "floodproofs-public-campaign-ledger",
-  "updated": "2026-12-14",
+  "updated": "2026-12-24",
   "scope": "Public FloodProofs campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
@@ -145,6 +145,24 @@
       "first_unjustified_step": "CI does not yet require a committed review receipt by default, 92 of 113 legacy-frozen theorems remain under the named Lean header waiver, and DF-M1-vacuity (joint hypothesis-telescope inhabitation) remains an open declared gate limit.",
       "notes": "Stage 0 triage of the same campaign: 19 candidates (12 SHIP Track 1, 2 SHIP+PROVE Track 2, 1 human gate, 1 Track 3 prerequisite, 2 DEFER, 1 DROP). The proposed 12-theorem Lean meta-pack is DEFERRED: none of the ten defects above would have been caught by it.",
       "evidence": ["scripts/pre_pr_check.py", "gate/gate.sh", "tests/test_floodlean_meta_invariants.py"]
+    },
+    {
+      "id": "ensemble-batched-precond-kill-test",
+      "title": "Multi-storm ensemble preconditioning: pre-registered kill-test of E-MM-PCG and Ensemble-AGMG-B8",
+      "lane": "track3",
+      "status": "in-progress",
+      "date": "2026-12-24",
+      "visibility": "public",
+      "target": "gpt-cmdr/ras-commander-fast-unsteady (public engine source; development revisions e699697 and b532cb8)",
+      "denominators": { "candidates": 4, "fail": 1, "open": 3 },
+      "records": [
+        { "id": "EN-KT-CPU", "hypothesis": "Geometric-mean E-MM-PCG gives at least 3.0x CPU storms/hr over matched single-storm execution.", "outcome": "FAIL", "evidence": "Fails in the tested configuration (4 threads, G=1, single linear solves, synthetic systems): 0.10x-0.915x the per-storm supernodal direct solver, never above 1x. Best case: 980k cells, monotone, R=4, B=8. The registered 8-core, G=2, full-run configuration was not tested." },
+        { "id": "EN-KT-GPU", "hypothesis": "Shared-hierarchy Ensemble-AGMG-B8 gives at least 2.5x GPU storms/hr.", "outcome": "OPEN", "evidence": "Full-run storms/hr not tested. Separate solve-phase observation: 2.58x-3.32x at 980k cells, but only 1.35x-1.64x at 292k cells." },
+        { "id": "EN-KT-VRAM", "hypothesis": "Eight 980k-cell storms fit in 3.6 GB of VRAM.", "outcome": "OPEN", "evidence": "Full run not tested. The linear solver alone used 1,409 MiB, without geometry, state, or hydraulic tables." },
+        { "id": "EN-KT-PARITY", "hypothesis": "Batched runs match single-storm stages within 1e-11 length units.", "outcome": "OPEN", "evidence": "Stage parity not tested. Linear solutions only: bitwise equal to B=1 on the same hierarchy, and within 2.7e-13 of B=1 on its own hierarchy." }
+      ],
+      "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"],
+      "notes": "Protocol deviations: synthetic CPU systems and two non-public captured GPU systems instead of a public 8-storm suite, CPU tolerance 1e-10 instead of 1e-12, and G=1 instead of G=2. Logged late: the entry was deferred until the engine source was public. The raw logs are held internally, so the ratios are non-reproducible from public artifacts."
     }
   ]
 }

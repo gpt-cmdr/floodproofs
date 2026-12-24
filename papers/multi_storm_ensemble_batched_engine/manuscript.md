@@ -5,7 +5,7 @@
 
 **Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`ORCID: 0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)  
 **Document Type:** Living technical report and formal-methods architecture draft (`Track 3` pre-submission draft; default venue: self-published versioned technical report, held from external journal or preprint submission pending human review, `L2` compiled-engine benchmarks, and cross-family referee sign-off).  
-**Verification Status:** `HYPOTHESIS` / local Slurm Lean `v4.36.0` `GATE_PARANOID=1` replay (`L1` exact arithmetic: 12 frozen theorems, 6 non-vacuity witnesses, `0 sorry`, 3-axiom standard allowlist, 6 independent checkers passing; Tier A SLSA attestation runs in GitHub Actions CI upon PR/merge). **The paper separates three kinds of numbers.** Sections 5.1–5.3 report `MEASURED` compiled-kernel linear-solve benchmarks (CPU `E-MM-PCG` on synthetic 100k/292k/980k-cell grid systems; GPU `Ensemble-AGMG-B` on one anonymized captured 292k-cell and one anonymized captured 980k-cell Newton system). These are single-linear-system benchmarks, not end-to-end runs, stage parity, or `L2` engine parity. Sections 6, 7.3, and 9 report `MEASURED` full runs of engine version `0.4.0-exp`, which does not implement the Section 4 design. The engine source is public, but the raw logs are not. Every throughput, VRAM, and study wall-time figure in Section 5.5 remains an unmeasured analytical roofline projection (`PENDING-L2`).  
+**Verification Status:** `HYPOTHESIS` / local Slurm Lean `v4.36.0` `GATE_PARANOID=1` replay (`L1` exact arithmetic: 12 frozen theorems, 6 non-vacuity witnesses, `0 sorry`, 3-axiom standard allowlist, 6 independent checkers passing; Tier A SLSA attestation runs in GitHub Actions CI upon PR/merge). **The paper separates three kinds of numbers.** Sections 5.1–5.3 report `MEASURED` compiled-kernel linear-solve benchmarks (CPU `E-MM-PCG` on synthetic 100k/292k/980k-cell grid systems; GPU `Ensemble-AGMG-B` on one anonymized captured 292k-cell and one anonymized captured 980k-cell Newton system). These are single-linear-system benchmarks, not end-to-end runs, stage parity, or `L2` engine parity. Sections 6, 7.3, and 9 report `MEASURED` full runs of engine version `0.4.0-exp`, which does not implement the Section 4 design. A few later results in Sections 6.5, 6.6, 7.3, and 9 come from unreleased development revisions after `0.4.0-exp` and say so where they appear. The `0.4.0-exp` source is public, but the raw logs are not. Every throughput, VRAM, and study wall-time figure in Section 5.5 remains an unmeasured analytical roofline projection (`PENDING-L2`).  
 **Review Package:** [`CLAIM_MAP.md`](./CLAIM_MAP.md) (line- and heading-anchored evidence ledger), [`REVIEW_GUIDE.md`](./REVIEW_GUIDE.md) (human and coding-agent reproduction guide), [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) (2026–2027 editorial disclosure), [`references.bib`](./references.bib) (bibliography), and [`domains/ensemble_batched_precond/`](../../domains/ensemble_batched_precond/) (frozen Lean `v4.36.0` proof pack).
 
 ---
@@ -132,7 +132,7 @@ In GPU algebraic multigrid (`Ensemble-AGMG-B8`; Notay, 2010), constructing and s
 2. $A_c^{(s)}$ is strictly positive definite (`IsStrictPosDef`);
 3. **Exact coarse discrete volume conservation:** $\forall J \in \kappa,\; \sum_{I \in \kappa} (T_c^{(s)})_{I, J} = 0$ (i.e., $\mathbf{1}^T (\mathbf{P}^T T^{(s)} \mathbf{P}) = \mathbf{0}^T$—the coarse operator itself creates or loses no water, in exact arithmetic; Section 7 covers the volume balance of computed solutions);
 4. **Exact total storage conservation:** $\sum_{I \in \kappa} d_c^{(s)}(I) = \sum_{i \in \iota} d_i^{(s)}$;
-5. **Exact constant near-nullspace preservation:** $\forall c \in \mathbb{R},\; (c\mathbf{1})^T A_c^{(s)} (c\mathbf{1}) = c^2 \sum_{i \in \iota} d_i^{(s)}$.
+5. **Exact energy of constant vectors:** $\forall c \in \mathbb{R},\; (c\mathbf{1})^T A_c^{(s)} (c\mathbf{1}) = c^2 \sum_{i \in \iota} d_i^{(s)}$, the same as on the fine grid. Only the coarse Laplacian sends constants to zero; the theorem does not bound this storage energy near zero.
 
 **What can go wrong without the envelope (`EN.5a`, `EN.5b`).** Two hypothesis-free parametric counterexamples show failures that *can* occur when an edge is dry in a smaller template storm ($w^{(1)} = 0$) but strongly coupled ($w^{(2)} = W > 0$) in a larger flood:
 - **Theorem `EN.5a` (`dry_edge_zero_envelope_precond_blowup`):** On a 2-cell system ($d = (1, 1)$), omitting storm-2 conductance $W > 0$ from the reference preconditioner $\bar{A}$ makes the preconditioned Rayleigh quotient on $(1, -1)$ equal $1 + 2W$ (arbitrary blowup; exact value $2{,}000{,}001$ at $W = 10^6$).
@@ -265,7 +265,7 @@ The baseline is eight sequential $B = 1$ solves, each on its own hierarchy. Timi
 | Stage parity `< 1e-11` length units | Not measured; linear-solve parity only (bitwise against same-hierarchy $B = 1$; at most `2.7e-13` against own-hierarchy $B = 1$) | **NOT TESTED** |
 | Public 8-storm suite, matched `1e-12` tolerance, $G = 2$ | CPU: synthetic generator, `1e-10`, $G = 1$, 4 threads (an 8-thread rerun was cancelled); GPU: two non-public captured systems at `1e-12` | **PROTOCOL DEVIATION** |
 
-The pre-registration requires each failure to be logged in `registry/campaign_ledger.json`. That ledger's scope excludes private-workspace campaigns, so the entry was deferred until the engine source was public. The source is now public, so the entry is due; it is an open item. The tested-configuration CPU failure is recorded here and in [`CLAIM_MAP.md`](./CLAIM_MAP.md) in the meantime. The full-run results in Section 6 do not change any verdict in Table 4, because they come from an engine without the shared preconditioner or shared hierarchy.
+The pre-registration requires each failure to be logged in [`registry/campaign_ledger.json`](../../registry/campaign_ledger.json). The tested-configuration CPU failure is logged there as campaign `ensemble-batched-precond-kill-test`, with the three untested criteria listed as open. The full-run results in Section 6 do not change any verdict in Table 4, because they come from an engine without the shared preconditioner or shared hierarchy.
 
 ### 5.4 Pre-Registered Kill-Test Definition
 
@@ -310,7 +310,7 @@ The pre-registration requires each failure to be logged in `registry/campaign_le
 | UPGU1, burst plan | 413,150 | 3 h, 620 steps | 95.0% (mean over steps) | 16 storms with different rain scales |
 | DMF_1 | 980,635 | 3 h, 627 steps | 95.4% (mean over steps) | Large wet mesh |
 
-All five are diffusion-wave plans. The peak-burst case is the published Cummins2D plan with its gridded rain moved 13.0 h earlier and cut to 20 minutes. The first 13 h of rain (6.1 of 12.8 in) is dropped, so the run starts dry, and the 7.5 s steps of the full storm are not reached.
+All five are diffusion-wave plans. Cummins2D is a public FEMA estimated Base Flood Elevation (eBFE) model, as identified by the author; we did not check the exact plan file used here against a published copy. The peak-burst case is that plan with its gridded rain moved 13.0 h earlier and cut to 20 minutes. The first 13 h of rain (6.1 of 12.8 in) is dropped, so the run starts dry, and the 7.5 s steps of the full storm are not reached.
 
 **Hardware tiers.** Nine tiers were used:
 - **On-premises:** an 8-core Intel Xeon W-1370P, an NVIDIA GeForce GTX 1660 Ti (6 GB), and an NVIDIA Quadro P2200 (5 GB).
@@ -425,6 +425,12 @@ The cost ratio rises with $\mathcal{R}$ in these four cases, and the A10 breaks 
 
 **Predicting run time.** A command named `advise` combines mesh analysis, a short probe run, and a roofline-style cost model to rank hardware. Fitted to 70 cloud runs with known operation counts, the model reaches $R^2 = 0.932$ with 10.3% mean error; predicting each mesh from the others gives $0.895$ and 15.8%. The command as shipped, with a 40-step probe, gives $R^2 = 0.841$ and 22.3%. Without a probe the mean error is 317%, so static analysis alone is not usable for times. It named the cheapest configuration on 5 of 6 plans, but that is a weak test: even the static version did so. The tool covers diffusion-wave plans only, and it came after `0.4.0-exp`, so it is not in that version.
 
+**A blind test of `advise` went badly.** We froze its predictions, then timed five more public FEMA eBFE diffusion-wave models on an 8-core CPU and a 6 GB GPU. One of them converges poorly in HEC-RAS itself. Over 35 timings the mean error was **47%, with $R^2 = -0.16$**: worse than predicting the average, and almost always too fast. The error was 39% on the CPU and 53% on the GPU. With a sixth, SWE-ELM model that lies outside the tool's scope, it named the faster of one GPU storm and one CPU storm in 3 of 6 cases. Two assumptions explain much of this:
+- *Iterations per solve are assumed, not measured.* The tool uses 10–22. The poorly converged model averaged 84, and another reached 138 while wetting.
+- *The probe sees only steps 0–40, which are often dry.* On one model it saw 6% of cells coupled, while the storm averaged 91%.
+
+Without the poorly converged model the error is still 43%. The test is not perfectly blind: one of the five meshes had been in the fit, with a dry window. It also needed hardware constants for our own machines, which the shipped tool lacks, so its cloud predictions remain untested. Until a redesign that measures iterations on wet steps passes a blind test, treat `advise` run times as rough guesses and time the candidates directly.
+
 ### 6.6 Reproducibility, Linked Watersheds, and Negative Results
 
 **GPU results repeated bit for bit.** For each storm, every dataset in the results file was identical on every card that ran it:
@@ -434,11 +440,11 @@ The cost ratio rises with $\mathcal{R}$ in these four cases, and the A10 breaks 
 
 This holds for one GPU per storm. It is an observation about these files, not a guarantee for other hardware. **CPU results depend on thread count for some models, in both solvers.** On GalIs, Native HEC-RAS and the engine each change by up to about 0.0002 ft when the thread count changes, so any claim of identity with HEC-RAS must state the thread count.
 
-**Agreement with Native is uneven, and one difference is open.** Section 7.3 gives the numbers. On the peak burst, saved cell water surfaces are identical between Native, CPU, and GPU at all output times (4,557,993 values, a third of which are the dry starting frame), and face velocities differ by at most 1.2e-7 ft/s. However, one boundary-face stage series differs from Native by 4.63885 ft, so the case fails the project's own strict `L2` comparison. That discrepancy remains open in `0.4.0-exp`.
+**Agreement with Native is uneven, and one difference has since been closed.** Section 7.3 gives the numbers. On the peak burst, saved cell water surfaces are identical between Native, CPU, and GPU at all output times (4,557,993 values, a third of which are the dry starting frame), and face velocities differ by at most 1.2e-7 ft/s. However, one boundary-face stage series differs from Native by 4.63885 ft, so in `0.4.0-exp` the case fails the project's own strict `L2` comparison (0.01 ft). The cause was a reporting rule, not the hydraulics: on a boundary line with zero flow, HEC-RAS writes the higher of the face invert and the cell stage at the start of the step. An unreleased development branch after `0.4.0-exp` (commit `2031d805`) follows that rule. There the difference is **0 ft, and the case passes `L2` in full on both the CPU direct solver and the GPU**. The timings in this section are from `0.4.0-exp` and were not repeated on that branch.
 
 **Linked watersheds without DSS files.** `solve-dag` passes flows between basins in memory. Three linked basins (1.33M cells, 2 h) finished in 203.1 s streamed against 288.5 s one after another on Genoa, with identical results. The streamed run used three 8-core blocks and the serial run one, so this is a gain in elapsed time, not in efficiency. A two-basin chain on an A10 took 134.5 s against 180.1 s.
 
-**Two GPU ideas failed on a full A100** (one run each). Delaying hierarchy rebuilds gained 0–0.8%, which is within noise. Switching to a stronger multigrid cycle when iterations rise was 10% slower on UPGU1 and 17% slower on DMF_1. Both stay off by default.
+**Four GPU ideas have failed so far.** Two were tested on a full A100 (one run each). Delaying hierarchy rebuilds gained 0–0.8%, which is within noise. Switching to a stronger multigrid cycle when iterations rise was 10% slower on UPGU1 and 17% slower on DMF_1. Two more were tested on an A10 with a development revision; Section 9 gives the numbers. All four stay off by default.
 
 ---
 
@@ -488,7 +494,12 @@ The cited theorems therefore motivate the method. They are not a convergence pro
 
 - **The iterative solver did not degrade the volume balance where the nonlinear iteration converged.** On seven such runs its volume error was within 0.0001 acre-feet of a direct solver's. On the two that did not converge (UPGU1 and DMF_1 with SWE-ELM) the gap was at most 0.012% of total volume.
 - **A good volume balance does not show that stages are right.** The SWE-ELM rows close their balance to within 1% and still differ from Native by several feet in some cells. The UPGU1 and DMF_1 SWE-ELM rows are stress tests: diffusion-wave plans switched to SWE-ELM at a fixed 60 s step. On UPGU1 every solver tried, *including Native*, ended 175 of 180 steps with a volume residual above the 0.01 ft tolerance.
-- **The GPU solver has not been tested on an active breach**, because it refuses such plans.
+- **An active dam breach now runs on one iterative GPU path, on the unreleased branch only.** The test is a small one (18,066 cells): a 72 h plan derived from HEC's BaldEagle dam-break example, changed so that the dam breaches down to the bed. Results on commit `2031d805`:
+  - *`gpu-amg` (matrix assembled on the CPU, solved on the GPU) passes `L2`.* The largest stage difference from Native is 0.00995 ft, just inside the 0.01 ft limit. Peak breach flow is 530,805.81 cfs against 530,806.13 cfs. This needed a raised iteration limit: one solve took 107 iterations, and the default limit is 100.
+  - *The volume error matches Native's:* 112.0856 against 112.0861 acre-ft. Most of it (about 66 acre-ft) arises in one step, when HEC-RAS lowers the bed of a cell beside the breach and so gains water. The engine copies that behavior.
+  - *`gpu-amg-vram`, the fully GPU-resident path, still refuses this plan*, because it does not support breaches inside one mesh.
+  - *The CPU multigrid solver `amg` fails on it.* It stops with a convergence error between hours 44 and 61 at every setting tried, after the breach has peaked, for reasons not yet known. It does finish a smaller breach (92,869 cfs) within `L2`.
+  - *The CPU direct solver finishes but narrowly misses `L2`:* one cell differs by 0.0194 ft.
 - **An iterative solve has failed on a real model.** On one Kalamazoo plan, a local system of 11,548 rows did not reach tolerance within 1,000 iterations at any setting tried. The run stopped with an error rather than accepting the answer, and that system is now solved directly. HEC also names lack of robustness as the main disadvantage of iterative solvers (Hydrologic Engineering Center, n.d.).
 - **SWE-ELM advection is not in conservative form.** Like HEC-RAS, the engine advects momentum along characteristics, and schemes of that kind can converge to wrong shock speeds (Hou & LeFloch, 1994). We make no claim about dam-break bores or other shocks. Conservative Godunov-type solvers are the appropriate tools for those.
 
@@ -527,9 +538,26 @@ An explicit scheme must keep its time step below the time a wave takes to cross 
 
 **The largest multiplier comes from a few sliver cells.** The UPGU1 mesh has a 2.6 ft cell among cells with a 200 ft median size. Merging the smallest 0.1% cuts 167 to 7.1, so the larger figure must not be quoted alone. Local time stepping would help an explicit code further, although published GPU gains are only 1.2–2.8 times (Dazzi et al., 2018).
 
+**Cell updates per second is not a fair unit on its own.** It counts every update equally, however little time that update advances, so it favors solvers that take many small steps. A fairer unit is the simulated time delivered:
+
+$$
+\text{simulated speed} \;=\; \frac{\text{cells} \times \text{simulated seconds} \times \text{storms}}{\text{wall seconds}} \;=\; \text{updates per second} \times \text{mean time step}.
+$$
+
+The table compares our measured A10 batches with a hypothetical explicit solver that sustains 100 million updates per second, within the published A10 range in Section 8.2, at the CFL 0.5 steps of Table 11. Units are millions of cell·simulated-seconds per wall-second.
+
+| Case | Engine, A10 batch (measured) | Explicit at 100 million updates/s (calculated) | Faster |
+| :--- | ---: | ---: | :--- |
+| Cummins2D peak burst | 186 | 437 | explicit, 2.4× |
+| GalIs (50 ft median cells) | 134 | 159 | explicit, 1.2× |
+| UPGU1 burst, mesh as built | 152 | 10 | engine, 15× |
+| UPGU1 burst, smallest 0.1% of cells merged | 152 | 245 | explicit, 1.6× |
+
+The same update rate wins on the coarse mesh, nearly ties on the finer one, and loses badly on the mesh with slivers. Merging a few slivers reverses that last result, so the outcome depends on the mesh as much as on the solver. At CFL 0.95 the explicit figures rise 1.9 times.
+
 ### 8.2 What We Concede
 
-- **Explicit GPU solvers can match or beat our storm rates on several of these meshes.** To equal our A100 peak-burst batch, an explicit code would need about 88 million cell updates per second. LISFLOOD-FP 8.3 reports results equivalent to about 1,500 million on an A100, though on a uniform grid in single precision (Rehman et al., 2026). For our A10 batch the figure is 42 million, against roughly 87–122 million that we derive from published TUFLOW HPC run times on an A10 (TUFLOW, n.d.), assuming its time step halves with cell size.
+- **Explicit GPU solvers can match or beat our storm rates on several of these meshes.** To equal our A100 peak-burst batch, an explicit code would need about 88 million cell updates per second. LISFLOOD-FP 8.3 reports results equivalent to about 1,500 million on an A100, though on a uniform grid in single precision (Rehman et al., 2026). For our A10 batch the figure is 42 million, against roughly 87–122 million that we derive from published TUFLOW HPC run times on an A10 (TUFLOW, n.d.), assuming its time step halves with cell size. These rates are step-count equivalents; Section 8.1 converts them to simulated speed.
 - **In the closest published comparison, explicit won.** Buwalda et al. (2023) compared both approaches on GPUs using structured grids. The explicit scheme was 2.5–4.8 times faster end to end on a River Meuse model.
 - **A semi-implicit step often does more sweeps than the explicit steps it replaces.** The iteration counts in Table 11 exceed the step counts in every row with both, except UPGU1 as built.
 - **Explicit conservative schemes are the better choice** for dam breaks, bores, and transcritical flow, and for uniform meshes without existing HEC-RAS models.
@@ -568,7 +596,17 @@ Each cell and face carries a small table of volume or conveyance against water l
 
 **Tables are also a small share of host memory** once storms share them: 1.4% of the 16-storm Cummins2D process and 1.1% on GalIs.
 
-**On the GPU, a lossless change does more.** The diffusion-wave GPU path pads each group of 32 tables to the longest in the group. Storing them back to back instead would save 580–608 MB on Cummins2D without changing a value, against about 2 MB for strict 1% merging there. The repacking saving is *calculated*; the layout has not been built or timed. We therefore keep exact tables, share one copy between storms, and treat repacking as the next step.
+**On the GPU, a lossless change does more, and it is now built and measured.** In `0.4.0-exp` the diffusion-wave GPU path pads each group of 32 tables to the longest in the group. An unreleased development revision (commit `f93ce415`) stores them back to back with an offset index (a CSR layout). We compared it with its parent revision on an A10, using the Cummins2D peak burst with full output:
+- **Memory fell** by 578 MiB for one storm (3,396 to 2,818 MiB) and 568 MiB for twelve (18,020 to 17,452 MiB). That agrees with the 580–608 MB we had calculated (578 MiB is 606 MB). Strict 1% merging would save about 2 MB there.
+- **Results did not change.** All 13 result files matched the reference digest exactly.
+- **Table lookups are bitwise identical.** A separate host-side test ran the old and new lookup code on the tables of four models, and all 298,580,302 lookups agreed.
+- **Speed did not improve.** Twelve storms took 118.6 s against 116.7 s. Each configuration was timed once, so a 1.6% difference is inconclusive. The gain is memory, not time.
+
+**Two other ideas from the same A10 session did not pay, and both stay off.**
+- *Single-precision (FP32) multigrid inside the double-precision solver* saved another 1,974 MiB at twelve storms but cut throughput by 17% (143.0 s against 118.6 s).
+- *Starting each step from a clamped extrapolation of the stage* cut iterations by only 1.5% (3,557 against 3,611 per storm). The batch took 117.5 s against 118.6 s, which is within noise.
+
+Both kept saved water levels identical to Native but changed other result datasets. We therefore keep exact tables, share one copy between storms, and store them back to back.
 
 ---
 
@@ -579,7 +617,7 @@ The formal package [`domains/ensemble_batched_precond/`](../../domains/ensemble_
 1. **Frozen statement surface (`spec/SHA256SUMS.txt`):** `Challenge.lean`, `Challenge/EnsembleBatchedPrecond.lean`, `Spec/Common.lean`, `Spec/EnsembleBatchedPrecond.lean`, `comparator.json`, `spec/headline.txt`, `lean-toolchain` (`leanprover/lean4:v4.36.0`), and pinned `lake-manifest.json` (Mathlib rev `fc4f59e5`) are SHA-256 frozen. The two `Spec/` files are **trusted statement surface**: the freeze fixes their identity, and the proofs rely on their definitions, but nothing here proves that those definitions model a hydraulic solver correctly.
 2. **Whole-library axiom allowlist and non-vacuity audit (`gate/AxiomAudit.lean`):** Every declaration in `FloodLeanEnsembleBatchedPrecond` (238 audited declarations, 6 headline hypothesis-bundled theorems, `0` failures) uses only the standard 3-axiom allowlist (`propext`, `Quot.sound`, `Classical.choice`) with `0 sorry`, `0` custom axioms, and `0` unsafe/extern escapes. Every hypothesis bundle (`EnsembleBoxValid`, `PositiveRangeValid`, `MonotoneEndpointsValid`, `SharedHierarchyValid`, `LogClusterValid`, `RatEnsembleCertValid`) has a machine-checked existential non-vacuity witness (`Witness/EnsembleBatchedPrecond.lean`).
 3. **Six-checker paranoid replay (`GATE_PARANOID=1`):** Local Slurm verification (`GATE_SH_VERSION=3`, `GATE_PARANOID=1`, `0` warnings under `--wfail`) replayed all 5 library modules through `leanchecker` and exported all 12 frozen theorems through `lake comparator --paranoid`, receiving acceptance from all 6 checkers (`Lean paranoid kernel`, `lean4lean` [Carneiro, 2024], `nanoda`, `con-leche`, `con-ron`, and `Lean default kernel`).
-   - `FORMAL_TREE_SHA256`: `71ffb77d25521bbb8816876d3857ec6b9561c92bec45ed6674bfad3423f599ae`
+   - `FORMAL_TREE_SHA256`: `639f824646e3f6feb6c38b3a681bf306251c383c3c1df9a48493ee663e5115d4`
    - `COMPARATOR_THEOREMS_SHA256`: `9fe3c4ddd73ccb5016308018193634b4cd6fd3a411ce36124a245bf563968ba4`
    - **Current public tier:** `HYPOTHESIS` / local Slurm `GATE_PARANOID=1` replay (non-attesting until GitHub Actions `verify-domain.yml` completes Tier A `bubblewrap --paranoid` + SLSA Build Provenance attestation on `main`).
 
@@ -612,9 +650,9 @@ Following ASME VVUQ 1-2022 (ASME, 2022), Oberkampf & Roy (2010), and NASA-STD-70
 | **Multi-step PCG iteration counts, finite-precision orthogonality loss, or multi-level AMG W-cycle rates** | No | `EN.1`, `EN.2b`, `EN.4`, and `EN.5b` bound static spectral equivalence, Galerkin M-matrix/mass conservation, and two-grid diagonal-norm approximation only. Measured iteration counts (Sections 5.1–5.2) are empirical observations on specific systems, not consequences of these theorems. |
 | **Measured CPU/GPU linear-solve speedups, iteration ratios, VRAM, and launch counts (Sections 5.1–5.3)** | No | Measured on specific hardware, synthetic CPU systems, and two non-public captured GPU systems, with development revisions of the engine. Lean proves none of these numbers, and they are not stage parity, end-to-end runs, or `L2` engine parity. |
 | **Hardware throughput (`storms/hr`), `3.4 GB` VRAM, `8×` AI lift, Tensor-Core speedup, and 1D–2D overlap** | No | Table 1 figures remain **unmeasured analytical roofline projections** (`PENDING-L2`). The CPU `E-MM-PCG` row is unverified: Section 5.1 tested a different configuration and found an adverse signal. The GPU solve-phase gain and solver VRAM are measured only at the linear-solver level (Section 5.3). |
-| **Full-run cost, throughput, agreement with HEC-RAS, and reproducibility (Section 6)** | No | Measured on engine `0.4.0-exp`, mostly as single runs. Agreement with Native is uneven (Table 10), and one boundary-face difference on the peak-burst case is open. |
+| **Full-run cost, throughput, agreement with HEC-RAS, and reproducibility (Section 6)** | No | Measured on engine `0.4.0-exp`, mostly as single runs. Agreement with Native is uneven (Table 10). The peak-burst boundary-face difference is open in `0.4.0-exp` and closed only on an unreleased branch. |
 | **Volume balance of a computed flood (Section 7)** | No | `EN.4` covers zero column sums of coarse operators. The residual identity in Section 7.1 is a hand derivation, and the reported volume errors are measurements. |
-| **Explicit against semi-implicit cost (Section 8) and table merging (Section 9)** | No | Step-count arithmetic, published third-party rates, and measured sensitivity runs. No explicit solver was run. |
+| **Explicit against semi-implicit cost (Section 8) and table merging (Section 9)** | No | Step-count arithmetic, published third-party rates, and measured sensitivity and A10 runs. No explicit solver was run. |
 | **Compiled-engine `L2` parity, Tier A SLSA attestation on `main`, and cross-family referee sign-off** | Pending | Local Slurm `GATE_PARANOID=1` replay passed; Tier A `bubblewrap` + SLSA attestation runs in CI upon PR/merge. Fresh-context cross-family review, a public reproducible benchmark suite, and end-to-end stage parity remain open. |
 | **Physical field validation, P.E. responsible charge, or regulatory approval** | No | Strictly outside mathematical and code verification (ASME VVUQ 1-2022; Oberkampf & Roy, 2010; NASA-STD-7009B). |
 
@@ -630,7 +668,7 @@ Three concrete gates govern promotion beyond this pre-submission draft: (1) Tier
 
 For the proposed design, full-run storms/hr, full-run VRAM, stage parity, $G \ge 2$ clustering, and end-to-end study throughput remain to be measured.
 
-The full runs of the existing engine (Section 6) support four practical conclusions. Pack many small CPU runs rather than a few large ones, with `8×4c` as the default on 32 cores. Choose a GPU by cost per storm on the model at hand; the least expensive card often won. Report volume error as a residual-bounded quantity, next to stage agreement. And claim continuity with HEC-RAS 7.0.2, not general superiority over explicit solvers. Open work includes the peak-burst boundary-face difference, a full-output H100 batch, repeats of the single-run points, a same-model test against an explicit GPU code, an active breach on the GPU solver, and building the lossless table layout.
+The full runs of the existing engine (Section 6) support four practical conclusions. Pack many small CPU runs rather than a few large ones, with `8×4c` as the default on 32 cores. Choose a GPU by cost per storm on the model at hand; the least expensive card often won. Report volume error as a residual-bounded quantity, next to stage agreement. And claim continuity with HEC-RAS 7.0.2, not general superiority over explicit solvers. Open work includes releasing the boundary-stage fix and the lossless table layout, a full-output H100 batch, repeats of the single-run points, a same-model test against an explicit GPU code, breaches on the fully GPU-resident path, the CPU multigrid stall on the large breach, and a run-time predictor that passes a blind test.
 
 ---
 
@@ -638,7 +676,7 @@ The full runs of the existing engine (Section 6) support four practical conclusi
 
 - **Pre-Submission & Co-Author Consent:** This manuscript is a pre-submission draft. No external journal, preprint server, or DOI minting is authorized without explicit written sign-off from all named human co-authors.
 - **Funding and Competing Interests:** To be finalized prior to any external submission. William M. Katzenmeyer is affiliated with CLB Engineering Corporation.
-- **Data and Code Availability:** All Lean `v4.36.0` specifications, proofs, witnesses, frozen SHA-256 manifests, and paper source files live in `gpt-cmdr/floodproofs` (`domains/ensemble_batched_precond/` and `papers/multi_storm_ensemble_batched_engine/`, MIT license for code/proofs, CC-BY-4.0 for documentation). An archival Zenodo DOI will be minted prior to any formal journal submission. The engine source is public under the MIT license at https://github.com/gpt-cmdr/ras-commander-fast-unsteady; its `main` branch carries version `0.4.0-exp`, for which no tagged release existed on December 23, 2026. That tree includes the GPU ensemble solver and its benchmark program. The Section 5.1–5.3 benchmarks ran development revisions (`e699697` CPU, `b532cb8` GPU) on synthetic and non-public captured systems, and their raw logs are held internally (jobs `117257` and `117443`–`117448`). The raw logs, receipts, and input bundles behind Sections 6–9 are also held internally. None of these measurements can yet be reproduced from public files alone.
+- **Data and Code Availability:** All Lean `v4.36.0` specifications, proofs, witnesses, frozen SHA-256 manifests, and paper source files live in `gpt-cmdr/floodproofs` (`domains/ensemble_batched_precond/` and `papers/multi_storm_ensemble_batched_engine/`, MIT license for code/proofs, CC-BY-4.0 for documentation). An archival Zenodo DOI will be minted prior to any formal journal submission. The engine source is public under the MIT license at https://github.com/gpt-cmdr/ras-commander-fast-unsteady; its `main` branch carries version `0.4.0-exp`, for which no tagged release existed on December 23, 2026. That tree includes the GPU ensemble solver and its benchmark program. The later development revisions `2031d805` (Sections 6.6 and 7.3) and `f93ce415` (Section 9) are not public yet. The Section 5.1–5.3 benchmarks ran development revisions (`e699697` CPU, `b532cb8` GPU) on synthetic and non-public captured systems, and their raw logs are held internally (jobs `117257` and `117443`–`117448`). The raw logs, receipts, and input bundles behind Sections 6–9 are also held internally. None of these measurements can yet be reproduced from public files alone.
 - **AI Assistance Disclosure:** Prepared with generative AI assistance (Google Gemini for Lean formalization, diagram drafting, and prose drafting; Anthropic Claude for transcribing the Section 5.1–5.3 measurements from job logs, compiling Sections 6–9 and Figure 3 from internal benchmark and audit records, and drafting their prose; deterministic Lean `v4.36.0` multi-checker verification across 6 checkers). No AI system is listed as a co-author; human authors retain full accountability. See [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) for complete role-separation details.
 
 ---
