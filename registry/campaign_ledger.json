@@ -150,19 +150,19 @@
       "id": "ensemble-batched-precond-kill-test",
       "title": "Multi-storm ensemble preconditioning: pre-registered kill-test of E-MM-PCG and Ensemble-AGMG-B8",
       "lane": "track3",
-      "status": "in-progress",
+      "status": "completed",
       "date": "2026-12-24",
       "visibility": "public",
       "target": "gpt-cmdr/ras-commander-fast-unsteady (public engine source; development revisions e699697 and b532cb8)",
-      "denominators": { "candidates": 4, "fail": 1, "open": 3 },
+      "denominators": { "candidates": 4, "fail": 4 },
       "records": [
         { "id": "EN-KT-CPU", "hypothesis": "Geometric-mean E-MM-PCG gives at least 3.0x CPU storms/hr over matched single-storm execution.", "outcome": "FAIL", "evidence": "Fails in the tested configuration (4 threads, G=1, single linear solves, synthetic systems): 0.10x-0.915x the per-storm supernodal direct solver, never above 1x. Best case: 980k cells, monotone, R=4, B=8. The registered 8-core, G=2, full-run configuration was not tested." },
-        { "id": "EN-KT-GPU", "hypothesis": "Shared-hierarchy Ensemble-AGMG-B8 gives at least 2.5x GPU storms/hr.", "outcome": "OPEN", "evidence": "Full-run storms/hr not tested. Separate solve-phase observation: 2.58x-3.32x at 980k cells, but only 1.35x-1.64x at 292k cells." },
-        { "id": "EN-KT-VRAM", "hypothesis": "Eight 980k-cell storms fit in 3.6 GB of VRAM.", "outcome": "OPEN", "evidence": "Full run not tested. The linear solver alone used 1,409 MiB, without geometry, state, or hydraulic tables." },
-        { "id": "EN-KT-PARITY", "hypothesis": "Batched runs match single-storm stages within 1e-11 length units.", "outcome": "OPEN", "evidence": "Stage parity not tested. Linear solutions only: bitwise equal to B=1 on the same hierarchy, and within 2.7e-13 of B=1 on its own hierarchy." }
+        { "id": "EN-KT-GPU", "hypothesis": "Shared-hierarchy Ensemble-AGMG-B8 gives at least 2.5x GPU storms/hr.", "outcome": "FAIL", "evidence": "GTX 1660 Ti full-output prototype: 0.59x-1.12x against independent concurrent sessions across six completed pairs, despite 12x-85x lower summed setup. Isolated 980k solves reached 2.58x-3.32x against sequential solves." },
+        { "id": "EN-KT-VRAM", "hypothesis": "Eight 980k-cell storms fit in 3.6 GB of VRAM.", "outcome": "FAIL", "evidence": "DMF_1 (980,635 cells), B=8: shared execution reached 5,718 MiB and failed allocating local-grid workspace. Cummins2D B=4 fit on 6 GB where independent execution lost a lane." },
+        { "id": "EN-KT-PARITY", "hypothesis": "Batched runs match single-storm stages within 1e-11 length units.", "outcome": "FAIL", "evidence": "Maximum absolute differences against independent sessions: 0.000061 ft on Cummins2D, 0.306 ft on GalIs and 3.751 ft on DMF_1. No shared Results digest matched." }
       ],
       "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"],
-      "notes": "Protocol deviations: synthetic CPU systems and two non-public captured GPU systems instead of a public 8-storm suite, CPU tolerance 1e-10 instead of 1e-12, and G=1 instead of G=2. Logged late: the entry was deferred until the engine source was public. The raw logs are held internally, so the ratios are non-reproducible from public artifacts."
+      "notes": "Verdicts apply to tested configurations. The unreleased GPU prototype used storm-specific stopping in full-output windows, distinct from the two captured linear systems. The CPU test used synthetic systems, four threads, G=1 and 1e-10. The exact public G=2 suite at matched 1e-12 remains outstanding. Raw logs are held internally."
     }
   ]
 }

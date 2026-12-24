@@ -32,7 +32,7 @@
    - `EN.6` (`log_cluster_partition_bound`, `verifyEnsembleCert_sound`, `returnPeriod4_checker_verified`, `returnPeriod4_geom_beats_arith_bound`) connects the `G`-cluster log bound and sound computable `Rat` checker on a concrete 4-cell, 4-storm coupled watershed.
 3. **Check epistemic boundaries (`manuscript.md` Sections 5–9 & 11; `CLAIM_MAP.md` Sections 3–5).** Confirm the following:
    - no unmeasured roofline number is presented as measured;
-   - the measured Section 5.1–5.3 numbers are scoped to single linear systems;
+   - the measured Section 5.1–5.2 numbers are scoped to single linear systems;
    - the Section 6 full runs are presented as results of a different engine, not of the proposed design, and the Cummins2D onset case is labeled as sparse (0.8% wet);
    - volume balance is described as residual-bounded, never as exact, and stage differences are reported next to it (Section 7.3);
    - Section 8 concedes where explicit solvers are likely faster, and does not suggest agency acceptance of this engine;
@@ -72,17 +72,17 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
 ## Open Human Decisions Required Before External Release
 
 1. **Tier A SLSA attestation:** Verify the GitHub Actions `verify-domain.yml` Tier A clean-room `bubblewrap --paranoid` run on this PR and on `main` after merge before upgrading the domain label from `HYPOTHESIS` to `KERNEL-VERIFIED (EXACT ARITHMETIC)` with a Tier A certificate.
-2. **Independent cross-family adversarial review:** Commission a fresh-context review from a non-Google model family (e.g., Anthropic Claude, lanes `R-A`–`R-F` + `R-0`) and record a schema-2 review receipt validated with `scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`.
-3. **Empirical kill-test completion:** Sections 5.1–5.3 report the first measured CPU and GPU linear-solve results. They inform the kill-test but do not complete it:
+2. **Independent cross-family adversarial review:** Commission a fresh-context review from a family independent of all builders or a human reviewer (lanes `R-A`–`R-F` + `R-0`) and record a schema-2 review receipt validated with `scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`.
+3. **Empirical kill-test completion:** Sections 5.1–5.2 report the first measured CPU and GPU linear-solve results. Section 5.3 adds a full-output prototype. Check the four scoped failures against Table 4.
    - CPU `E-MM-PCG`: **FAIL in the tested configuration** (4 threads, $G = 1$, single linear solves) against the per-storm direct baseline; the pre-registered 8-core, $G = 2$, full-run configuration is **NOT TESTED**;
-   - GPU full-run storms/hr: **NOT TESTED** (solve phase: above `2.5×` at 980k cells, below it at 292k cells);
-   - full-run VRAM: **NOT TESTED** (the solver alone uses 1,409 MiB);
-   - stage parity: **NOT TESTED**.
+   - GPU throughput **FAIL** at 0.59–1.12× against concurrent independent sessions.
+   - Full-run VRAM **FAIL** on DMF_1 B8 (5,718 MiB and allocation failure).
+   - Stage parity **FAIL** against independent sessions (up to 3.751 ft).
 
-   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run. The tested-configuration CPU failure is logged in `registry/campaign_ledger.json` as `ensemble-batched-precond-kill-test`.
+   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run. All four tested failures are logged in `registry/campaign_ledger.json` as `ensemble-batched-precond-kill-test`.
 4. **Co-authorship, venue, and archival DOI:** Confirm final author list, target venue (default: self-published living technical report), and Zenodo archival DOI before removing the pre-submission draft banner.
 5. **Acknowledgment:** The Acknowledgments section thanks a reviewer without naming them. Obtain that person's written permission before adding a name.
-6. **Open technical items from Sections 6–9:** a public release of the boundary-stage fix (`2031d805`) and the lossless table layout (`f93ce415`), a full-output H100 batch, repeats of the single-run cloud points, and a redesigned `advise` that passes a blind test.
+6. **Open technical items from Sections 6–9:** a public release of the boundary-stage fix (`2031d805`) and the lossless table layout (`f93ce415`), a full-output H100 batch, repeats of the single-run cloud points, and an independent blind test of `advise` v2.
 7. **Model provenance:** Section 6.1 calls Cummins2D a public FEMA eBFE model on the author's identification. Check the plan file used here against the published copy, or keep the caveat.
 
 ---
@@ -90,7 +90,7 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
 ## Honest Limits of This Draft
 
 - All 12 theorems are `L1` exact-arithmetic proofs over `ℝ` and `Rat`; IEEE-754 floating-point rounding (`L4`), dynamic wet-union edge activation (`wLo = 0 < wHi`), and compiled-engine `L2` differential parity are outside `L1`.
-- The measured results in Sections 5.1–5.3 are single-linear-system benchmarks:
+- The measured results in Sections 5.1–5.2 are single-linear-system benchmarks:
   - CPU: synthetic grid systems;
   - GPU: two non-public captured systems, anonymized by cell count;
   - both ran development revisions of the engine, and their logs are not public, so they are not yet publicly reproducible;
