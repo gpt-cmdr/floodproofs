@@ -36,7 +36,8 @@
    - the Section 6 full runs are presented as results of a different engine, not of the proposed design, and the Cummins2D onset case is labeled as sparse (0.8% wet);
    - volume balance is described as residual-bounded, never as exact, and stage differences are reported next to it (Section 7.3);
    - Section 8 concedes where explicit solvers are likely faster, and does not suggest agency acceptance of this engine;
-   - the negative results (CPU `E-MM-PCG` below the direct baseline, GPU at 292k cells below `2.5×`, no gain on non-monotone CPU ensembles) are stated as plainly as the positive ones.
+   - results from unreleased revisions (`2031d805`, `f93ce415`) are labeled as such and never credited to `0.4.0-exp`;
+   - the negative results (the failed `advise` blind test, the breach cases that do not run or miss `L2`, FP32 multigrid, stage extrapolation, CPU `E-MM-PCG` below the direct baseline, GPU at 292k cells below `2.5×`, no gain on non-monotone CPU ensembles) are stated as plainly as the positive ones.
 
 ---
 
@@ -61,7 +62,7 @@ GATE_PARANOID=1 bash gate/gate.sh --domain domains/ensemble_batched_precond
 #    Or with Docker:
 GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_precond
 # Expected final receipts:
-#   FORMAL_TREE_SHA256_FINAL=71ffb77d25521bbb8816876d3857ec6b9561c92bec45ed6674bfad3423f599ae
+#   FORMAL_TREE_SHA256_FINAL=639f824646e3f6feb6c38b3a681bf306251c383c3c1df9a48493ee663e5115d4
 #   COMPARATOR_THEOREMS_SHA256=9fe3c4ddd73ccb5016308018193634b4cd6fd3a411ce36124a245bf563968ba4
 #   GATE PASS
 ```
@@ -78,10 +79,11 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
    - full-run VRAM: **NOT TESTED** (the solver alone uses 1,409 MiB);
    - stage parity: **NOT TESTED**.
 
-   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run, and log the `registry/campaign_ledger.json` entry, which was deferred until the engine source was public and is now due.
+   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run. The tested-configuration CPU failure is logged in `registry/campaign_ledger.json` as `ensemble-batched-precond-kill-test`.
 4. **Co-authorship, venue, and archival DOI:** Confirm final author list, target venue (default: self-published living technical report), and Zenodo archival DOI before removing the pre-submission draft banner.
 5. **Acknowledgment:** The Acknowledgments section thanks a reviewer without naming them. Obtain that person's written permission before adding a name.
-6. **Open technical items from Section 6:** the 4.63885 ft boundary-face difference on the peak-burst case, a full-output H100 batch, and repeats of the single-run cloud points.
+6. **Open technical items from Sections 6–9:** a public release of the boundary-stage fix (`2031d805`) and the lossless table layout (`f93ce415`), a full-output H100 batch, repeats of the single-run cloud points, and a redesigned `advise` that passes a blind test.
+7. **Model provenance:** Section 6.1 calls Cummins2D a public FEMA eBFE model on the author's identification. Check the plan file used here against the published copy, or keep the caveat.
 
 ---
 
@@ -93,6 +95,6 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
   - GPU: two non-public captured systems, anonymized by cell count;
   - both ran development revisions of the engine, and their logs are not public, so they are not yet publicly reproducible;
   - neither is an end-to-end run or stage parity.
-- The Section 6 full runs are mostly single runs on rented machines, at list prices, with the exceptions to "full output" listed in Section 6.1. No explicit solver was run for Section 8.
+- The Section 6 full runs are mostly single runs on rented machines, at list prices, with the exceptions to "full output" listed in Section 6.1. No explicit solver was run for Section 8; its simulated-speed table is a calculation.
 - Every throughput (`storms/hr`), full-run VRAM footprint (`~3.4 GB`), arithmetic-intensity lift (`8×`), and 50-storm Atlas 14 wall-time estimate in Section 5.5 is still an unmeasured analytical Roofline projection (`PENDING-L2`).
 - No rendered PDF (`manuscript.pdf`) is committed in this draft PR; PDF rendering and PyMuPDF raw-byte/URI audits will run only after human review and co-author sign-off.

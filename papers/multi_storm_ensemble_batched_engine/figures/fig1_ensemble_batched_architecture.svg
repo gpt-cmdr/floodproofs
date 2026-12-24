@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 650" width="980" height="650" role="img" aria-label="Multi-Storm Ensemble Batched Engine Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 666" width="980" height="666" role="img" aria-label="Multi-Storm Ensemble Batched Engine Architecture">
 <defs>
   <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
     <path d="M0 0L10 5L0 10z" fill="#475569"/>
   </marker>
 </defs>
-<rect x="0" y="0" width="980" height="650" fill="#ffffff"/>
+<rect x="0" y="0" width="980" height="666" fill="#ffffff"/>
 <text x="490" y="28" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">Multi-Storm Ensemble Batched Engine: Shared-Geometry AoSoA-32xB, E-MM-PCG, and Ensemble-AGMG-B8</text>
 <text x="490" y="45" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#475569">Solid teal: L1 Lean v4.36.0 exact-arithmetic theorems (EN.1-EN.6) | Amber: counterexample guards | Dashed: proposed architecture / roofline projection</text>
 
@@ -45,55 +45,56 @@
 <line x1="250" y1="280" x2="730" y2="280" stroke="#475569" stroke-width="1.4"/>
 
 <!-- Left Lane: E-MM-PCG (Direct / BLAS-3 Multi-RHS) -->
-<rect x="30" y="296" width="445" height="190" rx="8" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="30" y="296" width="445" height="206" rx="8" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4"/>
 <text x="252.5" y="316" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0f172a">Path A: Geometric-Mean E-MM-PCG (CPU / GPU Direct)</text>
 
-<rect x="48" y="328" width="409" height="68" rx="6" fill="#e3f1ee" stroke="#0f766e" stroke-width="1.6"/>
+<rect x="48" y="328" width="409" height="84" rx="6" fill="#e3f1ee" stroke="#0f766e" stroke-width="1.6"/>
 <text x="252.5" y="346" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Geometric-Mean Reference Operator A_bar = D_bar + T_bar</text>
-<text x="252.5" y="362" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">d_bar = sqrt(d_lo * d_hi), w_bar = sqrt(w_lo * w_hi) =&gt; (1/sqrt(R)) A_bar &lt;= A^(s) &lt;= sqrt(R) A_bar</text>
-<text x="252.5" y="378" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Unique minimax optimum sqrt(R) (vs linear (1+R)/2 for arithmetic mean, EN.3)</text>
-<text x="252.5" y="391" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0f766e">L1 PROVED: EN.1, EN.2a, EN.2b | L1 REFUTATION OF ARITH MEAN: EN.3a, EN.3b</text>
+<text x="252.5" y="362" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">d_bar = sqrt(d_lo * d_hi), w_bar = sqrt(w_lo * w_hi)</text>
+<text x="252.5" y="377" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">(1/sqrt(R)) A_bar &lt;= A^(s) &lt;= sqrt(R) A_bar</text>
+<text x="252.5" y="392" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Scalar minimax optimum sqrt(R) (vs (1+R)/2 for arithmetic mean, EN.3)</text>
+<text x="252.5" y="407" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0f766e">L1 PROVED: EN.1, EN.2a, EN.2b | L1 REFUTATION OF ARITH MEAN: EN.3a, EN.3b</text>
 
-<line x1="252.5" y1="396" x2="252.5" y2="412" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="252.5" y1="412" x2="252.5" y2="428" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
 
-<rect x="48" y="412" width="409" height="62" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="252.5" y="430" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">1x Cholesky Factor L_bar + BLAS-3 TRSM / Tensor-Core PCG</text>
-<text x="252.5" y="446" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Solve L_bar Y = R (N x B_g): projected AI 0.25 -&gt; ~2.0 FLOP/B (8x jump)</text>
-<text x="252.5" y="464" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#475569">PROPOSED / ROOFLINE PROJECTION (AVX-512 DGEMM / FP64 Tensor Cores)</text>
+<rect x="48" y="428" width="409" height="62" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="252.5" y="446" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">1x Cholesky Factor L_bar + BLAS-3 TRSM / Tensor-Core PCG</text>
+<text x="252.5" y="462" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Solve L_bar Y = R (N x B_g): projected AI 0.25 -&gt; ~2.0 FLOP/B (8x jump)</text>
+<text x="252.5" y="480" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#475569">PROPOSED / ROOFLINE PROJECTION (AVX-512 DGEMM / FP64 Tensor Cores)</text>
 
 <!-- Right Lane: Ensemble-AGMG-B8 (Shared Max-Envelope P) -->
-<rect x="505" y="296" width="445" height="190" rx="8" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="505" y="296" width="445" height="206" rx="8" fill="#f8fafc" stroke="#0f766e" stroke-width="1.4"/>
 <text x="727.5" y="316" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0f172a">Path B: Shared Frozen-P Ensemble-AGMG-B8 (Large GPU)</text>
 
-<rect x="523" y="328" width="409" height="68" rx="6" fill="#e3f1ee" stroke="#0f766e" stroke-width="1.6"/>
-<text x="727.5" y="346" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Shared Max-Envelope Boolean Prolongator P Across All B Storms</text>
-<text x="727.5" y="362" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">P^T A^(s) P preserves symmetry, SDD M-matrix, SPD, exact storage sum,</text>
-<text x="727.5" y="378" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">constant near-nullspace, and 1^T (P^T T^(s) P) = 0^T for ALL s in 1..B</text>
-<text x="727.5" y="391" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0f766e">L1 PROVED (EXACT ARITHMETIC): EN.4</text>
+<rect x="523" y="328" width="409" height="84" rx="6" fill="#e3f1ee" stroke="#0f766e" stroke-width="1.6"/>
+<text x="727.5" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Shared Max-Envelope Boolean Prolongator P Across All B Storms</text>
+<text x="727.5" y="368" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">P^T A^(s) P preserves symmetry, SDD M-matrix, SPD, exact storage sum,</text>
+<text x="727.5" y="386" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">constant-vector energy, and 1^T (P^T T^(s) P) = 0^T for ALL s in 1..B</text>
+<text x="727.5" y="407" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#0f766e">L1 PROVED (EXACT ARITHMETIC): EN.4</text>
 
-<line x1="727.5" y1="396" x2="727.5" y2="412" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="727.5" y1="412" x2="727.5" y2="428" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
 
-<rect x="523" y="412" width="409" height="62" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="727.5" y="430" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Shared CSR/Hilbert Indices + Interleaved Batched Smoothers</text>
-<text x="727.5" y="446" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Fused B=8 SpMV/Chebyshev/coarse megakernel: projected 8x launch cut</text>
-<text x="727.5" y="464" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#475569">PROPOSED / ROOFLINE PROJECTION (PENDING-L2)</text>
+<rect x="523" y="428" width="409" height="62" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="727.5" y="446" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">Shared CSR/Hilbert Indices + Interleaved Batched Smoothers</text>
+<text x="727.5" y="462" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#0f172a">Fused B=8 SpMV/Chebyshev/coarse megakernel: projected 8x launch cut</text>
+<text x="727.5" y="480" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" text-anchor="middle" fill="#475569">PROPOSED / ROOFLINE PROJECTION (PENDING-L2)</text>
 
 <!-- Bottom Stage: Double-Buffered 1D-2D Overlap -->
-<line x1="252.5" y1="486" x2="252.5" y2="514" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
-<line x1="727.5" y1="486" x2="727.5" y2="514" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="252.5" y1="502" x2="252.5" y2="530" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="727.5" y1="502" x2="727.5" y2="530" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
 
-<rect x="30" y="514" width="920" height="72" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="490" y="534" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0f172a">Double-Buffered 1D-2D Cross-Storm Overlap (Sub-Batches B_A / B_B)</text>
-<text x="490" y="551" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#0f172a">GPU solves 2D steps for B_A while CPU concurrently runs 1D reaches, structures &amp; async I/O for B_B via minimal-cut pinned interface</text>
-<text x="490" y="574" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#475569">PROPOSED ARCHITECTURE / ROOFLINE PROJECTION (UNMEASURED; PENDING-L2)</text>
+<rect x="30" y="530" width="920" height="72" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="490" y="550" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0f172a">Double-Buffered 1D-2D Cross-Storm Overlap (Sub-Batches B_A / B_B)</text>
+<text x="490" y="567" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#0f172a">GPU solves 2D steps for B_A while CPU concurrently runs 1D reaches, structures &amp; async I/O for B_B via minimal-cut pinned interface</text>
+<text x="490" y="590" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#475569">PROPOSED ARCHITECTURE / ROOFLINE PROJECTION (UNMEASURED; PENDING-L2)</text>
 
 <!-- Legend -->
-<rect x="30" y="606" width="32" height="18" rx="4" fill="#e3f1ee" stroke="#0f766e" stroke-width="1.8"/>
-<text x="70" y="620" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#0f172a">L1 Lean v4.36.0 exact-arithmetic proofs (EN.1-EN.6)</text>
+<rect x="30" y="622" width="32" height="18" rx="4" fill="#e3f1ee" stroke="#0f766e" stroke-width="1.8"/>
+<text x="70" y="636" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#0f172a">L1 Lean v4.36.0 exact-arithmetic proofs (EN.1-EN.6)</text>
 
-<rect x="370" y="606" width="32" height="18" rx="4" fill="#fff6e8" stroke="#b45309" stroke-width="1.8"/>
-<text x="410" y="620" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#0f172a">L1 counterexample guards (EN.3, EN.5)</text>
+<rect x="370" y="622" width="32" height="18" rx="4" fill="#fff6e8" stroke="#b45309" stroke-width="1.8"/>
+<text x="410" y="636" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#0f172a">L1 counterexample guards (EN.3, EN.5)</text>
 
-<rect x="650" y="606" width="32" height="18" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="690" y="620" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#0f172a">Proposed / analytical roofline projection</text>
+<rect x="650" y="622" width="32" height="18" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="690" y="636" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" fill="#0f172a">Proposed / analytical roofline projection</text>
 </svg>
