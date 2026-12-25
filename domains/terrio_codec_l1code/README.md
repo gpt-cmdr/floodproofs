@@ -192,28 +192,39 @@ python3 -I -B domains/terrio_codec_l1code/scripts/regen_extract.py --aeneas-bin 
 
 # Lean v4.36.0 (elan), any OS:
 cd domains/terrio_codec_l1code
-lake exe cache get && lake build --wfail
+lake exe cache get && lake build --wfail FloodProofsTerrioCodec Solution
 lake env lean spec/PrintAxioms.lean > print-axioms.log
 python -I -B scripts/check_l1code_hygiene.py --axioms-from print-axioms.log
 lake env lean --run ../../gate/AxiomAudit.lean FloodProofsTerrioCodec
 ```
 
+`spec/PrintAxioms.lean` imports `Solution`, which a plain `lake build` leaves out. On Windows the first
+build ends with exit code 1 although everything compiles: Aeneas's Lean library has no release archive
+for Windows, so Lake compiles it from source and warns (`aeneas:extraDep`), and `--wfail` counts that
+warning. Run the command again; the second build passes.
+
 ## Verification record
 
-Local runs, 2026-12-24, before the commit that introduced this pack. Lean and Rust ran on Windows,
-the extraction on a Linux userland. None of this is an attestation.
+Local runs, 2026-12-24, on a `git archive` of commit `099c780`, which introduced this pack; the next
+commit changed only this README. Lean and Rust ran on Windows, the extraction on a Linux userland.
+None of this is an attestation.
 
 | Check | Result |
 | :--- | :--- |
+| `gate/gate.sh`, steps 1 to 7, with `GATE_PARANOID=1 GATE_REQUIRE_PINNED_SUMS=1 GATE_SKIP_CACHE=1 GATE_UNSANDBOXED=1` | `GATE PASS` |
+| in it, step 4: `lake build --wfail` | 3685 jobs, no warning |
+| step 5: `gate/AxiomAudit.lean` | `audited 2593 declarations in FloodProofsTerrioCodec, 15 headline theorems, 0 failures` |
+| step 6: `leanchecker` | 37 modules replayed |
+| step 7: `lake comparator --paranoid --inadvisably-no-sandbox` | all 25 accepted by the paranoid and the default Lean kernel, lean4lean, nanoda, con-leche and con-ron |
+| `FORMAL_TREE_SHA256` of that commit (it covers this README) | `faae1db156c74af68d5f9ba1dbaf4741aa2fe63a1fb0dbcbdbc74b87978f0eca` |
+| `COMPARATOR_THEOREMS_SHA256` | `f11592c3f707b123793ee20029f61533f9178f808c47a1d41854285efd53a10a` |
+| `spec/PrintAxioms.lean`, 25 theorems | each `[propext, Classical.choice, Quot.sound]` |
 | `scripts/regen_extract.py`, twice, from different directories | `PASS` both times: identical `.llbc`, `Types.lean`, `Funs.lean`, template; 0 fail-closed messages |
 | `cargo test`, debug and `--release` | 14 passed, 0 failed |
 | `scripts/mutation_check.py` | `PASS`: 23 of 23 changes rejected |
-| `lake build --wfail FloodProofsTerrioCodec Solution` | 3688 jobs, no warning |
-| `spec/PrintAxioms.lean`, 25 theorems | each `[propext, Classical.choice, Quot.sound]` |
-| `gate/AxiomAudit.lean` | `audited 2593 declarations in FloodProofsTerrioCodec, 15 headline theorems, 0 failures` |
-| `lake comparator --paranoid --inadvisably-no-sandbox` | accepted by the paranoid and the default Lean kernel, lean4lean, nanoda, con-leche and con-ron |
 | `scripts/check_l1code_hygiene.py --axioms-from … --upstream-root …` | `PASS (i-vii)`; with one violation planted at a time, 21 of 21 reported |
-| `gate/gate.sh` | not run yet at that commit |
+| the commands under [Reproduce](#reproduce), as printed there, with Aeneas compiled from source | all pass; the first build ended with the exit code 1 explained there; Aeneas's 272 `.olean` files came out byte for byte as the gate had used them |
 
-**Not run:** anything under `bubblewrap` (no Tier A and no Tier B result), the two CI workflows, a
-32-bit or big-endian host.
+**Not run:** anything under `bubblewrap`, so there is no Tier A and no Tier B result (the comparator says
+of this run: "Sandbox disabled, this run is not trustworthy"); the two CI workflows; a 32-bit or
+big-endian host.
