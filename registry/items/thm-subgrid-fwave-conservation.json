@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "thm-subgrid-fwave-conservation",
+  "kind": "thm",
+  "title": "Shared-face lake balance, HLL donor bounds and centered IMEX damping",
+  "summary": "Six exact-real statements cover wet and dry rest states, signed interior flux cancellation, monotone thrust secants, clipped HLL donors and a volume budget, the incoming two-wave sonic trace, and IMEX energy along a fixed split with changing centered damping.",
+  "owner": "subgrid-fwave-conservation-domain",
+  "created": "2026-12-25",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/subgrid_fwave_conservation",
+    "claim_level": "L1",
+    "module": "FloodLeanSubgridFwaveConservation.Proof.Geometry",
+    "extra_modules": [
+      "FloodLeanSubgridFwaveConservation.Proof.Riemann",
+      "FloodLeanSubgridFwaveConservation.Proof.Energy"
+    ],
+    "declarations": [
+      "FloodLeanSubgridFwaveConservation.multi_pond_c_property",
+      "FloodLeanSubgridFwaveConservation.subgrid_mass_telescoping",
+      "FloodLeanSubgridFwaveConservation.secant_thrust_identity_and_bounds",
+      "FloodLeanSubgridFwaveConservation.hll_branch_free_positivity",
+      "FloodLeanSubgridFwaveConservation.hll_vs_fwave_sonic_defect",
+      "FloodLeanSubgridFwaveConservation.switching_damped_energy_dissipation"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/subgrid_fwave_conservation/README.md",
+    "domains/subgrid_fwave_conservation/FloodLeanSubgridFwaveConservation/Spec/Hydraulics.lean",
+    "domains/subgrid_fwave_conservation/FloodLeanSubgridFwaveConservation/Spec/Dynamics.lean",
+    "domains/subgrid_fwave_conservation/Challenge/Conservation.lean",
+    "domains/subgrid_fwave_conservation/FloodLeanSubgridFwaveConservation/Witness/Conservation.lean",
+    "domains/subgrid_fwave_conservation/comparator.json",
+    "domains/subgrid_fwave_conservation/falsify/controls.py",
+    "reviews/thm-subgrid-fwave-conservation/round-1/audit.md",
+    "reviews/thm-subgrid-fwave-conservation/round-2/audit.md"
+  ],
+  "caveat": "L1 target only. The sonic trace assigns the full first wave at zero. The fixed IMEX metric can be indefinite. No engine parity, moving-metric stability, roundoff or physical validation claim."
+}
