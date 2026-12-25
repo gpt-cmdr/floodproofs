@@ -1,0 +1,60 @@
+commit:  ac3bbb5da6b860b4f8140a0a95a17a20da076cad
+tools:   Python 3.13.9; Windows x86-64
+command: the two commands below
+note:    <terrio> holds terrio's public files at the pinned commit, unpacked from the archive of that commit
+raw log: 54 lines, SHA-256 625e054c726205540688130569a8094dddb90014031656675d4ed3b6db0709a3
+
+$ python -I -B scripts/check_l1code_hygiene.py --axioms-from axioms.raw.log --upstream-root <terrio>
+axioms  FloodProofsTerrioCodec.predictor2_encode_spec: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor2_decode_spec: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor2_decode_encode: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor2_encode_decode: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor3_encode_spec: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor3_decode_spec: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor3_decode_encode: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor3_encode_decode: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.float_planes_eq_sequential: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.insertion_sort_u32_sorted_perm: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.insertion_sort_u32_eq_sort_model: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.build_tree_parents: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.compute_length_counts_kraft_exact: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.compute_length_counts_needs_tree: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.make_huffman_code_canonical: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.make_huffman_code_prefix_free: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.decode_symbol_left_inverse: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor2_encode_point: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor2_encode_point_tail: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor2_decode_point: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor3_encode_point: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.predictor3_decode_point: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.make_huffman_code_point: [propext, Classical.choice, Quot.sound]
+axioms  FloodProofsTerrioCodec.decode_symbol_point: [propext, Classical.choice, Quot.sound]
+check_l1code_hygiene: PASS (i-viii; segments compared with the upstream files)
+exit code 0
+
+$ python -I -B -m unittest discover -v -s tests -p test_terrio_codec_l1code.py    (in <repository>)
+test_refuses_another_file (test_terrio_codec_l1code.ExternalCalls.test_refuses_another_file) ... ok
+test_unknown_content_is_an_error (test_terrio_codec_l1code.ExternalCalls.test_unknown_content_is_an_error) ... ok
+test_every_entry_of_the_axiom_log_counts (test_terrio_codec_l1code.Hygiene.test_every_entry_of_the_axiom_log_counts) ... ok
+test_no_lean_file_may_go_around_the_kernel (test_terrio_codec_l1code.Hygiene.test_no_lean_file_may_go_around_the_kernel) ... ok
+test_the_records_belong_to_the_locked_files (test_terrio_codec_l1code.Hygiene.test_the_records_belong_to_the_locked_files) ... ok
+test_the_upstream_files_are_compared (test_terrio_codec_l1code.Hygiene.test_the_upstream_files_are_compared) ... ok
+test_every_change_applies_to_the_present_mirrors (test_terrio_codec_l1code.MutationVerdicts.test_every_change_applies_to_the_present_mirrors) ... ok
+test_exit_code (test_terrio_codec_l1code.MutationVerdicts.test_exit_code) ... ok
+test_verdict_on_a_build (test_terrio_codec_l1code.MutationVerdicts.test_verdict_on_a_build) ... ok
+test_verdict_on_one_run (test_terrio_codec_l1code.MutationVerdicts.test_verdict_on_one_run) ... ok
+test_a_package_below_the_work_directory_is_no_overlap (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_a_package_below_the_work_directory_is_no_overlap) ... ok
+test_failing_runs_remove_only_their_own_directory (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_failing_runs_remove_only_their_own_directory) ... ok
+test_keep_adds_one_directory_and_names_it (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_keep_adds_one_directory_and_names_it) ... ok
+test_refuses_a_work_argument_that_is_no_directory (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_refuses_a_work_argument_that_is_no_directory) ... ok
+test_refuses_the_package_and_everything_in_it (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_refuses_the_package_and_everything_in_it) ... ok
+test_removes_only_the_directory_whose_identity_it_recorded (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_removes_only_the_directory_whose_identity_it_recorded) ... ok
+test_works_in_a_new_directory_and_leaves_the_rest_alone (test_terrio_codec_l1code.RegenExtractWorkDirectory.test_works_in_a_new_directory_and_leaves_the_rest_alone) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 3.333s
+
+OK
+exit code 0
