@@ -1,0 +1,22 @@
+name = "FloodLeanTiltedWeir"
+defaultTargets = ["FloodLeanTiltedWeir"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "FloodLeanTiltedWeir"
+globs = ["FloodLeanTiltedWeir.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"

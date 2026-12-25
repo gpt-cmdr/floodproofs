@@ -79,7 +79,7 @@ class SiteBuildTests(unittest.TestCase):
             for p in (REPO / "domains").glob("*/lakefile.toml")
         }
         self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
-        self.assertEqual(len(packs), 23)
+        self.assertEqual(len(packs), 24)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
                                         "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
@@ -125,9 +125,9 @@ class SiteBuildTests(unittest.TestCase):
         # and AS_OF_INVENTORY in site/build_site.py, then this line.
         self.assertEqual(
             (proofs_json["generated"], proofs_json["summary"]["core_packs"], proofs_json["summary"]["core_frozen_theorems"]),
-            ("2026-12-26", 23, 494),
+            ("2026-12-26", 24, 499),
         )
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 494)
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 499)
         subgrid = next(p for p in proofs_json["core_packs"] if p["id"] == "subgrid_fwave_conservation")
         self.assertEqual(len(subgrid["theorems"]), 6)
         self.assertEqual(subgrid["trust_tier"], "local_hypothesis")
@@ -136,6 +136,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(len(pressure["theorems"]), 6)
         self.assertEqual(pressure["trust_tier"], "local_hypothesis")
         self.assertIsNone(pressure["receipt"])
+        waves = next(p for p in proofs_json["core_packs"] if p["id"] == "subgrid_tilted_weir_impossibility")
+        self.assertEqual(len(waves["theorems"]), 5)
+        self.assertEqual(waves["trust_tier"], "local_hypothesis")
+        self.assertIsNone(waves["receipt"])
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")
@@ -158,8 +162,8 @@ class SiteBuildTests(unittest.TestCase):
     def test_new_statements_cannot_appear_under_the_old_date(self):
         builder = self.site / "build_site.py"
         text = builder.read_text(encoding="utf-8")
-        self.assertIn("AS_OF_INVENTORY = (23, 494)", text)
-        builder.write_text(text.replace("AS_OF_INVENTORY = (23, 494)", "AS_OF_INVENTORY = (23, 493)"), encoding="utf-8")
+        self.assertIn("AS_OF_INVENTORY = (24, 499)", text)
+        builder.write_text(text.replace("AS_OF_INVENTORY = (24, 499)", "AS_OF_INVENTORY = (24, 498)"), encoding="utf-8")
         self.assertIn("Set AS_OF and AS_OF_INVENTORY together", self.run_python(builder, expected=1))
 
     def test_rust_packs_are_not_presented_as_reviewed_attested_or_about_compiled_code(self):
