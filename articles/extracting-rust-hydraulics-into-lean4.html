@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas | FloodProofs</title>
-<meta name="description" content="Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.">
+<meta name="description" content="Field notes from our first Lean 4 packs about models that a tool extracted from Rust source. What such a proof covers, and what stays with testing and review.">
 <link rel="canonical" href="https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas | FloodProofs">
-<meta property="og:description" content="Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.">
+<meta property="og:description" content="Field notes from our first Lean 4 packs about models that a tool extracted from Rust source. What such a proof covers, and what stays with testing and review.">
 <meta property="og:url" content="https://floodproofs.com/articles/extracting-rust-hydraulics-into-lean4.html">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -55,32 +55,33 @@
 <header class="article-header">
 <div class="pills"><span class="pill human">HUMAN EDITORIAL &middot; NOT A THEOREM</span><span class="pill">FIELD NOTES</span><span class="pill">7 MIN READ</span><span class="pill">2026-12-11</span><span class="pill info">L1-CODE</span></div>
 <h1>Extracting Real Rust Hydraulics into Lean 4 with Charon &amp; Aeneas</h1>
-<p class="lead">Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.</p>
+<p class="lead">Field notes from our first Lean 4 packs about models that a tool extracted from Rust source. What such a proof covers, and what stays with testing and review.</p>
 <p class="article-byline">By FloodProofs.com &middot; 2026-12-11</p>
 </header>
 <div class="article-layout">
 <article class="article-prose">
 <p>One of the sharpest criticisms of formal verification in scientific computing is the <strong>transcription gap</strong>: you can prove a gorgeous Lean 4 theorem about a shallow-water formula or an orifice rating curve, yet still ship a subtle integer overflow, sign flip, or boundary clamp bug in the production C, Fortran, or Rust implementation.</p>
-<p>For our first wave of domain packs (<code>domains/swmm</code>, <code>domains/benchmark1d2d</code>, and <code>domains/faer_direct_accel</code>), we closed as much of that gap as possible by pairing handwritten <code>L1</code> Lean models with <code>L2</code> empirical differential probes against unmodified compiled binaries, plus explicit Abstraction &amp; Placeholder Ledgers documenting every simplification.</p>
-<p>With <strong>Charon and Aeneas</strong>, we can now take the next step for pure Rust engine modules: <strong>extracting the shipping Rust source directly into Lean 4 (<code>L1-code</code>)</strong>.</p>
-<h2 id="our-first-two-live-l1-code-domain-packs">Our first two live <code>L1-code</code> domain packs</h2>
-<p>Twenty isolated Lean 4 packages now live on <code>main</code> in <a href="https://github.com/gpt-cmdr/floodproofs" rel="noopener noreferrer">gpt-cmdr/floodproofs</a>, including our first two Charon/Aeneas <code>L1-code</code> packs:</p>
+<p>In our first wave of domain packs (<code>domains/swmm</code>, <code>domains/benchmark1d2d</code>, and <code>domains/faer_direct_accel</code>) the Lean models are written by hand. Two of the three packs add <code>L2</code> probes for part of their statements, and each README lists what its proofs leave out. That narrows the gap. It does not close it.</p>
+<p>With <strong>Charon and Aeneas</strong> we can take another step for small, pure Rust functions: a tool translates pinned Rust source into Lean 4, and the theorems are about that translation. We call this <strong><code>L1-code</code></strong>. It is still an <code>L1</code> proof, a proof about a model. The translation tools, the Lean models of Rust&#x27;s library functions, the Rust compiler and the machine all stay outside the theorem.</p>
+<h2 id="our-first-two-l1-code-domain-packs">Our first two <code>L1-code</code> domain packs</h2>
 <ol>
-<li><strong><code>domains/h5_limits_l1code</code> (16 theorems):</strong> Extracts pinned Rust HDF5 resource-limit guard functions directly from shipping code, proving overflow safety, cap monotonicity, and non-zero bound preservation over exact machine integer semantics.</li>
-<li><strong><code>domains/calendar_hinnant_l1code</code> (23 theorems):</strong> Extracts pinned Rust civil-calendar conversion routines shared across hydrological time-series readers, proving leap-year invariants and exact round-trip bijections across century boundaries.</li>
+<li><strong><code>domains/h5_limits_l1code</code> (16 theorems):</strong> six integer limit checks of a Rust HDF5 writer, from a pinned commit on a branch that was not merged upstream when the pack was made. The theorems say exactly when the extracted functions accept a size or an element count and when they reject it, and that a saturating counter stops at its limit instead of wrapping around.</li>
+<li><strong><code>domains/calendar_hinnant_l1code</code> (23 theorems):</strong> calendar conversions from pinned commits of <code>fast-dss</code> and <code>fast-hdf</code>. For dates in the years 1 to 9999, the extracted functions turn a date into a day number and back without loss, keep the order of dates, and give the same day number in both libraries.</li>
 </ol>
-<p>Both packs are currently labeled <strong><code>HYPOTHESIS</code></strong> on <a href="../proofs.html">/proofs</a> because they have passed clean local Lean <code>v4.36.0</code> replay and cross-family review but have not yet completed the full Tier A SLSA clean-room GitHub Actions attestation pipeline. Saying that plainly on the label is part of the discipline.</p>
-<h2 id="what-changes-when-you-verify-real-rust-instead-of-a-math-sketch">What changes when you verify real Rust instead of a math sketch</h2>
-<p>Extracting real Rust teaches three immediate engineering lessons:</p>
+<p>Both packs are labeled <strong><code>HYPOTHESIS</code></strong> on <a href="../proofs.html">/proofs</a>. They were compiled and replayed locally with Lean <code>v4.36.0</code>. Their READMEs still list the Tier A run and the cross-family audit as open, and there is no published receipt for either. Saying that plainly on the label is part of the discipline.</p>
+<p><strong>Added 2026-12-24:</strong> a third pack, <code>domains/terrio_codec_l1code</code>, is about TIFF predictors and Huffman codes from the Rust library terrio. Four of its functions were rewritten by hand before extraction, and the theorems are about the rewritten functions. That these compute the same as terrio&#x27;s own is tested, not proved. This pack is a <code>HYPOTHESIS</code> too.</p>
+<h2 id="what-changes-when-the-model-comes-from-real-rust">What changes when the model comes from real Rust</h2>
+<p>Extracting Rust has taught us three things:</p>
 <ul>
 <li><strong>Pure boundary helpers are the sweet spot.</strong> Start with deterministic, allocation-free numerical guards, index bounds, calendar math, and regime-switch selectors rather than trying to extract a 10,000-line parallel solver loop on day one.</li>
-<li><strong>Small, behavior-preserving refactors unlock extraction.</strong> Replacing an opaque iterator chain or macro-generated match arm with a clean, branch-explicit helper function often makes the Rust <em>easier</em> for human reviewers to read while keeping compiled behavior byte-identical.</li>
-<li><strong>Freeze the source SHA alongside the Lean proof.</strong> Every <code>L1-code</code> pack records the exact upstream Rust commit and SHA-256 of the extracted file so anyone can check whether the proof still matches the shipping crate.</li>
+<li><strong>Small refactors unlock extraction, and they need evidence of their own.</strong> Replacing an opaque iterator chain or macro-generated match arm with a clean, branch-explicit helper function often makes the Rust <em>easier</em> for human reviewers to read. But a theorem about the new function says something about the old one only if the two compute the same, and that has to be tested or proved separately.</li>
+<li><strong>Freeze the source SHA alongside the Lean proof.</strong> Every <code>L1-code</code> pack records the exact upstream Rust commit and the SHA-256 of the source it used, so anyone can check which text the proof is about and whether upstream has changed since.</li>
 </ul>
 <blockquote>
-<p>An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.</p>
+<p>An L1 proof is about a model written by hand. An L1-code proof is about a model that a tool extracted from pinned Rust source. Neither is a proof about the compiled program.</p>
 </blockquote>
-<p>We are still early on the <code>L1-code</code> ladder, and floating-point PDE kernels remain a much harder frontier than integer guards and exact-rational models. Even so, seeing real hydraulic-tooling Rust functions pass the Lean 4 kernel without a hand-written middleman is a genuine milestone for trustworthy flood software.</p>
+<p>We are still early with <code>L1-code</code>, and floating-point PDE kernels remain a much harder frontier than integer guards and exact-rational models. Even so, letting a tool write the model removes one place where a person can copy the code wrongly.</p>
+<p><strong>Corrected 2026-12-24.</strong> Earlier versions of this article said that an <code>L1-code</code> proof verifies the Rust functions that users compile and run. It does not. It covers a model extracted from the source. They also said that both packs had passed a cross-family review, but no receipt of one is published, and that all three packs of the first wave were tested against unmodified compiled binaries, which is not so.</p>
 </article>
 <aside class="article-rail" aria-label="Article context and receipts">
 <div class="rail-card human">
@@ -90,9 +91,9 @@
 <div class="rail-card">
 <h2>Cited Receipts &amp; Packs</h2>
 <div class="rail-links">
-<a class="anchor-card tone-info" href="../proofs.html#h5_limits_l1code"><strong>domains/h5_limits_l1code</strong><span>16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS</span></a>
-<a class="anchor-card tone-info" href="../proofs.html#calendar_hinnant_l1code"><strong>domains/calendar_hinnant_l1code</strong><span>23 theorems extracted from Rust civil-calendar code · HYPOTHESIS</span></a>
-<a class="anchor-card tone-ok" href="../proofs.html"><strong>All 20 Lean 4 Proof Packs</strong><span>5 Tier A SLSA + 15 additional isolated packages on main</span></a>
+<a class="anchor-card tone-info" href="../proofs.html#h5_limits_l1code"><strong>domains/h5_limits_l1code</strong><span>16 theorems about a model extracted from pinned Rust HDF5 limit checks · HYPOTHESIS</span></a>
+<a class="anchor-card tone-info" href="../proofs.html#calendar_hinnant_l1code"><strong>domains/calendar_hinnant_l1code</strong><span>23 theorems about a model extracted from pinned Rust calendar code · HYPOTHESIS</span></a>
+<a class="anchor-card tone-ok" href="../proofs.html"><strong>Formal Proof Registry</strong><span>Every Lean 4 pack with its evidence and its limits</span></a>
 </div>
 </div>
 <div class="rail-card">
@@ -131,7 +132,7 @@
 <li><a href="../submit.html">Submit your work</a> &middot; <a href="../screening.html">Screening rules</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs-preprints/issues/new?template=report.yml" rel="noopener noreferrer">Report a problem</a></li>
 <li><a href="../llms.txt">llms.txt</a> &middot; <a href="../feeds/hub.json">feeds/hub.json</a></li>
 </ul>
-<p>Published by <a href="../index.html"><strong>FloodProofs.com</strong></a>. Pages generated 2026-12-17.</p>
+<p>Published by <a href="../index.html"><strong>FloodProofs.com</strong></a>. Facts as of 2026-12-25.</p>
 </div>
 </div>
 </footer>
