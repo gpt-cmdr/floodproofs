@@ -44,7 +44,7 @@ SITE = "https://floodproofs.com"
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
 AS_OF = "2026-12-25"
-AS_OF_INVENTORY = (21, 478)  # packs, frozen statements
+AS_OF_INVENTORY = (22, 484)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "
                 "The public site is built from main only.")
@@ -230,6 +230,7 @@ PACKS = [
     ("domains/compensated_blr_cholesky", 9, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "compensated_blr_cholesky"),
     ("domains/ensemble_batched_precond", 12, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "ensemble_batched_precond"),
     ("domains/terrio_codec_l1code", 26, "L1 (L1-code)", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "terrio_codec_l1code"),
+    ("domains/subgrid_fwave_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_fwave_conservation"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -261,6 +262,7 @@ PACK_SCOPES = {
     "compensated_blr_cholesky": "Storage-scaled compensated BLR guarantees unconditional PSD perturbation, κ(T)-independent 1 + 2δmax spectral conditioning, Schur Loewner monotonicity, M-matrix tile-drop pivot survival, a sound rational Frobenius-budget verifier, and a 2×2 diagonal-scaled breakdown counterexample.",
     "ensemble_batched_precond": "Entrywise geometric-mean ensemble preconditioning achieves unique minimax square-root distortion, shared Boolean prolongation preserves M-matrix mass conservation across storms, and log-cluster partitioning pairs with a sound exact-rational verifier.",
     "terrio_codec_l1code": "Statements about a Lean model that Charon/Aeneas extracted from pinned Rust: terrio's little-endian TIFF predictors 2 and 3 and its length-limited canonical Huffman codes. Four of terrio's functions are modeled through rewritten mirrors, which are tested against terrio's text and not proved equal to it. In the model a memory allocation always succeeds. Locally replayed; the package records HYPOTHESIS until independent review, CI and the Tier A gate have passed.",
+    "subgrid_fwave_conservation": "Shared face profiles balance wet and dry lakes at rest. Signed interior fluxes cancel. The six statements also bound thrust secants and HLL donors, compare the incoming two-wave trace at sonic speeds and track energy under changing centered damping.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -454,6 +456,15 @@ PACK_METADATA = {
             "Anything about the compiled program: rustc and LLVM, the Charon/Aeneas translation, its library models and our hand-written models of two core functions are trusted, not proved.",
             "A complete or correct TIFF or DEFLATE implementation, big-endian behavior, optimal compression or speed.",
             "Tier A SLSA attestation (currently local replay · HYPOTHESIS).",
+        ],
+    },
+    "subgrid_fwave_conservation": {
+        "package": "FloodLeanSubgridFwaveConservation",
+        "title": "Subgrid lake balance, HLL donors and centered IMEX damping",
+        "scope": PACK_SCOPES["subgrid_fwave_conservation"],
+        "does_not_prove": [
+            "Other stationary-wave assignments, changing the explicit and implicit split, or stability with an indefinite energy form.",
+            "Floating-point behavior, solver convergence, compiled-engine correspondence, physical validation or Tier A attestation.",
         ],
     },
 }
