@@ -1,0 +1,13 @@
+# L1-code pack: the frozen SHA-256 in spec/SHA256SUMS.txt and spec/extract.lock are raw-byte
+# hashes, and Aeneas output must be byte-identical on regeneration, so every text file here is
+# checked out with LF endings on every platform (the root .gitattributes does not cover .rs/.lock).
+*.rs text eol=lf
+*.lock text eol=lf
+Cargo.lock text eol=lf
+*.lean text eol=lf
+*.json text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+lean-toolchain text eol=lf

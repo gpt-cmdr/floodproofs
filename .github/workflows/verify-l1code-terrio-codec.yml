@@ -1,0 +1,181 @@
+name: L1-code regen-extract & audit (domains/terrio_codec_l1code)
+
+# This `L1-code` pack proves theorems about MACHINE-EXTRACTED Rust (terrio's canonical Huffman
+# construction and TIFF predictors 2 and 3; Charon -> Aeneas -> Lean v4.36.0). This workflow
+# compares the lowered Rust with terrio's text (`cargo test`), re-runs the pinned extractor on the
+# committed Rust source and fails closed unless the regenerated Lean is byte-identical to the
+# committed `FloodProofsTerrioCodec/Extracted/` files, then rebuilds and audits the proofs.
+# The Tier A gate (bubblewrap + lake comparator --paranoid + SLSA) runs separately in
+# verify-domain.yml, which auto-discovers this pack through its lakefile.toml.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "domains/terrio_codec_l1code/**"
+      - ".github/workflows/verify-l1code-terrio-codec.yml"
+  push:
+    branches: [main]
+    paths:
+      - "domains/terrio_codec_l1code/**"
+      - ".github/workflows/verify-l1code-terrio-codec.yml"
+
+permissions:
+  contents: read
+
+env:
+  PACK: domains/terrio_codec_l1code
+  PYTHONDONTWRITEBYTECODE: "1"
+  # Pins duplicated from domains/terrio_codec_l1code/spec/extract.lock; the first step of each
+  # job asserts they still agree with the lock, so the lock stays the single source of truth.
+  AENEAS_RELEASE: nightly-2026.12.10-0a8562f
+  AENEAS_TARBALL_SHA256: d6234cb3ce6ed4e634c6983e45defbc9f78003665d1f3a073e0c8428ef3f64c8
+  RUST_NIGHTLY: nightly-2026-11-25
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+
+jobs:
+  regen-extract:
+    name: regen-extract (Charon 0.1.338 / Aeneas nightly-2026.12.10-0a8562f, byte-identical)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Workflow pins agree with spec/extract.lock
+        run: |
+          python3 -I -B - <<'PY'
+          import json, os, sys
+          lock = json.load(open(os.path.join(os.environ["PACK"], "spec", "extract.lock"), encoding="utf-8"))
+          t = lock["toolchain"]
+          want = {"AENEAS_RELEASE": t["aeneas_release"], "AENEAS_TARBALL_SHA256": t["aeneas_tarball_sha256"],
+                  "RUST_NIGHTLY": t["rustc_toolchain"], "LEAN_TOOLCHAIN": t["lean_toolchain"]}
+          bad = {k: (os.environ[k], v) for k, v in want.items() if os.environ[k] != v}
+          if bad:
+              sys.exit("workflow env disagrees with spec/extract.lock: %r" % bad)
+          print("pins OK:", want)
+          PY
+
+      - name: Install pinned Rust nightly (rustc-dev, llvm-tools, rust-src; no miri)
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal -c rustc-dev,llvm-tools,rust-src
+          rustc +"$RUST_NIGHTLY" --version --verbose
+
+      - name: Lowered Rust against terrio's text (cargo test, debug and release)
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/cargo-target"
+          cargo +"$RUST_NIGHTLY" test --locked --manifest-path "$PACK/rust_src/Cargo.toml"
+          cargo +"$RUST_NIGHTLY" test --locked --release --manifest-path "$PACK/rust_src/Cargo.toml"
+
+      - name: Download and verify the pinned Aeneas release (bundles Charon 0.1.338)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aeneas"
+          curl -fsSL -o "$RUNNER_TEMP/aeneas.tgz" \
+            "https://github.com/AeneasVerif/aeneas/releases/download/${AENEAS_RELEASE}/aeneas-linux-x86_64.tar.gz"
+          echo "${AENEAS_TARBALL_SHA256}  $RUNNER_TEMP/aeneas.tgz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/aeneas.tgz" -C "$RUNNER_TEMP/aeneas"
+          "$RUNNER_TEMP/aeneas/charon" version
+          "$RUNNER_TEMP/aeneas/aeneas" -version
+
+      - name: Re-extract and require byte-identical Types.lean / Funs.lean (fails closed)
+        run: |
+          set -euo pipefail
+          # Fails on: version drift, source drift, a non-zero exit, any `Generated the partial
+          # file` / `Ignoring the body of` / `[Error]` line (Aeneas would emit an axiom stub),
+          # or any byte difference in .llbc, Types.lean, Funs.lean, FunsExternal_Template.lean.
+          python3 -I -B "$PACK/scripts/regen_extract.py" --aeneas-bin "$RUNNER_TEMP/aeneas" \
+            2>&1 | tee "$RUNNER_TEMP/regen-extract.log"
+
+      - name: Upload regen-extract log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l1code-terrio-codec-regen-extract
+          path: ${{ runner.temp }}/regen-extract.log
+          retention-days: 90
+
+  build-and-audit:
+    name: lake build --wfail + axiom audit + L1-code hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Workflow pins agree with spec/extract.lock, lean-toolchain and lakefile.toml
+        run: |
+          python3 -I -B - <<'PY'
+          import json, os, re, sys
+          pack = os.environ["PACK"]
+          lock = json.load(open(os.path.join(pack, "spec", "extract.lock"), encoding="utf-8"))
+          t = lock["toolchain"]
+          want = {"AENEAS_RELEASE": t["aeneas_release"], "AENEAS_TARBALL_SHA256": t["aeneas_tarball_sha256"],
+                  "RUST_NIGHTLY": t["rustc_toolchain"], "LEAN_TOOLCHAIN": t["lean_toolchain"]}
+          bad = {k: (os.environ[k], v) for k, v in want.items() if os.environ[k] != v}
+          if bad:
+              sys.exit("workflow env disagrees with spec/extract.lock: %r" % bad)
+          tc = open(os.path.join(pack, "lean-toolchain"), encoding="utf-8").read().strip()
+          if tc != t["lean_toolchain"]:
+              sys.exit(f"lean-toolchain {tc!r} != lock {t['lean_toolchain']!r}")
+          lake = open(os.path.join(pack, "lakefile.toml"), encoding="utf-8").read()
+          revs = re.findall(r'^rev\s*=\s*"([0-9a-f]{40})"', lake, flags=re.M)
+          if revs != [t["aeneas_lean_backend_rev"]]:
+              sys.exit(f"lakefile.toml aeneas rev {revs!r} != lock {t['aeneas_lean_backend_rev']!r}")
+          print("pins OK:", want, "lean-toolchain OK, aeneas rev OK")
+          PY
+
+      - name: Install elan and pinned Lean v4.36.0 toolchain
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --no-modify-path --default-toolchain "$LEAN_TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Restore Lake package cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PACK }}/.lake/packages
+          key: floodproofs-l1code-terrio-codec-${{ hashFiles('domains/terrio_codec_l1code/lean-toolchain', 'domains/terrio_codec_l1code/lake-manifest.json') }}
+
+      - name: Static hygiene before any build (floats, sorry, axioms, FunsExternal, SHA256SUMS, extract.lock)
+        run: python3 -I -B "$PACK/scripts/check_l1code_hygiene.py"
+
+      - name: Fetch Mathlib cache and build with warnings as errors
+        working-directory: ${{ env.PACK }}
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build --wfail
+          # Challenge holds the frozen statements with `sorry` (warnings by design); it must
+          # elaborate. Solution is the declaration-free import root of Proof/ and Witness/.
+          lake build Challenge 2>&1 | tee "$RUNNER_TEMP/challenge-build.log"
+          lake build --wfail Solution
+
+      - name: Axiom audit of every frozen theorem (#print axioms) + hygiene (iv)
+        working-directory: ${{ env.PACK }}
+        run: |
+          set -euo pipefail
+          lake env lean spec/PrintAxioms.lean 2>&1 | tee "$RUNNER_TEMP/print-axioms.log"
+          python3 -I -B scripts/check_l1code_hygiene.py --axioms-from "$RUNNER_TEMP/print-axioms.log"
+
+      - name: Whole-library allowlist + non-vacuity witnesses (gate/AxiomAudit.lean)
+        working-directory: ${{ env.PACK }}
+        run: lake env lean --run ../../gate/AxiomAudit.lean FloodProofsTerrioCodec
+
+      - name: Upload audit logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: l1code-terrio-codec-audit
+          path: |
+            ${{ runner.temp }}/print-axioms.log
+            ${{ runner.temp }}/challenge-build.log
+          retention-days: 90
