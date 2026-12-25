@@ -15,6 +15,8 @@ noncomputable section
 
 namespace FloodLeanSubgridFwaveConservation
 
+section
+
 variable {C F : Type*} [Fintype C] [Fintype F]
 
 omit [Fintype C] [Fintype F] in
@@ -54,6 +56,8 @@ theorem step_balance (b : Backbone C F) (D : C → C → ℝ)
     Finset.sum_nonneg fun f _ =>
       div_nonneg (mul_nonneg (mul_nonneg (hw f).1 (hw f).2.1) (sq_nonneg _)) (by norm_num)
   exact ⟨eq, sub_nonpos.mp (eq.trans_le (neg_nonpos.mpr (add_nonneg loss (psd _))))⟩
+
+end
 
 theorem switching_damped_energy_dissipation {C F : Type*} [Fintype C] [Fintype F]
     (b : Backbone C F) (D : C → C → ℝ) (z x y : C → ℝ) (h : Step b D z x y) :
