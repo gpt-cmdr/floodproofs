@@ -163,6 +163,84 @@
       ],
       "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"],
       "notes": "Verdicts apply to tested configurations. The unreleased GPU prototype used storm-specific stopping in full-output windows, distinct from the two captured linear systems. The CPU test used synthetic systems, four threads, G=1 and 1e-10. The exact public G=2 suite at matched 1e-12 remains outstanding. Raw logs are held internally."
+    },
+    {
+      "id": "swe-elm-cloud-frontier-and-fairness",
+      "title": "Full shallow-water cloud cost frontier, GPU feature closures, and benchmark fairness audit",
+      "lane": "track3",
+      "status": "completed",
+      "date": "2026-12-24",
+      "visibility": "public",
+      "target": "ras-commander-fast-unsteady, unreleased revisions c7142edf, 40105d21, 50a8e035 and fb4e3862",
+      "denominators": {
+        "candidates": 9,
+        "pass": 3,
+        "fail": 4,
+        "refuted": 1,
+        "open": 1
+      },
+      "records": [
+        {
+          "id": "SWE-COST",
+          "hypothesis": "A rented GPU is the cheapest option on every converged full shallow-water (SWE-ELM) fixture.",
+          "outcome": "PASS",
+          "evidence": "4 of 4 fixtures: 3.36x-11.68x lower cost than Native on Genoa and 2.52x-3.92x lower than the engine CPU path. Single runs, identical storms, list prices, Native under Wine. Cost ratios include a 1.76x (RTX 6000) or 0.61x (A100) price factor."
+        },
+        {
+          "id": "SWE-BITWISE",
+          "hypothesis": "Full shallow-water GPU results are bitwise identical across cards.",
+          "outcome": "PASS",
+          "evidence": "376 of 376 timed result files: one SHA-256 per fixture across RTX 6000, A10 and A100."
+        },
+        {
+          "id": "SWE-L2",
+          "hypothesis": "All four fixtures pass strict L2 against Native 7.0.2.",
+          "outcome": "FAIL",
+          "evidence": "3 of 4 pass. MIDG02 cell stages agree within 0.00568 ft, but 44 reference-line datasets are not written, and the GPU path has an open Stage per Face defect of up to 16.6 ft on dry zero-flow outfall faces."
+        },
+        {
+          "id": "SWE-EXPLICIT",
+          "hypothesis": "Our A10 batches keep pace with an explicit solver at 87-122 million cell updates per second.",
+          "outcome": "FAIL",
+          "evidence": "Calculated, not run: explicit would be faster by 2.3x-3.2x on MIDG02, 5.8x-8.1x on GalIs, 10x-14x on Kalamazoo (about 1x if its 6 h warm-up counts) and 15x-21x on Cummins2D."
+        },
+        {
+          "id": "AMG-DEVICE-SETUP",
+          "hypothesis": "Building the multigrid hierarchy on the GPU is faster with identical results.",
+          "outcome": "PASS",
+          "evidence": "One diffusion-wave storm: 7-26% faster on five cases. Batched SWE-ELM Cummins2D: cost down 31% (A100), 18% (RTX 6000) and 3% (A10). No gain by default for twelve diffusion-wave storms on one card."
+        },
+        {
+          "id": "BREACH-RESIDENT",
+          "hypothesis": "The GPU-resident path runs a same-mesh dam breach at L2.",
+          "outcome": "FAIL",
+          "evidence": "It runs, 2.7x faster than the hybrid path (88.9 s against 244.5 s), but misses L2 by one cell in one output row: 0.0129 ft against a 0.01 ft limit."
+        },
+        {
+          "id": "GPU-CPU-PARITY",
+          "hypothesis": "All 45 feature fixtures match the engine CPU path at L2 on every GPU path tried.",
+          "outcome": "FAIL",
+          "evidence": "39 of 45. The six exceptions include a larger BaldEagle breach and Kalamazoo p44 (resident path matches, hybrid path refuses) and p52. 19 of 45 match Native on every GPU path."
+        },
+        {
+          "id": "IO-EXPLAINS-GAIN",
+          "hypothesis": "Skipped DSS, results encoding and progress text explain the large-model CPU speedups.",
+          "outcome": "REFUTED",
+          "evidence": "Estimated at 0.9-3.2% of Native wall time in eight SWE-ELM cloud comparisons. On small meshes with the same solver class and no Wine, the port alone gives 1.16x-1.28x, and the solver change 2.06x-3.44x."
+        },
+        {
+          "id": "WINE-OVERHEAD",
+          "hypothesis": "Running HEC-RAS under Wine does not materially inflate the cloud ratios.",
+          "outcome": "OPEN",
+          "evidence": "Never measured. No Wine-against-Windows comparison exists on identical hardware."
+        }
+      ],
+      "first_unjustified_step": "Every cloud ratio against Native assumes that Wine costs little on this solver. That has not been measured.",
+      "evidence": [
+        "papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"
+      ],
+      "notes": "Hypotheses were written after the runs to record the outcomes; they were not pre-registered. Raw logs are held internally."
     }
   ]
 }
