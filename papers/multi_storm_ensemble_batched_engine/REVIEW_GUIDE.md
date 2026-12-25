@@ -18,6 +18,7 @@
 | [`figures/fig1_ensemble_batched_architecture.svg`](./figures/fig1_ensemble_batched_architecture.svg) | CSP-safe vector architecture diagram (shared `AoSoA-32×B`, `E-MM-PCG`, `Ensemble-AGMG-B8`, double-buffered 1D–2D overlap) |
 | [`figures/fig2_spectral_minimax_and_clustering.svg`](./figures/fig2_spectral_minimax_and_clustering.svg) | CSP-safe vector scaling chart comparing `(1+R)/2`, `√R`, `R^(1/4)`, and `R^(1/6)` across `R ∈ [1, 100]` |
 | [`figures/fig3_cost_time_pareto.svg`](./figures/fig3_cost_time_pareto.svg) | Measured cost against batch wall time (Table 6), written by [`figures/make_fig3_pareto.py`](./figures/make_fig3_pareto.py) |
+| [`figures/fig4_swe_cost_time_pareto.svg`](./figures/fig4_swe_cost_time_pareto.svg) | Full shallow-water cost against batch wall time (Section 6.8), written by [`figures/make_fig4_swe_pareto.py`](./figures/make_fig4_swe_pareto.py) |
 | [`../../domains/ensemble_batched_precond/`](../../domains/ensemble_batched_precond/) | Frozen Lean `v4.36.0` proof pack (`12` frozen theorems, `6` non-vacuity witnesses, `0 sorry`) |
 
 ---
@@ -36,7 +37,11 @@
    - the Section 6 full runs are presented as results of a different engine, not of the proposed design, and the Cummins2D onset case is labeled as sparse (0.8% wet);
    - volume balance is described as residual-bounded, never as exact, and stage differences are reported next to it (Section 7.3);
    - Section 8 concedes where explicit solvers are likely faster, and does not suggest agency acceptance of this engine;
-   - results from unreleased revisions (`2031d805`, `f93ce415`) are labeled as such and never credited to `0.4.0-exp`;
+   - cost ratios are never called speedups, and each headline ratio is split into throughput, price, and core packing (Section 6.9, Table 9d);
+   - diffusion-wave ratios (3.1–5.0× on CPU) are kept apart from full shallow-water ratios (1.3–3.0×);
+   - the unmeasured Wine overhead is stated wherever cloud Native ratios are summarized (Section 6.10);
+   - the MIDG02 `L2` failure and the open GPU `Stage per Face` defect are stated next to the full shallow-water costs (Section 6.8);
+   - results from unreleased revisions (`2031d805`, `f93ce415`, `c7142edf`, `40105d21`, `50a8e035`, `fb4e3862`) are labeled as such and never credited to `0.4.0-exp`;
    - the negative results (the failed `advise` blind test, the breach cases that do not run or miss `L2`, FP32 multigrid, stage extrapolation, CPU `E-MM-PCG` below the direct baseline, GPU at 292k cells below `2.5×`, no gain on non-monotone CPU ensembles) are stated as plainly as the positive ones.
 
 ---
@@ -82,7 +87,7 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
    Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run. All four tested failures are logged in `registry/campaign_ledger.json` as `ensemble-batched-precond-kill-test`.
 4. **Co-authorship, venue, and archival DOI:** Confirm final author list, target venue (default: self-published living technical report), and Zenodo archival DOI before removing the pre-submission draft banner.
 5. **Acknowledgment:** The Acknowledgments section thanks a reviewer without naming them. Obtain that person's written permission before adding a name.
-6. **Open technical items from Sections 6–9:** a public release of the boundary-stage fix (`2031d805`) and the lossless table layout (`f93ce415`), a full-output H100 batch, repeats of the single-run cloud points, and an independent blind test of `advise` v2.
+6. **Open technical items from Sections 6–9:** a Wine-against-Windows control on identical hardware, the GPU `Stage per Face` defect on dry outfalls, the 44 missing SWE-ELM reference-line datasets, a public release of the boundary-stage fix (`2031d805`), the lossless table layout (`f93ce415`), and the revisions behind Section 6.8, a full-output H100 batch, repeats of the single-run cloud points, and an independent blind test of `advise` v2.
 7. **Model provenance:** Section 6.1 calls Cummins2D a public FEMA eBFE model on the author's identification. Check the plan file used here against the published copy, or keep the caveat.
 
 ---
@@ -95,6 +100,7 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
   - GPU: two non-public captured systems, anonymized by cell count;
   - both ran development revisions of the engine, and their logs are not public, so they are not yet publicly reproducible;
   - neither is an end-to-end run or stage parity.
-- The Section 6 full runs are mostly single runs on rented machines, at list prices, with the exceptions to "full output" listed in Section 6.1. No explicit solver was run for Section 8; its simulated-speed table is a calculation.
+- The Section 6 full runs are mostly single runs on rented machines, at list prices, with the exceptions to "full output" listed in Section 6.1. No explicit solver was run for Section 8; Table 11a and the simulated-speed table are calculations.
+- Every cloud Native run used Wine. Its overhead against Windows on the same hardware has not been measured.
 - Every throughput (`storms/hr`), full-run VRAM footprint (`~3.4 GB`), arithmetic-intensity lift (`8×`), and 50-storm Atlas 14 wall-time estimate in Section 5.5 is still an unmeasured analytical Roofline projection (`PENDING-L2`).
 - No rendered PDF (`manuscript.pdf`) is committed in this draft PR; PDF rendering and PyMuPDF raw-byte/URI audits will run only after human review and co-author sign-off.
