@@ -1,0 +1,19 @@
+# Extraction harness for the FloodProofs `L1-code` pack `domains/terrio_codec_l1code`.
+# `src/huffman.rs` and `src/tiff_predictor.rs` hold byte-identical line ranges of three files of
+# `opengeos/terrio` at commit c587061111c365ee4612c4d85738148ecd0d92b7 (see README.md here).
+# The `lowered` child modules hold the form that the pinned Aeneas translates.
+# No dependencies, no build script: Charon sees exactly this source.
+[package]
+name = "terrio_codec"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+overflow-checks = true

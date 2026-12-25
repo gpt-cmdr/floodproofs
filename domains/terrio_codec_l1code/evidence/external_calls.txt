@@ -1,0 +1,120 @@
+The core and alloc functions behind the extracted code, from the .llbc with SHA-256
+bbe1943862fc52a3fd0b8a8b9ebb6c8658e908608c9731f6a98631a04e247030
+written by scripts/external_calls.py (its header says what is counted).
+
+called directly by a function of the crate: 49; without a model in the Aeneas library (*): 2
+declared by Charon in all: 110; without a model: 2
+
+## Called directly
+  alloc::vec::from_elem_global
+  alloc::vec::{DerefMut for Vec<T>}::deref_mut
+  core::array::repeat
+  core::array::{Index<I> for [T; N]}::index
+  core::array::{IndexMut<I> for [T; N]}::index_mut
+  core::array::{[T; N]}::as_mut_slice
+  core::array::{[T; N]}::as_slice
+  core::cmp::impls::{Ord for usize}::min
+  core::convert::{TryInto<U> for T}::try_into
+  core::iter::adapters::enumerate::{Iterator for Enumerate<I>}::next
+  core::iter::adapters::rev::{Iterator for Rev<I>}::next
+  core::iter::range::{Iterator for Range<A>}::next
+  core::iter::range::{Iterator for RangeInclusive<A>}::next
+  core::iter::traits::collect::{IntoIterator for I}::into_iter
+  core::iter::traits::iterator::Iterator::enumerate
+  core::iter::traits::iterator::Iterator::rev
+  core::num::{u16}::from_be_bytes
+  core::num::{u16}::from_le_bytes
+  core::num::{u16}::to_le_bytes
+  core::num::{u16}::wrapping_add
+  core::num::{u16}::wrapping_sub
+  core::num::{u32}::from_be_bytes
+  core::num::{u32}::from_le_bytes
+* core::num::{u32}::reverse_bits
+  core::num::{u32}::to_le_bytes
+  core::num::{u32}::wrapping_add
+  core::num::{u32}::wrapping_sub
+  core::num::{u64}::from_be_bytes
+  core::num::{u64}::from_le_bytes
+  core::num::{u64}::to_le_bytes
+  core::num::{u64}::wrapping_add
+  core::num::{u64}::wrapping_sub
+  core::num::{u8}::from_le_bytes
+  core::num::{u8}::to_le_bytes
+  core::num::{u8}::wrapping_add
+  core::num::{u8}::wrapping_sub
+  core::ops::range::{RangeInclusive<Idx>}::new
+  core::panicking::unreachable_default_msg
+  core::result::{Result<T, E>}::unwrap
+  core::slice::index::{Index<I> for [T]}::index
+  core::slice::index::{IndexMut<I> for [T]}::index_mut
+  core::slice::index::{SliceIndex<[T]> for usize}::index
+  core::slice::index::{SliceIndex<[T]> for usize}::index_mut
+  core::slice::{[T]}::copy_from_slice
+  core::slice::{[T]}::fill
+  core::slice::{[T]}::iter
+  core::slice::{[T]}::len
+  core::slice::{[T]}::reverse
+* core::slice::{[T]}::sort_unstable
+
+## Declared, not called directly
+  alloc::vec::Vec::{Destruct for Vec<T>}::DropGlue
+  alloc::vec::{Deref for Vec<T>}::deref
+  core::array::{Clone for [T; N]}::clone
+  core::array::{Debug for TryFromSliceError}::fmt
+  core::array::{TryFrom<&[T]> for [T; N]}::try_from
+  core::clone::impls::{Clone for &T}::clone
+  core::clone::impls::{Clone for u16}::clone
+  core::clone::impls::{Clone for u32}::clone
+  core::clone::impls::{Clone for u64}::clone
+  core::clone::impls::{Clone for u8}::clone
+  core::clone::impls::{Clone for usize}::clone
+  core::cmp::Ord::min
+  core::cmp::impls::{Ord for u32}::cmp
+  core::cmp::impls::{Ord for u32}::min
+  core::cmp::impls::{Ord for usize}::cmp
+  core::cmp::impls::{PartialEq<u32> for u32}::eq
+  core::cmp::impls::{PartialEq<usize> for usize}::eq
+  core::cmp::impls::{PartialOrd<u32> for u32}::partial_cmp
+  core::cmp::impls::{PartialOrd<usize> for usize}::partial_cmp
+  core::hint::unreachable_unchecked
+  core::intrinsics::add_with_overflow
+  core::intrinsics::mul_with_overflow
+  core::intrinsics::sub_with_overflow
+  core::iter::range::{DoubleEndedIterator for Range<A>}::next_back
+  core::iter::range::{DoubleEndedIterator for RangeInclusive<A>}::next_back
+  core::iter::range::{Step for u32}::backward_checked
+  core::iter::range::{Step for u32}::backward_overflowing
+  core::iter::range::{Step for u32}::forward_checked
+  core::iter::range::{Step for u32}::forward_overflowing
+  core::iter::range::{Step for u32}::steps_between
+  core::iter::range::{Step for usize}::backward_checked
+  core::iter::range::{Step for usize}::backward_overflowing
+  core::iter::range::{Step for usize}::forward_checked
+  core::iter::range::{Step for usize}::forward_overflowing
+  core::iter::range::{Step for usize}::steps_between
+  core::num::niche_types::{Clone for NonZeroUsizeInner}::clone
+  core::panicking::panic_bounds_check
+  core::panicking::panic_const::panic_const_add_overflow
+  core::panicking::panic_const::panic_const_div_by_zero
+  core::panicking::panic_const::panic_const_mul_overflow
+  core::panicking::panic_const::panic_const_shl_overflow
+  core::panicking::panic_const::panic_const_shr_overflow
+  core::panicking::panic_const::panic_const_sub_overflow
+  core::panicking::panic_in_cleanup
+  core::slice::index::{SliceIndex<[T]> for Range<usize>}::get
+  core::slice::index::{SliceIndex<[T]> for Range<usize>}::get_mut
+  core::slice::index::{SliceIndex<[T]> for Range<usize>}::get_unchecked
+  core::slice::index::{SliceIndex<[T]> for Range<usize>}::get_unchecked_mut
+  core::slice::index::{SliceIndex<[T]> for Range<usize>}::index
+  core::slice::index::{SliceIndex<[T]> for Range<usize>}::index_mut
+  core::slice::index::{SliceIndex<[T]> for RangeTo<usize>}::get
+  core::slice::index::{SliceIndex<[T]> for RangeTo<usize>}::get_mut
+  core::slice::index::{SliceIndex<[T]> for RangeTo<usize>}::get_unchecked
+  core::slice::index::{SliceIndex<[T]> for RangeTo<usize>}::get_unchecked_mut
+  core::slice::index::{SliceIndex<[T]> for RangeTo<usize>}::index
+  core::slice::index::{SliceIndex<[T]> for RangeTo<usize>}::index_mut
+  core::slice::index::{SliceIndex<[T]> for usize}::get
+  core::slice::index::{SliceIndex<[T]> for usize}::get_mut
+  core::slice::index::{SliceIndex<[T]> for usize}::get_unchecked
+  core::slice::index::{SliceIndex<[T]> for usize}::get_unchecked_mut
+  core::slice::iter::{Iterator for Iter<T>}::next

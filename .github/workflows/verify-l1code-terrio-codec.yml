@@ -1,0 +1,267 @@
+name: L1-code regen-extract & audit (domains/terrio_codec_l1code)
+
+# This `L1-code` pack proves theorems about MACHINE-EXTRACTED Rust (terrio's canonical Huffman
+# construction and TIFF predictors 2 and 3; Charon -> Aeneas -> Lean v4.36.0). This workflow
+#   * compares the copied Rust with terrio's public files at the pinned commit (`source`);
+#   * compares the lowered Rust with terrio's text by running both (`rust-tests`);
+#   * runs the pinned extractor again on the committed Rust source and fails closed unless the
+#     regenerated Lean is byte-identical to the committed files (`regen-extract`);
+#   * builds and audits the proofs (`build-and-audit`).
+# The Tier A gate (bubblewrap + lake comparator --paranoid + SLSA) runs separately in
+# verify-domain.yml, which auto-discovers this pack through its lakefile.toml.
+#
+# Everything that runs here is pinned: actions by commit, downloaded programs by SHA-256. Two things
+# are only fetched by version over HTTPS: the Rust toolchain (rustup) and the Lean toolchain (elan).
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "domains/terrio_codec_l1code/**"
+      - ".github/workflows/verify-l1code-terrio-codec.yml"
+  push:
+    branches: [main]
+    paths:
+      - "domains/terrio_codec_l1code/**"
+      - ".github/workflows/verify-l1code-terrio-codec.yml"
+
+permissions:
+  contents: read
+
+env:
+  PACK: domains/terrio_codec_l1code
+  PYTHONDONTWRITEBYTECODE: "1"
+  # Pins duplicated from domains/terrio_codec_l1code/spec/extract.lock. The job `source`, which all
+  # others need, asserts that they still agree, so the lock stays the single source of truth.
+  TERRIO_COMMIT: c587061111c365ee4612c4d85738148ecd0d92b7
+  AENEAS_RELEASE: nightly-2026.12.10-0a8562f
+  AENEAS_TARBALL_SHA256: d6234cb3ce6ed4e634c6983e45defbc9f78003665d1f3a073e0c8428ef3f64c8
+  RUST_NIGHTLY: nightly-2026-11-25
+  LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+  # elan-x86_64-unknown-linux-gnu.tar.gz of that release; holds the program `elan-init` and nothing else.
+  ELAN_RELEASE: v4.5.0
+  ELAN_TARBALL_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+
+jobs:
+  source:
+    name: pins agree, copied Rust equals terrio's public files, static hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0, as in deploy-site.yml
+        with:
+          persist-credentials: false
+
+      - name: Workflow pins agree with spec/extract.lock, lean-toolchain and lakefile.toml
+        run: |
+          python3 -I -B - <<'PY'
+          import json, os, re, sys
+          pack = os.environ["PACK"]
+          lock = json.load(open(os.path.join(pack, "spec", "extract.lock"), encoding="utf-8"))
+          t = lock["toolchain"]
+          want = {"TERRIO_COMMIT": lock["source"]["upstream_commit"],
+                  "AENEAS_RELEASE": t["aeneas_release"], "AENEAS_TARBALL_SHA256": t["aeneas_tarball_sha256"],
+                  "RUST_NIGHTLY": t["rustc_toolchain"], "LEAN_TOOLCHAIN": t["lean_toolchain"]}
+          bad = {k: (os.environ[k], v) for k, v in want.items() if os.environ[k] != v}
+          if bad:
+              sys.exit("workflow env disagrees with spec/extract.lock: %r" % bad)
+          tc = open(os.path.join(pack, "lean-toolchain"), encoding="utf-8").read().strip()
+          if tc != t["lean_toolchain"]:
+              sys.exit(f"lean-toolchain {tc!r} != lock {t['lean_toolchain']!r}")
+          lake = open(os.path.join(pack, "lakefile.toml"), encoding="utf-8").read()
+          revs = re.findall(r'^rev\s*=\s*"([0-9a-f]{40})"', lake, flags=re.M)
+          if revs != [t["aeneas_lean_backend_rev"]]:
+              sys.exit(f"lakefile.toml aeneas rev {revs!r} != lock {t['aeneas_lean_backend_rev']!r}")
+          print("pins OK:", want, "lean-toolchain OK, aeneas rev OK")
+          PY
+
+      - name: Copied Rust against terrio's public files at the pinned commit, and static hygiene
+        run: |
+          set -euo pipefail
+          # Read-only, from a fixed repository and commit, so that a change to the copied text does not
+          # pass because spec/extract.lock was changed with it. Checks (vii): SHA-256 and git blob id
+          # of each whole file, and every copied range byte for byte.
+          terrio="$RUNNER_TEMP/terrio"
+          git init -q "$terrio"
+          git -C "$terrio" fetch -q --depth 1 https://github.com/opengeos/terrio "$TERRIO_COMMIT"
+          # autocrlf off: with it on (Git for Windows), the checkout would change the line ends.
+          git -C "$terrio" -c core.autocrlf=false checkout -q --detach FETCH_HEAD
+          test "$(git -C "$terrio" rev-parse HEAD)" = "$TERRIO_COMMIT"
+          python3 -I -B "$PACK/scripts/check_l1code_hygiene.py" --upstream-root "$terrio" \
+            2>&1 | tee "$RUNNER_TEMP/source.log"
+
+      - name: Upload the log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: l1code-terrio-codec-source
+          path: ${{ runner.temp }}/source.log
+          retention-days: 90
+
+  rust-tests:
+    name: lowered Rust against terrio's text (debug, release, unchecked, wasm32), mutation check
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0, as in deploy-site.yml
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust nightly
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal -t wasm32-unknown-unknown
+          echo "RUSTUP_TOOLCHAIN=$RUST_NIGHTLY" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/cargo-target" >> "$GITHUB_ENV"
+
+      - name: cargo test in four builds
+        working-directory: ${{ env.PACK }}/rust_src
+        run: |
+          set -euo pipefail
+          {
+            rustc --version --verbose
+            cargo test --locked -- --show-output
+            cargo test --locked --release -- --show-output
+            # terrio's own release profile does not check for overflow.
+            CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=false cargo test --locked --release -- --show-output
+            # A 32-bit usize. No unwinding there, so the tests of panics are left out.
+            node --version
+            CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="node ../scripts/run_wasm_tests.mjs" \
+              cargo test --locked --release --lib --target wasm32-unknown-unknown
+          } 2>&1 | tee "$RUNNER_TEMP/rust-tests.log"
+
+      - name: Do the tests notice a wrong mirror? (mutation check)
+        run: |
+          set -euo pipefail
+          python3 -I -B "$PACK/scripts/mutation_check.py" --jobs 2 2>&1 | tee "$RUNNER_TEMP/mutation.log"
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: l1code-terrio-codec-rust-tests
+          path: |
+            ${{ runner.temp }}/rust-tests.log
+            ${{ runner.temp }}/mutation.log
+          retention-days: 90
+
+  regen-extract:
+    name: regen-extract (Charon 0.1.338 / Aeneas nightly-2026.12.10-0a8562f, byte-identical)
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0, as in deploy-site.yml
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust nightly (rustc-dev, llvm-tools, rust-src; no miri)
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal -c rustc-dev,llvm-tools,rust-src
+          rustc +"$RUST_NIGHTLY" --version --verbose
+
+      - name: Download and verify the pinned Aeneas release (bundles Charon 0.1.338)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aeneas"
+          curl -fsSL -o "$RUNNER_TEMP/aeneas.tgz" \
+            "https://github.com/AeneasVerif/aeneas/releases/download/${AENEAS_RELEASE}/aeneas-linux-x86_64.tar.gz"
+          echo "${AENEAS_TARBALL_SHA256}  $RUNNER_TEMP/aeneas.tgz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/aeneas.tgz" -C "$RUNNER_TEMP/aeneas"
+          "$RUNNER_TEMP/aeneas/charon" version
+          "$RUNNER_TEMP/aeneas/aeneas" -version
+
+      - name: Re-extract and require byte-identical Types.lean / Funs.lean (fails closed)
+        run: |
+          set -euo pipefail
+          # Fails on: version drift, source drift, a non-zero exit, any `Generated the partial
+          # file` / `Ignoring the body of` / `[Error]` line (Aeneas would emit an axiom stub),
+          # or any byte difference in .llbc, Types.lean, Funs.lean, FunsExternal_Template.lean.
+          mkdir "$RUNNER_TEMP/regen"
+          python3 -I -B "$PACK/scripts/regen_extract.py" --aeneas-bin "$RUNNER_TEMP/aeneas" \
+            --work "$RUNNER_TEMP/regen" --keep 2>&1 | tee "$RUNNER_TEMP/regen-extract.log"
+
+      - name: The committed list of external functions is what the .llbc gives
+        run: |
+          set -euo pipefail
+          python3 -I -B "$PACK/scripts/external_calls.py" --check \
+            "$RUNNER_TEMP"/regen/l1code-regen-*/rust_src/terrio_codec.llbc 2>&1 | tee "$RUNNER_TEMP/external-calls.log"
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: l1code-terrio-codec-regen-extract
+          path: |
+            ${{ runner.temp }}/regen-extract.log
+            ${{ runner.temp }}/external-calls.log
+          retention-days: 90
+
+  build-and-audit:
+    name: lake build --wfail + axiom audit + L1-code hygiene
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0, as in deploy-site.yml
+        with:
+          persist-credentials: false
+
+      - name: Install pinned elan, verified before it runs, and the Lean v4.36.0 toolchain
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/elan"
+          curl -fsSL -o "$RUNNER_TEMP/elan.tgz" \
+            "https://github.com/leanprover/elan/releases/download/${ELAN_RELEASE}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ELAN_TARBALL_SHA256}  $RUNNER_TEMP/elan.tgz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/elan.tgz" -C "$RUNNER_TEMP/elan"
+          "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain "$LEAN_TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      # This cache and `lake exe cache get` save time and are no evidence: they bring dependencies that
+      # were compiled elsewhere, and this job does not rebuild Mathlib. The modules of this package are
+      # not cached; they are always compiled here.
+      - name: Restore downloaded dependencies (not evidence)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.PACK }}/.lake/packages
+          key: floodproofs-l1code-terrio-codec-${{ hashFiles('domains/terrio_codec_l1code/lean-toolchain', 'domains/terrio_codec_l1code/lake-manifest.json') }}
+
+      - name: Fetch the compiled Mathlib and build this package with warnings as errors
+        working-directory: ${{ env.PACK }}
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build --wfail
+          # Challenge holds the frozen statements with `sorry` (warnings by design); it must
+          # elaborate. Solution is the declaration-free import root of Proof/ and Witness/.
+          lake build Challenge 2>&1 | tee "$RUNNER_TEMP/challenge-build.log"
+          lake build --wfail Solution
+
+      - name: Axiom audit of every frozen theorem (#print axioms) + hygiene (iv)
+        working-directory: ${{ env.PACK }}
+        run: |
+          set -euo pipefail
+          lake env lean spec/PrintAxioms.lean 2>&1 | tee "$RUNNER_TEMP/print-axioms.log"
+          python3 -I -B scripts/check_l1code_hygiene.py --axioms-from "$RUNNER_TEMP/print-axioms.log"
+
+      - name: Whole-library allowlist + non-vacuity witnesses (gate/AxiomAudit.lean)
+        working-directory: ${{ env.PACK }}
+        run: lake env lean --run ../../gate/AxiomAudit.lean FloodProofsTerrioCodec
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: l1code-terrio-codec-audit
+          path: |
+            ${{ runner.temp }}/print-axioms.log
+            ${{ runner.temp }}/challenge-build.log
+          retention-days: 90
