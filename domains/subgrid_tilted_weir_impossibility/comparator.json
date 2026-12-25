@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanTiltedWeir.rkl2_imaginary_axis_instability",
+    "FloodLeanTiltedWeir.ros2_stiff_negative_overshoot",
+    "FloodLeanTiltedWeir.unrestricted_switching_resonance",
+    "FloodLeanTiltedWeir.tilted_surface_gauss_balance",
+    "FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

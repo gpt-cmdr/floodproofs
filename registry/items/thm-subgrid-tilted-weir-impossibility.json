@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "thm-subgrid-tilted-weir-impossibility",
+  "kind": "thm",
+  "title": "Wave stability, tilted surface balance and dry crest discharge",
+  "summary": "Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes.",
+  "owner": "subgrid-tilted-weir-impossibility-domain",
+  "created": "2026-12-25",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/subgrid_tilted_weir_impossibility",
+    "claim_level": "L1",
+    "module": "FloodLeanTiltedWeir.Proof.Stages",
+    "extra_modules": [
+      "FloodLeanTiltedWeir.Proof.Switching",
+      "FloodLeanTiltedWeir.Proof.Hydraulics"
+    ],
+    "declarations": [
+      "FloodLeanTiltedWeir.rkl2_imaginary_axis_instability",
+      "FloodLeanTiltedWeir.ros2_stiff_negative_overshoot",
+      "FloodLeanTiltedWeir.unrestricted_switching_resonance",
+      "FloodLeanTiltedWeir.tilted_surface_gauss_balance",
+      "FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/subgrid_tilted_weir_impossibility/README.md",
+    "domains/subgrid_tilted_weir_impossibility/FloodLeanTiltedWeir/Spec/Models.lean",
+    "domains/subgrid_tilted_weir_impossibility/Challenge/Frontier.lean",
+    "domains/subgrid_tilted_weir_impossibility/FloodLeanTiltedWeir/Witness/Examples.lean",
+    "domains/subgrid_tilted_weir_impossibility/comparator.json",
+    "domains/subgrid_tilted_weir_impossibility/falsify/controls.py",
+    "reviews/thm-subgrid-tilted-weir-impossibility/round-1/audit.md",
+    "reviews/thm-subgrid-tilted-weir-impossibility/round-2/audit.md"
+  ],
+  "caveat": "L1 models only. The original explicit step has unit-modulus roots. A separate scaled example gives strict individual stability. No claims about engine parity, wetting algorithms, floating-point arithmetic or physical validation."
+}
