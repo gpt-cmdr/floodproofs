@@ -43,7 +43,7 @@ SITE = "https://floodproofs.com"
 # The date shown with the pack and statement counts, and the inventory it was set for. The build stops
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
-AS_OF = "2026-12-24"
+AS_OF = "2026-12-25"
 AS_OF_INVENTORY = (21, 478)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "

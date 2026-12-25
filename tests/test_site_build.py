@@ -125,7 +125,7 @@ class SiteBuildTests(unittest.TestCase):
         # and AS_OF_INVENTORY in site/build_site.py, then this line.
         self.assertEqual(
             (proofs_json["generated"], proofs_json["summary"]["core_packs"], proofs_json["summary"]["core_frozen_theorems"]),
-            ("2026-12-24", 21, 478),
+            ("2026-12-25", 21, 478),
         )
         self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 478)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
