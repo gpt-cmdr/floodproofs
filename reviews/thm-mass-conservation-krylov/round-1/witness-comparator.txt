@@ -1,0 +1,44 @@
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+✔ [6750/6754] Built FloodLeanMassConservationKrylov.Spec.MassConservationKrylov (6.4s)
+⚠ [6752/6754] Built Challenge (1.2s)
+warning: Challenge.lean:26:8: declaration uses `sorry`
+warning: Challenge.lean:28:8: declaration uses `sorry`
+warning: Challenge.lean:31:8: declaration uses `sorry`
+warning: Challenge.lean:35:8: declaration uses `sorry`
+warning: Challenge.lean:39:8: declaration uses `sorry`
+warning: Challenge.lean:43:8: declaration uses `sorry`
+warning: Challenge.lean:47:8: declaration uses `sorry`
+warning: Challenge.lean:52:8: declaration uses `sorry`
+warning: Challenge.lean:56:8: declaration uses `sorry`
+warning: Challenge.lean:59:8: declaration uses `sorry`
+warning: Challenge.lean:63:8: declaration uses `sorry`
+Build completed successfully (6754 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanMassConservationKrylov.twoCellStep_residual, FloodLeanMassConservationKrylov.casulliStellingValid_witness, FloodLeanMassConservationKrylov.anchoredStorageValid_witness, FloodLeanMassConservationKrylov.acceptedL2_witness, FloodLeanMassConservationKrylov.acceptedCellwise_witness, FloodLeanMassConservationKrylov.acceptedRun_witness, FloodLeanMassConservationKrylov.inexactLinearSolve_witness, FloodLeanMassConservationKrylov.quantizedTableValid_witness, FloodLeanMassConservationKrylov.stageShiftValid_witness, FloodLeanMassConservationKrylov.untested_cell_defect_control, FloodLeanMassConservationKrylov.mixed_sign_quantization_cancels_control, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [6752/6762] Built FloodLeanMassConservationKrylov.Proof.FluxBalance (1.7s)
+✔ [6754/6762] Built FloodLeanMassConservationKrylov.Proof.TableQuantization (1.8s)
+✔ [6756/6762] Built FloodLeanMassConservationKrylov.Proof.KrylovSpd (1.9s)
+✔ [6758/6762] Built FloodLeanMassConservationKrylov.Witness.MassConservationKrylov (1.3s)
+✔ [6760/6762] Built Solution (969ms)
+Build completed successfully (6762 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanMassConservationKrylov.twoCellStep_residual, FloodLeanMassConservationKrylov.casulliStellingValid_witness, FloodLeanMassConservationKrylov.anchoredStorageValid_witness, FloodLeanMassConservationKrylov.acceptedL2_witness, FloodLeanMassConservationKrylov.acceptedCellwise_witness, FloodLeanMassConservationKrylov.acceptedRun_witness, FloodLeanMassConservationKrylov.inexactLinearSolve_witness, FloodLeanMassConservationKrylov.quantizedTableValid_witness, FloodLeanMassConservationKrylov.stageShiftValid_witness, FloodLeanMassConservationKrylov.untested_cell_defect_control, FloodLeanMassConservationKrylov.mixed_sign_quantization_cancels_control, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 11892 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 11891 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 11891 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

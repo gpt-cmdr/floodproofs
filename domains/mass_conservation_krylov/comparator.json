@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanMassConservationKrylov.fv_internal_flux_telescoping",
+    "FloodLeanMassConservationKrylov.fv_subdomain_flux_balance",
+    "FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert",
+    "FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid",
+    "FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid",
+    "FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd",
+    "FloodLeanMassConservationKrylov.zero_storage_not_posDef",
+    "FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound",
+    "FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound",
+    "FloodLeanMassConservationKrylov.multi_step_mass_drift_bound",
+    "FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound",
+    "FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound",
+    "FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet",
+    "FloodLeanMassConservationKrylov.table_stage_shift_lower_bound",
+    "FloodLeanMassConservationKrylov.quantized_table_step_mass_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

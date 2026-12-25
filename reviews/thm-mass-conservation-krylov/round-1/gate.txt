@@ -1,0 +1,73 @@
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/mass_conservation_krylov
+FORMAL_TREE_SHA256=d7e8915a7de6ccc0daf2ef4f21f41880d2950caefd994972820da9fb7d9b8238
+COMPARATOR_THEOREMS_SHA256=746f04dc3fbd5277e9ca66d751683dba29c61336500ba846732e681d3190be3f
+COMPARATOR_THEOREMS=FloodLeanMassConservationKrylov.fv_internal_flux_telescoping FloodLeanMassConservationKrylov.fv_subdomain_flux_balance FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd FloodLeanMassConservationKrylov.zero_storage_not_posDef FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound FloodLeanMassConservationKrylov.multi_step_mass_drift_bound FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet FloodLeanMassConservationKrylov.table_stage_shift_lower_bound FloodLeanMassConservationKrylov.quantized_table_step_mass_bound
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanMassConservationKrylov (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+Build completed successfully (6760 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 208 declarations in FloodLeanMassConservationKrylov, 11 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 5 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=unsandboxed
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+⚠ [6752/6756] Replayed Challenge.MassConservationKrylov
+warning: Challenge/MassConservationKrylov.lean:22:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:28:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:35:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:45:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:51:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:65:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:93:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:108:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:125:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:137:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:143:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:160:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:174:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:180:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:187:8: declaration uses `sorry`
+Build completed successfully (6756 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanMassConservationKrylov.fv_internal_flux_telescoping, FloodLeanMassConservationKrylov.fv_subdomain_flux_balance, FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert, FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid, FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid, FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd, FloodLeanMassConservationKrylov.zero_storage_not_posDef, FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound, FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound, FloodLeanMassConservationKrylov.multi_step_mass_drift_bound, FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound, FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound, FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet, FloodLeanMassConservationKrylov.table_stage_shift_lower_bound, FloodLeanMassConservationKrylov.quantized_table_step_mass_bound, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+Build completed successfully (6762 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanMassConservationKrylov.fv_internal_flux_telescoping, FloodLeanMassConservationKrylov.fv_subdomain_flux_balance, FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert, FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid, FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid, FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd, FloodLeanMassConservationKrylov.zero_storage_not_posDef, FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound, FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound, FloodLeanMassConservationKrylov.multi_step_mass_drift_bound, FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound, FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound, FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet, FloodLeanMassConservationKrylov.table_stage_shift_lower_bound, FloodLeanMassConservationKrylov.quantized_table_step_mass_bound, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 28147 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: accepted 28146 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: accepted 28146 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=d7e8915a7de6ccc0daf2ef4f21f41880d2950caefd994972820da9fb7d9b8238
+
+GATE PASS

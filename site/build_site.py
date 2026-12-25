@@ -222,6 +222,7 @@ PACKS = [
     ("domains/wetting_front_nl_predictor", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "wetting_front_nl_predictor"),
     ("domains/compensated_blr_cholesky", 9, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "compensated_blr_cholesky"),
     ("domains/ensemble_batched_precond", 12, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "ensemble_batched_precond"),
+    ("domains/mass_conservation_krylov", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "mass_conservation_krylov"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -252,6 +253,7 @@ PACK_SCOPES = {
     "wetting_front_nl_predictor": "Point-implicit nonlinear wetting-front prediction satisfies an unconditional discrete maximum principle, strict 1-ring wetting, and rising-limb sandwich bounds, paired with a sound rational multi-knot solver and explicit sliver overshoot counterexample.",
     "compensated_blr_cholesky": "Storage-scaled compensated BLR guarantees unconditional PSD perturbation, κ(T)-independent 1 + 2δmax spectral conditioning, Schur Loewner monotonicity, M-matrix tile-drop pivot survival, a sound rational Frobenius-budget verifier, and a 2×2 diagonal-scaled breakdown counterexample.",
     "ensemble_batched_precond": "Entrywise geometric-mean ensemble preconditioning achieves unique minimax square-root distortion, shared Boolean prolongation preserves M-matrix mass conservation across storms, and log-cluster partitioning pairs with a sound exact-rational verifier.",
+    "mass_conservation_krylov": "Shared face fluxes telescope. Storage and face-weight conditions give positive definiteness and Krylov approximation results. Volume bounds account for untested cells, storage linearization or a fixed table multiplier per cell, depending on the residual test.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -433,6 +435,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "Floating-point rounding, dynamic dry-edge activation inside a cluster, multi-step Krylov iteration counts or hardware throughput projections.",
             "Compiled-engine parity, physical validation or Tier A attestation.",
+        ],
+    },
+    "mass_conservation_krylov": {
+        "package": "FloodLeanMassConservationKrylov",
+        "title": "Finite-volume mass balance, SPD Krylov validity and volume-table bias",
+        "scope": PACK_SCOPES["mass_conservation_krylov"],
+        "does_not_prove": [
+            "Accuracy of computed stages, flexible CG, nonsymmetric full-Newton Jacobians, iteration counts or floating-point rounding.",
+            "That any engine satisfies the acceptance hypotheses, error statistics of real table clustering, compiled-engine parity, physical validation or Tier A attestation.",
         ],
     },
 }
