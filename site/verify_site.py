@@ -1620,17 +1620,9 @@ def main() -> int:
           "preprints.html: links to Proofs registry, proofs.json, or Ledger missing")
     if 'id="pub-shelf"' in pb:
         check('id="pub-search"' in pb, "preprints.html: community keyword search box missing")
-    if "articles/extracting-rust-hydraulics-into-lean4.html" in texts:
-        ex_art = texts["articles/extracting-rust-hydraulics-into-lean4.html"]
-        check("All 21 Lean 4 Proof Packs" in ex_art and "Twenty-one isolated Lean 4 packages" in ex_art
-              and "All 20 Lean 4" not in ex_art and "Twenty isolated Lean 4" not in ex_art
-              and "All 19 Lean 4" not in ex_art and "Nineteen isolated Lean 4" not in ex_art
-              and "All 18 Lean 4" not in ex_art and "Eighteen isolated Lean 4" not in ex_art
-              and "All 17 Lean 4" not in ex_art and "Seventeen isolated Lean 4" not in ex_art
-              and "All 16 Lean 4" not in ex_art and "Sixteen isolated Lean 4" not in ex_art
-              and "All 11 Lean 4" not in ex_art and "Eleven isolated Lean 4" not in ex_art
-              and "All 10 Lean 4" not in ex_art and "Ten isolated Lean 4" not in ex_art,
-              "extracting-rust-hydraulics-into-lean4.html: stale pack count")
+    rust_article = texts.get("articles/extracting-rust-hydraulics-into-lean4.html", "")
+    check(not re.search(r"All \d+ Lean 4|isolated Lean 4 packages", rust_article),
+          "extracting-rust-hydraulics-into-lean4.html: states a pack total; that belongs on the registry page")
 
     # Paper 8 flagship monograph page
     p8 = texts["papers/floodproofs-flagship.html"]
@@ -1803,7 +1795,7 @@ def main() -> int:
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
         check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "160", "feeds/hub.json: Tier A theorem count")
-        check(counters.get("Lean 4 proof packs on main", {}).get("value") == "21", "feeds/hub.json: package count")
+        check(counters.get("Lean 4 proof packs", {}).get("value") == "21", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
             "swmm": 29, "benchmark1d2d": 63, "faer_direct_accel": 21,
@@ -1902,6 +1894,25 @@ def main() -> int:
         check(ps.get("core_packs") == 21 and ps.get("core_frozen_theorems") == 478
               and ps.get("tier_a_slsa_packs") == 5 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "proofs.json: summary counts mismatch")
+        # The totals carry their date and say which tree they describe. A build from a branch must not call its
+        # packs "on main", and no page may say that an L1-code proof covers compiled code or that a pack without
+        # a receipt has been reviewed.
+        basis = ("Counts as of %s, for the repository tree this site was built from. "
+                 "The public site is built from main only." % proofs_feed.get("generated"))
+        check(ps.get("counts_basis") == basis, "proofs.json: counts_basis must state the date of the counts")
+        rust_pages = {"articles/extracting-rust-hydraulics-into-lean4.html": rust_article, "index.html": ix,
+                      "proofs.html": d, "articles.html": texts["articles.html"], "llms.txt": ll,
+                      "feeds/hub.json": read("feeds/hub.json"), "feeds/articles.xml": read("feeds/articles.xml"),
+                      "proofs.json": read("proofs.json"), "ledger.html": lg}
+        for page in ("index.html", "proofs.html", "llms.txt", "feeds/hub.json", "proofs.json"):
+            check(basis in rust_pages[page], page + ": the counts do not state their date and tree")
+        for page, t in rust_pages.items():
+            plain = re.sub(r"<[^>]+>", "", t)
+            for claim in (r"Lean 4 (?:v4\.36\.0 )?(?:proof )?pack(?:age)?s on (?:public )?main",
+                          r"proofs? verif(?:y|ies) the actual Rust", r"compiled engine code", r"shipping Rust",
+                          r"replay and cross-family review"):
+                hit = re.search(claim, plain)
+                check(hit is None, "%s: claim without evidence [%s]" % (page, hit and hit[0]))
         cpacks = proofs_feed.get("core_packs", [])
         check(len(cpacks) == 21, "proofs.json: expected 21 core_packs")
         for cp in cpacks:

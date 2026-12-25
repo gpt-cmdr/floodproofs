@@ -5,34 +5,36 @@ category: field
 date: 2026-12-11
 read_minutes: 7
 badge: L1-CODE
-summary: Field notes from promoting our first two shipping Rust modules into machine-checked Lean 4 packs — bridging the gap between handwritten mathematical specs and compiled engine code.
-pull_quote: An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.
-anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems extracted from pinned Rust HDF5 limits · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems extracted from Rust civil-calendar code · HYPOTHESIS | info ; proofs.html | All 21 Lean 4 Proof Packs | 5 Tier A SLSA + 16 additional isolated packages on main | ok
+summary: Field notes from our first Lean 4 packs about models that a tool extracted from Rust source. What such a proof covers, and what stays with testing and review.
+pull_quote: An L1 proof is about a model written by hand. An L1-code proof is about a model that a tool extracted from pinned Rust source. Neither is a proof about the compiled program.
+anchored: proofs.html#h5_limits_l1code | domains/h5_limits_l1code | 16 theorems about a model extracted from pinned Rust HDF5 limit checks · HYPOTHESIS | info ; proofs.html#calendar_hinnant_l1code | domains/calendar_hinnant_l1code | 23 theorems about a model extracted from pinned Rust calendar code · HYPOTHESIS | info ; proofs.html | Formal Proof Registry | Every Lean 4 pack with its evidence and its limits | ok
 ---
 
 One of the sharpest criticisms of formal verification in scientific computing is the **transcription gap**: you can prove a gorgeous Lean 4 theorem about a shallow-water formula or an orifice rating curve, yet still ship a subtle integer overflow, sign flip, or boundary clamp bug in the production C, Fortran, or Rust implementation.
 
-For our first wave of domain packs (`domains/swmm`, `domains/benchmark1d2d`, and `domains/faer_direct_accel`), we closed as much of that gap as possible by pairing handwritten `L1` Lean models with `L2` empirical differential probes against unmodified compiled binaries, plus explicit Abstraction & Placeholder Ledgers documenting every simplification.
+In our first wave of domain packs (`domains/swmm`, `domains/benchmark1d2d`, and `domains/faer_direct_accel`) the Lean models are written by hand. Two of the three packs add `L2` probes for part of their statements, and each README lists what its proofs leave out. That narrows the gap. It does not close it.
 
-With **Charon and Aeneas**, we can now take the next step for pure Rust engine modules: **extracting the shipping Rust source directly into Lean 4 (`L1-code`)**.
+With **Charon and Aeneas** we can take another step for small, pure Rust functions: a tool translates pinned Rust source into Lean 4, and the theorems are about that translation. We call this **`L1-code`**. It is still an `L1` proof, a proof about a model. The translation tools, the Lean models of Rust's library functions, the Rust compiler and the machine all stay outside the theorem.
 
-## Our first two live `L1-code` domain packs
+## Our first two `L1-code` domain packs
 
-Twenty-one isolated Lean 4 packages now live on `main` in [gpt-cmdr/floodproofs](https://github.com/gpt-cmdr/floodproofs), including our first two Charon/Aeneas `L1-code` packs:
+1. **`domains/h5_limits_l1code` (16 theorems):** six integer limit checks of a Rust HDF5 writer, from a pinned commit on a branch that was not merged upstream when the pack was made. The theorems say exactly when the extracted functions accept a size or an element count and when they reject it, and that a saturating counter stops at its limit instead of wrapping around.
+2. **`domains/calendar_hinnant_l1code` (23 theorems):** calendar conversions from pinned commits of `fast-dss` and `fast-hdf`. For dates in the years 1 to 9999, the extracted functions turn a date into a day number and back without loss, keep the order of dates, and give the same day number in both libraries.
 
-1. **`domains/h5_limits_l1code` (16 theorems):** Extracts pinned Rust HDF5 resource-limit guard functions directly from shipping code, proving overflow safety, cap monotonicity, and non-zero bound preservation over exact machine integer semantics.
-2. **`domains/calendar_hinnant_l1code` (23 theorems):** Extracts pinned Rust civil-calendar conversion routines shared across hydrological time-series readers, proving leap-year invariants and exact round-trip bijections across century boundaries.
+Both packs are labeled **`HYPOTHESIS`** on [/proofs](../proofs.html). They were compiled and replayed locally with Lean `v4.36.0`. Their READMEs still list the Tier A run and the cross-family audit as open, and there is no published receipt for either. Saying that plainly on the label is part of the discipline.
 
-Both packs are currently labeled **`HYPOTHESIS`** on [/proofs](../proofs.html) because they have passed clean local Lean `v4.36.0` replay and cross-family review but have not yet completed the full Tier A SLSA clean-room GitHub Actions attestation pipeline. Saying that plainly on the label is part of the discipline.
+**Added 2026-12-24:** a third pack, `domains/terrio_codec_l1code`, is about TIFF predictors and Huffman codes from the Rust library terrio. Four of its functions were rewritten by hand before extraction, and the theorems are about the rewritten functions. That these compute the same as terrio's own is tested, not proved. This pack is a `HYPOTHESIS` too.
 
-## What changes when you verify real Rust instead of a math sketch
+## What changes when the model comes from real Rust
 
-Extracting real Rust teaches three immediate engineering lessons:
+Extracting Rust has taught us three things:
 
 - **Pure boundary helpers are the sweet spot.** Start with deterministic, allocation-free numerical guards, index bounds, calendar math, and regime-switch selectors rather than trying to extract a 10,000-line parallel solver loop on day one.
-- **Small, behavior-preserving refactors unlock extraction.** Replacing an opaque iterator chain or macro-generated match arm with a clean, branch-explicit helper function often makes the Rust *easier* for human reviewers to read while keeping compiled behavior byte-identical.
-- **Freeze the source SHA alongside the Lean proof.** Every `L1-code` pack records the exact upstream Rust commit and SHA-256 of the extracted file so anyone can check whether the proof still matches the shipping crate.
+- **Small refactors unlock extraction, and they need evidence of their own.** Replacing an opaque iterator chain or macro-generated match arm with a clean, branch-explicit helper function often makes the Rust *easier* for human reviewers to read. But a theorem about the new function says something about the old one only if the two compute the same, and that has to be tested or proved separately.
+- **Freeze the source SHA alongside the Lean proof.** Every `L1-code` pack records the exact upstream Rust commit and the SHA-256 of the source it used, so anyone can check which text the proof is about and whether upstream has changed since.
 
-> An L1 mathematical proof verifies the equations you wrote down in Lean. An L1-code proof verifies the actual Rust functions your users compile and run.
+> An L1 proof is about a model written by hand. An L1-code proof is about a model that a tool extracted from pinned Rust source. Neither is a proof about the compiled program.
 
-We are still early on the `L1-code` ladder, and floating-point PDE kernels remain a much harder frontier than integer guards and exact-rational models. Even so, seeing real hydraulic-tooling Rust functions pass the Lean 4 kernel without a hand-written middleman is a genuine milestone for trustworthy flood software.
+We are still early with `L1-code`, and floating-point PDE kernels remain a much harder frontier than integer guards and exact-rational models. Even so, letting a tool write the model removes one place where a person can copy the code wrongly.
+
+**Corrected 2026-12-24.** Earlier versions of this article said that an `L1-code` proof verifies the Rust functions that users compile and run. It does not. It covers a model extracted from the source. They also said that both packs had passed a cross-family review, but no receipt of one is published, and that all three packs of the first wave were tested against unmodified compiled binaries, which is not so.
