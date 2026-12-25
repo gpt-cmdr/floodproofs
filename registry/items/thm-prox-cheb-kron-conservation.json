@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "thm-prox-cheb-kron-conservation",
+  "kind": "thm",
+  "title": "Nonlinear pressure iteration, graph elimination and edge energy",
+  "summary": "Six exact-arithmetic statements cover a storage resolvent, weighted edge charges, a single Schur pivot, drag-damped modal roots, a volume chord and survival under a reduced walk.",
+  "owner": "prox-cheb-kron-conservation-domain",
+  "created": "2026-12-25",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/prox_cheb_kron_conservation",
+    "claim_level": "L1",
+    "module": "FloodLeanProxChebKronConservation.Proof.Pressure",
+    "extra_modules": [
+      "FloodLeanProxChebKronConservation.Proof.Dynamics",
+      "FloodLeanProxChebKronConservation.Proof.Walk"
+    ],
+    "declarations": [
+      "FloodLeanProxChebKronConservation.prox_casulli_fixed_point_and_contraction",
+      "FloodLeanProxChebKronConservation.weighted_edge_charge_coercivity",
+      "FloodLeanProxChebKronConservation.kron_degree1_schur_conservation_and_mmatrix",
+      "FloodLeanProxChebKronConservation.drag_damped_explicit_stability_bound",
+      "FloodLeanProxChebKronConservation.volume_chord_multirate_mass_and_energy",
+      "FloodLeanProxChebKronConservation.walk_survival_schur_bound"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/prox_cheb_kron_conservation/README.md",
+    "domains/prox_cheb_kron_conservation/FloodLeanProxChebKronConservation/Spec/Graph.lean",
+    "domains/prox_cheb_kron_conservation/FloodLeanProxChebKronConservation/Spec/Steps.lean",
+    "domains/prox_cheb_kron_conservation/Challenge/Conservation.lean",
+    "domains/prox_cheb_kron_conservation/FloodLeanProxChebKronConservation/Witness/Conservation.lean",
+    "domains/prox_cheb_kron_conservation/comparator.json",
+    "domains/prox_cheb_kron_conservation/falsify/controls.py",
+    "reviews/thm-prox-cheb-kron-conservation/round-1/audit.md",
+    "reviews/thm-prox-cheb-kron-conservation/round-2/audit.md"
+  ],
+  "caveat": "L1 model only. The iteration is unaccelerated and the stability criterion is spectral. No production parity, runtime savings, floating-point bounds or physical validation claim."
+}
