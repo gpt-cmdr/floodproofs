@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ledger_id": "floodproofs-public-campaign-ledger",
-  "updated": "2026-12-14",
+  "updated": "2026-12-24",
   "scope": "Public FloodProofs campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
@@ -145,6 +145,102 @@
       "first_unjustified_step": "CI does not yet require a committed review receipt by default, 92 of 113 legacy-frozen theorems remain under the named Lean header waiver, and DF-M1-vacuity (joint hypothesis-telescope inhabitation) remains an open declared gate limit.",
       "notes": "Stage 0 triage of the same campaign: 19 candidates (12 SHIP Track 1, 2 SHIP+PROVE Track 2, 1 human gate, 1 Track 3 prerequisite, 2 DEFER, 1 DROP). The proposed 12-theorem Lean meta-pack is DEFERRED: none of the ten defects above would have been caught by it.",
       "evidence": ["scripts/pre_pr_check.py", "gate/gate.sh", "tests/test_floodlean_meta_invariants.py"]
+    },
+    {
+      "id": "ensemble-batched-precond-kill-test",
+      "title": "Multi-storm ensemble preconditioning: pre-registered kill-test of E-MM-PCG and Ensemble-AGMG-B8",
+      "lane": "track3",
+      "status": "completed",
+      "date": "2026-12-24",
+      "visibility": "public",
+      "target": "gpt-cmdr/ras-commander-fast-unsteady (public engine source; development revisions e699697 and b532cb8)",
+      "denominators": { "candidates": 4, "fail": 4 },
+      "records": [
+        { "id": "EN-KT-CPU", "hypothesis": "Geometric-mean E-MM-PCG gives at least 3.0x CPU storms/hr over matched single-storm execution.", "outcome": "FAIL", "evidence": "Fails in the tested configuration (4 threads, G=1, single linear solves, synthetic systems): 0.10x-0.915x the per-storm supernodal direct solver, never above 1x. Best case: 980k cells, monotone, R=4, B=8. The registered 8-core, G=2, full-run configuration was not tested." },
+        { "id": "EN-KT-GPU", "hypothesis": "Shared-hierarchy Ensemble-AGMG-B8 gives at least 2.5x GPU storms/hr.", "outcome": "FAIL", "evidence": "GTX 1660 Ti full-output prototype: 0.59x-1.12x against independent concurrent sessions across six completed pairs, despite 12x-85x lower summed setup. Isolated 980k solves reached 2.58x-3.32x against sequential solves." },
+        { "id": "EN-KT-VRAM", "hypothesis": "Eight 980k-cell storms fit in 3.6 GB of VRAM.", "outcome": "FAIL", "evidence": "DMF_1 (980,635 cells), B=8: shared execution reached 5,718 MiB and failed allocating local-grid workspace. Cummins2D B=4 fit on 6 GB where independent execution lost a lane." },
+        { "id": "EN-KT-PARITY", "hypothesis": "Batched runs match single-storm stages within 1e-11 length units.", "outcome": "FAIL", "evidence": "Maximum absolute differences against independent sessions: 0.000061 ft on Cummins2D, 0.306 ft on GalIs and 3.751 ft on DMF_1. No shared Results digest matched." }
+      ],
+      "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"],
+      "notes": "Verdicts apply to tested configurations. The unreleased GPU prototype used storm-specific stopping in full-output windows, distinct from the two captured linear systems. The CPU test used synthetic systems, four threads, G=1 and 1e-10. The exact public G=2 suite at matched 1e-12 remains outstanding. Raw logs are held internally."
+    },
+    {
+      "id": "swe-elm-cloud-frontier-and-fairness",
+      "title": "Full shallow-water cloud cost frontier, GPU feature closures, and benchmark fairness audit",
+      "lane": "track3",
+      "status": "completed",
+      "date": "2026-12-24",
+      "visibility": "public",
+      "target": "ras-commander-fast-unsteady, unreleased revisions c7142edf, 40105d21, 50a8e035 and fb4e3862",
+      "denominators": {
+        "candidates": 9,
+        "pass": 3,
+        "fail": 4,
+        "refuted": 1,
+        "open": 1
+      },
+      "records": [
+        {
+          "id": "SWE-COST",
+          "hypothesis": "A rented GPU is the cheapest option on every converged full shallow-water (SWE-ELM) fixture.",
+          "outcome": "PASS",
+          "evidence": "4 of 4 fixtures: 3.36x-11.68x lower cost than Native on Genoa and 2.52x-3.92x lower than the engine CPU path. Single runs, identical storms, list prices, Native under Wine. Cost ratios include a 1.76x (RTX 6000) or 0.61x (A100) price factor."
+        },
+        {
+          "id": "SWE-BITWISE",
+          "hypothesis": "Full shallow-water GPU results are bitwise identical across cards.",
+          "outcome": "PASS",
+          "evidence": "376 of 376 timed result files: one SHA-256 per fixture across RTX 6000, A10 and A100."
+        },
+        {
+          "id": "SWE-L2",
+          "hypothesis": "All four fixtures pass strict L2 against Native 7.0.2.",
+          "outcome": "FAIL",
+          "evidence": "3 of 4 pass. MIDG02 cell stages agree within 0.00568 ft, but 44 reference-line datasets are not written, and the GPU path has an open Stage per Face defect of up to 16.6 ft on dry zero-flow outfall faces."
+        },
+        {
+          "id": "SWE-EXPLICIT",
+          "hypothesis": "Our A10 batches keep pace with an explicit solver at 87-122 million cell updates per second.",
+          "outcome": "FAIL",
+          "evidence": "Calculated, not run: explicit would be faster by 2.3x-3.2x on MIDG02, 5.8x-8.1x on GalIs, 10x-14x on Kalamazoo (about 1x if its 6 h warm-up counts) and 15x-21x on Cummins2D."
+        },
+        {
+          "id": "AMG-DEVICE-SETUP",
+          "hypothesis": "Building the multigrid hierarchy on the GPU is faster with identical results.",
+          "outcome": "PASS",
+          "evidence": "One diffusion-wave storm: 7-26% faster on five cases. Batched SWE-ELM Cummins2D: cost down 31% (A100), 18% (RTX 6000) and 3% (A10). No gain by default for twelve diffusion-wave storms on one card."
+        },
+        {
+          "id": "BREACH-RESIDENT",
+          "hypothesis": "The GPU-resident path runs a same-mesh dam breach at L2.",
+          "outcome": "FAIL",
+          "evidence": "It runs, 2.7x faster than the hybrid path (88.9 s against 244.5 s), but misses L2 by one cell in one output row: 0.0129 ft against a 0.01 ft limit."
+        },
+        {
+          "id": "GPU-CPU-PARITY",
+          "hypothesis": "All 45 feature fixtures match the engine CPU path at L2 on every GPU path tried.",
+          "outcome": "FAIL",
+          "evidence": "39 of 45. The six exceptions include a larger BaldEagle breach and Kalamazoo p44 (resident path matches, hybrid path refuses) and p52. 19 of 45 match Native on every GPU path."
+        },
+        {
+          "id": "IO-EXPLAINS-GAIN",
+          "hypothesis": "Skipped DSS, results encoding and progress text explain the large-model CPU speedups.",
+          "outcome": "REFUTED",
+          "evidence": "Estimated at 0.9-3.2% of Native wall time in eight SWE-ELM cloud comparisons. On small meshes with the same solver class and no Wine, the port alone gives 1.16x-1.28x, and the solver change 2.06x-3.44x."
+        },
+        {
+          "id": "WINE-OVERHEAD",
+          "hypothesis": "Running HEC-RAS under Wine does not materially inflate the cloud ratios.",
+          "outcome": "OPEN",
+          "evidence": "Never measured. No Wine-against-Windows comparison exists on identical hardware."
+        }
+      ],
+      "first_unjustified_step": "Every cloud ratio against Native assumes that Wine costs little on this solver. That has not been measured.",
+      "evidence": [
+        "papers/multi_storm_ensemble_batched_engine/manuscript.md",
+        "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"
+      ],
+      "notes": "Hypotheses were written after the runs to record the outcomes; they were not pre-registered. Raw logs are held internally."
     }
   ]
 }

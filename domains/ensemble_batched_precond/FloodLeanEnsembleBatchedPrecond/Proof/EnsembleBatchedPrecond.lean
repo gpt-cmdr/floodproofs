@@ -5,29 +5,22 @@ public import FloodLeanEnsembleBatchedPrecond.Proof.Common
 
 /-!
 Proof plan — `EnsembleBatchedPrecond` (`EN.1`–`EN.6`)
-Strategy: Compose the reusable quadratic-form, geometric-mean, and Boolean Galerkin primitives from
-`Proof/Common.lean` to prove all six theorem families:
-- `EN.1` (`ensemble_geometric_mean_spectral_equiv`): apply `geom_mean_bounds_of_box`,
-  `quadForm_casulliMat_monotone`, `casulliMat_sddMMatrix`, `casulliMat_isStrictPosDef`, and
-  `rayleighRatio_div_le_of_spectral_bounds`.
-- `EN.2` (`geometric_mean_unique_minimax`, `monotone_return_period_sqrt_kappa`): prove exact
-  minimax optimality via the product invariant `(m / aLo) * (aHi / m) = aHi / aLo`, then lift to
-  Loewner-ordered endpoint hydraulic operators for `κ ≤ √R`.
-- `EN.3` (`arithmetic_mean_linear_degradation`, `arithmetic_mean_suboptimal_witness_R100`): evaluate
-  exact 2×2 Rayleigh quotients on basis modes `e₀, e₁` and prove `√R < (1 + R) / 2` via
-  `(√R - 1)² > 0`.
-- `EN.4` (`shared_boolean_P_m_matrix_and_mass_conservation`): apply `boolGalerkin_casulliMat_eq`,
-  `boolGalerkin_lapMat_eq`, `casulliMat_sddMMatrix`, `casulliMat_isStrictPosDef`,
-  `sum_lapMat_col_zero`, `sum_coarseStorage_eq`, and `quadForm_casulliMat_eq` uniformly over
-  `b : Fin B`.
-- `EN.5` (`dry_edge_zero_envelope_precond_blowup`, `dry_edge_non_envelope_coarse_blowup`): evaluate
-  exact 2×2 Rayleigh blowup `1 + 2 W` and exact 3×3 AMG diagonal-norm lower bound `W / 4` via
-  completing the square `(1 - y₁)² + y₁² ≥ 1 / 2`.
-- `EN.6` (`log_cluster_partition_bound`, `verifyEnsembleCert_sound`, `returnPeriod4_checker_verified`,
-  `returnPeriod4_geom_beats_arith_bound`): prove `G`-cluster log-ratio covering via `Finset.max'`,
-  bridge `verifyEnsembleCert` through `finAll_eq_true_iff` to `EN.1`/`EN.2b`, discharge the 4-cell
-  4-storm coupled watershed by kernel `decide`, and compute its exact `50.5` arithmetic-mean ratio.
-Paired L2 probes: PENDING-L2 (see `Spec/EnsembleBatchedPrecond.lean` Abstraction & Placeholder Ledger).
+Strategy: Lift the scalar geometric-mean and Loewner lemmas of `Proof/Common.lean` to `EN.1`/`EN.2`
+(the minimax step uses `(m / aLo) * (aHi / m) = aHi / aLo`). Evaluate small explicit matrices for the
+counterexamples `EN.3`/`EN.5`. Apply the Boolean Galerkin identities storm by storm for `EN.4`. Cover
+`[1, R]` by log bins for `EN.6a`; bridge the `Rat` checker to `EN.1`/`EN.2b` (`EN.6b`) and discharge
+the 4-cell, 4-storm case by finite case split and `norm_num` (`EN.6c`, `EN.6d`).
+Lemmas: `ensemble_geometric_mean_spectral_equiv` (proved) · `geometric_mean_unique_minimax` (proved) ·
+  `monotone_return_period_sqrt_kappa` (proved) · `arithmetic_mean_linear_degradation` (proved) ·
+  `arithmetic_mean_suboptimal_witness_R100` (proved) ·
+  `shared_boolean_P_m_matrix_and_mass_conservation` (proved) ·
+  `dry_edge_zero_envelope_precond_blowup` (proved) · `dry_edge_non_envelope_coarse_blowup` (proved) ·
+  `log_cluster_partition_bound` (proved) · `verifyEnsembleCert_sound` (proved) ·
+  `returnPeriod4_checker_verified` (proved) · `returnPeriod4_geom_beats_arith_bound` (proved)
+Paired L2 probes: PENDING-L2, none run (see `Spec/EnsembleBatchedPrecond.lean` Abstraction &
+Placeholder Ledger). Magnitude probe for the sign and ordering results (control C8): the ledger's
+"wet-union edge activation & dynamic cluster re-partitioning probe", run through dry start and
+first wetting.
 first_unjustified_step: Whether dynamic wet-union clustering on real 2D meshes keeps intra-cluster
 dynamic range bounded without frequent re-factorization and whether FP64 BLAS-3 TRSM/GEMM achieves
 the projected roofline throughput (both PENDING-L2; outside exact-arithmetic L1).
@@ -365,7 +358,9 @@ theorem arithmetic_mean_suboptimal_witness_R100 :
 /-- EN.4 Simultaneous multi-storm Galerkin preservation: a single surjective Boolean aggregation
 map `agg : ι → κ` (prolongator `P`) preserves symmetry, SDD M-matrix structure, SPD, exact coarse
 Laplacian discrete volume conservation `1ᵀ (Pᵀ T^(s) P) = 0ᵀ`, exact total storage conservation,
-and exact constant near-nullspace simultaneously for EVERY storm `s ∈ Fin B`. -/
+and the exact storage energy of constant vectors, simultaneously for EVERY storm `s ∈ Fin B`. Only the
+coarse Laplacian annihilates constants; the full operator gives them energy `c² ∑ d`, which this
+theorem does not bound near zero. -/
 theorem shared_boolean_P_m_matrix_and_mass_conservation
     {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] {B : ℕ}
     (agg : ι → κ) (d : Fin B → ι → ℝ) (w : Fin B → ι → ι → ℝ)

@@ -353,7 +353,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertRegex(index_html, r'src="/site\.js\?v=[0-9a-f]{10}"')
         self.assertNotIn("<style>", self.read("favicon.svg"))
         self.assertIn("Rendered directly from the public registry file", self.read("ledger.html"))
-        self.assertNotIn("in-progress", self.read("ledger.html").split('id="denominators"')[1].split('id="sprint"')[0])
+        ledger_rows = self.read("ledger.html").split('id="denominators"')[1].split('id="sprint"')[0].split("<tr>")
+        dogfood_rows = [r for r in ledger_rows if "<code>floodproofs-self-dogfood-2026-12-10</code>" in r]
+        self.assertEqual(len(dogfood_rows), 1)
+        self.assertIn(">completed</span>", dogfood_rows[0])
 
     def test_headless_pdf_uses_as_uri_and_linux_sandbox_fallback(self):
         src = (REPO / "site" / "build_site.py").read_text(encoding="utf-8")

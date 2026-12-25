@@ -5,13 +5,10 @@ public import FloodLeanEnsembleBatchedPrecond.Spec.Common
 /-!
 Proof plan — `Common` (shared quadratic-form, hydraulic M-matrix, geometric-mean, Boolean Galerkin,
 and rational-fold lemmas)
-Strategy: Prove every structural linear-algebra and inequality primitive once in this file
-(Modularize & Memoize): `finAll_eq_true_iff`, exact Laplacian quadratic-form Dirichlet energy
-identity `quadForm_lapMat_eq_edgeEnergy`, `quadForm_casulliMat_eq`, SDD M-matrix and SPD lemmas for
-`casulliMat`, Loewner monotonicity of `casulliMat`, scalar geometric-mean box bounds
-`geom_mean_bounds_of_box`, Rayleigh ratio bound extraction `rayleighRatio_div_le_of_spectral_bounds`,
-and exact Boolean-aggregation Galerkin identities (`boolGalerkin_lapMat_eq`,
-`boolGalerkin_casulliMat_eq`, `boolGalerkin_quadForm_eq`, `sum_coarseStorage_eq`).
+Strategy: Prove each shared primitive once. Expand the Laplacian quadratic form as Dirichlet energy,
+then derive the SDD M-matrix, SPD, and Loewner-monotonicity lemmas for `casulliMat` (SPD needs
+positive storage and symmetric nonnegative conductances). Bound the scalar geometric mean on a box, extract
+Rayleigh-ratio bounds, and reduce Boolean Galerkin products to sums over aggregates.
 Lemmas: `finAll_eq_true_iff` (proved) · `quadForm_lapMat_eq_edgeEnergy` (proved) ·
   `quadForm_casulliMat_eq` (proved) · `casulliMat_sddMMatrix` (proved) ·
   `casulliMat_isStrictPosDef` (proved) · `quadForm_casulliMat_monotone` (proved) ·
@@ -20,7 +17,10 @@ Lemmas: `finAll_eq_true_iff` (proved) · `quadForm_lapMat_eq_edgeEnergy` (proved
   `boolGalerkin_lapMat_eq` (proved) · `boolGalerkin_casulliMat_eq` (proved) ·
   `boolGalerkin_quadForm_eq` (proved) · `sum_coarseStorage_eq` (proved) ·
   `coarseStorage_pos_of_surj` (proved) · `coarseConductance_symm_nonneg` (proved)
-Paired L2 probes: PENDING-L2 (see `Spec/Common.lean` Abstraction & Placeholder Ledger).
+Paired L2 probes: PENDING-L2, none run (see `Spec/Common.lean` Abstraction & Placeholder Ledger).
+Magnitude probe for the sign and monotonicity lemmas (control C8): the ledger's "FP64 geometric-mean
+assembly vs dry-floor threshold sweep", run with storage and conductance near the dry floor. The
+lemmas give ordering only, not step size there.
 first_unjustified_step: Whether real 2D solver face conductances stay symmetric and fixed within an
 outer Newton step and whether IEEE-754 FP64/FP32 batched TRSM and Galerkin coarsening match exact
 real arithmetic within tolerance (both abstract inputs in `Spec/Common.lean`, PENDING-L2).
