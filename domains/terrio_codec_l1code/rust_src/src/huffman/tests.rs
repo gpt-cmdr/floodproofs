@@ -1,4 +1,7 @@
-//! The lowered mirror against upstream's text, then the properties the theorems state.
+//! The lowered mirror against upstream's text, the properties the theorems state, and what happens
+//! outside their hypotheses.
+
+use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use super::lowered;
 use super::{Codes, Freqs, MAX_LITLEN_CODEWORD_LEN, MAX_OFFSET_CODEWORD_LEN, MAX_PRE_CODEWORD_LEN, NUM_LITLEN_SYMS, NUM_OFFSET_SYMS};
@@ -198,22 +201,35 @@ fn points_used_in_lean() {
     assert_eq!(lowered::decode_symbol(6, &lens, &cw, 2), Some((1, 2)));
 }
 
-/// Each hypothesis of `HuffmanArgs` on the symbols, the limit and the frequencies, broken once:
-/// upstream and mirror still agree, and either both panic or a symbol that occurs is left without
-/// a codeword. So none of them can be dropped. (Both profiles check for overflow; without the
-/// check the last case would wrap instead of panicking.)
-#[test]
-fn outside_the_hypotheses() {
-    use std::panic::{AssertUnwindSafe, catch_unwind};
-    type MakeCode = fn(u32, &[u32], &mut [u8], &mut [u32]);
-    let run = |make: MakeCode, max_len: u32, freqs: &[u32]| {
-        catch_unwind(AssertUnwindSafe(|| {
-            let (mut lens, mut cw) = (vec![0u8; freqs.len()], vec![0u32; freqs.len()]);
-            make(max_len, freqs, &mut lens, &mut cw);
-            (lens, cw)
-        }))
-        .ok()
+type MakeCode = fn(u32, &[u32], &mut [u8], &mut [u32]);
+
+/// What a call leaves in the two output buffers, or `None` if it panics.
+type Outcome = Option<(Vec<u8>, Vec<u32>)>;
+
+/// Runs upstream and mirror on output buffers of the given lengths, filled with `fill`, and requires
+/// the same outcome.
+fn both(max_len: u32, freqs: &[u32], (n_lens, n_cw): (usize, usize), fill: u8) -> Outcome {
+    let run = |make: MakeCode| {
+        let (mut lens, mut cw) = (vec![fill; n_lens], vec![u32::from(fill); n_cw]);
+        catch_unwind(AssertUnwindSafe(|| make(max_len, freqs, &mut lens, &mut cw))).ok().map(|()| (lens, cw))
     };
+    let up = run(super::make_huffman_code);
+    assert_eq!(up, run(lowered::make_huffman_code), "max_len={max_len} freqs={freqs:?} fill={fill}");
+    up
+}
+
+/// Does an overflow panic in this build? It does in both profiles of `Cargo.toml`. With
+/// `CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=false` it wraps, as in terrio's own release build.
+fn overflow_checks() -> bool {
+    catch_unwind(|| std::hint::black_box(u8::MAX) + std::hint::black_box(1)).is_err()
+}
+
+/// `symbols`, `maxLen_ok` and `fits` of `HuffmanArgs`, broken one at a time: upstream and mirror still
+/// agree, and either both panic or a symbol that occurs gets no codeword (its entries keep what the
+/// buffers held, here 0). So the theorems need them.
+#[test]
+#[cfg_attr(panic = "abort", ignore = "needs unwinding")]
+fn outside_the_hypotheses() {
     let mut wide = vec![0u32; 1025];
     wide[3] = 1;
     wide[1024] = 1;
@@ -224,13 +240,49 @@ fn outside_the_hypotheses() {
         ("a limit of 0 bits", 0, vec![1, 1], false),
         ("a limit of 16 bits", 16, vec![1, 1], true),
         ("three symbols in one bit", 1, vec![1, 1, 1], true),
-        ("a frequency sum of 2^22", 7, vec![1 << 21, 1 << 21], true),
     ] {
-        let (up, low) = (run(super::make_huffman_code, max_len, &freqs), run(lowered::make_huffman_code, max_len, &freqs));
-        assert_eq!(up, low, "{what}");
-        assert_eq!(up.is_none(), panics, "{what}");
+        let up = both(max_len, &freqs, (freqs.len(), freqs.len()), 0);
+        assert_eq!(up.is_none(), panics, "{what}: {up:?}");
         if let Some((lens, _)) = up {
             assert!(freqs.iter().zip(&lens).any(|(&f, &l)| f != 0 && l == 0), "{what}");
         }
     }
+}
+
+/// `lens_len` and `codewords_len` of `HuffmanArgs`: each output buffer shorter and longer than the two
+/// symbols, on its own and together. A buffer that is too short panics. A longer one does not always:
+/// longer `codewords` are left alone, and longer `lens` need `codewords` as long and must not hold a
+/// length above 15, because the last pass reads every entry. Equal lengths are what the theorems ask
+/// for, not the least that works.
+#[test]
+#[cfg_attr(panic = "abort", ignore = "needs unwinding")]
+fn output_buffers_of_other_lengths() {
+    for fill in [0u8, 9, 15, 16, 200] {
+        for n_lens in 0..=3usize {
+            for n_cw in 0..=3usize {
+                let got = both(2, &[1, 1], (n_lens, n_cw), fill);
+                let works = matches!((n_lens, n_cw), (2, 2) | (2, 3)) || (n_lens, n_cw) == (3, 3) && fill < 16;
+                assert_eq!(got.is_some(), works, "{n_lens} lengths, {n_cw} codewords, fill={fill}");
+                if let Some((lens, cw)) = got {
+                    assert_eq!((&lens[..2], &cw[..2]), (&[1u8, 1][..], &[0u32, 1][..]));
+                }
+            }
+        }
+    }
+}
+
+/// `total` of `HuffmanArgs`: a packed entry keeps 22 bits of a frequency. With a sum of `2^22` or more
+/// a frequency can lose its high bits when it is packed, or two can overflow when they are added. The
+/// bound is enough for the theorems; it is not true that every larger sum fails.
+#[test]
+#[cfg_attr(panic = "abort", ignore = "needs unwinding")]
+fn frequency_sums_beyond_the_bound() {
+    const TOP: u32 = 1 << 22;
+    // One symbol that occurs: its frequency is lost, but the two codewords do not depend on it.
+    assert_eq!(both(7, &[TOP, 0], (2, 2), 9), Some((vec![1, 1], vec![0, 1])));
+    // The most frequent symbol is packed as if it never occurred and gets one of the longest codewords.
+    assert_eq!(both(7, &[TOP, 1, 1], (3, 3), 9), Some((vec![2, 2, 1], vec![1, 3, 0])));
+    // Two halves overflow in the sum. Without the check the wrapped sum goes unnoticed here.
+    let halves = both(7, &[TOP / 2, TOP / 2], (2, 2), 9);
+    assert_eq!(halves, if overflow_checks() { None } else { Some((vec![1, 1], vec![0, 1])) });
 }

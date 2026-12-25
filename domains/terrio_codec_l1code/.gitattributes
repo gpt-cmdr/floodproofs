@@ -10,4 +10,11 @@ Cargo.lock text eol=lf
 *.txt text eol=lf
 *.md text eol=lf
 *.py text eol=lf
+*.mjs text eol=lf
+*.log text eol=lf
 lean-toolchain text eol=lf
+.gitattributes text eol=lf
+.gitignore text eol=lf
+# Aeneas ends this file with an empty line, and the committed copy must equal its output byte for
+# byte, so `git diff --check` does not look for empty lines at the end of this one file.
+spec/generated/FunsExternal_Template.lean whitespace=-blank-at-eof

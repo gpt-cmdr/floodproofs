@@ -3,10 +3,13 @@ import FloodProofsTerrioCodec.Proof.GenCodewords
 /-! Proof plan — `PrefixFree`: a canonical code is prefix-free
 Strategy: Two codes of one length differ in rank (`lenCount_lt`). The first `l` bits of a longer
 code are a number above every code of `l` bits (`firstCode_later`). With the bits reversed, first
-bits are low bits (`ReversedBits.prefix_ne`). `TwoCodes` is the code of fewer than two used symbols.
+bits are low bits (`ReversedBits.prefix_ne`). Both need codes that fit their length, which
+`Canonical` does not say and the Kraft sum gives (`canonical_code_lt`). `TwoCodes` is the code of
+fewer than two used symbols.
 Definitions: `TwoCodes`
 Lemmas: `TwoCodes.kraftSum` · `reversed_one_bit` · `TwoCodes.canonical` · `ReversedBits.prefix_ne` ·
-`lenCount_mono` · `lenCount_lt` · `Canonical.prefixFree` (all 7 proved; 0 open)
+`lenCount_mono` · `lenCount_lt` · `Canonical.prefixFree_of_lt` · `canonical_code_lt` ·
+`Canonical.prefixFree` (all 9 proved; 0 open)
 first_unjustified_step: none in this file, which is arithmetic about the definitions of
 `Spec/Huffman.lean`; that the extracted code is canonical is `Proof/MakeHuffman.lean`.
 -/
@@ -111,20 +114,16 @@ theorem lenCount_lt {lens : List U8} {l s m : Nat} (hs : s < m) (hl : (lens[s]!)
   have h2 := lenCount_mono lens l (show s + 1 ≤ m by omega)
   omega
 
-/-- A canonical code whose Kraft sum is at most 1 is prefix-free. -/
-theorem Canonical.prefixFree {lens : List U8} {cw : List U32} {M : Nat} (h : Canonical lens cw)
-    (hM : ∀ s, s < lens.length → (lens[s]!).val ≤ M) (hk : kraftSum M lens ≤ 2 ^ M) :
+/-- A canonical code in which every code fits its length is prefix-free. So the statement `H4c`
+implies `H4b`, which `H4a` alone does not. -/
+theorem Canonical.prefixFree_of_lt {lens : List U8} {cw : List U32} (h : Canonical lens cw)
+    (hlt : ∀ s, s < lens.length → 0 < (lens[s]!).val →
+      firstCode (fun l => lenCount lens l lens.length) (lens[s]!).val
+        + lenCount lens (lens[s]!).val s < 2 ^ (lens[s]!).val) :
     PrefixFree lens cw := by
   intro s t hs ht hst h0 hle
-  rw [kraftSum_eq hM] at hk
-  have code_lt : ∀ u, u < lens.length → 0 < (lens[u]!).val →
-      firstCode (fun l => lenCount lens l lens.length) (lens[u]!).val
-        + lenCount lens (lens[u]!).val u < 2 ^ (lens[u]!).val := fun u hu hu0 => by
-    have h1 := firstCode_le hk hu0 (hM u hu)
-    have h2 := lenCount_lt hu (rfl : (lens[u]!).val = (lens[u]!).val)
-    omega
-  refine (h s hs h0).prefix_ne (h t ht (by omega)) hle (code_lt s hs h0) (code_lt t ht (by omega)) ?_
-  rcases Nat.eq_or_lt_of_le hle with heq | hlt
+  refine (h s hs h0).prefix_ne (h t ht (by omega)) hle (hlt s hs h0) (hlt t ht (by omega)) ?_
+  rcases Nat.eq_or_lt_of_le hle with heq | hlt'
   · rw [heq, Nat.sub_self, pow_zero, Nat.div_one]
     rcases Nat.lt_or_gt_of_ne hst with h1 | h1
     · have := lenCount_lt h1 heq; omega
@@ -137,5 +136,21 @@ theorem Canonical.prefixFree {lens : List U8} {cw : List U32} {M : Nat} (h : Can
     have h3 := (Nat.le_div_iff_mul_le (Nat.two_pow_pos (d + 1))).2
       (le_trans h1 (Nat.le_add_right _ (lenCount lens ((lens[s]!).val + d + 1) t)))
     omega
+
+/-- If the Kraft sum is at most 1, the canonical code of a symbol fits the symbol's length. -/
+theorem canonical_code_lt {lens : List U8} {M : Nat} (hM : ∀ s, s < lens.length → (lens[s]!).val ≤ M)
+    (hk : kraftSum M lens ≤ 2 ^ M) (u : Nat) (hu : u < lens.length) (h0 : 0 < (lens[u]!).val) :
+    firstCode (fun l => lenCount lens l lens.length) (lens[u]!).val
+      + lenCount lens (lens[u]!).val u < 2 ^ (lens[u]!).val := by
+  rw [kraftSum_eq hM] at hk
+  have h1 := firstCode_le hk h0 (hM u hu)
+  have h2 := lenCount_lt hu (rfl : (lens[u]!).val = (lens[u]!).val)
+  omega
+
+/-- A canonical code whose Kraft sum is at most 1 is prefix-free. -/
+theorem Canonical.prefixFree {lens : List U8} {cw : List U32} {M : Nat} (h : Canonical lens cw)
+    (hM : ∀ s, s < lens.length → (lens[s]!).val ≤ M) (hk : kraftSum M lens ≤ 2 ^ M) :
+    PrefixFree lens cw :=
+  h.prefixFree_of_lt (canonical_code_lt hM hk)
 
 end FloodProofsTerrioCodec

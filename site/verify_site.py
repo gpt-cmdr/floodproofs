@@ -1816,7 +1816,7 @@ def main() -> int:
             "wetting_front_nl_predictor": 13,
             "compensated_blr_cholesky": 9,
             "ensemble_batched_precond": 12,
-            "terrio_codec_l1code": 25,
+            "terrio_codec_l1code": 26,
         }
         check({path: p["theorems"] for path, p in packs.items()} == {
             "domains/" + name: n for name, n in expected_packs.items()
@@ -1899,7 +1899,7 @@ def main() -> int:
         check(proofs_feed.get("page") == SITE + "/proofs", "proofs.json: page URL mismatch")
         check("UNTRUSTED-DATA NOTICE" in proofs_feed.get("notice", ""), "proofs.json: untrusted-data notice missing")
         ps = proofs_feed.get("summary", {})
-        check(ps.get("core_packs") == 21 and ps.get("core_frozen_theorems") == 477
+        check(ps.get("core_packs") == 21 and ps.get("core_frozen_theorems") == 478
               and ps.get("tier_a_slsa_packs") == 5 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "proofs.json: summary counts mismatch")
         cpacks = proofs_feed.get("core_packs", [])

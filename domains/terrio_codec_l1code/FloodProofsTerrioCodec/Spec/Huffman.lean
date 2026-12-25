@@ -22,10 +22,11 @@ Abstraction & Placeholder Ledger — Huffman
 | terrio's `compute_length_counts` is replaced by a lowered mirror whose inner loop is a function | abstract-input | `rust_src/src/huffman/lowered.rs`; upstream text in `rust_src/src/huffman.rs` | `rust_src/src/huffman/tests.rs` `check`, run by `small_alphabets_exhaustively`, `degenerate_and_fibonacci_worst_cases`, `ten_thousand_random_distributions` |
 | `<[u32]>::sort_unstable` is a definition, not extracted code: `core` implements it with `unsafe` | abstract-input | `FloodProofsTerrioCodec/Extracted/FunsExternal.lean` | `insertion_sort_equals_sort_unstable`; in Lean `insertion_sort_u32_eq_sort_model` |
 | `u32::reverse_bits` is a definition (a compiler intrinsic in `core`) | abstract-input | `FloodProofsTerrioCodec/Extracted/FunsExternal.lean` | `reverse_bits_pairs_used_in_lean`, the same pairs in `Witness/ExternalModels.lean` |
-| the frequencies add up to less than `2 ^ 22` (`total` below); a larger sum loses high bits in the packed entries | skipped-branch | `huffman.rs` `sort_symbols`, `build_tree` | `degenerate_and_fibonacci_worst_cases` runs the largest sum allowed, `outside_the_hypotheses` the next one. That terrio keeps to it (a block ends after at most 305,000 bytes, `deflate_compress.rs` lines 1228-1232) is read off its text, not proved |
+| the frequencies add up to less than `2 ^ 22` (`total` below); beyond that a packed entry can lose high bits or overflow, but not every larger sum fails | skipped-branch | `huffman.rs` `sort_symbols`, `build_tree` | `degenerate_and_fibonacci_worst_cases` runs the largest sum allowed, `frequency_sums_beyond_the_bound` larger ones. That terrio keeps to it is read off its text, not proved (`README.md`, "What Lean Does NOT Prove") |
 | `max_len` outside `1 ..= 15`, more used symbols than codewords of `max_len` bits, more than 1024 symbols, fewer than 2 | skipped-branch | `huffman.rs` `make_huffman_code`; terrio calls it with (14, 288 symbols), (15, 32) and (7, 19) | `outside_the_hypotheses`: a panic, or a symbol that occurs without a codeword |
+| output buffers that are shorter or longer than the frequencies (`lens_len`, `codewords_len` below) | skipped-branch | `huffman.rs` `make_huffman_code`, `gen_codewords` | `output_buffers_of_other_lengths`: a short one panics, a long one does not always |
 | `decode_symbol` stands for a decoder; terrio's table-driven inflate is not modelled | abstract-input | `rust_src/src/huffman/lowered.rs` | `check` decodes codewords with random bits after them; nothing in this pack runs terrio's inflate |
-| `usize` width is `System.Platform.numBits` (32 or 64), left generic by Aeneas | abstract-input | `Extracted/Funs.lean` | `cargo test` on a 64-bit host; no 32-bit run |
+| `usize` width is `System.Platform.numBits` (32 or 64), left generic by Aeneas | abstract-input | `Extracted/Funs.lean` | `cargo test` on a 64-bit host and, without the tests of panics, on `wasm32-unknown-unknown` (32 bits) |
 -/
 
 namespace FloodProofsTerrioCodec
@@ -58,7 +59,8 @@ def total (M : Nat) (c : Nat → Nat) : Nat := ∑ l ∈ Finset.Icc 1 M, c l
 def kraft (M : Nat) (c : Nat → Nat) : Nat := ∑ l ∈ Finset.Icc 1 M, c l * 2 ^ (M - l)
 
 /-- The Kraft sum of a list of codeword lengths, in units of `2 ^ -M`. Length 0 means that the
-symbol has no codeword. -/
+symbol has no codeword. Meant for lengths of at most `M`: a longer one counts as if it were `M`, since
+`M - l` is 0 then. -/
 def kraftSum (M : Nat) (lens : List U8) : Nat :=
   ∑ s ∈ (Finset.range lens.length).filter (fun s => (lens[s]!).val ≠ 0), 2 ^ (M - (lens[s]!).val)
 
@@ -83,7 +85,12 @@ def ReversedBits (l c x : Nat) : Prop :=
   x < 2 ^ l ∧ ∀ j, j < l → x.testBit j = c.testBit (l - 1 - j)
 
 /-- RFC 1951, section 3.2.2: the codewords are the canonical code of the lengths. The code of a
-symbol is the smallest one of its length plus the number of earlier symbols of that length. -/
+symbol is the smallest one of its length plus the number of earlier symbols of that length.
+
+For a codeword of `l` bits this uses the low `l` bits of that number, the unreversed code, and does
+not say that there are no higher ones. If there are, two codewords can be equal, so `Canonical` alone
+does not imply `PrefixFree` (`canonical_alone_not_prefixFree` in `Witness/Huffman.lean`). In what
+`make_huffman_code` returns there are none: `make_huffman_code_canonical_codes_fit`. -/
 def Canonical (lens : List U8) (cw : List U32) : Prop :=
   ∀ s, s < lens.length → 0 < (lens[s]!).val →
     ReversedBits (lens[s]!).val
@@ -91,7 +98,9 @@ def Canonical (lens : List U8) (cw : List U32) : Prop :=
         + lenCount lens (lens[s]!).val s)
       (cw[s]!).val
 
-/-- No codeword starts another one, the first bit of a codeword being its lowest. -/
+/-- No codeword starts another one, the first bit of a codeword being its lowest. Meant for codewords
+without bits above their length, which `Canonical` guarantees: a word `cw[s]` with such a bit
+satisfies the inequality trivially. -/
 def PrefixFree (lens : List U8) (cw : List U32) : Prop :=
   ∀ s t, s < lens.length → t < lens.length → s ≠ t →
     0 < (lens[s]!).val → (lens[s]!).val ≤ (lens[t]!).val →

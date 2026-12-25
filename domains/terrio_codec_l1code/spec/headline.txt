@@ -19,4 +19,5 @@ FloodProofsTerrioCodec.compute_length_counts_kraft_exact         FloodProofsTerr
 FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft  FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
 FloodProofsTerrioCodec.make_huffman_code_canonical               FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
 FloodProofsTerrioCodec.make_huffman_code_prefix_free             FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
+FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit     FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
 FloodProofsTerrioCodec.decode_symbol_left_inverse                FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness

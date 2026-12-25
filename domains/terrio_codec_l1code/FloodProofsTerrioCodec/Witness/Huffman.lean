@@ -8,6 +8,7 @@ import FloodProofsTerrioCodec.Proof.Huffman
   bundles hold. The second witness is a tree deeper than the length limit, and the third is a
   frequency table whose unlimited Huffman code would be longer than the limit, so the
   length-limiting branch is inside the hypotheses.
+* `canonical_alone_not_prefixFree`: why `H4b` and `H4c` need more than `H4a`.
 * `*_point`: concrete arguments pushed through the EXTRACTED functions. The first follows from
   `make_huffman_code_length_bound_and_kraft` and `make_huffman_code_canonical`, which determine
   the output here; the second from `decode_symbol_left_inverse` (the extracted loops are not
@@ -109,6 +110,24 @@ theorem huffmanArgs_witness :
       HuffmanArgs maxLen freqs lens cw ∧ 2 ≤ usedCount freqs.val :=
   ⟨2#u32, words4 1#u32 1#u32 2#u32 4#u32, bytes4 0#u8 0#u8 0#u8 0#u8,
     words4 0#u32 0#u32 0#u32 0#u32, args_1124 _ _ rfl rfl, by rw [used_1124]; norm_num⟩
+
+/-- `Canonical` alone does not imply `PrefixFree`. Three codewords of one bit: the code of the third
+symbol is 2, its low bit is 0, and that is the codeword of the first symbol. The Kraft sum is 3/2, so
+`make_huffman_code` never returns these lengths (`H3`). -/
+theorem canonical_alone_not_prefixFree :
+    Canonical [1#u8, 1#u8, 1#u8] [0#u32, 1#u32, 0#u32] ∧
+      ¬ PrefixFree [1#u8, 1#u8, 1#u8] [0#u32, 1#u32, 0#u32] := by
+  refine ⟨fun s hs _ => ?_, fun h => h 0 2 (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide)⟩
+  have one : ∀ {l c x : Nat}, l = 1 → x = c % 2 → ReversedBits l c x := by
+    rintro _ c _ rfl rfl
+    refine ⟨Nat.mod_lt _ (by norm_num), fun j hj => ?_⟩
+    obtain rfl : j = 0 := by omega
+    simp [Nat.testBit_eq_decide_div_mod_eq]
+  obtain rfl | rfl | rfl : s = 0 ∨ s = 1 ∨ s = 2 := by
+    simp only [List.length_cons, List.length_nil] at hs
+    omega
+  all_goals exact one rfl (by decide)
 
 theorem canonical_1124 {k : List U32} (hk : k.length = 4)
     (h : Canonical [2#u8, 2#u8, 2#u8, 2#u8] k) : k = [0#u32, 2#u32, 1#u32, 3#u32] := by

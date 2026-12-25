@@ -2,12 +2,15 @@
   "schema": "floodlean-l1code-extract-lock/1",
   "pack": "domains/terrio_codec_l1code",
   "status": "HYPOTHESIS",
-  "target_label": "KERNEL-VERIFIED (EXTRACTED SAFE-RUST, INTEGER SEMANTICS, nightly MIR)",
   "source": {
     "upstream_repository": "https://github.com/opengeos/terrio",
     "upstream_commit": "c587061111c365ee4612c4d85738148ecd0d92b7",
     "upstream_commit_date": "2026-12-24",
     "upstream_files": {
+      "crates/terrio/src/dataset.rs": {
+        "blob": "3c5a8239d6dfd9b1d27a8ea44a5a7505164907a7",
+        "sha256": "be56cabb53f4570ac24576087d89190c9aca17e1e300a45938c5075abb889c29"
+      },
       "crates/terrio/src/deflate_compress.rs": {
         "blob": "18f4c38aa99bdd4ee5353a7ab9348c54feb36b3c",
         "sha256": "bacfe8d75615fdf7aa248c1963b341564d918ce05b94d5ca60c83af18d21d337"
@@ -50,6 +53,28 @@
           "lines": "1351-1468",
           "sha256": "9cae736ac977e81c613d487a3f06e2959e054d9744aa369611a9deb4f630278b"
         }
+      ],
+      "rust_src/src/tiff_predictor/tests/terrio_fallible.rs": [
+        {
+          "path": "crates/terrio/src/dataset.rs",
+          "lines": "3523-3527",
+          "sha256": "c47fd7e18887aa931d7f6e665f8d6ddbcce5c8113e678bbdeaa3db505666a566"
+        },
+        {
+          "path": "crates/terrio/src/dataset.rs",
+          "lines": "3534-3537",
+          "sha256": "d89e334da9365265fd82c6fb9f23889341fa35a4bc6b0b54ca9d23cbc1a73877"
+        },
+        {
+          "path": "crates/terrio/src/dataset.rs",
+          "lines": "3550-3557",
+          "sha256": "34c2a7477b33454ef01dab23b6197e20a001e22e371afa28eccc01b101da66b5"
+        },
+        {
+          "path": "crates/terrio/src/tiff_codecs.rs",
+          "lines": "1351-1468",
+          "sha256": "9cae736ac977e81c613d487a3f06e2959e054d9744aa369611a9deb4f630278b"
+        }
       ]
     },
     "segment_sha256_rule": "SHA-256 of the segment's lines joined with LF plus one trailing LF; checked by scripts/check_l1code_hygiene.py (always against this lock; against the upstream files with --upstream-root)",
@@ -61,7 +86,7 @@
     ],
     "extracted_from_a_lowered_mirror": {
       "huffman::lowered::compute_length_counts": "upstream's, with the inner loop moved into huffman::lowered::deepest_open_level",
-      "huffman::lowered::make_huffman_code": "upstream's text; it calls the lowered compute_length_counts",
+      "huffman::lowered::make_huffman_code": "a copy of upstream's body in the mirror module, where the compute_length_counts it calls is the mirror's",
       "tiff_predictor::lowered::apply_predictor": "upstream's apply_predictor, rewritten as the table in the module header says",
       "tiff_predictor::lowered::unpredict": "upstream's unpredict and float_planes, rewritten the same way"
     },
@@ -73,10 +98,11 @@
       "rust_src/src/lib.rs": "79c0044cbd2822b74149034e62f071f43370f2ecbb17dff31c27237bd70662dc",
       "rust_src/src/huffman.rs": "3116a7aaa4d980c405649de3f13c22e941c81268bd854480139b06863a5b782d",
       "rust_src/src/huffman/lowered.rs": "cd3b512561bce57a96c3b304e11214b1671cd39faa6b9fcf396c1336d4c27450",
-      "rust_src/src/huffman/tests.rs": "0a2788d94ebdbfbf1a9e65e0ae071a6a5f8f2cdc48545f8d89cef2f97048dd49",
+      "rust_src/src/huffman/tests.rs": "8bb896c268d215a4b81e7511b34d4989d322d6efb2105b325df6dc99c3be9c73",
       "rust_src/src/tiff_predictor.rs": "b150b1b2250ff05a29e1760e03b1ff122a94d4e401a9b9a801dfce3e0f72e3dd",
       "rust_src/src/tiff_predictor/lowered.rs": "fef6c2365acb831af442b0c5117b49f7f3a9d098d7fffdf57227a1621559e30c",
-      "rust_src/src/tiff_predictor/tests.rs": "9921c5c75aa82a198db27cbccbb6c7853df22290744543b8e10053d4ee54eeeb",
+      "rust_src/src/tiff_predictor/tests.rs": "ad68930e1a339f9148f96e4834b22ef517dc69b46467badd344b32d1c9589f8a",
+      "rust_src/src/tiff_predictor/tests/terrio_fallible.rs": "369f74552f6c94d764d661df90af68589bf993b1152057e93e208c64330359e0",
       "rust_src/Cargo.toml": "1fa24c4bd839f1c85eee172a9f033b4f98c0e41c04899f818bce141ec4ab172e",
       "rust_src/Cargo.lock": "e36d654314c63a5946457ab138f3bf6c9420a5725392199ed0e4b66c827b9282"
     }
@@ -169,124 +195,12 @@
       "FloodProofsTerrioCodec/Extracted/FunsExternal.lean": "trusted core model surface: the 2 template axioms replaced by definitions with identical names and @[rust_fun] patterns, and one helper (checked by scripts/check_l1code_hygiene.py); hash pinned in spec/SHA256SUMS.txt"
     }
   },
-  "external_share": {
-    "rule": "distinct core/alloc functions that the crate's own functions call directly, read from the .llbc; `unmodelled` ones have no model in the pinned Aeneas library",
-    "extracted_closure": {
-      "functions": 49,
-      "unmodelled": [
-        "core::num::{u32}::reverse_bits",
-        "core::slice::{[T]}::sort_unstable"
-      ],
-      "axiomatized": 0
-    },
-    "upstream_text": {
-      "functions": 66,
-      "unmodelled": [
-        "core::mem::size_of",
-        "core::num::{u32}::reverse_bits",
-        "core::result::{Result<T, E>}::unwrap_or_default",
-        "core::slice::iter::{Iter<T>}::fold",
-        "core::slice::iter::{ChunksExactMut<T>}::next",
-        "core::slice::{[T]}::as_chunks",
-        "core::slice::{[T]}::as_chunks_mut",
-        "core::slice::{[T]}::chunks_exact_mut",
-        "core::slice::{[T]}::sort_unstable"
-      ],
-      "note": "sort_symbols, build_tree, compute_length_counts, gen_codewords, make_huffman_code, apply_predictor, float_planes and unpredict as upstream wrote them, in a probe crate (see `upstream_text_alone`)"
-    },
-    "with_trait_instances": {
-      "rule": "every core/alloc function that Charon declares for the same functions, so also the methods of the trait instances in use; `unmodelled` ones are those that Aeneas writes into its external templates",
-      "extracted_closure": {
-        "functions": 110,
-        "unmodelled": [
-          "core::num::{u32}::reverse_bits",
-          "core::slice::{[T]}::sort_unstable"
-        ],
-        "unmodelled_types": []
-      },
-      "upstream_text": {
-        "functions": 152,
-        "unmodelled": [
-          "alloc::vec::{&Vec<T>}::into_iter",
-          "core::array::iter::{[T; N]}::into_iter",
-          "core::array::iter::{IntoIter<T, N>}::fold",
-          "core::array::iter::{IntoIter<T, N>}::next",
-          "core::mem::size_of",
-          "core::num::{u32}::reverse_bits",
-          "core::result::{Result<T, E>}::unwrap_or_default",
-          "core::slice::iter::{ChunksExactMut<T>}::next",
-          "core::slice::iter::{ChunksExactMut<T>}::next_back",
-          "core::slice::iter::{Iter<T>}::fold",
-          "core::slice::iter::{IterMut<T>}::fold",
-          "core::slice::{[T]}::as_chunks",
-          "core::slice::{[T]}::as_chunks_mut",
-          "core::slice::{[T]}::chunks_exact_mut",
-          "core::slice::{[T]}::sort_unstable"
-        ],
-        "unmodelled_types": [
-          "core::array::iter::IntoIter",
-          "core::slice::iter::ChunksExactMut"
-        ]
-      }
-    }
-  },
-  "upstream_text_alone": [
-    {
-      "function": "sort_symbols",
-      "translates": true,
-      "seconds": 15
-    },
-    {
-      "function": "build_tree",
-      "translates": true,
-      "seconds": 127
-    },
-    {
-      "function": "gen_codewords",
-      "translates": true,
-      "seconds": 32
-    },
-    {
-      "function": "compute_length_counts",
-      "translates": false,
-      "seconds": 10,
-      "result": "`Unimplemented` at its inner loop; partial file"
-    },
-    {
-      "function": "make_huffman_code",
-      "translates": false,
-      "seconds": 125,
-      "result": "it calls compute_length_counts; partial file"
-    },
-    {
-      "function": "float_planes",
-      "translates": false,
-      "seconds": 24,
-      "result": "2 errors (`Can't end abstraction ... non-endable`, `Unreachable`); partial file"
-    },
-    {
-      "function": "unpredict",
-      "translates": false,
-      "seconds": 312,
-      "result": "9 errors, 4 of them distinct, in float_planes, unpredict and its closures; partial file"
-    },
-    {
-      "function": "apply_predictor",
-      "translates": true,
-      "seconds": 871,
-      "unmodelled": [
-        "alloc::vec::{&Vec<T>}::into_iter",
-        "core::mem::size_of",
-        "core::result::{Result<T, E>}::unwrap_or_default",
-        "core::slice::iter::{ChunksExactMut<T>}::next",
-        "core::slice::iter::{ChunksExactMut<T>}::next_back",
-        "core::slice::{[T]}::as_chunks",
-        "core::slice::{[T]}::chunks_exact_mut"
-      ],
-      "unmodelled_types": [
-        "core::slice::iter::ChunksExactMut"
-      ],
-      "note": "the pack extracts the mirror all the same, see extract_plan.md section 1"
-    }
-  ]
+  "evidence": {
+    "extraction_runs": [
+      "evidence/extraction_1.txt",
+      "evidence/extraction_2.txt"
+    ],
+    "external_functions": "evidence/external_calls.txt, written by scripts/external_calls.py from the .llbc pinned above",
+    "single_functions_of_upstream": "evidence/upstream_text_probes.txt"
+  }
 }

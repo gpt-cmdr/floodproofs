@@ -10,10 +10,12 @@ Lemmas: `predictor2_encode_spec` · `predictor2_decode_spec` · `predictor3_enco
 `predictor3_decode_spec` · `OnRows.enc2` · `OnRows.raw2` · `OnRows.enc3` · `OnRows.raw3` ·
 `predictor2_decode_encode` · `predictor2_encode_decode` · `predictor3_decode_encode` ·
 `predictor3_encode_decode` · `float_planes_eq_sequential` (all 13 proved; 0 open)
-first_unjustified_step: that the mirror `rust_src/src/tiff_predictor/lowered.rs` does what terrio's
-`apply_predictor` and `unpredict` do. `cargo test` compares them on 53,432 buffers; nothing proves
-it. The next one: that Charon `0.1.338` and Aeneas `nightly-2026.12.10-0a8562f` translate the mirror
-faithfully (trusted, not kernel-checked).
+first_unjustified_step: that the scratch row can be allocated. In the model `vec![0; n]` succeeds for
+every `n`; in Rust it fails beyond `isize::MAX` bytes or if the allocator refuses (the first row of the
+ledger in `Spec/Predictor.lean`). The next one: that the mirror
+`rust_src/src/tiff_predictor/lowered.rs` does what terrio's `apply_predictor` and `unpredict` do.
+`cargo test` compares them on a bounded grid; nothing proves it. Then: that Charon `0.1.338` and Aeneas
+`nightly-2026.12.10-0a8562f` translate the mirror faithfully (trusted, not kernel-checked).
 -/
 
 open Aeneas Aeneas.Std Result

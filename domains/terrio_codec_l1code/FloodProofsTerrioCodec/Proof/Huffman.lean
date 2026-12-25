@@ -7,10 +7,10 @@ Strategy: Each headline theorem restates a specification of the files before it,
 Lemmas: `insertion_sort_u32_sorted_perm` · `insertion_sort_u32_eq_sort_model` · `build_tree_parents`
 · `compute_length_counts_kraft_exact` · `make_huffman_code_length_bound_and_kraft` ·
 `make_huffman_code_canonical` · `GoodCode.prefixFree` · `make_huffman_code_prefix_free` ·
-`decode_symbol_left_inverse` · `of_ok` · `bind_eq_ok` · `index_lt_of_ok` ·
-`compute_length_counts_needs_tree` (all 13 proved; 0 open)
+`make_huffman_code_canonical_codes_fit` · `decode_symbol_left_inverse` · `of_ok` · `bind_eq_ok` ·
+`index_lt_of_ok` · `compute_length_counts_needs_tree` (all 14 proved; 0 open)
 first_unjustified_step: that the lowered `compute_length_counts` does what terrio's text does
-(compared by `cargo test` on about 29,000 frequency tables, not proved). The next ones: the models
+(compared by `cargo test` on small and random frequency tables, not proved). The next ones: the models
 of `sort_unstable` and `u32::reverse_bits` in `Extracted/FunsExternal.lean`, and that Charon
 `0.1.338` and Aeneas `nightly-2026.12.10-0a8562f` translate the crate faithfully (trusted, not
 kernel-checked).
@@ -78,6 +78,16 @@ theorem make_huffman_code_prefix_free {maxLen : U32} {freqs codewords : Slice U3
     make_huffman_code maxLen freqs lens codewords
     ⦃ lens' cw' => PrefixFree lens'.val cw'.val ⦄ :=
   WP.spec_mono (make_huffman_code_spec h) fun _ g => g.prefixFree
+
+theorem make_huffman_code_canonical_codes_fit {maxLen : U32} {freqs codewords : Slice U32}
+    {lens : Slice U8} (h : HuffmanArgs maxLen freqs lens codewords) :
+    make_huffman_code maxLen freqs lens codewords
+    ⦃ lens' cw' => Canonical lens'.val cw'.val ∧
+      ∀ s, s < lens'.val.length → 0 < (lens'.val[s]!).val →
+        firstCode (fun l => lenCount lens'.val l lens'.val.length) (lens'.val[s]!).val
+          + lenCount lens'.val (lens'.val[s]!).val s < 2 ^ (lens'.val[s]!).val ⦄ :=
+  WP.spec_mono (make_huffman_code_spec h) fun _ g =>
+    ⟨g.canonical, canonical_code_lt (fun s hs => g.le s (g.lens_len ▸ hs)) (le_of_eq g.kraft)⟩
 
 theorem decode_symbol_left_inverse {maxLen : U32} {freqs codewords : Slice U32}
     {lens : Slice U8} (h : HuffmanArgs maxLen freqs lens codewords) :

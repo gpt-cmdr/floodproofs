@@ -19,6 +19,7 @@
     "FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft",
     "FloodProofsTerrioCodec.make_huffman_code_canonical",
     "FloodProofsTerrioCodec.make_huffman_code_prefix_free",
+    "FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit",
     "FloodProofsTerrioCodec.decode_symbol_left_inverse",
     "FloodProofsTerrioCodec.predictor2_encode_point",
     "FloodProofsTerrioCodec.predictor2_encode_point_tail",

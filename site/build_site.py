@@ -222,7 +222,7 @@ PACKS = [
     ("domains/wetting_front_nl_predictor", 13, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "wetting_front_nl_predictor"),
     ("domains/compensated_blr_cholesky", 9, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "compensated_blr_cholesky"),
     ("domains/ensemble_batched_precond", 12, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "ensemble_batched_precond"),
-    ("domains/terrio_codec_l1code", 25, "L1-code", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "terrio_codec_l1code"),
+    ("domains/terrio_codec_l1code", 26, "L1-code", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "terrio_codec_l1code"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {

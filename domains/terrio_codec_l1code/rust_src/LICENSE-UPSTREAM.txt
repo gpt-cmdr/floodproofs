@@ -1,6 +1,9 @@
 The Rust files under src/ contain and adapt code of terrio (https://github.com/opengeos/terrio),
-which adapts libdeflate, GDAL and lerc-rust. Each file's SPDX header names the copyright holders of
-the code it contains. All of it is under the MIT License:
+which adapts libdeflate, GDAL and lerc-rust. Keep this file with every copy of them. The names below are
+those in the headers of the terrio files that the code was copied from, so they stand for a whole file
+and not for each function: the TIFF predictors, for example, contain neither GDAL's overview
+resampling nor lerc-rust's header parsing. All of it is under the MIT License (lerc-rust is offered
+under MIT OR Apache-2.0; terrio took it under MIT):
 
 src/huffman.rs, src/huffman/lowered.rs
     Copyright 2016 Eric Biggers (libdeflate, lib/deflate_compress.c)
@@ -11,6 +14,12 @@ src/tiff_predictor.rs, src/tiff_predictor/lowered.rs
     Copyright (c) 2007-2010, Even Rouault <even dot rouault at spatialys.com> (GDAL)
     Copyright (c) 1998, 2002, Frank Warmerdam <warmerdam@pobox.com> (GDAL)
     Copyright (c) 2007-2015, Even Rouault <even dot rouault at spatialys dot com> (GDAL)
+    lerc-rust contributors
+    Copyright (c) 2026 Qiusheng Wu and Terrio contributors
+
+src/tiff_predictor/tests/terrio_fallible.rs
+    Copyright (c) 1998, Frank Warmerdam (GDAL, port/cpl_vsisimple.cpp)
+    Copyright (c) 2008-2012, Even Rouault <even dot rouault at spatialys.com> (GDAL)
     lerc-rust contributors
     Copyright (c) 2026 Qiusheng Wu and Terrio contributors
 

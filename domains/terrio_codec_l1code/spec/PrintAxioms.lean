@@ -22,6 +22,7 @@ Run from the pack root: `lake env lean spec/PrintAxioms.lean`. Each line must re
 #print axioms FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft
 #print axioms FloodProofsTerrioCodec.make_huffman_code_canonical
 #print axioms FloodProofsTerrioCodec.make_huffman_code_prefix_free
+#print axioms FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit
 #print axioms FloodProofsTerrioCodec.decode_symbol_left_inverse
 #print axioms FloodProofsTerrioCodec.predictor2_encode_point
 #print axioms FloodProofsTerrioCodec.predictor2_encode_point_tail

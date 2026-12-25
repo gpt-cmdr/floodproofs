@@ -31,9 +31,9 @@ theorem build_tree_parents {a : Slice U32} {n : Usize} (h : BuildTreeArgs a n) :
     ⦃ a' => a'.val.length = a.val.length ∧ (∀ k, symAt a'.val k = symAt a.val k) ∧
       TreeFn (topAt a'.val) (n.val - 2) ⦄ := sorry
 
-/-- H2b [H] `compute_length_counts` counts one codeword per leaf, none longer than `maxLen`, and
-the Kraft sum of the counts is exactly 1, also when the tree is deeper than `maxLen`. The symbols
-stay. -/
+/-- H2b [H] `compute_length_counts` counts as many codewords as the tree has leaves, none longer than
+`maxLen`, and the Kraft sum of the counts is exactly 1, also when the tree is deeper than `maxLen`.
+The symbols stay. -/
 theorem compute_length_counts_kraft_exact {a : Slice U32} {root : Usize} {maxLen : U32}
     (h : LengthCountArgs a root maxLen) (lc : Array U32 16#usize) :
     compute_length_counts a root lc maxLen
@@ -66,7 +66,8 @@ theorem make_huffman_code_length_bound_and_kraft {maxLen : U32} {freqs codewords
       kraftSum maxLen.val lens'.val = 2 ^ maxLen.val ⦄ := sorry
 
 /-- H4a [H] The codewords are the canonical code of the lengths, as RFC 1951 defines it, each with
-its bits reversed. -/
+its bits reversed. Of the unreversed code of a codeword of `l` bits, `Canonical` uses the low `l`
+bits; that there are no others is `H4c`. -/
 theorem make_huffman_code_canonical {maxLen : U32} {freqs codewords : Slice U32}
     {lens : Slice U8} (h : HuffmanArgs maxLen freqs lens codewords) :
     make_huffman_code maxLen freqs lens codewords
@@ -78,8 +79,19 @@ theorem make_huffman_code_prefix_free {maxLen : U32} {freqs codewords : Slice U3
     make_huffman_code maxLen freqs lens codewords
     ⦃ lens' cw' => PrefixFree lens'.val cw'.val ⦄ := sorry
 
-/-- H5 [H] Decoding is a left inverse of encoding: if the bits read start with the codeword of the
-symbol `s`, the reference decoder returns `s` and the codeword's length, whatever bits follow. -/
+/-- H4c [H] `H4a` with the bound that it leaves out: the unreversed code of a codeword of `l` bits is
+less than `2 ^ l`, so no bit of it is lost. -/
+theorem make_huffman_code_canonical_codes_fit {maxLen : U32} {freqs codewords : Slice U32}
+    {lens : Slice U8} (h : HuffmanArgs maxLen freqs lens codewords) :
+    make_huffman_code maxLen freqs lens codewords
+    ⦃ lens' cw' => Canonical lens'.val cw'.val ∧
+      ∀ s, s < lens'.val.length → 0 < (lens'.val[s]!).val →
+        firstCode (fun l => lenCount lens'.val l lens'.val.length) (lens'.val[s]!).val
+          + lenCount lens'.val (lens'.val[s]!).val s < 2 ^ (lens'.val[s]!).val ⦄ := sorry
+
+/-- H5 [H] Decoding is a left inverse of encoding: if the low bits of a 32-bit word are the codeword
+of the symbol `s`, the pack's reference decoder returns `s` and the codeword's length, whatever the
+other bits of the word are. -/
 theorem decode_symbol_left_inverse {maxLen : U32} {freqs codewords : Slice U32}
     {lens : Slice U8} (h : HuffmanArgs maxLen freqs lens codewords) :
     make_huffman_code maxLen freqs lens codewords
@@ -88,9 +100,9 @@ theorem decode_symbol_left_inverse {maxLen : U32} {freqs codewords : Slice U32}
       bits.val % 2 ^ (lens'.val[s.val]!).val = (cw'.val[s.val]!).val →
       decode_symbol bits lens' cw' maxLen = ok (some (s, lens'.val[s.val]!)) ⦄ := sorry
 
-/-- P6 [point] The frequencies `1, 1, 2, 4` with a limit of 2 bits: without the limit the lengths
-would be `3, 3, 2, 1`; with it all are 2. The codes `00, 01, 10, 11` come out bit-reversed, and
-what the buffers held before does not matter. -/
+/-- P6 [point] The frequencies `1, 1, 2, 4` with a limit of 2 bits give four lengths of 2. The codes
+`00, 01, 10, 11` come out bit-reversed, and what the buffers held before does not matter. (With a
+limit of 3 bits the lengths are `3, 3, 2, 1`: a Rust test, `points_used_in_lean`, not a theorem.) -/
 theorem make_huffman_code_point (a b c d : U8) (x y z w : U32) :
     make_huffman_code 2#u32 (words4 1#u32 1#u32 2#u32 4#u32) (bytes4 a b c d) (words4 x y z w)
       = ok (bytes4 2#u8 2#u8 2#u8 2#u8, words4 0#u32 2#u32 1#u32 3#u32) := sorry

@@ -1,0 +1,56 @@
+# Extraction, run 1 of 2. 2026-12-24, Linux userland (x86_64), both runs at the same time from different directories.
+# Command, in a `git archive` of commit 099c780:
+#   python3 -I -B scripts/regen_extract.py --aeneas-bin <aeneas>
+#   script 11859d57ae7d311aba4472eb3965a012a6244e216c629ff894412bff4e9052be
+#   lock   fed1728a74af9e384b5b2b806c34e05e7fb81f6d4dfa652f65f16986404e74bf
+# Inputs under rust_src/, the same bytes as in the commit that adds this file:
+#   1fa24c4bd839f1c85eee172a9f033b4f98c0e41c04899f818bce141ec4ab172e  Cargo.toml
+#   e36d654314c63a5946457ab138f3bf6c9420a5725392199ed0e4b66c827b9282  Cargo.lock
+#   79c0044cbd2822b74149034e62f071f43370f2ecbb17dff31c27237bd70662dc  src/lib.rs
+#   3116a7aaa4d980c405649de3f13c22e941c81268bd854480139b06863a5b782d  src/huffman.rs
+#   cd3b512561bce57a96c3b304e11214b1671cd39faa6b9fcf396c1336d4c27450  src/huffman/lowered.rs
+#   b150b1b2250ff05a29e1760e03b1ff122a94d4e401a9b9a801dfce3e0f72e3dd  src/tiff_predictor.rs
+#   fef6c2365acb831af442b0c5117b49f7f3a9d098d7fffdf57227a1621559e30c  src/tiff_predictor/lowered.rs
+# Raw log: 14028 bytes, SHA-256 b3c4c76912890880c5d8aa6025530810196915b674b18bc019888efcd5d05748.
+# Taken out: colour codes and 121 progress-bar lines. Replaced: local directories by <pack>, <work>.
+
++ (cd <pack> && charon version)
+0.1.338 (3f69bd9f4c823f77943875ae377a43b7e2c3117a)
++ (cd <pack> && aeneas -version)
+aeneas nightly-2026.12.10-0a8562f
++ (cd <work>/rust_src && charon cargo --preset=aeneas --start-from terrio_codec::tiff_predictor::lowered::apply_predictor --start-from terrio_codec::tiff_predictor::lowered::unpredict --start-from terrio_codec::huffman::lowered::make_huffman_code --start-from terrio_codec::huffman::lowered::insertion_sort_u32 --start-from terrio_codec::huffman::lowered::decode_symbol --dest-file terrio_codec.llbc)
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling terrio_codec v0.1.0 (<work>/rust_src)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.35s
++ (cd <work>/rust_src && aeneas -backend lean -split-files -subdir FloodProofsTerrioCodec/Extracted -dest lean terrio_codec.llbc)
+[Info ] Imported: terrio_codec.llbc
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'rev'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'forward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'backward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/FloodProofsTerrioCodec/Extracted
+[Info ] Generated: lean/FloodProofsTerrioCodec/Extracted/Types.lean
+[Info ] Generated: lean/FloodProofsTerrioCodec/Extracted/FunsExternal_Template.lean
+[Info ] Generated: lean/FloodProofsTerrioCodec/Extracted/Funs.lean
+[Info ] Total execution time: 218.275440 seconds
+bbe1943862fc52a3fd0b8a8b9ebb6c8658e908608c9731f6a98631a04e247030  terrio_codec.llbc  (lock: bbe1943862fc52a3fd0b8a8b9ebb6c8658e908608c9731f6a98631a04e247030)
+61b8ccf765e8a52a4c5be292aabc1741c9789ddb7844f305f0a575f56862202a  lean/FloodProofsTerrioCodec/Extracted/Types.lean  (committed: FloodProofsTerrioCodec/Extracted/Types.lean)
+a01fe2bd3aea0dd64d1a8d5c04cb188ab8f4cb253fcbcbc73d03f1579a285d70  lean/FloodProofsTerrioCodec/Extracted/Funs.lean  (committed: FloodProofsTerrioCodec/Extracted/Funs.lean)
+d2f04d9fb97b3a8c8d8e6a4b0a3eb0406d889376300d84832d6b7c3ee644aac5  lean/FloodProofsTerrioCodec/Extracted/FunsExternal_Template.lean  (committed: spec/generated/FunsExternal_Template.lean)
+regen-extract: PASS (byte-identical .llbc, Types.lean, Funs.lean, FunsExternal_Template.lean; 0 fail-closed messages)
+
+real	5m5.404s
+user	3m2.828s
+sys	0m10.500s

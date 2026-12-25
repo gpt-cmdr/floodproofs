@@ -11,16 +11,22 @@ pinned in `spec/extract.lock`). That Rust is a LOWERED MIRROR of terrio's `apply
 `unpredict` (why: `spec/extract_plan.md`, section 1). Every statement here is about the mirror,
 and `cargo test` compares the mirror with terrio's text.
 
+Read as statements about Rust, `H6` and `H7` need one condition more than their hypotheses: the
+scratch row can be allocated (first row of the ledger). It has `w * spp * size` bytes, which must be
+at most `isize::MAX`, and the allocator must grant them. If the buffer holds a whole row, the first
+part is met, because no Rust slice is longer. The decoder of predictor 2 has no scratch row.
+
 Abstraction & Placeholder Ledger — Predictor
 | Item | Kind (abstract-input / skipped-branch / startup-override) | Source pointer | Paired L2 boundary probe |
 | --- | --- | --- | --- |
+| an allocation of any length that fits `usize` succeeds in the model. In Rust it fails beyond `isize::MAX` bytes, or if the allocator refuses: terrio's decoder (`fallible::filled_now`) then returns an error, the mirror and terrio's encoder (`vec![0u8; n]`) panic or end the process | startup-override | `lowered.rs` `apply_predictor`, `unpredict`; terrio's functions in `tests/terrio_fallible.rs` | `terrio_returns_an_error_when_the_scratch_row_is_refused`, `mirror_panics_when_the_scratch_row_is_refused` |
 | terrio's `apply_predictor` and `unpredict` are replaced by a lowered mirror (indexed loops, helper functions) | abstract-input | `rust_src/src/tiff_predictor/lowered.rs`, table in its header; upstream text in `rust_src/src/tiff_predictor.rs` | `rust_src/src/tiff_predictor/tests.rs` `encoder_mirror_equals_upstream`, `decoder_mirror_equals_upstream` |
-| `size` outside `{1, 2, 4, 8}` (predictor 2) or `{2, 4, 8}` (predictor 3): `unreachable!` in the encoder, the byte-by-byte branch in the decoder | skipped-branch | `lowered.rs` `encode_row`, `join_row_any` | `decoder_mirror_equals_upstream` (predictor 3 at sizes 1 to 8) |
-| predictors below 2 (both functions return at once) and above 3 (the encoder treats every value but 2 as 3, the decoder ignores them) | skipped-branch | `lowered.rs` `apply_predictor`, `unpredict` | `encoder_mirror_equals_upstream`, `decoder_mirror_equals_upstream` (predictors 0 to 4) |
-| a row whose length does not fit `usize` (`fits` below): the extracted code stops with an overflow | skipped-branch | `lowered.rs` `apply_predictor`, `unpredict` (`row_samples * size`) | `row_longer_than_usize_panics_in_both` (on an empty buffer: no such row fits in memory) |
-| native-endian loads and stores are little-endian | startup-override | `lowered.rs` header | `oracle_needs_a_little_endian_host`; no big-endian run |
-| `fallible::filled_now` (an allocation that may fail) is `vec![0u8; n]` | startup-override | `lowered.rs` header | none: allocation failure is outside the model |
-| `usize` width is `System.Platform.numBits` (32 or 64), left generic by Aeneas | abstract-input | `Extracted/Funs.lean` | `cargo test` on a 64-bit host; no 32-bit run |
+| `size` outside `{1, 2, 4, 8}` (predictor 2) or `{2, 4, 8}` (predictor 3). Size 0: nothing happens. Encoder: predictor 3 works at size 1 too; every size but 0, 1, 2, 4, 8 panics (`unreachable!`) at the first whole row. Decoder: predictor 2 reads the samples as `u64` and panics at the first addition; predictor 3 goes byte by byte and panics above size 8 | skipped-branch | `lowered.rs` `encode_row`, `decode_row2`, `join_row_any` | `other_sizes_and_predictors` (sizes 0 to 10), `decoder_mirror_equals_upstream` (predictor 3 at sizes 1 to 8) |
+| predictors other than 2 and 3. Encoder: nothing happens below 2, and every value above 3 is taken for 3. Decoder: nothing happens | skipped-branch | `lowered.rs` `apply_predictor`, `unpredict` | `other_sizes_and_predictors` (0 to 5 and 65535) |
+| a row whose length does not fit `usize` (`fits` below). It is multiplied out before the predictor is looked at, so with overflow checks both functions panic for every predictor. Without them, as in terrio's release build, it wraps, and mirror and terrio can differ | skipped-branch | `lowered.rs` `apply_predictor`, `unpredict` (`row_samples * size`) | `row_longer_than_usize`, run with and without the checks |
+| the encoder is told one row length and the decoder another (`row_samples` below) | skipped-branch | the callers | `encoder_row_and_decoder_width_must_agree`: the round trip fails |
+| native-endian loads and stores are little-endian | startup-override | `lowered.rs` header | none: `oracle_needs_a_little_endian_host` only makes sure of the host; no big-endian run |
+| `usize` width is `System.Platform.numBits` (32 or 64), left generic by Aeneas | abstract-input | `Extracted/Funs.lean` | `cargo test` on a 64-bit host and, without the tests of panics, on `wasm32-unknown-unknown` (32 bits) |
 -/
 
 namespace FloodProofsTerrioCodec
