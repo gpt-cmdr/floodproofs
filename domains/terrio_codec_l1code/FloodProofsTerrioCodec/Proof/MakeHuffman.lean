@@ -7,9 +7,11 @@ say about the result. With fewer than two used symbols the function returns earl
 and 1, one bit each (`TwoCodes`).
 Definitions: `GoodCode`
 Lemmas: `usedCount_eq` · `make_huffman_code_spec` (all 2 proved; 0 open)
-first_unjustified_step: that the lowered `compute_length_counts` does what terrio's text does
-(compared by `check` in `rust_src/src/huffman/tests.rs`, not proved); `make_huffman_code` itself
-differs from terrio's text only in calling it.
+first_unjustified_step: `HuffmanArgs`, which terrio's calls have to satisfy (`Proof/Huffman.lean`).
+Inside the function: the model of `sort_unstable` (`Proof/SortSymbols.lean`), then that the lowered
+`compute_length_counts` does what terrio's text does (compared by `check` in
+`rust_src/src/huffman/tests.rs`, not proved); `make_huffman_code` itself differs from terrio's text
+only in calling it.
 -/
 
 open Aeneas Aeneas.Std Result

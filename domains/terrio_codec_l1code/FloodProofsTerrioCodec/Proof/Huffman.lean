@@ -9,11 +9,14 @@ Lemmas: `insertion_sort_u32_sorted_perm` · `insertion_sort_u32_eq_sort_model` �
 `make_huffman_code_canonical` · `GoodCode.prefixFree` · `make_huffman_code_prefix_free` ·
 `make_huffman_code_canonical_codes_fit` · `decode_symbol_left_inverse` · `of_ok` · `bind_eq_ok` ·
 `index_lt_of_ok` · `compute_length_counts_needs_tree` (all 14 proved; 0 open)
-first_unjustified_step: that the lowered `compute_length_counts` does what terrio's text does
-(compared by `cargo test` on small and random frequency tables, not proved). The next ones: the models
-of `sort_unstable` and `u32::reverse_bits` in `Extracted/FunsExternal.lean`, and that Charon
-`0.1.338` and Aeneas `nightly-2026.12.10-0a8562f` translate the crate faithfully (trusted, not
-kernel-checked).
+first_unjustified_step: that terrio's calls satisfy `HuffmanArgs`, above all that the frequencies
+add up to less than `2 ^ 22`: beyond that `sort_symbols` can lose bits when it packs them (read off
+terrio's text; `README.md`, "What Lean Does NOT Prove"). The next ones, in the order in which
+`make_huffman_code` runs: the model of `sort_unstable` in `Extracted/FunsExternal.lean`; that the
+lowered `compute_length_counts` does what terrio's text does (compared by `cargo test` on small and
+random frequency tables, not proved); the model of `u32::reverse_bits`. Under all of these: that
+Charon `0.1.338` and Aeneas `nightly-2026.12.10-0a8562f` translate the crate faithfully (trusted,
+not kernel-checked).
 -/
 
 open Aeneas Aeneas.Std Result

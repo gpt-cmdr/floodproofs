@@ -16,6 +16,10 @@ not terrio code.
 A tree entry is a `u32` that holds a symbol in its low ten bits and, in the 22 bits above, first
 a frequency, then the index of the parent node, then a depth.
 
+Indexing is total here: `l[k]!` is 0 for a `k` beyond the end of `l`, where Rust panics. So what
+`H2a` and `H2b` say of every `k` (`symAt`) and of every length (`cnt`, whose array ends at 15) is
+about the Rust only up to the end, and about that 0 beyond it.
+
 Abstraction & Placeholder Ledger — Huffman
 | Item | Kind (abstract-input / skipped-branch / startup-override) | Source pointer | Paired L2 boundary probe |
 | --- | --- | --- | --- |

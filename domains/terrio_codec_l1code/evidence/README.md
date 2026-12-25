@@ -40,10 +40,10 @@ After any later change to the package, also to this text, the two differ, and th
 
 ## What was changed in the logs
 
-Colour codes and progress bars were taken out. Local directories were replaced by names in angle
-brackets such as `<pack>` and `<work>`. Nothing else was changed or left out, except where a line says
-so. The header gives the SHA-256 of the raw log. The raw logs are not published, because they contain
-local paths.
+Local directories were replaced by names in angle brackets such as `<pack>` and `<work>`, and the ends
+of lines were made uniform. Nothing else was changed or left out, except where a line says so. The
+header gives the SHA-256 of the raw log. The raw logs are not published, because they contain local
+paths.
 
 ## What these records do not show
 

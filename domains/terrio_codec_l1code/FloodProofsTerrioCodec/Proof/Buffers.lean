@@ -10,8 +10,9 @@ Lemmas: `RowsDone.zero` · `RowsDone.next` · `RowsDone.step` · `RowsDone.onRow
 `OnRows.zero` · `apply_predictor_loop_spec` · `unpredict_loop0_spec` · `unpredict_loop1_spec` ·
 `spp_le_row` · `RowDiff2.nil` · `RowDiff3.nil` · `apply_predictor2_spec` · `apply_predictor3_spec` ·
 `unpredict_two` · `unpredict_three` · `unpredict2_spec` · `unpredict3_spec` (all 18 proved; 0 open)
-first_unjustified_step: that the lowered `apply_predictor` and `unpredict`, which these theorems are
-about, do what terrio's text does (compared by `cargo test`, not proved).
+first_unjustified_step: that the scratch row can be allocated (`Proof/Predictor.lean`), then that
+the lowered `apply_predictor` and `unpredict`, which these theorems are about, do what terrio's text
+does (compared by `cargo test`, not proved).
 -/
 
 open Aeneas Aeneas.Std Result

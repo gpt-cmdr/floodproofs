@@ -86,7 +86,7 @@ terrio's body that stands in the mirror's module, so that it calls the mirror of
 | H6c, H6d | `predictor2_decode_encode`, `predictor2_encode_decode` | the same | predictor 2: decode after encode, and encode after decode, give back the buffer |
 | H7a, H7b | `predictor3_encode_spec`, `predictor3_decode_spec` | the same | predictor 3: encoded bytes are the differences of the bytes regrouped into planes, most significant first |
 | H7c, H7d | `predictor3_decode_encode`, `predictor3_encode_decode` | the same | predictor 3: both round trips |
-| H8 | `float_planes_eq_sequential` | `float_row_fast`, `float_row_sequential` (M) | with one sample to a pixel, terrio's split-chain decoder of a predictor-3 row equals the sequential one |
+| H8 | `float_planes_eq_sequential` | `float_row_fast`, `float_row_sequential` (M) | with one sample to a pixel, the split-chain decoder of a predictor-3 row (the mirror of terrio's `float_planes`) returns the same row as the sequential one. Each has a scratch buffer as long as the row, and what is left in the two can differ |
 | P1–P5 | `predictor2_encode_point`, `predictor2_encode_point_tail`, `predictor2_decode_point`, `predictor3_encode_point`, `predictor3_decode_point` | `apply_predictor`, `unpredict` (M) | small buffers with written-out results |
 | P6 | `make_huffman_code_point` | `make_huffman_code` (C) | frequencies `1, 1, 2, 4` with a limit of 2 bits: lengths `2, 2, 2, 2`, codewords `0, 2, 1, 3` |
 | P7 | `decode_symbol_point` | `decode_symbol` (W) | with that table the word 6 decodes to symbol 1, of 2 bits |
@@ -140,8 +140,9 @@ different inputs: some inputs repeat, and some return before they reach the code
 Inside the hypotheses:
 
 - predictor mirrors against terrio's text: 22,832 encoder and 30,600 decoder cases (1 to 5 samples to a
-  pixel, 0 to 33 pixels, none to three rows, whole and cut; the encoder also with strides that do not
-  divide the row). The decoder is compared a second time with terrio's own allocation in place;
+  pixel, 0 to 33 pixels, none to three rows and up to three bytes more, which are whole rows as well
+  where a row is that short; the encoder also with strides that do not divide the row). The decoder is
+  compared a second time with terrio's own allocation in place;
 - Huffman mirror against terrio's text, from random leftover buffer contents: 18,856 small tables (all
   of them over five values, up to five symbols, limits 1 to 6), 10,500 random ones, Fibonacci
   frequencies, 1024 symbols, and a frequency sum of `2^22 - 1`;
@@ -195,9 +196,10 @@ lemmas and its `first_unjustified_step`.
 
 **`first_unjustified_step`.** Predictors: from a call in terrio to the function on its own, above all that
 the scratch row is allocated. Then: that the mirror does what terrio's text does. Huffman: that terrio's
-calls satisfy the hypotheses, then the mirror of `compute_length_counts`, then the two external models.
-For both, next: that Charon and Aeneas translate faithfully. For the encoder, `apply_predictor`, the
-mirror can be avoided: extract terrio's text, and trust the models which that needs.
+calls satisfy the hypotheses, above all the bound on the sum of the frequencies. Then, in the order in
+which the function runs: the model of `sort_unstable`, the mirror of `compute_length_counts`, the model
+of `reverse_bits`. Under all of these: that Charon and Aeneas translate faithfully. For the encoder,
+`apply_predictor`, the mirror can be avoided: extract terrio's text, and trust the models which that needs.
 
 **Order of writing.** The definitions in `Spec/Predictor.lean` were written before the kernel proofs, but
 the text of `Challenge/Predictor.lean` after the row and buffer lemmas had been proved. In the Huffman
