@@ -201,10 +201,15 @@ class SchurCollatzL2ProbesTests(unittest.TestCase):
 
     def test_true_vs_recursive_residual_drift_margin(self) -> None:
         """L2 probe 3: FP64 true residual + Higham roundoff guard certifies ||e||_inf
-        across Fo in [1, 1e9] while exposing unguarded drifted recursive residuals."""
+        across Fo in [1, 1e9] while exposing unguarded drifted recursive residuals.
+
+        The certified matrix is the exact assembly `A_q`, whose row sums equal `diag_storage`, so the
+        theorem's row-sum hypotheses hold exactly. The stored FP64 matrix `A` rounds its diagonal and
+        can have a slightly negative row sum on a dry row. The guard covers that rounding as well."""
         rng = random.Random(20261219)
         u = 2.0**-53
         n = 8
+        certified = 0
         for _ in range(150):
             A = [[0.0] * n for _ in range(n)]
             diag_storage = []
@@ -223,6 +228,10 @@ class SchurCollatzL2ProbesTests(unittest.TestCase):
                         A[j][j] += w
             for i in range(n):
                 A[i][i] += diag_storage[i]
+            A_q = [[Fraction(v) for v in row] for row in A]
+            for i in range(n):
+                A_q[i][i] = Fraction(diag_storage[i]) - sum(A_q[i][j] for j in range(n) if j != i)
+                self.assertEqual(_row_sum(A_q, i), Fraction(diag_storage[i]))
 
             x_true = [rng.uniform(10.0, 200.0) for _ in range(n)]
             b = [sum(A[i][j] * x_true[j] for j in range(n)) for i in range(n)]
@@ -231,7 +240,8 @@ class SchurCollatzL2ProbesTests(unittest.TestCase):
             r_safe = []
             for i in range(n):
                 nnz_i = sum(1 for j in range(n) if A[i][j] != 0.0)
-                gamma = (nnz_i + 2) * u / (1.0 - (nnz_i + 2) * u)
+                ops = 2 * nnz_i + 2  # residual evaluation plus FP64 diagonal assembly
+                gamma = ops * u / (1.0 - ops * u)
                 abs_ax = sum(abs(A[i][j]) * abs(x_hat[j]) for j in range(n))
                 r_safe.append(abs(r_true[i]) + gamma * (abs(b[i]) + abs_ax))
 
@@ -239,9 +249,13 @@ class SchurCollatzL2ProbesTests(unittest.TestCase):
             if any(diag_storage[k] <= 0.0 for k in range(n) if k not in S):
                 continue
             bound = _schur_collatz_independent(A, S, r_safe, row_slacks=diag_storage)
-            err_exact = _solve_fp64(A, r_true)
-            true_inf = max(abs(v) for v in err_exact)
-            self.assertLessEqual(true_inf, bound * (1.0 + 1e-12))
+            # Exact reference error of x_hat, independent of the FP64 residual under test.
+            x_q = [Fraction(v) for v in x_hat]
+            r_q = [Fraction(b[i]) - sum(A_q[i][j] * x_q[j] for j in range(n)) for i in range(n)]
+            true_inf = max(abs(v) for v in _solve_exact(A_q, r_q))
+            self.assertLessEqual(true_inf, Fraction(bound) * (1 + Fraction(1, 10**12)))
+            certified += 1
+        self.assertGreaterEqual(certified, 100)
 
         A_drift = [[1000.0, -1000.0], [-1000.0, 2000.0]]
         r_true_d = [1e-3, 0.0]
