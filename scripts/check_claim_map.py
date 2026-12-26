@@ -16,6 +16,13 @@ import re
 import sys
 
 HEADING_RE = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+# Mandatory scope-table heading. Proof-system neutral (docs/PROOF_SYSTEMS.md): accepts
+# "What the Proof(s) Does/Do NOT Prove", the legacy "What Lean Does NOT Prove", and a named
+# system such as "What Isabelle/HOL Does NOT Prove".
+NON_PROVE_HEADING_RE = re.compile(
+    r"\bwhat\s+(?:the\s+proofs?|[A-Za-z0-9][\w./+\-]*(?:\s+[\w./+\-]+){0,3}?)\s+(?:does|do)\s+not\s+prove\b",
+    re.I,
+)
 RUNG_CONTEXT_RE = re.compile(r"(?:claim\s+(?:level|ladder)|rung)", re.I)
 
 # Constructed from fragments so this script never embeds retired tokens verbatim.
@@ -144,7 +151,7 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
             heading_text = hm.group(1).strip()
             if in_plain_lang_section:
                 in_plain_lang_section = False
-            if re.search(r"what\s+lean\s+does\s+not\s+prove", heading_text, re.I):
+            if NON_PROVE_HEADING_RE.search(heading_text):
                 has_non_prove_heading = True
             if re.fullmatch(r"plain[- ]language\s+(?:executive\s+)?summary", heading_text, re.I):
                 has_plain_lang_heading = True
@@ -161,7 +168,10 @@ def check_claim_map(claim_map_path: str, manuscript_path: str) -> list[str]:
             if stripped and not re.fullmatch(r"[-*_]{3,}", stripped):
                 plain_lang_lines.append(stripped)
     if not has_non_prove_heading:
-        errors.append("manuscript missing mandatory 'What Lean Does NOT Prove' heading: %s" % manuscript_path)
+        errors.append(
+            "manuscript missing mandatory 'What the Proof Does NOT Prove' (or legacy 'What Lean Does NOT Prove') heading: %s"
+            % manuscript_path
+        )
     if not has_plain_lang_heading:
         errors.append(
             "manuscript missing mandatory 'Plain-Language Executive Summary' heading: %s" % manuscript_path

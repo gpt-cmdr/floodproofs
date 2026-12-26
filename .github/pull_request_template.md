@@ -21,7 +21,8 @@ Select **one** (see `CONTRIBUTING.md` and `AGENTS.md` §2):
 
 ## Additional Checks (Track 2 & Track 3 Only)
 
-- [ ] Includes explicit **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**, **`L1–L4`** rung labels, and a **"What Lean Does NOT Prove"** table.
+- [ ] Includes explicit **`KERNEL-VERIFIED (EXACT ARITHMETIC)`**, **`L1–L4`** rung labels, and a **"What the Proof Does NOT Prove"** table (legacy "What Lean Does NOT Prove" accepted).
+- [ ] Includes a complete **Proof-System Declaration** (tool, exact version, method class, proof target, checkers, axioms, escape hatches, trusted base, replay command, replay status) per `docs/PROOF_SYSTEMS.md`; non-Lean claims also attach the Intake Review record.
 - [ ] Independent fresh-context cross-family adversarial review completed (`0` open Blockers, `0` open Majors; schema-2 receipt attached for Track 2 merges).
 - [ ] For Track 3 papers: `CLAIM_MAP.md` (`scripts/check_claim_map.py`) and live DOIs (`scripts/verify_citations.py --live`) pass; PDF has `0` `file://` URIs and `0` raw `$`/LaTeX.
 
