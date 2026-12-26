@@ -65,19 +65,12 @@ def _row_sum(A: list[list], i: int):
     return sum(A[i])
 
 
-def _schur_collatz_independent(
-    A: list[list], S: set[int], r: list, row_slacks: list | None = None
-):
-    """Exact mirror of `rhoWet A S r + deltaMax A S r` (0 over empty sets).
-
-    `row_slacks` optionally supplies analytically assembled non-negative slacks
-    `s_i = surf_i + stage_pdiag_i` (avoiding FP64 cancellation in `A_ii - sum w_ij`
-    on strictly dry rows where `s_i == 0`).
-    """
+def _schur_collatz_independent(A: list[list], S: set[int], r: list):
+    """Exact mirror of `rhoWet A S r + deltaMax A S r` (0 over empty sets)."""
     n = len(A)
     if n == 0:
         return 0
-    slacks = row_slacks if row_slacks is not None else [_row_sum(A, i) for i in range(n)]
+    slacks = [_row_sum(A, i) for i in range(n)]
     for i in range(n):
         for j in range(n):
             if i != j and A[i][j] > 0:
@@ -204,7 +197,7 @@ class SchurCollatzL2ProbesTests(unittest.TestCase):
         across Fo in [1, 1e9] while exposing unguarded drifted recursive residuals.
 
         The certified matrix is the exact assembly `A_q`, whose row sums equal `diag_storage`, so the
-        theorem's row-sum hypotheses hold exactly. The stored FP64 matrix `A` rounds its diagonal and
+        theorem's row-sum hypotheses hold exactly. The bound is evaluated on `A_q` over the rationals. The stored FP64 matrix `A` rounds its diagonal and
         can have a slightly negative row sum on a dry row. The guard covers that rounding as well."""
         rng = random.Random(20261219)
         u = 2.0**-53
@@ -248,12 +241,12 @@ class SchurCollatzL2ProbesTests(unittest.TestCase):
             S = _select_independent_slivers(A, thresh=50.0)
             if any(diag_storage[k] <= 0.0 for k in range(n) if k not in S):
                 continue
-            bound = _schur_collatz_independent(A, S, r_safe, row_slacks=diag_storage)
+            bound = _schur_collatz_independent(A_q, S, [Fraction(v) for v in r_safe])
             # Exact reference error of x_hat, independent of the FP64 residual under test.
             x_q = [Fraction(v) for v in x_hat]
             r_q = [Fraction(b[i]) - sum(A_q[i][j] * x_q[j] for j in range(n)) for i in range(n)]
             true_inf = max(abs(v) for v in _solve_exact(A_q, r_q))
-            self.assertLessEqual(true_inf, Fraction(bound) * (1 + Fraction(1, 10**12)))
+            self.assertLessEqual(true_inf, bound)
             certified += 1
         self.assertGreaterEqual(certified, 100)
 
