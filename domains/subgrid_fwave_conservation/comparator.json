@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanSubgridFwaveConservation.multi_pond_c_property",
+    "FloodLeanSubgridFwaveConservation.subgrid_mass_telescoping",
+    "FloodLeanSubgridFwaveConservation.secant_thrust_identity_and_bounds",
+    "FloodLeanSubgridFwaveConservation.hll_branch_free_positivity",
+    "FloodLeanSubgridFwaveConservation.hll_vs_fwave_sonic_defect",
+    "FloodLeanSubgridFwaveConservation.switching_damped_energy_dissipation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
