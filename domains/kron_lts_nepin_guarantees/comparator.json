@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanKronLtsNepinGuarantees.iterated_kron_mmatrix_closure_and_linf_cert",
+    "FloodLeanKronLtsNepinGuarantees.lts_donor_limiter_positivity_and_conservation",
+    "FloodLeanKronLtsNepinGuarantees.staggered_forward_backward_wave_cfl_stability",
+    "FloodLeanKronLtsNepinGuarantees.nonconvex_face_area_picard_cycle_vs_majorant_contraction",
+    "FloodLeanKronLtsNepinGuarantees.warmup_prefix_fork_equivalence_and_history_necessity",
+    "FloodLeanKronLtsNepinGuarantees.diffusive_multirate_monotonicity_barrier"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
