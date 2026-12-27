@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formal Proof Registry | FloodProofs</title>
-<meta name="description" content="Formal Proof Registry: 24 Lean 4 v4.36.0 proof packs (499 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta name="description" content="Formal Proof Registry: 25 Lean 4 v4.36.0 proof packs (505 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <link rel="canonical" href="https://floodproofs.com/proofs">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="Formal Proof Registry | FloodProofs">
-<meta property="og:description" content="Formal Proof Registry: 24 Lean 4 v4.36.0 proof packs (499 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta property="og:description" content="Formal Proof Registry: 25 Lean 4 v4.36.0 proof packs (505 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <meta property="og:url" content="https://floodproofs.com/proofs">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -54,7 +54,7 @@
 
 <p class="crumbs"><a href="index.html">Home</a> / Proofs</p>
 <h1>Formal Proof Registry</h1>
-<p class="lead"><strong>24 Lean 4 v4.36.0 proof packs</strong> contain <strong>499 frozen comparator theorems</strong>. Counts as of 2026-12-26, for the repository tree this site was built from. The public site is built from main only. Tier A SLSA covers <strong>160 kernel-verified theorems across 5 domains</strong>. The remaining packs carry package-specific evidence, including local replay records for three packs about models extracted from Rust, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
+<p class="lead"><strong>25 Lean 4 v4.36.0 proof packs</strong> contain <strong>505 frozen comparator theorems</strong>. Counts as of 2026-12-26, for the repository tree this site was built from. The public site is built from main only. Tier A SLSA covers <strong>160 kernel-verified theorems across 5 domains</strong>. The remaining packs carry package-specific evidence, including local replay records for three packs about models extracted from Rust, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
 <ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#subgrid_htab_bias">subgrid_htab_bias</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="machine-index-h">
@@ -67,10 +67,10 @@
 <div class="hub-tools">
 <div class="search-row">
 <div class="search-wrap">
-<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter 24 core packs, 499 theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
+<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter 25 core packs, 505 theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
 <kbd aria-hidden="true">/</kbd>
 </div>
-<span id="proofs-count" role="status" aria-live="polite">27 proof packs</span>
+<span id="proofs-count" role="status" aria-live="polite">28 proof packs</span>
 </div>
 </div>
 <div class="empty-state" id="proofs-empty" hidden>No matching proof packs or theorem names. Try <code>subgrid</code>, <code>Ritter</code>, <code>orifice</code>, <code>HAND</code>, or <code>calendar</code>.</div>
@@ -101,6 +101,7 @@
 <tr data-proof-row="core" data-search="subgrid_fwave_conservation domains/subgrid_fwave_conservation FloodLeanSubgridFwaveConservation Subgrid lake balance, HLL donors and centered IMEX damping Shared face profiles balance wet and dry lakes at rest. Signed interior fluxes cancel. The six statements also bound thrust secants and HLL donors, compare the incoming two-wave trace at sonic speeds and track energy under changing centered damping. L1 Local replay · HYPOTHESIS FloodLeanSubgridFwaveConservation.multi_pond_c_property FloodLeanSubgridFwaveConservation.subgrid_mass_telescoping FloodLeanSubgridFwaveConservation.secant_thrust_identity_and_bounds FloodLeanSubgridFwaveConservation.hll_branch_free_positivity FloodLeanSubgridFwaveConservation.hll_vs_fwave_sonic_defect FloodLeanSubgridFwaveConservation.switching_damped_energy_dissipation"><td><a href="#subgrid_fwave_conservation"><strong>Subgrid lake balance, HLL donors and centered IMEX damping</strong></a><br><span class="small muted"><code>domains/subgrid_fwave_conservation</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr data-proof-row="core" data-search="prox_cheb_kron_conservation domains/prox_cheb_kron_conservation FloodLeanProxChebKronConservation Nonlinear pressure iteration, graph elimination and edge energy A lower bound on storage slope makes the plain pressure iteration contract. The six statements also cover weighted edge budgets, a single graph pivot, a modal drag threshold, energy in a volume transfer and survival after eliminating cells. L1 Local replay · HYPOTHESIS FloodLeanProxChebKronConservation.prox_casulli_fixed_point_and_contraction FloodLeanProxChebKronConservation.weighted_edge_charge_coercivity FloodLeanProxChebKronConservation.kron_degree1_schur_conservation_and_mmatrix FloodLeanProxChebKronConservation.drag_damped_explicit_stability_bound FloodLeanProxChebKronConservation.volume_chord_multirate_mass_and_energy FloodLeanProxChebKronConservation.walk_survival_schur_bound"><td><a href="#prox_cheb_kron_conservation"><strong>Nonlinear pressure iteration, graph elimination and edge energy</strong></a><br><span class="small muted"><code>domains/prox_cheb_kron_conservation</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr data-proof-row="core" data-search="subgrid_tilted_weir_impossibility domains/subgrid_tilted_weir_impossibility FloodLeanTiltedWeir Wave stability, tilted surface balance and dry crest discharge Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes. L1 Local replay · HYPOTHESIS FloodLeanTiltedWeir.rkl2_imaginary_axis_instability FloodLeanTiltedWeir.ros2_stiff_negative_overshoot FloodLeanTiltedWeir.unrestricted_switching_resonance FloodLeanTiltedWeir.tilted_surface_gauss_balance FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave"><td><a href="#subgrid_tilted_weir_impossibility"><strong>Wave stability, tilted surface balance and dry crest discharge</strong></a><br><span class="small muted"><code>domains/subgrid_tilted_weir_impossibility</code></span></td><td class="num">5</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr data-proof-row="core" data-search="lts_drd_conservation domains/lts_drd_conservation FloodLeanLtsDrdConservation Conservation in local time stepping and state redistribution At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity. L1 Local replay · HYPOTHESIS FloodLeanLtsDrdConservation.lts_substep_mass_telescoping FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness"><td><a href="#lts_drd_conservation"><strong>Conservation in local time stepping and state redistribution</strong></a><br><span class="small muted"><code>domains/lts_drd_conservation</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 </tbody></table></div>
 <p class="small muted">The five Tier A receipts cover 29 SWMM, 63 Benchmark1D2D, 21 faer_direct_accel, 29 ep45_flow_roughness and 18 subgrid_htab_bias theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
 
@@ -817,6 +818,18 @@
 <li><code>FloodLeanTiltedWeir.unrestricted_switching_resonance</code></li>
 <li><code>FloodLeanTiltedWeir.tilted_surface_gauss_balance</code></li>
 <li><code>FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave</code></li>
+</ul></details>
+
+<h3 id="lts_drd_conservation">Conservation in local time stepping and state redistribution <span class="pill info">6 theorems &middot; L1</span></h3>
+<p><code>domains/lts_drd_conservation</code> (FloodLeanLtsDrdConservation): At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/lts_drd_conservation/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/lts_drd_conservation/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
+<p class="small muted"><strong>Not proved:</strong> Conservation at intermediate ticks, nonlinear wetting or drying, stability, limiter behavior or runtime speedup. Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, physical validation or Tier A attestation.</p>
+<details><summary>Inspect all 6 frozen theorem names (<code>domains/lts_drd_conservation</code>)</summary><ul class="tight">
+<li><code>FloodLeanLtsDrdConservation.lts_substep_mass_telescoping</code></li>
+<li><code>FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound</code></li>
+<li><code>FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd</code></li>
+<li><code>FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend</code></li>
+<li><code>FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance</code></li>
+<li><code>FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness</code></li>
 </ul></details>
 
 
