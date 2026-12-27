@@ -82,7 +82,14 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(len(packs), 27)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
-                                        "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
+                                        "domains/ep45_flow_roughness", "domains/subgrid_htab_bias",
+                                        "domains/fenchel_zero_solve_cert",
+                                        "domains/subgrid_fwave_conservation",
+                                        "domains/prox_cheb_kron_conservation",
+                                        "domains/subgrid_tilted_weir_impossibility",
+                                        "domains/lts_drd_conservation",
+                                        "domains/kron_lts_nepin_guarantees",
+                                        "domains/cheb_eft_delestre_barriers"})
         for domain, receipt in receipts.items():
             with self.subTest(domain=domain):
                 path = REPO / "registry" / "certificates" / receipt["certificate"].rsplit("/", 1)[1]
@@ -130,28 +137,28 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 516)
         subgrid = next(p for p in proofs_json["core_packs"] if p["id"] == "subgrid_fwave_conservation")
         self.assertEqual(len(subgrid["theorems"]), 6)
-        self.assertEqual(subgrid["trust_tier"], "local_hypothesis")
-        self.assertIsNone(subgrid["receipt"])
+        self.assertEqual(subgrid["trust_tier"], "tier_a_slsa")
+        self.assertTrue(subgrid["receipt"]["certificate"].endswith("/20261226T235959Z-9fd6b39c.json"))
         pressure = next(p for p in proofs_json["core_packs"] if p["id"] == "prox_cheb_kron_conservation")
         self.assertEqual(len(pressure["theorems"]), 6)
-        self.assertEqual(pressure["trust_tier"], "local_hypothesis")
-        self.assertIsNone(pressure["receipt"])
+        self.assertEqual(pressure["trust_tier"], "tier_a_slsa")
+        self.assertTrue(pressure["receipt"]["certificate"].endswith("/20261227T000711Z-2a79a637.json"))
         waves = next(p for p in proofs_json["core_packs"] if p["id"] == "subgrid_tilted_weir_impossibility")
         self.assertEqual(len(waves["theorems"]), 5)
-        self.assertEqual(waves["trust_tier"], "local_hypothesis")
-        self.assertIsNone(waves["receipt"])
+        self.assertEqual(waves["trust_tier"], "tier_a_slsa")
+        self.assertTrue(waves["receipt"]["certificate"].endswith("/20261227T001341Z-86835b5e.json"))
         lts = next(p for p in proofs_json["core_packs"] if p["id"] == "lts_drd_conservation")
         self.assertEqual(len(lts["theorems"]), 6)
-        self.assertEqual(lts["trust_tier"], "local_hypothesis")
-        self.assertIsNone(lts["receipt"])
+        self.assertEqual(lts["trust_tier"], "tier_a_slsa")
+        self.assertTrue(lts["receipt"]["certificate"].endswith("/20261227T001946Z-ce47fc32.json"))
         kron = next(p for p in proofs_json["core_packs"] if p["id"] == "kron_lts_nepin_guarantees")
         self.assertEqual(len(kron["theorems"]), 6)
-        self.assertEqual(kron["trust_tier"], "local_hypothesis")
-        self.assertIsNone(kron["receipt"])
+        self.assertEqual(kron["trust_tier"], "tier_a_slsa")
+        self.assertTrue(kron["receipt"]["certificate"].endswith("/20261227T005310Z-57f35fcb.json"))
         barriers = next(p for p in proofs_json["core_packs"] if p["id"] == "cheb_eft_delestre_barriers")
         self.assertEqual(len(barriers["theorems"]), 5)
-        self.assertEqual(barriers["trust_tier"], "local_hypothesis")
-        self.assertIsNone(barriers["receipt"])
+        self.assertEqual(barriers["trust_tier"], "tier_a_slsa")
+        self.assertTrue(barriers["receipt"]["certificate"].endswith("/20261227T010319Z-d2f82ce1.json"))
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")

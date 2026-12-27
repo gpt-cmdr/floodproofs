@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "created": "2026-12-26T23:59:59Z",
+  "result": "pass",
+  "commit": "b3cd457b8970245c66c2d9f32bf5b1f31532f675",
+  "dirty": false,
+  "formal_tree_sha256": "9fd6b39ca178d6a9b14b0d7d804ae170a516e686c09df78c91f360750fc8a301",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "sandbox": "bubblewrap",
+  "paranoid": true,
+  "host": "github-actions-ubuntu-24.04",
+  "job_id": 52027801778,
+  "theorems": [
+    "FloodLeanSubgridFwaveConservation.multi_pond_c_property",
+    "FloodLeanSubgridFwaveConservation.subgrid_mass_telescoping",
+    "FloodLeanSubgridFwaveConservation.secant_thrust_identity_and_bounds",
+    "FloodLeanSubgridFwaveConservation.hll_branch_free_positivity",
+    "FloodLeanSubgridFwaveConservation.hll_vs_fwave_sonic_defect",
+    "FloodLeanSubgridFwaveConservation.switching_damped_energy_dissipation"
+  ],
+  "log": "registry/certificates/20261226T235959Z-9fd6b39c.log",
+  "log_sha256": "e971bc1542e6fc48d86b9384d02d53657b84328d0e8150e99f2bd73c9b73217a",
+  "domain": "domains/subgrid_fwave_conservation",
+  "tier": "A",
+  "paranoid_source": "log"
+}

@@ -1,0 +1,146 @@
+[meta] host=github-actions-ubuntu-24.04 job=52029432968 cpus=4
+[meta] commit=2d1a555021872fdf6eba449b88c225f030e403a7 source=git-archive archive_sha256=ae2467f4555f70352b96f45627fdca2d7a8a85f5de773cf460f47adcf914cdbf
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/subgrid_tilted_weir_impossibility
+FORMAL_TREE_SHA256=86835b5e80a3c296eaed8a2adc6b10c457474a600425bb97aed5282d42b0b006
+COMPARATOR_THEOREMS_SHA256=722af1c3fd40e88b45a69f9e6ea5b39657675ed48ee54af7ba83a4e12d7d532b
+COMPARATOR_THEOREMS=FloodLeanTiltedWeir.rkl2_imaginary_axis_instability FloodLeanTiltedWeir.ros2_stiff_negative_overshoot FloodLeanTiltedWeir.unrestricted_switching_resonance FloodLeanTiltedWeir.tilted_surface_gauss_balance FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanTiltedWeir (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [3/62] Built Cache.Cli (228ms)
+✔ [7/62] Built Cache.Lean (346ms)
+✔ [9/62] Built Cache.Cli:c.o (145ms)
+✔ [10/62] Built Cache.Env (306ms)
+✔ [12/62] Built Cache.Lean:c.o (215ms)
+✔ [13/62] Built Cache.Env:c.o (184ms)
+✔ [14/62] Built Cache.Infra (282ms)
+✔ [16/62] Built Batteries.Tactic.OpenPrivate (790ms)
+✔ [18/62] Built Cache.Infra:c.o (173ms)
+✔ [19/62] Built Cache.Location (375ms)
+✔ [21/62] Built Cache.Location:c.o (269ms)
+✔ [22/62] Built Batteries.Tactic.OpenPrivate:c.o (957ms)
+✔ [23/62] Built Cache.IO (1.1s)
+✔ [25/62] Built Cache.Hashing (398ms)
+✔ [27/62] Built Cache.Hashing:c.o (570ms)
+✔ [28/62] Built Cache.IO:c.o (1.5s)
+✔ [29/62] Built Cache.Requests (1.5s)
+✔ [31/62] Built Cache.Marker (220ms)
+✔ [33/62] Built Cache.Marker:c.o (230ms)
+✔ [34/62] Built Cache.Upload.Curl (431ms)
+✔ [36/62] Built Cache.Upload.Rclone (523ms)
+✔ [38/62] Built Cache.Query (489ms)
+✔ [40/62] Built Cache.Upload.Curl:c.o (238ms)
+✔ [41/62] Built Cache.Upload.Azure (370ms)
+✔ [43/62] Built Cache.Upload.Rclone:c.o (308ms)
+✔ [44/62] Built Cache.Upload.S3 (505ms)
+✔ [46/62] Built Cache.Query:c.o (337ms)
+✔ [47/62] Built Cache.Upload.Azure:c.o (159ms)
+✔ [48/62] Built Cache.Warning (531ms)
+✔ [50/62] Built Cache.Upload.S3:c.o (364ms)
+✔ [51/62] Built Cache.Upload.Defs (371ms)
+✔ [53/62] Built Cache.Warning:c.o (337ms)
+✔ [54/62] Built Cache.Upload.Defs:c.o (159ms)
+✔ [55/62] Built Cache.Upload (264ms)
+✔ [57/62] Built Cache.Upload:c.o (123ms)
+✔ [58/62] Built Cache.Main (633ms)
+✔ [60/62] Built Cache.Requests:c.o (2.9s)
+✔ [61/62] Built Cache.Main:c.o (731ms)
+✔ [62/62] Built cache:exe (541ms)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 54 KB/s]Downloaded: 139 file(s) [attempted 139/9117 = 1%, 444 KB/s]Downloaded: 268 file(s) [attempted 268/9117 = 2%, 694 KB/s]Downloaded: 407 file(s) [attempted 407/9117 = 4%, 5235 KB/s]Downloaded: 548 file(s) [attempted 548/9117 = 6%, 588 KB/s]Downloaded: 680 file(s) [attempted 680/9117 = 7%, 893 KB/s]Downloaded: 805 file(s) [attempted 805/9117 = 8%, 225 KB/s]Downloaded: 948 file(s) [attempted 948/9117 = 10%, 326 KB/s]Downloaded: 1059 file(s) [attempted 1059/9117 = 11%, 2018 KB/s]Downloaded: 1195 file(s) [attempted 1195/9117 = 13%, 205 KB/s]Downloaded: 1298 file(s) [attempted 1298/9117 = 14%, 507 KB/s]Downloaded: 1381 file(s) [attempted 1381/9117 = 15%, 968 KB/s]Downloaded: 1490 file(s) [attempted 1490/9117 = 16%, 493 KB/s]Downloaded: 1611 file(s) [attempted 1611/9117 = 17%, 712 KB/s]Downloaded: 1755 file(s) [attempted 1755/9117 = 19%, 2483 KB/s]Downloaded: 1900 file(s) [attempted 1900/9117 = 20%, 1106 KB/s]Downloaded: 2022 file(s) [attempted 2022/9117 = 22%, 1786 KB/s]Downloaded: 2166 file(s) [attempted 2166/9117 = 23%, 1785 KB/s]Downloaded: 2298 file(s) [attempted 2298/9117 = 25%, 471 KB/s]Downloaded: 2439 file(s) [attempted 2439/9117 = 26%, 348 KB/s]Downloaded: 2580 file(s) [attempted 2580/9117 = 28%, 1344 KB/s]Downloaded: 2695 file(s) [attempted 2695/9117 = 29%, 293 KB/s]Downloaded: 2769 file(s) [attempted 2769/9117 = 30%, 1296 KB/s]Downloaded: 2912 file(s) [attempted 2912/9117 = 31%, 2218 KB/s]Downloaded: 3025 file(s) [attempted 3025/9117 = 33%, 2133 KB/s]Downloaded: 3159 file(s) [attempted 3159/9117 = 34%, 853 KB/s]Downloaded: 3307 file(s) [attempted 3307/9117 = 36%, 4220 KB/s]Downloaded: 3434 file(s) [attempted 3434/9117 = 37%, 172 KB/s]Downloaded: 3564 file(s) [attempted 3564/9117 = 39%, 1131 KB/s]Downloaded: 3671 file(s) [attempted 3671/9117 = 40%, 2008 KB/s]Downloaded: 3793 file(s) [attempted 3793/9117 = 41%, 415 KB/s]Downloaded: 3936 file(s) [attempted 3936/9117 = 43%, 1944 KB/s]Downloaded: 4065 file(s) [attempted 4065/9117 = 44%, 945 KB/s]Downloaded: 4149 file(s) [attempted 4149/9117 = 45%, 320 KB/s]Downloaded: 4281 file(s) [attempted 4281/9117 = 46%, 1118 KB/s]Downloaded: 4412 file(s) [attempted 4412/9117 = 48%, 693 KB/s]Downloaded: 4565 file(s) [attempted 4565/9117 = 50%, 279 KB/s]Downloaded: 4694 file(s) [attempted 4694/9117 = 51%, 1191 KB/s]Downloaded: 4783 file(s) [attempted 4783/9117 = 52%, 571 KB/s]Downloaded: 4934 file(s) [attempted 4934/9117 = 54%, 4014 KB/s]Downloaded: 5063 file(s) [attempted 5063/9117 = 55%, 384 KB/s]Downloaded: 5199 file(s) [attempted 5199/9117 = 57%, 842 KB/s]Downloaded: 5326 file(s) [attempted 5326/9117 = 58%, 1532 KB/s]Downloaded: 5448 file(s) [attempted 5448/9117 = 59%, 1418 KB/s]Downloaded: 5558 file(s) [attempted 5558/9117 = 60%, 1323 KB/s]Downloaded: 5650 file(s) [attempted 5650/9117 = 61%, 607 KB/s]Downloaded: 5795 file(s) [attempted 5795/9117 = 63%, 783 KB/s]Downloaded: 5941 file(s) [attempted 5941/9117 = 65%, 1907 KB/s]Downloaded: 6060 file(s) [attempted 6060/9117 = 66%, 526 KB/s]Downloaded: 6180 file(s) [attempted 6180/9117 = 67%, 2685 KB/s]Downloaded: 6348 file(s) [attempted 6348/9117 = 69%, 1645 KB/s]Downloaded: 6474 file(s) [attempted 6474/9117 = 71%, 180 KB/s]Downloaded: 6606 file(s) [attempted 6606/9117 = 72%, 404 KB/s]Downloaded: 6739 file(s) [attempted 6739/9117 = 73%, 398 KB/s]Downloaded: 6881 file(s) [attempted 6881/9117 = 75%, 528 KB/s]Downloaded: 6971 file(s) [attempted 6971/9117 = 76%, 4634 KB/s]Downloaded: 7012 file(s) [attempted 7012/9117 = 76%, 968 KB/s]Downloaded: 7163 file(s) [attempted 7163/9117 = 78%, 1888 KB/s]Downloaded: 7273 file(s) [attempted 7273/9117 = 79%, 2663 KB/s]Downloaded: 7385 file(s) [attempted 7385/9117 = 81%, 560 KB/s]Downloaded: 7517 file(s) [attempted 7517/9117 = 82%, 1657 KB/s]Downloaded: 7656 file(s) [attempted 7656/9117 = 83%, 2012 KB/s]Downloaded: 7773 file(s) [attempted 7773/9117 = 85%, 300 KB/s]Downloaded: 7909 file(s) [attempted 7909/9117 = 86%, 403 KB/s]Downloaded: 8019 file(s) [attempted 8019/9117 = 87%, 448 KB/s]Downloaded: 8150 file(s) [attempted 8150/9117 = 89%, 555 KB/s]Downloaded: 8282 file(s) [attempted 8282/9117 = 90%, 659 KB/s]Downloaded: 8414 file(s) [attempted 8414/9117 = 92%, 145 KB/s]Downloaded: 8490 file(s) [attempted 8490/9117 = 93%, 57 KB/s]Downloaded: 8615 file(s) [attempted 8615/9117 = 94%, 1021 KB/s]Downloaded: 8754 file(s) [attempted 8754/9117 = 96%, 827 KB/s]Downloaded: 8897 file(s) [attempted 8897/9117 = 97%, 1947 KB/s]Downloaded: 9026 file(s) [attempted 9026/9117 = 99%, 342 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 342 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [5026/5036] Built FloodLeanTiltedWeir.Spec.Models (1.1s)
+✔ [5028/5036] Built FloodLeanTiltedWeir.Witness.Examples (1.7s)
+✔ [5030/5036] Built FloodLeanTiltedWeir.Proof.Hydraulics (3.9s)
+✔ [5032/5036] Built FloodLeanTiltedWeir.Proof.Stages (4.4s)
+✔ [5034/5036] Built FloodLeanTiltedWeir.Proof.Switching (6.5s)
+Build completed successfully (5036 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 96 declarations in FloodLeanTiltedWeir, 5 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 5 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [5026/5032] Built FloodLeanTiltedWeir.Spec.Models (940ms)
+✔ [5028/5032] Built Challenge.Frontier (6.1s)
+✔ [5030/5032] Built Challenge (846ms)
+Build completed successfully (5032 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanTiltedWeir.rkl2_imaginary_axis_instability, FloodLeanTiltedWeir.ros2_stiff_negative_overshoot, FloodLeanTiltedWeir.unrestricted_switching_resonance, FloodLeanTiltedWeir.tilted_surface_gauss_balance, FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [5028/5038] Built FloodLeanTiltedWeir.Witness.Examples (1.6s)
+✔ [5030/5038] Built FloodLeanTiltedWeir.Proof.Hydraulics (3.9s)
+✔ [5032/5038] Built FloodLeanTiltedWeir.Proof.Stages (4.2s)
+✔ [5034/5038] Built FloodLeanTiltedWeir.Proof.Switching (6.5s)
+✔ [5036/5038] Built Solution (853ms)
+Build completed successfully (5038 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanTiltedWeir.rkl2_imaginary_axis_instability, FloodLeanTiltedWeir.ros2_stiff_negative_overshoot, FloodLeanTiltedWeir.unrestricted_switching_resonance, FloodLeanTiltedWeir.tilted_surface_gauss_balance, FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 19887 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 19886 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 19886 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=86835b5e80a3c296eaed8a2adc6b10c457474a600425bb97aed5282d42b0b006
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=210548 exit_code=0
