@@ -9,8 +9,8 @@
     "counts_basis": "Counts as of 2026-12-26, for the repository tree this site was built from. The public site is built from main only.",
     "core_packs": 27,
     "core_frozen_theorems": 516,
-    "tier_a_slsa_packs": 5,
-    "tier_a_slsa_theorems": 160,
+    "tier_a_slsa_packs": 12,
+    "tier_a_slsa_theorems": 211,
     "community_proof_submissions": 3,
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "trust_tiers": {
@@ -779,8 +779,8 @@
       "path": "domains/fenchel_zero_solve_cert",
       "package": "FloodLeanFenchelZeroSolveCert",
       "title": "Fenchel gap certificates for skipping a solve",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52026679699)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 17,
@@ -812,7 +812,7 @@
       "scope": "A rational duality-gap checker bounds the energy error of a candidate stage profile under the stated feasibility assumptions. For inverse-positive matrices with nonpositive off-diagonal entries, residual-based certificates bound the solution error when row sums are nonnegative on the sliver set and positive elsewhere. The sliver certificates also need independent cells with positive diagonals, or a positive exterior margin for each cell.",
       "does_not_prove": [
         "Correctness of the C checker or the frequency with which a solver can skip a step.",
-        "Compiled-engine parity, physical validation or Tier A attestation."
+        "Compiled-engine parity or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/fenchel_zero_solve_cert",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/fenchel_zero_solve_cert",
@@ -820,7 +820,12 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/fenchel_zero_solve_cert",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fenchel_zero_solve_cert/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/fenchel_zero_solve_cert/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261226T234938Z-bcb1f4b7.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52026679699",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:2d4288ca6cf685350b08e590b77474d49f1b8002ad38ca8cf31fc16bfff80192",
+        "sha256": "2d4288ca6cf685350b08e590b77474d49f1b8002ad38ca8cf31fc16bfff80192"
+      }
     },
     {
       "id": "rtz_quantized_sdd_kron",
@@ -1190,8 +1195,8 @@
       "path": "domains/subgrid_fwave_conservation",
       "package": "FloodLeanSubgridFwaveConservation",
       "title": "Subgrid lake balance, HLL donors and centered IMEX damping",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52027801778)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 6,
@@ -1212,7 +1217,7 @@
       "scope": "Shared face profiles balance wet and dry lakes at rest. Signed interior fluxes cancel. The six statements also bound thrust secants and HLL donors, compare the incoming two-wave trace at sonic speeds and track energy under changing centered damping.",
       "does_not_prove": [
         "Other stationary-wave assignments, changing the explicit and implicit split, or stability with an indefinite energy form.",
-        "Floating-point behavior, solver convergence, compiled-engine correspondence, physical validation or Tier A attestation."
+        "Floating-point behavior, solver convergence, compiled-engine correspondence, or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/subgrid_fwave_conservation",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/subgrid_fwave_conservation",
@@ -1220,15 +1225,20 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/subgrid_fwave_conservation",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_fwave_conservation/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_fwave_conservation/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261226T235959Z-9fd6b39c.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52027801778",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:7eb0e2b8067ebc479d60227416e93e022440e5273506f557ee08381a3f1484b8",
+        "sha256": "7eb0e2b8067ebc479d60227416e93e022440e5273506f557ee08381a3f1484b8"
+      }
     },
     {
       "id": "prox_cheb_kron_conservation",
       "path": "domains/prox_cheb_kron_conservation",
       "package": "FloodLeanProxChebKronConservation",
       "title": "Nonlinear pressure iteration, graph elimination and edge energy",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52028668353)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 6,
@@ -1249,7 +1259,7 @@
       "scope": "A lower bound on storage slope makes the plain pressure iteration contract. The six statements also cover weighted edge budgets, a single graph pivot, a modal drag threshold, energy in a volume transfer and survival after eliminating cells.",
       "does_not_prove": [
         "Chebyshev acceleration, changing apertures, bounded powers at repeated unit roots or the cost of a Schur selector.",
-        "Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, physical validation or Tier A attestation."
+        "Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/prox_cheb_kron_conservation",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/prox_cheb_kron_conservation",
@@ -1257,15 +1267,20 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/prox_cheb_kron_conservation",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/prox_cheb_kron_conservation/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/prox_cheb_kron_conservation/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T000711Z-2a79a637.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52028668353",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:b084512140a7383a41a911949327cf7e0f21b050e1ccf7e31e71bde7abba7e8b",
+        "sha256": "b084512140a7383a41a911949327cf7e0f21b050e1ccf7e31e71bde7abba7e8b"
+      }
     },
     {
       "id": "subgrid_tilted_weir_impossibility",
       "path": "domains/subgrid_tilted_weir_impossibility",
       "package": "FloodLeanTiltedWeir",
       "title": "Wave stability, tilted surface balance and dry crest discharge",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52029432968)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 5,
@@ -1285,7 +1300,7 @@
       "scope": "Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes.",
       "does_not_prove": [
         "An instability claim for damped waves, a particular adaptive selector or alternative stationary wave conventions.",
-        "Floating-point behavior, solver convergence, compiled-engine correspondence, physical validation or Tier A attestation."
+        "Floating-point behavior, solver convergence, compiled-engine correspondence, or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/subgrid_tilted_weir_impossibility",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/subgrid_tilted_weir_impossibility",
@@ -1293,15 +1308,20 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/subgrid_tilted_weir_impossibility",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_tilted_weir_impossibility/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/subgrid_tilted_weir_impossibility/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T001341Z-86835b5e.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52029432968",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:bd06a7580a16934ba9d2f0d1fba76d8e12d1a514222dcb0a6871c0c569e3a44f",
+        "sha256": "bd06a7580a16934ba9d2f0d1fba76d8e12d1a514222dcb0a6871c0c569e3a44f"
+      }
     },
     {
       "id": "lts_drd_conservation",
       "path": "domains/lts_drd_conservation",
       "package": "FloodLeanLtsDrdConservation",
       "title": "Conservation in local time stepping and state redistribution",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52030175753)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 6,
@@ -1322,7 +1342,7 @@
       "scope": "At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity.",
       "does_not_prove": [
         "Conservation at intermediate ticks, nonlinear wetting or drying, stability, limiter behavior or runtime speedup.",
-        "Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, physical validation or Tier A attestation."
+        "Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/lts_drd_conservation",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/lts_drd_conservation",
@@ -1330,15 +1350,20 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/lts_drd_conservation",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/lts_drd_conservation/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/lts_drd_conservation/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T001946Z-ce47fc32.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52030175753",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:5efc16bbbcb1faf971b5a9d55712883f92278d6cdbf2c0a185ddd3a759389711",
+        "sha256": "5efc16bbbcb1faf971b5a9d55712883f92278d6cdbf2c0a185ddd3a759389711"
+      }
     },
     {
       "id": "kron_lts_nepin_guarantees",
       "path": "domains/kron_lts_nepin_guarantees",
       "package": "FloodLeanKronLtsNepinGuarantees",
       "title": "Kron reduction, local time stepping and nonlinear face updates",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52033658614)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 6,
@@ -1359,7 +1384,7 @@
       "scope": "Kron recovery bounds stage error. A donor limiter and delayed credits conserve volume at synchronization. Separate examples test a wave energy threshold, a lagged area cycle, missing restart history and a frozen diffusive flux.",
       "does_not_prove": [
         "Physical energy boundedness at the limiting wave step or convergence of a coupled nonlinear solver.",
-        "Compiled-engine parity, floating-point behavior, performance, physical validation or Tier A attestation."
+        "Compiled-engine parity, floating-point behavior, performance, or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/kron_lts_nepin_guarantees",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/kron_lts_nepin_guarantees",
@@ -1367,15 +1392,20 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/kron_lts_nepin_guarantees",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/kron_lts_nepin_guarantees/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/kron_lts_nepin_guarantees/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T005310Z-57f35fcb.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52033658614",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:51398b3e9542d262e1e7975989550e5b39304b09454ba929fb43ae8f36f0f31c",
+        "sha256": "51398b3e9542d262e1e7975989550e5b39304b09454ba929fb43ae8f36f0f31c"
+      }
     },
     {
       "id": "cheb_eft_delestre_barriers",
       "path": "domains/cheb_eft_delestre_barriers",
       "package": "FloodLeanChebEftDelestreBarriers",
       "title": "Smoother, rounding, bed-step, rare-event and volume-update limits",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52034649477)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 5,
@@ -1395,7 +1425,7 @@
       "scope": "A fixed spectral bound keeps the fourth-kind Chebyshev smoother positive definite. Rounded sums give error bounds without directed rounding. Hydrostatic reconstruction loses slope dependence once a bed step reaches the depth. Unit control variates can raise the variance of rare-event indicators. One implicit volume step stays nonnegative and conserves volume.",
       "does_not_prove": [
         "TwoSum exactness in a binary floating-point format, smoother convergence rates, or an optimal control variate.",
-        "Momentum flux, wetting fronts, changing exchange rates, compiled-engine correspondence, physical validation or Tier A attestation."
+        "Momentum flux, wetting fronts, changing exchange rates, compiled-engine correspondence, or physical validation."
       ],
       "replay_command": "GATE_PARANOID=1 bash gate/gate.sh --domain domains/cheb_eft_delestre_barriers",
       "docker_replay_command": "bash gate/runners/docker.sh --domain domains/cheb_eft_delestre_barriers",
@@ -1403,7 +1433,12 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/cheb_eft_delestre_barriers",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/cheb_eft_delestre_barriers/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/cheb_eft_delestre_barriers/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T010319Z-d2f82ce1.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52034649477",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f",
+        "sha256": "692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f"
+      }
     }
   ],
   "community_proofs": [

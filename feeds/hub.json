@@ -21,13 +21,13 @@
     {
       "value": "27",
       "label": "Lean 4 proof packs",
-      "detail": "5 Tier A SLSA + 22 without a receipt",
+      "detail": "12 Tier A SLSA + 15 without a receipt",
       "category": "pack"
     },
     {
-      "value": "160",
+      "value": "211",
       "label": "Tier A SLSA theorems on main",
-      "detail": "SWMM, Benchmark1D2D, Roughness, Subgrid & Sparse Solvers",
+      "detail": "12 packs, each with a signed receipt",
       "category": "pack"
     },
     {
@@ -49,9 +49,16 @@
       "domains/benchmark1d2d",
       "domains/faer_direct_accel",
       "domains/ep45_flow_roughness",
-      "domains/subgrid_htab_bias"
+      "domains/subgrid_htab_bias",
+      "domains/fenchel_zero_solve_cert",
+      "domains/subgrid_fwave_conservation",
+      "domains/prox_cheb_kron_conservation",
+      "domains/subgrid_tilted_weir_impossibility",
+      "domains/lts_drd_conservation",
+      "domains/kron_lts_nepin_guarantees",
+      "domains/cheb_eft_delestre_barriers"
     ],
-    "theorems": 160,
+    "theorems": 211,
     "receipts": {
       "domains/swmm": {
         "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T162104Z-81d92580.json",
@@ -82,6 +89,48 @@
         "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/48991902645",
         "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:1d659acc882e3c2d177e36bd3cf607e6ce02127bb7f18ead62a0d9bcd975e206",
         "sha256": "1d659acc882e3c2d177e36bd3cf607e6ce02127bb7f18ead62a0d9bcd975e206"
+      },
+      "domains/fenchel_zero_solve_cert": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261226T234938Z-bcb1f4b7.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52026679699",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:2d4288ca6cf685350b08e590b77474d49f1b8002ad38ca8cf31fc16bfff80192",
+        "sha256": "2d4288ca6cf685350b08e590b77474d49f1b8002ad38ca8cf31fc16bfff80192"
+      },
+      "domains/subgrid_fwave_conservation": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261226T235959Z-9fd6b39c.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52027801778",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:7eb0e2b8067ebc479d60227416e93e022440e5273506f557ee08381a3f1484b8",
+        "sha256": "7eb0e2b8067ebc479d60227416e93e022440e5273506f557ee08381a3f1484b8"
+      },
+      "domains/prox_cheb_kron_conservation": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T000711Z-2a79a637.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52028668353",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:b084512140a7383a41a911949327cf7e0f21b050e1ccf7e31e71bde7abba7e8b",
+        "sha256": "b084512140a7383a41a911949327cf7e0f21b050e1ccf7e31e71bde7abba7e8b"
+      },
+      "domains/subgrid_tilted_weir_impossibility": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T001341Z-86835b5e.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52029432968",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:bd06a7580a16934ba9d2f0d1fba76d8e12d1a514222dcb0a6871c0c569e3a44f",
+        "sha256": "bd06a7580a16934ba9d2f0d1fba76d8e12d1a514222dcb0a6871c0c569e3a44f"
+      },
+      "domains/lts_drd_conservation": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T001946Z-ce47fc32.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52030175753",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:5efc16bbbcb1faf971b5a9d55712883f92278d6cdbf2c0a185ddd3a759389711",
+        "sha256": "5efc16bbbcb1faf971b5a9d55712883f92278d6cdbf2c0a185ddd3a759389711"
+      },
+      "domains/kron_lts_nepin_guarantees": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T005310Z-57f35fcb.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52033658614",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:51398b3e9542d262e1e7975989550e5b39304b09454ba929fb43ae8f36f0f31c",
+        "sha256": "51398b3e9542d262e1e7975989550e5b39304b09454ba929fb43ae8f36f0f31c"
+      },
+      "domains/cheb_eft_delestre_barriers": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261227T010319Z-d2f82ce1.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52034649477",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f",
+        "sha256": "692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f"
       }
     },
     "benchmark1d2d_actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937",
@@ -191,7 +240,7 @@
       "counts_basis": "Counts as of 2026-12-26, for the repository tree this site was built from. The public site is built from main only.",
       "packages_on_main": 27,
       "frozen_theorems_on_main": 516,
-      "tier_a_slsa_theorems": 160,
+      "tier_a_slsa_theorems": 211,
       "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)"
     }
   },
@@ -299,7 +348,7 @@
       "path": "domains/fenchel_zero_solve_cert",
       "theorems": 17,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52026679699)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#fenchel_zero_solve_cert"
     },
@@ -371,7 +420,7 @@
       "path": "domains/subgrid_fwave_conservation",
       "theorems": 6,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52027801778)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#subgrid_fwave_conservation"
     },
@@ -379,7 +428,7 @@
       "path": "domains/prox_cheb_kron_conservation",
       "theorems": 6,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52028668353)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#prox_cheb_kron_conservation"
     },
@@ -387,7 +436,7 @@
       "path": "domains/subgrid_tilted_weir_impossibility",
       "theorems": 5,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52029432968)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#subgrid_tilted_weir_impossibility"
     },
@@ -395,7 +444,7 @@
       "path": "domains/lts_drd_conservation",
       "theorems": 6,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52030175753)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#lts_drd_conservation"
     },
@@ -403,7 +452,7 @@
       "path": "domains/kron_lts_nepin_guarantees",
       "theorems": 6,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52033658614)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#kron_lts_nepin_guarantees"
     },
@@ -411,7 +460,7 @@
       "path": "domains/cheb_eft_delestre_barriers",
       "theorems": 5,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52034649477)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#cheb_eft_delestre_barriers"
     }
@@ -1196,11 +1245,11 @@
       "category": "pack",
       "category_label": "Proofs & Benchmarks",
       "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
-      "summary": "27 isolated Lean 4 v4.36.0 proof packs — including 5 Tier A SLSA kernel-verified packs covering analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), and subgrid storage & conveyance bias (18 theorems) — alongside three packs about Lean models that Charon/Aeneas extracted from Rust (HYPOTHESIS, no Tier A receipt) and separate published community Lean proofs.",
+      "summary": "27 isolated Lean 4 v4.36.0 proof packs — including 12 Tier A SLSA kernel-verified packs. They cover analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), subgrid storage & conveyance bias (18 theorems), and 7 packs on solver certificates, conservation, local time stepping and stability limits (51 theorems). The registry also lists three packs about Lean models that Charon/Aeneas extracted from Rust (HYPOTHESIS, no Tier A receipt) and separate published community Lean proofs.",
       "status": [
         "FORMAL PROOF REGISTRY",
         "27 PACKS · 516 THEOREMS",
-        "160 TIER A SLSA"
+        "211 TIER A SLSA"
       ],
       "receipt": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
       "url": "https://floodproofs.com/proofs",
@@ -1472,7 +1521,7 @@
   "articles_rss": "https://floodproofs.com/feeds/articles.xml",
   "ledger": {
     "source": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/campaign_ledger.json",
-    "snapshot_date": "2026-12-14",
+    "snapshot_date": "2026-12-26",
     "campaigns": [
       {
         "id": "swmm-t12-t13",
@@ -1535,6 +1584,18 @@
           "pass": 2,
           "corrected": 2,
           "confirmed": 1,
+          "open": 1
+        }
+      },
+      {
+        "id": "tier-a-batch-2026-12-26",
+        "title": "Tier A receipts for seven packs merged on 2026-12-26 (51 frozen L1 theorems)",
+        "lane": "track2",
+        "status": "merged",
+        "date": "2026-12-26",
+        "denominators": {
+          "candidates": 8,
+          "pass": 7,
           "open": 1
         }
       },
