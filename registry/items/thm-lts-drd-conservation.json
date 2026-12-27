@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "thm-lts-drd-conservation",
+  "kind": "thm",
+  "title": "Conservation in local time stepping and state redistribution",
+  "summary": "Six exact-arithmetic results cover local clocks, halo work, the redistribution matrix, pairwise exchange, still water and depth positivity.",
+  "owner": "lts-drd-conservation-domain",
+  "created": "2026-12-26",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/lts_drd_conservation",
+    "claim_level": "L1",
+    "module": "FloodLeanLtsDrdConservation.Proof.Conservation",
+    "declarations": [
+      "FloodLeanLtsDrdConservation.lts_substep_mass_telescoping",
+      "FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound",
+      "FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd",
+      "FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend",
+      "FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance",
+      "FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/lts_drd_conservation/README.md",
+    "domains/lts_drd_conservation/FloodLeanLtsDrdConservation/Spec/Lts.lean",
+    "domains/lts_drd_conservation/FloodLeanLtsDrdConservation/Spec/Redistribution.lean",
+    "domains/lts_drd_conservation/Challenge/Conservation.lean",
+    "domains/lts_drd_conservation/FloodLeanLtsDrdConservation/Witness/Conservation.lean",
+    "domains/lts_drd_conservation/comparator.json",
+    "domains/lts_drd_conservation/falsify/controls.py",
+    "reviews/thm-lts-drd-conservation/round-1/audit.md",
+    "reviews/thm-lts-drd-conservation/round-2/audit.md",
+    "reviews/thm-lts-drd-conservation/round-2/statements.md"
+  ],
+  "caveat": "L1 exact arithmetic on fixed schedules and positive linear storage. No solver parity, stability, runtime, floating-point or physical validation claim."
+}

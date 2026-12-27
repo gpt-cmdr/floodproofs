@@ -44,7 +44,7 @@ SITE = "https://floodproofs.com"
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
 AS_OF = "2026-12-26"
-AS_OF_INVENTORY = (24, 499)  # packs, frozen statements
+AS_OF_INVENTORY = (25, 505)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "
                 "The public site is built from main only.")
@@ -233,6 +233,7 @@ PACKS = [
     ("domains/subgrid_fwave_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_fwave_conservation"),
     ("domains/prox_cheb_kron_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "prox_cheb_kron_conservation"),
     ("domains/subgrid_tilted_weir_impossibility", 5, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_tilted_weir_impossibility"),
+    ("domains/lts_drd_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "lts_drd_conservation"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -267,6 +268,7 @@ PACK_SCOPES = {
     "subgrid_fwave_conservation": "Shared face profiles balance wet and dry lakes at rest. Signed interior fluxes cancel. The six statements also bound thrust secants and HLL donors, compare the incoming two-wave trace at sonic speeds and track energy under changing centered damping.",
     "prox_cheb_kron_conservation": "A lower bound on storage slope makes the plain pressure iteration contract. The six statements also cover weighted edge budgets, a single graph pivot, a modal drag threshold, energy in a volume transfer and survival after eliminating cells.",
     "subgrid_tilted_weir_impossibility": "Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes.",
+    "lts_drd_conservation": "At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -487,6 +489,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "An instability claim for damped waves, a particular adaptive selector or alternative stationary wave conventions.",
             "Floating-point behavior, solver convergence, compiled-engine correspondence, physical validation or Tier A attestation.",
+        ],
+    },
+    "lts_drd_conservation": {
+        "package": "FloodLeanLtsDrdConservation",
+        "title": "Conservation in local time stepping and state redistribution",
+        "scope": PACK_SCOPES["lts_drd_conservation"],
+        "does_not_prove": [
+            "Conservation at intermediate ticks, nonlinear wetting or drying, stability, limiter behavior or runtime speedup.",
+            "Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, physical validation or Tier A attestation.",
         ],
     },
 }
