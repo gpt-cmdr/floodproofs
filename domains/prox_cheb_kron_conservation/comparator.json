@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanProxChebKronConservation.prox_casulli_fixed_point_and_contraction",
+    "FloodLeanProxChebKronConservation.weighted_edge_charge_coercivity",
+    "FloodLeanProxChebKronConservation.kron_degree1_schur_conservation_and_mmatrix",
+    "FloodLeanProxChebKronConservation.drag_damped_explicit_stability_bound",
+    "FloodLeanProxChebKronConservation.volume_chord_multirate_mass_and_energy",
+    "FloodLeanProxChebKronConservation.walk_survival_schur_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
