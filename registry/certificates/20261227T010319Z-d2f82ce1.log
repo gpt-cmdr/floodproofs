@@ -1,0 +1,84 @@
+[meta] host=github-actions-ubuntu-24.04 job=52034649477 cpus=4
+[meta] commit=c5ed0775ec9070d2e1ce1cbbd032a87d2ceb9deb source=git-archive archive_sha256=3a7aa50aed71caf996dafdb489f61b0631720de3c861eb638ea77286f3e134ef
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/cheb_eft_delestre_barriers
+FORMAL_TREE_SHA256=d2f82ce1c63926767eeb178277f814a1176427b9a824b302cc81cf64141179bc
+COMPARATOR_THEOREMS_SHA256=a5def316cdea2334e791bca1ff49c81f425e799696a9eb4c7b198280ebb1c44a
+COMPARATOR_THEOREMS=FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanChebEftDelestreBarriers (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 923 KB/s]Downloaded: 94 file(s) [attempted 94/9117 = 1%, 4281 KB/s]Downloaded: 163 file(s) [attempted 163/9117 = 1%, 79 KB/s]Downloaded: 278 file(s) [attempted 278/9117 = 3%, 645 KB/s]Downloaded: 396 file(s) [attempted 396/9117 = 4%, 73 KB/s]Downloaded: 498 file(s) [attempted 498/9117 = 5%, 202 KB/s]Downloaded: 620 file(s) [attempted 620/9117 = 6%, 883 KB/s]Downloaded: 721 file(s) [attempted 721/9117 = 7%, 798 KB/s]Downloaded: 824 file(s) [attempted 824/9117 = 9%, 531 KB/s]Downloaded: 930 file(s) [attempted 930/9117 = 10%, 465 KB/s]Downloaded: 1061 file(s) [attempted 1061/9117 = 11%, 252 KB/s]Downloaded: 1181 file(s) [attempted 1181/9117 = 12%, 235 KB/s]Downloaded: 1267 file(s) [attempted 1267/9117 = 13%, 1539 KB/s]Downloaded: 1333 file(s) [attempted 1333/9117 = 14%, 348 KB/s]Downloaded: 1480 file(s) [attempted 1480/9117 = 16%, 724 KB/s]Downloaded: 1609 file(s) [attempted 1609/9117 = 17%, 314 KB/s]Downloaded: 1741 file(s) [attempted 1741/9117 = 19%, 551 KB/s]Downloaded: 1847 file(s) [attempted 1847/9117 = 20%, 815 KB/s]Downloaded: 1975 file(s) [attempted 1975/9117 = 21%, 1553 KB/s]Downloaded: 2046 file(s) [attempted 2046/9117 = 22%, 528 KB/s]Downloaded: 2123 file(s) [attempted 2123/9117 = 23%, 454 KB/s]Downloaded: 2237 file(s) [attempted 2237/9117 = 24%, 241 KB/s]Downloaded: 2357 file(s) [attempted 2357/9117 = 25%, 1594 KB/s]Downloaded: 2475 file(s) [attempted 2475/9117 = 27%, 848 KB/s]Downloaded: 2499 file(s) [attempted 2499/9117 = 27%, 276 KB/s]Downloaded: 2551 file(s) [attempted 2551/9117 = 27%, 209 KB/s]Downloaded: 2642 file(s) [attempted 2642/9117 = 28%, 351 KB/s]Downloaded: 2742 file(s) [attempted 2742/9117 = 30%, 535 KB/s]Downloaded: 2838 file(s) [attempted 2838/9117 = 31%, 778 KB/s]Downloaded: 2934 file(s) [attempted 2934/9117 = 32%, 445 KB/s]Downloaded: 3049 file(s) [attempted 3049/9117 = 33%, 3771 KB/s]Downloaded: 3152 file(s) [attempted 3152/9117 = 34%, 1072 KB/s]Downloaded: 3281 file(s) [attempted 3281/9117 = 35%, 1365 KB/s]Downloaded: 3424 file(s) [attempted 3424/9117 = 37%, 218 KB/s]Downloaded: 3509 file(s) [attempted 3509/9117 = 38%, 212 KB/s]Downloaded: 3601 file(s) [attempted 3601/9117 = 39%, 148 KB/s]Downloaded: 3668 file(s) [attempted 3668/9117 = 40%, 409 KB/s]Downloaded: 3716 file(s) [attempted 3716/9117 = 40%, 80 KB/s]Downloaded: 3823 file(s) [attempted 3823/9117 = 41%, 589 KB/s]Downloaded: 3927 file(s) [attempted 3927/9117 = 43%, 1158 KB/s]Downloaded: 4033 file(s) [attempted 4033/9117 = 44%, 226 KB/s]Downloaded: 4161 file(s) [attempted 4161/9117 = 45%, 2152 KB/s]Downloaded: 4269 file(s) [attempted 4269/9117 = 46%, 377 KB/s]Downloaded: 4393 file(s) [attempted 4393/9117 = 48%, 1619 KB/s]Downloaded: 4496 file(s) [attempted 4496/9117 = 49%, 1422 KB/s]Downloaded: 4599 file(s) [attempted 4599/9117 = 50%, 153 KB/s]Downloaded: 4700 file(s) [attempted 4700/9117 = 51%, 229 KB/s]Downloaded: 4771 file(s) [attempted 4771/9117 = 52%, 671 KB/s]Downloaded: 4838 file(s) [attempted 4838/9117 = 53%, 1263 KB/s]Downloaded: 4896 file(s) [attempted 4896/9117 = 53%, 92 KB/s]Downloaded: 4998 file(s) [attempted 4998/9117 = 54%, 1514 KB/s]Downloaded: 5106 file(s) [attempted 5106/9117 = 56%, 1066 KB/s]Downloaded: 5237 file(s) [attempted 5237/9117 = 57%, 1024 KB/s]Downloaded: 5371 file(s) [attempted 5371/9117 = 58%, 6144 KB/s]Downloaded: 5489 file(s) [attempted 5489/9117 = 60%, 502 KB/s]Downloaded: 5606 file(s) [attempted 5606/9117 = 61%, 4629 KB/s]Downloaded: 5723 file(s) [attempted 5723/9117 = 62%, 367 KB/s]Downloaded: 5825 file(s) [attempted 5825/9117 = 63%, 316 KB/s]Downloaded: 5931 file(s) [attempted 5931/9117 = 65%, 2957 KB/s]Downloaded: 5991 file(s) [attempted 5991/9117 = 65%, 3398 KB/s]Downloaded: 6053 file(s) [attempted 6053/9117 = 66%, 34 KB/s]Downloaded: 6174 file(s) [attempted 6174/9117 = 67%, 1037 KB/s]Downloaded: 6304 file(s) [attempted 6304/9117 = 69%, 441 KB/s]Downloaded: 6422 file(s) [attempted 6422/9117 = 70%, 266 KB/s]Downloaded: 6510 file(s) [attempted 6510/9117 = 71%, 3654 KB/s]Downloaded: 6595 file(s) [attempted 6595/9117 = 72%, 229 KB/s]Downloaded: 6744 file(s) [attempted 6744/9117 = 73%, 524 KB/s]Downloaded: 6926 file(s) [attempted 6926/9117 = 75%, 293 KB/s]Downloaded: 7109 file(s) [attempted 7109/9117 = 77%, 1563 KB/s]Downloaded: 7200 file(s) [attempted 7200/9117 = 78%, 631 KB/s]Downloaded: 7394 file(s) [attempted 7394/9117 = 81%, 653 KB/s]Downloaded: 7606 file(s) [attempted 7606/9117 = 83%, 1122 KB/s]Downloaded: 7801 file(s) [attempted 7801/9117 = 85%, 1152 KB/s]Downloaded: 8008 file(s) [attempted 8008/9117 = 87%, 2943 KB/s]Downloaded: 8151 file(s) [attempted 8151/9117 = 89%, 312 KB/s]Downloaded: 8259 file(s) [attempted 8259/9117 = 90%, 429 KB/s]Downloaded: 8354 file(s) [attempted 8354/9117 = 91%, 263 KB/s]Downloaded: 8497 file(s) [attempted 8497/9117 = 93%, 1651 KB/s]Downloaded: 8645 file(s) [attempted 8645/9117 = 94%, 729 KB/s]Downloaded: 8804 file(s) [attempted 8804/9117 = 96%, 3000 KB/s]Downloaded: 8980 file(s) [attempted 8980/9117 = 98%, 1205 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 1205 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [2065/2287] Built FloodLeanChebEftDelestreBarriers.Spec.Rounding (2.4s)
+✔ [2067/2287] Built FloodLeanChebEftDelestreBarriers.Spec.Reconstruction (2.3s)
+✔ [2069/2287] Built FloodLeanChebEftDelestreBarriers.Spec.RareEvent (2.4s)
+✔ [2071/2287] Built FloodLeanChebEftDelestreBarriers.Spec.Volume (2.3s)
+✔ [5506/5512] Built FloodLeanChebEftDelestreBarriers.Spec.Operator (1.0s)
+✔ [5508/5512] Built FloodLeanChebEftDelestreBarriers.Witness.Barriers (8.8s)
+✔ [5510/5512] Built FloodLeanChebEftDelestreBarriers.Proof.Barriers (10s)
+Build completed successfully (5512 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 201 declarations in FloodLeanChebEftDelestreBarriers, 5 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 7 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [5498/5512] Built FloodLeanChebEftDelestreBarriers.Spec.Operator (1.4s)
+✔ [5500/5512] Built FloodLeanChebEftDelestreBarriers.Spec.Rounding (1.4s)
+✔ [5502/5512] Built FloodLeanChebEftDelestreBarriers.Spec.Reconstruction (1.4s)
+✔ [5504/5512] Built FloodLeanChebEftDelestreBarriers.Spec.RareEvent (1.4s)
+✔ [5506/5512] Built FloodLeanChebEftDelestreBarriers.Spec.Volume (721ms)
+✔ [5508/5512] Built Challenge.Barriers (7.9s)
+✔ [5510/5512] Built Challenge (1.1s)
+Build completed successfully (5512 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound, FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure, FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive, FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse, FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [5508/5514] Built FloodLeanChebEftDelestreBarriers.Witness.Barriers (7.9s)
+✔ [5510/5514] Built FloodLeanChebEftDelestreBarriers.Proof.Barriers (10s)
+✔ [5512/5514] Built Solution (1.1s)
+Build completed successfully (5514 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound, FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure, FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive, FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse, FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 33121 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 33120 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 33120 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=d2f82ce1c63926767eeb178277f814a1176427b9a824b302cc81cf64141179bc
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=328368 exit_code=0

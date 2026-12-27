@@ -1,0 +1,146 @@
+[meta] host=github-actions-ubuntu-24.04 job=52030175753 cpus=4
+[meta] commit=0e2a0cdac3019cdabddb8df9e5b5de1cc15931ef source=git-archive archive_sha256=2174f0943c0bdbb7d7eed33f6eb7072f3ed30e97cc327b233fb94e5d46b07443
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/lts_drd_conservation
+FORMAL_TREE_SHA256=ce47fc32ccf9137a92722c52e005e5bc38df42ba5e21a78e7ae8f038a8ad3c88
+COMPARATOR_THEOREMS_SHA256=b1c0147fa79a68accf9f08fbb905011dc5df35e70320a6ece965e758582a6980
+COMPARATOR_THEOREMS=FloodLeanLtsDrdConservation.lts_substep_mass_telescoping FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanLtsDrdConservation (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [5/62] Built Cache.Cli (316ms)
+✔ [7/62] Built Cache.Lean (418ms)
+✔ [9/62] Built Cache.Env (359ms)
+✔ [11/62] Built Cache.Cli:c.o (140ms)
+✔ [12/62] Built Cache.Lean:c.o (188ms)
+✔ [13/62] Built Cache.Env:c.o (200ms)
+✔ [14/62] Built Cache.Infra (335ms)
+✔ [16/62] Built Cache.Infra:c.o (185ms)
+✔ [17/62] Built Batteries.Tactic.OpenPrivate (961ms)
+✔ [19/62] Built Cache.Location (376ms)
+✔ [21/62] Built Cache.Location:c.o (293ms)
+✔ [22/62] Built Cache.IO (1.1s)
+✔ [24/62] Built Batteries.Tactic.OpenPrivate:c.o (1.1s)
+✔ [25/62] Built Cache.Hashing (451ms)
+✔ [27/62] Built Cache.Hashing:c.o (636ms)
+✔ [28/62] Built Cache.IO:c.o (1.5s)
+✔ [29/62] Built Cache.Requests (1.7s)
+✔ [31/62] Built Cache.Marker (256ms)
+✔ [33/62] Built Cache.Marker:c.o (186ms)
+✔ [34/62] Built Cache.Upload.Rclone (560ms)
+✔ [36/62] Built Cache.Upload.Curl (496ms)
+✔ [38/62] Built Cache.Query (602ms)
+✔ [40/62] Built Cache.Upload.Rclone:c.o (309ms)
+✔ [41/62] Built Cache.Query:c.o (332ms)
+✔ [42/62] Built Cache.Upload.Curl:c.o (211ms)
+✔ [43/62] Built Cache.Warning (591ms)
+✔ [45/62] Built Cache.Upload.Azure (440ms)
+✔ [47/62] Built Cache.Upload.S3 (680ms)
+✔ [49/62] Built Cache.Upload.Azure:c.o (138ms)
+✔ [50/62] Built Cache.Warning:c.o (333ms)
+✔ [51/62] Built Cache.Upload.S3:c.o (314ms)
+✔ [52/62] Built Cache.Upload.Defs (364ms)
+✔ [54/62] Built Cache.Upload.Defs:c.o (174ms)
+✔ [55/62] Built Cache.Upload (269ms)
+✔ [57/62] Built Cache.Upload:c.o (129ms)
+✔ [58/62] Built Cache.Requests:c.o (2.9s)
+✔ [59/62] Built Cache.Main (703ms)
+✔ [61/62] Built Cache.Main:c.o (774ms)
+✔ [62/62] Built cache:exe (594ms)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 419 KB/s]Downloaded: 141 file(s) [attempted 141/9117 = 1%, 1003 KB/s]Downloaded: 256 file(s) [attempted 256/9117 = 2%, 101 KB/s]Downloaded: 405 file(s) [attempted 405/9117 = 4%, 1040 KB/s]Downloaded: 565 file(s) [attempted 565/9117 = 6%, 1529 KB/s]Downloaded: 738 file(s) [attempted 738/9117 = 8%, 1183 KB/s]Downloaded: 900 file(s) [attempted 900/9117 = 9%, 7762 KB/s]Downloaded: 1082 file(s) [attempted 1082/9117 = 11%, 1860 KB/s]Downloaded: 1268 file(s) [attempted 1268/9117 = 13%, 1117 KB/s]Downloaded: 1379 file(s) [attempted 1379/9117 = 15%, 2175 KB/s]Downloaded: 1546 file(s) [attempted 1546/9117 = 16%, 594 KB/s]Downloaded: 1711 file(s) [attempted 1711/9117 = 18%, 1433 KB/s]Downloaded: 1879 file(s) [attempted 1879/9117 = 20%, 297 KB/s]Downloaded: 2015 file(s) [attempted 2015/9117 = 22%, 5385 KB/s]Downloaded: 2166 file(s) [attempted 2166/9117 = 23%, 2076 KB/s]Downloaded: 2321 file(s) [attempted 2321/9117 = 25%, 799 KB/s]Downloaded: 2464 file(s) [attempted 2464/9117 = 27%, 7650 KB/s]Downloaded: 2570 file(s) [attempted 2570/9117 = 28%, 335 KB/s]Downloaded: 2697 file(s) [attempted 2697/9117 = 29%, 7199 KB/s]Downloaded: 2876 file(s) [attempted 2876/9117 = 31%, 2705 KB/s]Downloaded: 3021 file(s) [attempted 3021/9117 = 33%, 1408 KB/s]Downloaded: 3204 file(s) [attempted 3204/9117 = 35%, 478 KB/s]Downloaded: 3364 file(s) [attempted 3364/9117 = 36%, 562 KB/s]Downloaded: 3553 file(s) [attempted 3553/9117 = 38%, 701 KB/s]Downloaded: 3711 file(s) [attempted 3711/9117 = 40%, 2027 KB/s]Downloaded: 3819 file(s) [attempted 3819/9117 = 41%, 403 KB/s]Downloaded: 3988 file(s) [attempted 3988/9117 = 43%, 2406 KB/s]Downloaded: 4180 file(s) [attempted 4180/9117 = 45%, 380 KB/s]Downloaded: 4353 file(s) [attempted 4353/9117 = 47%, 428 KB/s]Downloaded: 4546 file(s) [attempted 4546/9117 = 49%, 1760 KB/s]Downloaded: 4744 file(s) [attempted 4744/9117 = 52%, 2848 KB/s]Downloaded: 4897 file(s) [attempted 4897/9117 = 53%, 759 KB/s]Downloaded: 5012 file(s) [attempted 5012/9117 = 54%, 2279 KB/s]Downloaded: 5187 file(s) [attempted 5187/9117 = 56%, 1816 KB/s]Downloaded: 5251 file(s) [attempted 5251/9117 = 57%, 941 KB/s]Downloaded: 5416 file(s) [attempted 5416/9117 = 59%, 289 KB/s]Downloaded: 5608 file(s) [attempted 5608/9117 = 61%, 149 KB/s]Downloaded: 5798 file(s) [attempted 5798/9117 = 63%, 2458 KB/s]Downloaded: 5969 file(s) [attempted 5969/9117 = 65%, 3541 KB/s]Downloaded: 6104 file(s) [attempted 6104/9117 = 66%, 641 KB/s]Downloaded: 6225 file(s) [attempted 6225/9117 = 68%, 671 KB/s]Downloaded: 6421 file(s) [attempted 6421/9117 = 70%, 1538 KB/s]Downloaded: 6575 file(s) [attempted 6575/9117 = 72%, 362 KB/s]Downloaded: 6758 file(s) [attempted 6758/9117 = 74%, 16536 KB/s]Downloaded: 6909 file(s) [attempted 6909/9117 = 75%, 521 KB/s]Downloaded: 7069 file(s) [attempted 7069/9117 = 77%, 2806 KB/s]Downloaded: 7217 file(s) [attempted 7217/9117 = 79%, 973 KB/s]Downloaded: 7311 file(s) [attempted 7311/9117 = 80%, 110 KB/s]Downloaded: 7435 file(s) [attempted 7435/9117 = 81%, 1552 KB/s]Downloaded: 7617 file(s) [attempted 7617/9117 = 83%, 843 KB/s]Downloaded: 7813 file(s) [attempted 7813/9117 = 85%, 2579 KB/s]Downloaded: 7988 file(s) [attempted 7988/9117 = 87%, 4211 KB/s]Downloaded: 8166 file(s) [attempted 8166/9117 = 89%, 2230 KB/s]Downloaded: 8339 file(s) [attempted 8339/9117 = 91%, 2834 KB/s]Downloaded: 8499 file(s) [attempted 8499/9117 = 93%, 129 KB/s]Downloaded: 8643 file(s) [attempted 8643/9117 = 94%, 1294 KB/s]Downloaded: 8779 file(s) [attempted 8779/9117 = 96%, 1831 KB/s]Downloaded: 8971 file(s) [attempted 8971/9117 = 98%, 1853 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 1853 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [2158/2166] Built FloodLeanLtsDrdConservation.Spec.Lts (907ms)
+✔ [2160/2166] Built FloodLeanLtsDrdConservation.Spec.Redistribution (914ms)
+✔ [2162/2166] Built FloodLeanLtsDrdConservation.Witness.Conservation (1.3s)
+✔ [2164/2166] Built FloodLeanLtsDrdConservation.Proof.Conservation (1.8s)
+Build completed successfully (2166 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 135 declarations in FloodLeanLtsDrdConservation, 6 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 4 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [2122/2130] Built FloodLeanLtsDrdConservation.Spec.Lts (799ms)
+✔ [2124/2130] Built FloodLeanLtsDrdConservation.Spec.Redistribution (824ms)
+✔ [2126/2130] Built Challenge.Conservation (1.5s)
+✔ [2128/2130] Built Challenge (661ms)
+Build completed successfully (2130 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanLtsDrdConservation.lts_substep_mass_telescoping, FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound, FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd, FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend, FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance, FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [2162/2168] Built FloodLeanLtsDrdConservation.Witness.Conservation (1.3s)
+✔ [2164/2168] Built FloodLeanLtsDrdConservation.Proof.Conservation (1.8s)
+✔ [2166/2168] Built Solution (674ms)
+Build completed successfully (2168 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanLtsDrdConservation.lts_substep_mass_telescoping, FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound, FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd, FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend, FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance, FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 8958 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: accepted 8957 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: accepted 8957 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=ce47fc32ccf9137a92722c52e005e5bc38df42ba5e21a78e7ae8f038a8ad3c88
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=153948 exit_code=0

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "created": "2026-12-27T00:53:10Z",
+  "result": "pass",
+  "commit": "11fd94c332218e56cdbb870bfb0d8db0d24dc124",
+  "dirty": false,
+  "formal_tree_sha256": "57f35fcb80a1fbcc98978b914ea05b060c4a740e6e8c9d15ccf67e44958acff9",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "sandbox": "bubblewrap",
+  "paranoid": true,
+  "host": "github-actions-ubuntu-24.04",
+  "job_id": 52033658614,
+  "theorems": [
+    "FloodLeanKronLtsNepinGuarantees.iterated_kron_mmatrix_closure_and_linf_cert",
+    "FloodLeanKronLtsNepinGuarantees.lts_donor_limiter_positivity_and_conservation",
+    "FloodLeanKronLtsNepinGuarantees.staggered_forward_backward_wave_cfl_stability",
+    "FloodLeanKronLtsNepinGuarantees.nonconvex_face_area_picard_cycle_vs_majorant_contraction",
+    "FloodLeanKronLtsNepinGuarantees.warmup_prefix_fork_equivalence_and_history_necessity",
+    "FloodLeanKronLtsNepinGuarantees.diffusive_multirate_monotonicity_barrier"
+  ],
+  "log": "registry/certificates/20261227T005310Z-57f35fcb.log",
+  "log_sha256": "62ba40ac876bbf3f6bf62e7fc4a12c8e53a0e0f86e72fa0f8467bf8bc719a0cf",
+  "domain": "domains/kron_lts_nepin_guarantees",
+  "tier": "A",
+  "paranoid_source": "log"
+}

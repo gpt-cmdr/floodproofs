@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "created": "2026-12-27T01:03:19Z",
+  "result": "pass",
+  "commit": "c5ed0775ec9070d2e1ce1cbbd032a87d2ceb9deb",
+  "dirty": false,
+  "formal_tree_sha256": "d2f82ce1c63926767eeb178277f814a1176427b9a824b302cc81cf64141179bc",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "sandbox": "bubblewrap",
+  "paranoid": true,
+  "host": "github-actions-ubuntu-24.04",
+  "job_id": 52034649477,
+  "theorems": [
+    "FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound",
+    "FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure",
+    "FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive",
+    "FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse",
+    "FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation"
+  ],
+  "log": "registry/certificates/20261227T010319Z-d2f82ce1.log",
+  "log_sha256": "abdc7090f430e2e70d5b79aa8651de891362d7a7d8e34acac61ccb87789375d9",
+  "domain": "domains/cheb_eft_delestre_barriers",
+  "tier": "A",
+  "paranoid_source": "log"
+}
