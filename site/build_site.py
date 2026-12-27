@@ -44,7 +44,7 @@ SITE = "https://floodproofs.com"
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
 AS_OF = "2026-12-26"
-AS_OF_INVENTORY = (23, 494)  # packs, frozen statements
+AS_OF_INVENTORY = (24, 499)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "
                 "The public site is built from main only.")
@@ -232,6 +232,7 @@ PACKS = [
     ("domains/terrio_codec_l1code", 26, "L1 (L1-code)", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "terrio_codec_l1code"),
     ("domains/subgrid_fwave_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_fwave_conservation"),
     ("domains/prox_cheb_kron_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "prox_cheb_kron_conservation"),
+    ("domains/subgrid_tilted_weir_impossibility", 5, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_tilted_weir_impossibility"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -265,6 +266,7 @@ PACK_SCOPES = {
     "terrio_codec_l1code": "Statements about a Lean model that Charon/Aeneas extracted from pinned Rust: terrio's little-endian TIFF predictors 2 and 3 and its length-limited canonical Huffman codes. Four of terrio's functions are modeled through rewritten mirrors, which are tested against terrio's text and not proved equal to it. In the model a memory allocation always succeeds. Locally replayed; the package records HYPOTHESIS until independent review, CI and the Tier A gate have passed.",
     "subgrid_fwave_conservation": "Shared face profiles balance wet and dry lakes at rest. Signed interior fluxes cancel. The six statements also bound thrust secants and HLL donors, compare the incoming two-wave trace at sonic speeds and track energy under changing centered damping.",
     "prox_cheb_kron_conservation": "A lower bound on storage slope makes the plain pressure iteration contract. The six statements also cover weighted edge budgets, a single graph pivot, a modal drag threshold, energy in a volume transfer and survival after eliminating cells.",
+    "subgrid_tilted_weir_impossibility": "Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -476,6 +478,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "Chebyshev acceleration, changing apertures, bounded powers at repeated unit roots or the cost of a Schur selector.",
             "Floating-point behavior, convergence of a coupled solver, compiled-engine correspondence, physical validation or Tier A attestation.",
+        ],
+    },
+    "subgrid_tilted_weir_impossibility": {
+        "package": "FloodLeanTiltedWeir",
+        "title": "Wave stability, tilted surface balance and dry crest discharge",
+        "scope": PACK_SCOPES["subgrid_tilted_weir_impossibility"],
+        "does_not_prove": [
+            "An instability claim for damped waves, a particular adaptive selector or alternative stationary wave conventions.",
+            "Floating-point behavior, solver convergence, compiled-engine correspondence, physical validation or Tier A attestation.",
         ],
     },
 }
