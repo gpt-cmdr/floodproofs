@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Formal Proof Registry | FloodProofs</title>
-<meta name="description" content="Formal Proof Registry: 26 Lean 4 v4.36.0 proof packs (511 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta name="description" content="Formal Proof Registry: 27 Lean 4 v4.36.0 proof packs (516 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <link rel="canonical" href="https://floodproofs.com/proofs">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FloodProofs">
 <meta property="og:title" content="Formal Proof Registry | FloodProofs">
-<meta property="og:description" content="Formal Proof Registry: 26 Lean 4 v4.36.0 proof packs (511 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
+<meta property="og:description" content="Formal Proof Registry: 27 Lean 4 v4.36.0 proof packs (516 frozen theorems, 160 Tier A SLSA kernel-verified across 5 domains) plus community Lean proofs, machine-readable at /proofs.json.">
 <meta property="og:url" content="https://floodproofs.com/proofs">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -54,7 +54,7 @@
 
 <p class="crumbs"><a href="index.html">Home</a> / Proofs</p>
 <h1>Formal Proof Registry</h1>
-<p class="lead"><strong>26 Lean 4 v4.36.0 proof packs</strong> contain <strong>511 frozen comparator theorems</strong>. Counts as of 2026-12-26, for the repository tree this site was built from. The public site is built from main only. Tier A SLSA covers <strong>160 kernel-verified theorems across 5 domains</strong>. The remaining packs carry package-specific evidence, including local replay records for three packs about models extracted from Rust, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
+<p class="lead"><strong>27 Lean 4 v4.36.0 proof packs</strong> contain <strong>516 frozen comparator theorems</strong>. Counts as of 2026-12-26, for the repository tree this site was built from. The public site is built from main only. Tier A SLSA covers <strong>160 kernel-verified theorems across 5 domains</strong>. The remaining packs carry package-specific evidence, including local replay records for three packs about models extracted from Rust, and community Lean submissions from <code>floodproofs-preprints</code> join this registry automatically once posted.</p>
 <ul class="toc"><li><a href="#machine-index">For AI agents (<code>proofs.json</code>)</a></li><li><a href="#registry">Core proof packs</a></li><li><a href="#swmm">SWMM</a></li><li><a href="#b1d2d">Benchmark1D2D</a></li><li><a href="#faer">faer_direct_accel</a></li><li><a href="#ep45">ep45_flow_roughness</a></li><li><a href="#subgrid_htab_bias">subgrid_htab_bias</a></li><li><a href="#additional-packs">Additional packs</a></li><li><a href="#community-proofs">Community proofs</a></li><li><a href="#replay">Replay it yourself</a></li><li><a href="#not-proved">What Lean does NOT prove</a></li></ul>
 
 <section class="callout ok" id="machine-index" aria-labelledby="machine-index-h">
@@ -67,10 +67,10 @@
 <div class="hub-tools">
 <div class="search-row">
 <div class="search-wrap">
-<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter 26 core packs, 511 theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
+<input id="proofs-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter 27 core packs, 516 theorem names &amp; community proofs (e.g. subgrid, Ritter, orifice, HAND, calendar)" aria-label="Filter Lean 4 proof packs and theorem names">
 <kbd aria-hidden="true">/</kbd>
 </div>
-<span id="proofs-count" role="status" aria-live="polite">29 proof packs</span>
+<span id="proofs-count" role="status" aria-live="polite">30 proof packs</span>
 </div>
 </div>
 <div class="empty-state" id="proofs-empty" hidden>No matching proof packs or theorem names. Try <code>subgrid</code>, <code>Ritter</code>, <code>orifice</code>, <code>HAND</code>, or <code>calendar</code>.</div>
@@ -103,6 +103,7 @@
 <tr data-proof-row="core" data-search="subgrid_tilted_weir_impossibility domains/subgrid_tilted_weir_impossibility FloodLeanTiltedWeir Wave stability, tilted surface balance and dry crest discharge Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes. L1 Local replay · HYPOTHESIS FloodLeanTiltedWeir.rkl2_imaginary_axis_instability FloodLeanTiltedWeir.ros2_stiff_negative_overshoot FloodLeanTiltedWeir.unrestricted_switching_resonance FloodLeanTiltedWeir.tilted_surface_gauss_balance FloodLeanTiltedWeir.broad_crest_weir_optimum_vs_fwave"><td><a href="#subgrid_tilted_weir_impossibility"><strong>Wave stability, tilted surface balance and dry crest discharge</strong></a><br><span class="small muted"><code>domains/subgrid_tilted_weir_impossibility</code></span></td><td class="num">5</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr data-proof-row="core" data-search="lts_drd_conservation domains/lts_drd_conservation FloodLeanLtsDrdConservation Conservation in local time stepping and state redistribution At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity. L1 Local replay · HYPOTHESIS FloodLeanLtsDrdConservation.lts_substep_mass_telescoping FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness"><td><a href="#lts_drd_conservation"><strong>Conservation in local time stepping and state redistribution</strong></a><br><span class="small muted"><code>domains/lts_drd_conservation</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 <tr data-proof-row="core" data-search="kron_lts_nepin_guarantees domains/kron_lts_nepin_guarantees FloodLeanKronLtsNepinGuarantees Kron reduction, local time stepping and nonlinear face updates Kron recovery bounds stage error. A donor limiter and delayed credits conserve volume at synchronization. Separate examples test a wave energy threshold, a lagged area cycle, missing restart history and a frozen diffusive flux. L1 Local replay · HYPOTHESIS FloodLeanKronLtsNepinGuarantees.iterated_kron_mmatrix_closure_and_linf_cert FloodLeanKronLtsNepinGuarantees.lts_donor_limiter_positivity_and_conservation FloodLeanKronLtsNepinGuarantees.staggered_forward_backward_wave_cfl_stability FloodLeanKronLtsNepinGuarantees.nonconvex_face_area_picard_cycle_vs_majorant_contraction FloodLeanKronLtsNepinGuarantees.warmup_prefix_fork_equivalence_and_history_necessity FloodLeanKronLtsNepinGuarantees.diffusive_multirate_monotonicity_barrier"><td><a href="#kron_lts_nepin_guarantees"><strong>Kron reduction, local time stepping and nonlinear face updates</strong></a><br><span class="small muted"><code>domains/kron_lts_nepin_guarantees</code></span></td><td class="num">6</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
+<tr data-proof-row="core" data-search="cheb_eft_delestre_barriers domains/cheb_eft_delestre_barriers FloodLeanChebEftDelestreBarriers Smoother, rounding, bed-step, rare-event and volume-update limits A fixed spectral bound keeps the fourth-kind Chebyshev smoother positive definite. Rounded sums give error bounds without directed rounding. Hydrostatic reconstruction loses slope dependence once a bed step reaches the depth. Unit control variates can raise the variance of rare-event indicators. One implicit volume step stays nonnegative and conserves volume. L1 Local replay · HYPOTHESIS FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation"><td><a href="#cheb_eft_delestre_barriers"><strong>Smoother, rounding, bed-step, rare-event and volume-update limits</strong></a><br><span class="small muted"><code>domains/cheb_eft_delestre_barriers</code></span></td><td class="num">5</td><td>L1</td><td><span class="pill info">Local replay · HYPOTHESIS</span></td><td class="num">Lean v4.36.0</td></tr>
 </tbody></table></div>
 <p class="small muted">The five Tier A receipts cover 29 SWMM, 63 Benchmark1D2D, 21 faer_direct_accel, 29 ep45_flow_roughness and 18 subgrid_htab_bias theorems. <code>faer_direct_accel</code> joined <code>main</code> with PR #7 (<a href="https://github.com/gpt-cmdr/floodproofs/commit/d89c7c09fd48f675785abab6fcacd8de1f622185" rel="noopener noreferrer"><code>d89c7c0</code></a>) once its Tier A replay passed with SLSA attestation on the <code>main</code> push (<a href="https://github.com/gpt-cmdr/floodproofs/actions/runs/48594415568" rel="noopener noreferrer">Actions run 48594415568</a>).</p>
 
@@ -843,6 +844,17 @@
 <li><code>FloodLeanKronLtsNepinGuarantees.nonconvex_face_area_picard_cycle_vs_majorant_contraction</code></li>
 <li><code>FloodLeanKronLtsNepinGuarantees.warmup_prefix_fork_equivalence_and_history_necessity</code></li>
 <li><code>FloodLeanKronLtsNepinGuarantees.diffusive_multirate_monotonicity_barrier</code></li>
+</ul></details>
+
+<h3 id="cheb_eft_delestre_barriers">Smoother, rounding, bed-step, rare-event and volume-update limits <span class="pill info">5 theorems &middot; L1</span></h3>
+<p><code>domains/cheb_eft_delestre_barriers</code> (FloodLeanChebEftDelestreBarriers): A fixed spectral bound keeps the fourth-kind Chebyshev smoother positive definite. Rounded sums give error bounds without directed rounding. Hydrostatic reconstruction loses slope dependence once a bed step reaches the depth. Unit control variates can raise the variance of rare-event indicators. One implicit volume step stays nonnegative and conserves volume. <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/cheb_eft_delestre_barriers/README.md" rel="noopener noreferrer">Package evidence</a> &middot; <a href="https://github.com/gpt-cmdr/floodproofs/blob/main/domains/cheb_eft_delestre_barriers/comparator.json" rel="noopener noreferrer">comparator.json</a></p>
+<p class="small muted"><strong>Not proved:</strong> TwoSum exactness in a binary floating-point format, smoother convergence rates, or an optimal control variate. Momentum flux, wetting fronts, changing exchange rates, compiled-engine correspondence, physical validation or Tier A attestation.</p>
+<details><summary>Inspect all 5 frozen theorem names (<code>domains/cheb_eft_delestre_barriers</code>)</summary><ul class="tight">
+<li><code>FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound</code></li>
+<li><code>FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure</code></li>
+<li><code>FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive</code></li>
+<li><code>FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse</code></li>
+<li><code>FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation</code></li>
 </ul></details>
 
 
