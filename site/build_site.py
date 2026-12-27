@@ -44,7 +44,7 @@ SITE = "https://floodproofs.com"
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
 AS_OF = "2026-12-26"
-AS_OF_INVENTORY = (26, 511)  # packs, frozen statements
+AS_OF_INVENTORY = (27, 516)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "
                 "The public site is built from main only.")
@@ -235,6 +235,7 @@ PACKS = [
     ("domains/subgrid_tilted_weir_impossibility", 5, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "subgrid_tilted_weir_impossibility"),
     ("domains/lts_drd_conservation", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "lts_drd_conservation"),
     ("domains/kron_lts_nepin_guarantees", 6, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "kron_lts_nepin_guarantees"),
+    ("domains/cheb_eft_delestre_barriers", 5, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "cheb_eft_delestre_barriers"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -271,6 +272,7 @@ PACK_SCOPES = {
     "subgrid_tilted_weir_impossibility": "Five exact model statements cover small imaginary modes in RKL2, the ROS2 minimum, growth under switching, balance on a wet affine strip and the different discharge fixed points of two dry crest fluxes.",
     "lts_drd_conservation": "At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity.",
     "kron_lts_nepin_guarantees": "Kron recovery bounds stage error. A donor limiter and delayed credits conserve volume at synchronization. Separate examples test a wave energy threshold, a lagged area cycle, missing restart history and a frozen diffusive flux.",
+    "cheb_eft_delestre_barriers": "A fixed spectral bound keeps the fourth-kind Chebyshev smoother positive definite. Rounded sums give error bounds without directed rounding. Hydrostatic reconstruction loses slope dependence once a bed step reaches the depth. Unit control variates can raise the variance of rare-event indicators. One implicit volume step stays nonnegative and conserves volume.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -509,6 +511,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "Physical energy boundedness at the limiting wave step or convergence of a coupled nonlinear solver.",
             "Compiled-engine parity, floating-point behavior, performance, physical validation or Tier A attestation.",
+        ],
+    },
+    "cheb_eft_delestre_barriers": {
+        "package": "FloodLeanChebEftDelestreBarriers",
+        "title": "Smoother, rounding, bed-step, rare-event and volume-update limits",
+        "scope": PACK_SCOPES["cheb_eft_delestre_barriers"],
+        "does_not_prove": [
+            "TwoSum exactness in a binary floating-point format, smoother convergence rates, or an optimal control variate.",
+            "Momentum flux, wetting fronts, changing exchange rates, compiled-engine correspondence, physical validation or Tier A attestation.",
         ],
     },
 }

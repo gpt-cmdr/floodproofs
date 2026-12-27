@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound",
+    "FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure",
+    "FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive",
+    "FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse",
+    "FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
