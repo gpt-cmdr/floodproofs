@@ -236,7 +236,7 @@ PACKS = [
     ("domains/lts_drd_conservation", 6, "L1", "Tier A SLSA on main (run 52030175753)", "ok", "Lean v4.36.0", "lts_drd_conservation"),
     ("domains/kron_lts_nepin_guarantees", 6, "L1", "Tier A SLSA on main (run 52033658614)", "ok", "Lean v4.36.0", "kron_lts_nepin_guarantees"),
     ("domains/cheb_eft_delestre_barriers", 5, "L1", "Tier A SLSA on main (run 52034649477)", "ok", "Lean v4.36.0", "cheb_eft_delestre_barriers"),
-    ("domains/mass_conservation_krylov", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "mass_conservation_krylov"),
+    ("domains/mass_conservation_krylov", 15, "L1", "Tier A SLSA on main (run 52305002496)", "ok", "Lean v4.36.0", "mass_conservation_krylov"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -264,6 +264,8 @@ TIER_A_RECEIPTS = {
         "51398b3e9542d262e1e7975989550e5b39304b09454ba929fb43ae8f36f0f31c"),
     "domains/cheb_eft_delestre_barriers": ("20261227T010319Z-d2f82ce1.json", "52034649477",
         "692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f"),
+    "domains/mass_conservation_krylov": ("20261228T133353Z-59d16899.json", "52305002496",
+        "e5f6175d559a221a8f29a46cd83976e0bf62babf3f337870ab595f707635544b"),
 }
 PACK_SCOPES = {
     "fluvial_pluvial": "Priority-front order invariance, area-filter idempotence and arrival-time inversion limits.",

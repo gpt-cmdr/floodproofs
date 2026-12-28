@@ -1,0 +1,163 @@
+[meta] host=github-actions-ubuntu-24.04 job=52305002496 cpus=4
+[meta] commit=d367f5b2502157c4ba537c022d7d98fdedf15537 source=git-archive archive_sha256=7d4255646a45c2058cc93646fcde8746e21b5136bd435bc735a580d388106336
+[env] Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+[env] bubblewrap 0.9.0
+[check] clean-room tier-a bubblewrap probe passed
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/mass_conservation_krylov
+FORMAL_TREE_SHA256=59d1689904cc6145735e8a2f8aae101db6adcd305b8770a52254572864d5372e
+COMPARATOR_THEOREMS_SHA256=746f04dc3fbd5277e9ca66d751683dba29c61336500ba846732e681d3190be3f
+COMPARATOR_THEOREMS=FloodLeanMassConservationKrylov.fv_internal_flux_telescoping FloodLeanMassConservationKrylov.fv_subdomain_flux_balance FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd FloodLeanMassConservationKrylov.zero_storage_not_posDef FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound FloodLeanMassConservationKrylov.multi_step_mass_drift_bound FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet FloodLeanMassConservationKrylov.table_stage_shift_lower_bound FloodLeanMassConservationKrylov.quantized_table_step_mass_bound
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodLeanMassConservationKrylov (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [5/62] Built Cache.Cli (227ms)
+✔ [7/62] Built Cache.Lean (343ms)
+✔ [9/62] Built Cache.Env (325ms)
+✔ [11/62] Built Cache.Cli:c.o (189ms)
+✔ [12/62] Built Cache.Lean:c.o (246ms)
+✔ [13/62] Built Cache.Env:c.o (172ms)
+✔ [14/62] Built Cache.Infra (310ms)
+✔ [16/62] Built Batteries.Tactic.OpenPrivate (839ms)
+✔ [18/62] Built Cache.Infra:c.o (133ms)
+✔ [19/62] Built Cache.Location (337ms)
+✔ [21/62] Built Cache.Location:c.o (237ms)
+✔ [22/62] Built Batteries.Tactic.OpenPrivate:c.o (892ms)
+✔ [23/62] Built Cache.IO (993ms)
+✔ [25/62] Built Cache.Hashing (375ms)
+✔ [27/62] Built Cache.Hashing:c.o (565ms)
+✔ [28/62] Built Cache.IO:c.o (1.4s)
+✔ [29/62] Built Cache.Requests (1.3s)
+✔ [31/62] Built Cache.Marker (219ms)
+✔ [33/62] Built Cache.Marker:c.o (160ms)
+✔ [34/62] Built Cache.Upload.Curl (325ms)
+✔ [36/62] Built Cache.Upload.Rclone (558ms)
+✔ [38/62] Built Cache.Upload.Curl:c.o (262ms)
+✔ [39/62] Built Cache.Query (519ms)
+✔ [41/62] Built Cache.Upload.Azure (296ms)
+✔ [43/62] Built Cache.Upload.Rclone:c.o (304ms)
+✔ [44/62] Built Cache.Query:c.o (265ms)
+✔ [45/62] Built Cache.Upload.S3 (517ms)
+✔ [47/62] Built Cache.Upload.Azure:c.o (174ms)
+✔ [48/62] Built Cache.Warning (519ms)
+✔ [50/62] Built Cache.Upload.S3:c.o (303ms)
+✔ [51/62] Built Cache.Upload.Defs (326ms)
+✔ [53/62] Built Cache.Warning:c.o (326ms)
+✔ [54/62] Built Cache.Upload.Defs:c.o (168ms)
+✔ [55/62] Built Cache.Upload (248ms)
+✔ [57/62] Built Cache.Upload:c.o (116ms)
+✔ [58/62] Built Cache.Main (568ms)
+✔ [60/62] Built Cache.Requests:c.o (2.6s)
+✔ [61/62] Built Cache.Main:c.o (667ms)
+✔ [62/62] Built cache:exe (554ms)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 60 file(s) [attempted 60/9117 = 0%, 1050 KB/s]Downloaded: 258 file(s) [attempted 258/9117 = 2%, 2537 KB/s]Downloaded: 485 file(s) [attempted 485/9117 = 5%, 6897 KB/s]Downloaded: 693 file(s) [attempted 693/9117 = 7%, 1541 KB/s]Downloaded: 861 file(s) [attempted 861/9117 = 9%, 6012 KB/s]Downloaded: 1023 file(s) [attempted 1023/9117 = 11%, 211 KB/s]Downloaded: 1169 file(s) [attempted 1169/9117 = 12%, 825 KB/s]Downloaded: 1322 file(s) [attempted 1322/9117 = 14%, 870 KB/s]Downloaded: 1474 file(s) [attempted 1474/9117 = 16%, 863 KB/s]Downloaded: 1637 file(s) [attempted 1637/9117 = 17%, 1020 KB/s]Downloaded: 1776 file(s) [attempted 1776/9117 = 19%, 1737 KB/s]Downloaded: 1942 file(s) [attempted 1942/9117 = 21%, 1756 KB/s]Downloaded: 2083 file(s) [attempted 2083/9117 = 22%, 1281 KB/s]Downloaded: 2198 file(s) [attempted 2198/9117 = 24%, 708 KB/s]Downloaded: 2286 file(s) [attempted 2286/9117 = 25%, 190 KB/s]Downloaded: 2446 file(s) [attempted 2446/9117 = 26%, 1239 KB/s]Downloaded: 2589 file(s) [attempted 2589/9117 = 28%, 1750 KB/s]Downloaded: 2730 file(s) [attempted 2730/9117 = 29%, 361 KB/s]Downloaded: 2862 file(s) [attempted 2862/9117 = 31%, 459 KB/s]Downloaded: 3021 file(s) [attempted 3021/9117 = 33%, 430 KB/s]Downloaded: 3167 file(s) [attempted 3167/9117 = 34%, 3627 KB/s]Downloaded: 3315 file(s) [attempted 3315/9117 = 36%, 1318 KB/s]Downloaded: 3461 file(s) [attempted 3461/9117 = 37%, 1656 KB/s]Downloaded: 3590 file(s) [attempted 3590/9117 = 39%, 1496 KB/s]Downloaded: 3682 file(s) [attempted 3682/9117 = 40%, 2572 KB/s]Downloaded: 3857 file(s) [attempted 3857/9117 = 42%, 593 KB/s]Downloaded: 3989 file(s) [attempted 3989/9117 = 43%, 1765 KB/s]Downloaded: 4139 file(s) [attempted 4139/9117 = 45%, 3328 KB/s]Downloaded: 4294 file(s) [attempted 4294/9117 = 47%, 2890 KB/s]Downloaded: 4455 file(s) [attempted 4455/9117 = 48%, 1953 KB/s]Downloaded: 4621 file(s) [attempted 4621/9117 = 50%, 179 KB/s]Downloaded: 4769 file(s) [attempted 4769/9117 = 52%, 266 KB/s]Downloaded: 4898 file(s) [attempted 4898/9117 = 53%, 4128 KB/s]Downloaded: 4982 file(s) [attempted 4982/9117 = 54%, 311 KB/s]Downloaded: 5125 file(s) [attempted 5125/9117 = 56%, 4164 KB/s]Downloaded: 5274 file(s) [attempted 5274/9117 = 57%, 6190 KB/s]Downloaded: 5426 file(s) [attempted 5426/9117 = 59%, 807 KB/s]Downloaded: 5586 file(s) [attempted 5586/9117 = 61%, 1350 KB/s]Downloaded: 5647 file(s) [attempted 5647/9117 = 61%, 207 KB/s]Downloaded: 5774 file(s) [attempted 5774/9117 = 63%, 761 KB/s]Downloaded: 5870 file(s) [attempted 5870/9117 = 64%, 191 KB/s]Downloaded: 5968 file(s) [attempted 5968/9117 = 65%, 1639 KB/s]Downloaded: 6075 file(s) [attempted 6075/9117 = 66%, 1266 KB/s]Downloaded: 6175 file(s) [attempted 6175/9117 = 67%, 1902 KB/s]Downloaded: 6304 file(s) [attempted 6304/9117 = 69%, 1877 KB/s]Downloaded: 6424 file(s) [attempted 6424/9117 = 70%, 71 KB/s]Downloaded: 6584 file(s) [attempted 6584/9117 = 72%, 1083 KB/s]Downloaded: 6744 file(s) [attempted 6744/9117 = 73%, 6049 KB/s]Downloaded: 6941 file(s) [attempted 6941/9117 = 76%, 519 KB/s]Downloaded: 7133 file(s) [attempted 7133/9117 = 78%, 1618 KB/s]Downloaded: 7307 file(s) [attempted 7307/9117 = 80%, 537 KB/s]Downloaded: 7470 file(s) [attempted 7470/9117 = 81%, 1051 KB/s]Downloaded: 7603 file(s) [attempted 7603/9117 = 83%, 395 KB/s]Downloaded: 7701 file(s) [attempted 7701/9117 = 84%, 198 KB/s]Downloaded: 7878 file(s) [attempted 7878/9117 = 86%, 355 KB/s]Downloaded: 8047 file(s) [attempted 8047/9117 = 88%, 817 KB/s]Downloaded: 8229 file(s) [attempted 8229/9117 = 90%, 514 KB/s]Downloaded: 8417 file(s) [attempted 8417/9117 = 92%, 149 KB/s]Downloaded: 8592 file(s) [attempted 8592/9117 = 94%, 947 KB/s]Downloaded: 8783 file(s) [attempted 8783/9117 = 96%, 413 KB/s]Downloaded: 8914 file(s) [attempted 8914/9117 = 97%, 4232 KB/s]Downloaded: 9057 file(s) [attempted 9057/9117 = 99%, 609 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 609 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+✔ [6750/6760] Built FloodLeanMassConservationKrylov.Spec.MassConservationKrylov (1.5s)
+✔ [6752/6760] Built FloodLeanMassConservationKrylov.Proof.FluxBalance (1.5s)
+✔ [6754/6760] Built FloodLeanMassConservationKrylov.Proof.TableQuantization (1.8s)
+✔ [6756/6760] Built FloodLeanMassConservationKrylov.Proof.KrylovSpd (2.1s)
+✔ [6758/6760] Built FloodLeanMassConservationKrylov.Witness.MassConservationKrylov (1.5s)
+Build completed successfully (6760 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 208 declarations in FloodLeanMassConservationKrylov, 11 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 5 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=bubblewrap bwrap=/usr/bin/bwrap rebuilt=1
+Resolving dependencies
+Building Challenge
+✔ [6750/6756] Built FloodLeanMassConservationKrylov.Spec.MassConservationKrylov (1.2s)
+⚠ [6752/6756] Built Challenge.MassConservationKrylov (1.2s)
+warning: Challenge/MassConservationKrylov.lean:22:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:28:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:35:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:45:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:51:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:65:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:93:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:108:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:125:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:137:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:143:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:160:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:174:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:180:8: declaration uses `sorry`
+warning: Challenge/MassConservationKrylov.lean:187:8: declaration uses `sorry`
+✔ [6754/6756] Built Challenge (1.1s)
+Build completed successfully (6756 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanMassConservationKrylov.fv_internal_flux_telescoping, FloodLeanMassConservationKrylov.fv_subdomain_flux_balance, FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert, FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid, FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid, FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd, FloodLeanMassConservationKrylov.zero_storage_not_posDef, FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound, FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound, FloodLeanMassConservationKrylov.multi_step_mass_drift_bound, FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound, FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound, FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet, FloodLeanMassConservationKrylov.table_stage_shift_lower_bound, FloodLeanMassConservationKrylov.quantized_table_step_mass_bound, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [6752/6762] Built FloodLeanMassConservationKrylov.Proof.FluxBalance (1.4s)
+✔ [6754/6762] Built FloodLeanMassConservationKrylov.Proof.TableQuantization (1.6s)
+✔ [6756/6762] Built FloodLeanMassConservationKrylov.Proof.KrylovSpd (1.9s)
+✔ [6758/6762] Built FloodLeanMassConservationKrylov.Witness.MassConservationKrylov (1.4s)
+✔ [6760/6762] Built Solution (1.0s)
+Build completed successfully (6762 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodLeanMassConservationKrylov.fv_internal_flux_telescoping, FloodLeanMassConservationKrylov.fv_subdomain_flux_balance, FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert, FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid, FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid, FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd, FloodLeanMassConservationKrylov.zero_storage_not_posDef, FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound, FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound, FloodLeanMassConservationKrylov.multi_step_mass_drift_bound, FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound, FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound, FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet, FloodLeanMassConservationKrylov.table_stage_shift_lower_bound, FloodLeanMassConservationKrylov.quantized_table_step_mass_bound, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 28147 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-leche: accepted 28146 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul
+con-ron: accepted 28146 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=59d1689904cc6145735e8a2f8aae101db6adcd305b8770a52254572864d5372e
+
+GATE PASS
+[timing] host=github-actions-ubuntu-24.04 total_ms=214163 exit_code=0

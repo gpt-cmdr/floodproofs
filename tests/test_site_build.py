@@ -89,7 +89,7 @@ class SiteBuildTests(unittest.TestCase):
                                         "domains/subgrid_tilted_weir_impossibility",
                                         "domains/lts_drd_conservation",
                                         "domains/kron_lts_nepin_guarantees",
-                                        "domains/cheb_eft_delestre_barriers"})
+                                        "domains/cheb_eft_delestre_barriers", "domains/mass_conservation_krylov"})
         for domain, receipt in receipts.items():
             with self.subTest(domain=domain):
                 path = REPO / "registry" / "certificates" / receipt["certificate"].rsplit("/", 1)[1]
@@ -161,8 +161,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue(barriers["receipt"]["certificate"].endswith("/20261227T010319Z-d2f82ce1.json"))
         mass = next(p for p in proofs_json["core_packs"] if p["id"] == "mass_conservation_krylov")
         self.assertEqual(len(mass["theorems"]), 15)
-        self.assertEqual(mass["trust_tier"], "local_hypothesis")
-        self.assertIsNone(mass["receipt"])
+        self.assertEqual(mass["trust_tier"], "tier_a_slsa")
+        self.assertTrue(mass["receipt"]["certificate"].endswith("/20261228T133353Z-59d16899.json"))
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")

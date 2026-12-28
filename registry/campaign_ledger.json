@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ledger_id": "floodproofs-public-campaign-ledger",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "scope": "Public FloodProofs campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
@@ -124,6 +124,25 @@
       "notes": "This entry records the Tier A gate of packs that were merged; it does not count drafts or rejected statements. The pack READMEs were written before the runs and do not record the attestation. They are unchanged because gate.sh hashes every file in a domain.",
       "evidence": ["registry/certificates/20261226T234938Z-bcb1f4b7.json", "registry/certificates/20261226T235959Z-9fd6b39c.json", "registry/certificates/20261227T000711Z-2a79a637.json", "registry/certificates/20261227T001341Z-86835b5e.json", "registry/certificates/20261227T001946Z-ce47fc32.json", "registry/certificates/20261227T005310Z-57f35fcb.json", "registry/certificates/20261227T010319Z-d2f82ce1.json"],
       "external": ["https://github.com/gpt-cmdr/floodproofs/actions/runs/52026679699", "https://github.com/gpt-cmdr/floodproofs/actions/runs/52027801778", "https://github.com/gpt-cmdr/floodproofs/actions/runs/52028668353", "https://github.com/gpt-cmdr/floodproofs/actions/runs/52029432968", "https://github.com/gpt-cmdr/floodproofs/actions/runs/52030175753", "https://github.com/gpt-cmdr/floodproofs/actions/runs/52033658614", "https://github.com/gpt-cmdr/floodproofs/actions/runs/52034649477"]
+    },
+    {
+      "id": "tier-a-mass-conservation-krylov",
+      "title": "Mass balance, Krylov and table-bias pack: boundary probes and Tier A receipt (15 frozen L1 theorems)",
+      "lane": "track2",
+      "status": "merged",
+      "date": "2026-12-28",
+      "visibility": "public",
+      "target": "PR #54",
+      "denominators": {"candidates": 3, "pass": 1, "refuted": 1, "open": 1},
+      "records": [
+        {"id": "tier-a-gate", "hypothesis": "The 15 frozen theorems of domains/mass_conservation_krylov pass the clean-room Tier A gate.", "outcome": "PASS", "evidence": "Run 52305002496 on main at d367f5b2 passed GATE_SH_VERSION=3 (bubblewrap --paranoid): 208 declarations audited with 0 failures, 11 witness-audited headlines. SLSA attestation 87880806; receipt registry/certificates/20261228T133353Z-59d16899.json."},
+        {"id": "engine-always-meets-hypotheses", "hypothesis": "fast-unsteady v0.6.0 meets the acceptance hypotheses on every returned step of the probe cases.", "outcome": "REFUTED", "evidence": "In 20 library cases, 25 of 576 solved steps missed the stage tolerance once drained cells were raised to their beds, and 6 steps were returned without a solve. Water was made where cells dry. Where every cell stayed wet, the returned steps balanced to rounding with the default solver. See domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md."},
+        {"id": "engine-project-scale", "hypothesis": "The probe results carry over to project-scale models and other engine releases.", "outcome": "OPEN", "evidence": "The probes used small channel models and one release. Paths that were not run are listed under Not tested in the probe report."}
+      ],
+      "first_unjustified_step": "That the steps a compiled solver returns meet the exact-arithmetic hypotheses of these theorems. The probes show cases with drying cells where they do not.",
+      "notes": "The pack README was written before the Tier A run and does not record the attestation. It is unchanged because gate.sh hashes every file in a domain.",
+      "evidence": ["registry/certificates/20261228T133353Z-59d16899.json", "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md", "reviews/thm-mass-conservation-krylov/round-2/README.md"],
+      "external": ["https://github.com/gpt-cmdr/floodproofs/actions/runs/52305002496", "https://github.com/gpt-cmdr/floodproofs/pull/54"]
     },
     {
       "id": "faer-sprint1",
