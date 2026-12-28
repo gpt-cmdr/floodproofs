@@ -1,0 +1,574 @@
+{
+  "schema": 1,
+  "item": "thm-mass-conservation-krylov",
+  "round": 2,
+  "referee": "Google Gemini (R-0, R-A, R-B and R-F, fresh contexts)",
+  "date": "2026-12-28",
+  "recommendation": "ACCEPT",
+  "source": "reviews/thm-mass-conservation-krylov/round-2/pass-3-r-a.md",
+  "source_sha256": "0e0cda46ca594d6ec5a7e410465fee97b92fdb9e440a2de5dfbaf8c719c01b51",
+  "inputs": [
+    {
+      "path": "domains/mass_conservation_krylov/Challenge.lean",
+      "sha256": "8422cd1a4ee742c36f23977c0512d6d06993549744f3d195c71548cb9458ed1f"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/Challenge/MassConservationKrylov.lean",
+      "sha256": "93cc44225ef71a1201d14524152b7e564e0ea48ed500794aab1e763dd7db5958"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/FluxBalance.lean",
+      "sha256": "cc28b2226a79e50becdfbfba33761a3f31ce92a53a6b6557338f1918b13a461e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/KrylovSpd.lean",
+      "sha256": "fc23f629c088589160bdd900a588a7aff160a04b089d2aee6365ce45b3ea9f9d"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/TableQuantization.lean",
+      "sha256": "eea68830458a5bc501f13d96864b828a6acc6fb7a3a6979e80786b78743f0223"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean",
+      "sha256": "9ff375205fefe4770d304c1c7f2b9b245d29fd0df62811d0987d38c49736e11e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Witness/MassConservationKrylov.lean",
+      "sha256": "7e04fef72cc262a71b3274bbf370eb19c57ccfd6ff8c4aa0b4de069441ca414e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/README.md",
+      "sha256": "92cad50aeb29a6ed14a81ea311f88201ee8ee14535d7b1bfa2ba0be6b88828d3"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/Solution.lean",
+      "sha256": "6cc28e762a59ebac8a57368273ee480a7c5b79e721c240f20939db937dac5e9d"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/comparator.json",
+      "sha256": "d2a2ced6c6829dad1a6d9f90df8a1dc0be3459188ffe0baa067a3c1ac53be6f5"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/RAW_SHA256SUMS.txt",
+      "sha256": "1702b14e182c345695e20dc8ad83e208e1fbde6f4fc02dc5dbeb108dedc5d148"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md",
+      "sha256": "91ac3fb2f7ce15f151901f179bfbaf17e3a57835b1c56ad254061c105783d3bc"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+      "sha256": "f7f8762585c678e77d3efd9c867b7f58650b41ebc638843c9b7ea179296c2b42"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/provenance.json",
+      "sha256": "17b580f9dcf9569ca13c489c2714927cff425a545eb7fcaf82521a39a8d7b007"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
+      "sha256": "423a669bb7e8d8a1fde82a9ddee3cc9aa24789a1b986176f4269e4771a7356e9"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/knot_below_bed_mkl.csv",
+      "sha256": "198c262b7055744d0e5e4383347398da7ae7fcd728e308a46073cf8dba4d3712"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/prism_wave_mkl.csv",
+      "sha256": "1f0e06d662a829f6db2c3527876e39d15392f2ee9e7edb8abb00b65f6da6533d"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_courant_mkl.csv",
+      "sha256": "6466619a242f0033c1b6903dcc5122b0e26165bebef14ffac8605f26bdaf8351"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_theta_06_mkl.csv",
+      "sha256": "e990fbb8e39036bee190413aa2245c32475589a5cc056f16d801796dddd93946"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_wave_mkl.csv",
+      "sha256": "7a29b3e8b3599985d8f1befb65e5fdff7422bc0bbc73bf8c9a799c6162eab75e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_wide_mkl.csv",
+      "sha256": "9b2a88262bebe2ebcca8bcc3a78119b892433df6a700f6b677e75133f7afdd84"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_withdrawal_mkl.csv",
+      "sha256": "378e73e0bf6a82a80502a6ccc46903e198cb67c032d0868fcf81b8e3b6a82efc"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/lake-manifest.json",
+      "sha256": "b99a217c3f1aa93a4c189398bb3b5f22e80075288a378f2a438b99f9489dd9b9"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/lakefile.toml",
+      "sha256": "22507179a059f12ff84794f8c17bb5962d4974b8a6f102ff25c353bd0acd2206"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/lean-toolchain",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/.gitignore",
+      "sha256": "4225b7524eeec5c5159a05beadc8dec22e9eccb5a49a9d2d76b300a878dfe67e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/Cargo.lock",
+      "sha256": "7624605840bd1c8abbf1b9c2ae2468727f55553c3ff9ccd9bedbcc0017b7af20"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/Cargo.toml",
+      "sha256": "14e1c2c251498d4ee6c62ce0ca3e2f6cc65759269e32bf5ead86a95da575f3ed"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+      "sha256": "4395d045af62a7d37648ca5d71ab8514bb574752740e28bdd2336a02443637dd"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/build.rs",
+      "sha256": "c267277e603eeeebb77e1c56e8af5b0250f93f2d27e7732bc01c2bb05bc1ddcb"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/record.py",
+      "sha256": "a6707cab44f07007092394feb095dab9946a9873dc3373530893a5d6f858731e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py",
+      "sha256": "e30075ceb2c398ff2a8b34bc6a0b01be0523425c75db936d80a282260e3d15c1"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/json.rs",
+      "sha256": "9ae01dcb89f62b5377077df4a4c1ffe9e9601db0ae113fe8b37b2c833bdac866"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/main.rs",
+      "sha256": "398dd9ef7e117db6602d51fec03dc4766fc27df150399c6cbb53e286751b5003"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/systems.rs",
+      "sha256": "797e80ef413999b2889ad05ea2e7e023d9d769eb2e633e69d8198ddd0ec700bb"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/tables.rs",
+      "sha256": "20f8c41eb71cdb0c638a29945ea60a8ec8222d1dea27618b5d1eb5b2060429f8"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs",
+      "sha256": "d10d657b839984db065142a2ef6703f09885006c498b5576dbeac8a63c0ad7b1"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/spec/SHA256SUMS.txt",
+      "sha256": "e2c2b85f6385992dbd76d7f42f09a6ff16e51de34693426a9a179ec006e0662f"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/spec/headline.txt",
+      "sha256": "4074f9cde5bc7dbf83731b05a03b72a1e26645ffce43f88344428e47beca02f7"
+    },
+    {
+      "path": "registry/items/thm-mass-conservation-krylov.json",
+      "sha256": "68810b02b13d361f11ca2d92a60e5ea544a6e02e8a4a7c07a04d5ecd9e3a386f"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/ledger.json",
+      "sha256": "fd33d04e26a54ed721d519b9835b20d1770e0cdccbe8517117bc1655e8856bb8"
+    }
+  ],
+  "external_inputs": [
+    {
+      "repo": "gpt-cmdr/ras-commander-fast-unsteady",
+      "commit": "137af53e720ffa07bf11a5ff37ed805b07d23d46",
+      "path": "crates/fast-unsteady-2d/src/dw.rs"
+    }
+  ],
+  "findings": [
+    {
+      "id": "M1",
+      "severity": "major",
+      "state": "verified",
+      "title": "Source correspondence and executable boundary probes remain pending",
+      "finding": "The mathematical claims have been checked against their formal statements. The abstraction ledger still describes candidate probes. No pinned implementation or compiled boundary-probe results establish correspondence for these inputs.",
+      "evidence": [
+        "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean:25-39",
+        "reviews/thm-mass-conservation-krylov/round-1/audit.md"
+      ],
+      "required": "Before Track 2 acceptance, supply a reviewable source mapping and executable L2 results for the listed boundaries, then obtain independent review of that evidence.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Added a source mapping of every ledger row to fast-unsteady v0.6.0 at 137af53e720ffa07bf11a5ff37ed805b07d23d46 and ran boundary probes against it: 20 library cases and 28 runs of the released program. Hashed receipts are committed. The probes also record where the engine departs from the hypotheses, mainly water made where cells dry. Three fresh-context passes by another model family reviewed the evidence.",
+        "evidence": [
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/provenance.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/RAW_SHA256SUMS.txt",
+          "reviews/thm-mass-conservation-krylov/round-2/pass-3-r-a.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RA1-M1",
+      "severity": "major",
+      "state": "verified",
+      "title": "Released-program balance files were discarded",
+      "finding": "run_release.py writes each released-program FAST_UNSTEADY_VOLUME_BALANCE CSV into a TemporaryDirectory and deletes it after summarizing into release.json, so Row 5's theta=0.6 booking figures (7,383 ft^3, -0.0002 ft^3), the headline 10,540 ft^3 figure, and the 7 released-program rows cannot be independently recomputed from raw/ or RAW_SHA256SUMS.txt.",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py:67-84",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/RAW_SHA256SUMS.txt:1-62",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:5,27,57-64"
+      ],
+      "required": "Save the released-program per-step balance CSVs and refusal reports into the probe output directory, hash them in RAW_SHA256SUMS.txt, and include them in the raw review artifacts so every released-program figure is independently recomputable.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The balance files and refusals are kept and hashed, and the seven default-solver files are committed.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/RAW_SHA256SUMS.txt"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RA1-M2",
+      "severity": "major",
+      "state": "verified",
+      "title": "Tested dry cells were counted as untested",
+      "finding": "Row 8 reports '103 of 2,855 untested cell-steps kept a residual, and those carry the whole defect', but analyze.py ignores strict=true in wet_dry_strict (where dw.rs:1253-1254 calls all_cell_residual and tests all 136 dry cell-steps). Excluding wet_dry_strict yields 89 (pre-clamp) or 91 (post-clamp) of 2,719 truly untested cell-steps above 1e-6 ft^3; across all 14 cases post-clamp is 105 of 2,855. Row 8 also omits the >1e-6 ft^3 threshold and states 'those carry the whole defect' without qualifying pre-clamp vs post-clamp.",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:216-226",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:30",
+        "engine/crates/fast-unsteady-2d/src/dw.rs:1253-1257"
+      ],
+      "required": "Update analyze.py to respect t['strict'] when counting untested cells, and correct Row 8 prose to report the non-strict untested counts, state the 1e-6 ft^3 threshold, and distinguish pre-clamp from post-clamp residuals.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The strict test is respected and residuals are counted before and after the clamp.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RA1-M3",
+      "severity": "major",
+      "state": "verified",
+      "title": "Default-on skip and zero-diagonal branches were not probed",
+      "finding": "Independent engine grep found two default-on DiffusionWave::step branches omitted from both probes and 'Not tested': (1) dry_step_skip (dw.rs:922-932, 1828-1844, 2001-2037), which skips the solve with iterations=0 and maximum_volume_residual=0.0 even under an outward FaceTerm::Flux withdrawal on a dry mesh (dw.rs:2016; zero_iter_steps=0 in raw/); and (2) the zero-diagonal override 'if value == 0.0 { value = surface; }' (dw.rs:1216-1218, dw/fused.rs:165-167), with min_slope=909 ft^2 so d_i=0 (MC.2c/MC.2d) was never exercised in DiffusionWave::step. Opt-in bypasses (native_iteration_cap, outer2_skip, fenchel, aspin, empty_grid_ends_step, Jacobi direct fallback, AMG FP32 cycle), load-time repair_repeats (htab.rs:384), ActiveDomain (dw_active.rs, bypassed by Recorder), and ND-2 unbooked withdrawals (forcing.rs:1347-1360) are also absent from 'Not tested'.",
+      "evidence": [
+        "engine/crates/fast-unsteady-2d/src/dw.rs:215,922-932,1216-1218,1269-1394,1545-1559,1697-1717,1828-1844,2001-2037",
+        "engine/crates/fast-unsteady-2d/src/dw/fused.rs:165-167",
+        "engine/crates/fast-unsteady-2d/src/htab.rs:384",
+        "engine/crates/fast-unsteady-2d/src/forcing.rs:1347-1360",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:25-26,72-76"
+      ],
+      "required": "Add targeted L2 probes for the default-on dry_step_skip (including outward withdrawal on a dry mesh) and d_i=0 / zero-diagonal override paths (MC.2c/MC.2d), or explicitly document them alongside the untested opt-in bypasses, repair_repeats, ActiveDomain, and ND-2 booking in the ledger rows and 'Not tested'.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Added dry_step_skipped and four zero-slope cases. The remaining opt-in paths are listed under Not tested.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RA1-m1",
+      "severity": "minor",
+      "state": "verified",
+      "title": "Restart scope was overstated",
+      "finding": "Row 6 probes fresh in-memory DiffusionWave construction from the f64 stage vector (trace.rs:285-290), not restart-file I/O, Courant ladder reset on restart, or warm-up stepping, while Spec:36 summarizes this as 'same bits after restart' and 'Not tested' omits restart files and warm-up.",
+      "evidence": [
+        "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean:36",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs:285-290",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:28,72-76",
+        "engine/crates/fast-unsteady-bundle/src/restart.rs:234",
+        "engine/crates/fast-unsteady-2d/src/model/adaptive_run.rs:124-127"
+      ],
+      "required": "State in 'Not tested' (and clarify in Spec:36 if updating comments) that restart-file serialization/deserialization, Courant restart resets, and warm-up steps were not tested.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The row now says in-memory restart only. Restart files and warm-up are listed under Not tested.",
+        "evidence": [
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RA1-m2",
+      "severity": "minor",
+      "state": "verified",
+      "title": "Source line offsets and a formula shorthand",
+      "finding": "Minor source-line offsets and formula shorthand in evidence/README.md: Row 3 cites dw.rs:1213 (residual_area) instead of 1212,1216-1219; Row 4 cites dw.rs:1253-1340 for test and exit though step returns are at 1419-1471; Row 5 cites 1026-1050,1140-1160 instead of 1021-1046,1149-1162 and omits theta in p = K, g = -K z; Row 1 (1009-1023) overshoots FaceTerm::Interior (1009-1020); Row 2 (1846-1867) omits floor call sites (1875,1898); and Row 7 systems.rs:64 uses AmgOptions::default() rather than AmgSpdSolver::for_diffusion_wave() (dw.rs:2338).",
+      "evidence": [
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:23-29",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/systems.rs:64",
+        "engine/crates/fast-unsteady-2d/src/dw.rs:1009-1050,1149-1162,1212-1219,1419-1471,1875,1898,2338"
+      ],
+      "required": "Correct the line ranges in evidence/fast_unsteady_v060/README.md, qualify Row 5's p, g formula for theta < 1, and note or match for_diffusion_wave() in Row 7.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Corrected the line ranges and the formula for theta below 1.",
+        "evidence": [
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RBF1-B1",
+      "severity": "blocker",
+      "state": "verified",
+      "title": "Moved column mixed two quantities",
+      "finding": "The released-program rows of the 'Mass where cells dry' table report sum(|net_in_ft3|) (net storage turnover) in the 'Moved (ft3)' column defined as 'boundary inflow plus outflow, sources included', understating true boundary inflow plus outflow by 6.6x to 16.4x (e.g., prism_wave 386,900 vs 2,548,152 ft3; subgrid_wave 250,200 vs 2,607,399 ft3; knot_below_bed 158,500 vs 2,604,051 ft3) and mixing incompatible metrics with the library rows.",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py:92-93",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:194",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:54-71"
+      ],
+      "required": "Compute actual boundary inflow plus outflow for the released-program runs and regenerate release.json and the README table, or rename the JSON keys and separate/relabel the program column honestly as sum(|net_in_ft3|).",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The program rows now report boundary inflow plus outflow, like the library rows.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RBF1-B2",
+      "severity": "blocker",
+      "state": "verified",
+      "title": "Strict mode ignored and water attributed to the wrong cause",
+      "finding": "analyze.py ignores t['strict'] and hardcodes wet = [z > bed], misclassifying all 136 tested dry cell-steps (14 with residual > 1e-6 ft3) of wet_dry_strict as 'untested'. This falsifies README Row 8 ('103 of 2,855 untested cell-steps' instead of true non-strict pre-clamp '89 of 2,719'), hides that engine-tested residuals in wet_dry_strict reach 6.44e-4 ft (vs 3.6e-7 ft cited in Row 4), misattributes wet_dry_strict's 9.0 ft3 water creation (caused by the non-zero sub-bed Jacobian slope stopping linearly inside tau = 1e-3 ft) and knot_below_bed's stage-clamp volume (+673.23 ft3 in step 5 with 0 pre-clamp defect; +750 ft3/step in steps 6-12) to dry-cell skipping, and claims MC.3b held in all 540 steps without qualifying that 18 of 540 returned steps fail AcceptedCellwise.",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:167-182",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:5,29,33",
+        "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean:40",
+        "crates/fast-unsteady-2d/src/dw.rs:1253-1256,2335-2349",
+        "crates/fast-unsteady-2d/src/htab.rs:433-440"
+      ],
+      "required": "Make analyze.py respect t['strict'] when computing tested/untested metrics, regenerate analysis.json, correct Row 4, Row 8, intro prose, and Spec ledger Row 8 to report 89 of 2,719 non-strict pre-clamp untested cell-steps, qualify MC.3b as pre-clamp only (522/540 returned steps accepted), and describe all three drying-cell water-creation mechanisms (dry-cell skipping, strict-mode sub-bed Jacobian / tolerance budget, and first_knot < bed stage clamping).",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The strict test is respected, the counts are corrected and the water is split by cause.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RBF1-M1",
+      "severity": "major",
+      "state": "verified",
+      "title": "Linear residual included stage rounding",
+      "finding": "analyze.py computes linear_residual_l2_ft3 and linear_residual_relative using the float64-rounded stage change (fl(z + delta) - z) rather than the solver's returned delta, conflating stage-addition rounding with Krylov solver error and inflating the Krylov table's krylov_tol_1e-12 residual by 39.6x (7.526e-8 ft3 reported vs 1.902e-9 ft3 true ||A delta_solver - b||_2; direct Cholesky linear_residual_relative reported as 0.75-1.23 vs true ~1e-14).",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:129-141",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:45-49"
+      ],
+      "required": "Compute and report solver_linear_residual_l2_ft3 from system['delta'] separately from the rounded-update residual used for MC.3d, and update the Krylov table in evidence/fast_unsteady_v060/README.md accordingly.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The solver's own residual is reported apart from the residual of the stored stages.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RBF1-M2",
+      "severity": "major",
+      "state": "verified",
+      "title": "Booking check used the wrong precision",
+      "finding": "run_release.py:booking() passes float64 0.6 instead of the plan HDF's actual 0.6_f32 (0.60000002384185791), computes inflow() in float64 instead of the engine's float32 Hydrograph::at, and uses the 7-digit rounded step_error_ft3 column instead of full-precision storage[k] - storage[k-1] - net_in[k]. As a result, Row 5's reported booking sum (-0.0002 ft3; release.json -1.830e-4 ft3) and least_water_made (-1.230e-3 ft3) are script precision artifacts; independent exact-rational recomputation gives booking_sum = -1.320e-10 ft3 (algebraically 0 since Q_0 = Q_240 = 0 and dt = 30 s) and least_water_made = -4.384e-9 ft3.",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py:39-63,107",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/tables.rs:124",
+        "crates/fast-unsteady-2d/src/boundary.rs:119-135",
+        "crates/fast-unsteady-2d/src/volume_balance.rs:146",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:30"
+      ],
+      "required": "Use float32(0.6), exact float32 hydrograph interpolation, and full-precision storage[k] - storage[k-1] - net_in[k] in run_release.py:booking(), regenerate release.json, and update Row 5's booking sum.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "The check uses the plan's float32 theta, float32 inflow and full-precision volumes.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RBF1-M3",
+      "severity": "major",
+      "state": "verified",
+      "title": "No permanently dry cell and no zero storage slope",
+      "finding": "Shared control coverage is incomplete on two fronts: no library run includes a canonical C2 permanent dry high-ground cell (always_dry_cells = 0 across all 14 traces), and no library step exercises a zero storage slope (d_i = 0) or isolated-dry-cell zero-pivot guard (dw.rs:1215-1218; smallest storage_slope_ft2 across all 660 systems is 909.0 ft2). Neither gap is disclosed under 'Not tested'.",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs:149-192",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/tables.rs:201-207",
+        "crates/fast-unsteady-2d/src/dw.rs:1215-1219",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:33,74-78"
+      ],
+      "required": "Add a permanent dry high-ground cell (C2) and a zero-storage-slope / isolated-dry-cell step (C3) to the probe suite, or explicitly list both under 'Not tested' in evidence/fast_unsteady_v060/README.md.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Added high_ground and four zero-slope cases.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RBF1-m1",
+      "severity": "minor",
+      "state": "verified",
+      "title": "Grouped small corrections",
+      "finding": "Grouped minor issues: (1) README.md:67 'Program, knot_below_bed (no cell was raised)' is not logged in release.json; (2) README.md:72 omits that library wet_dry_strict used max_iterations = 60 (trace.rs:116) while the released-program fixture plans used 20 (channel.rs:321); (3) analyze.py:217 sets a cell's MC.4d factor to 0 when the cell drains dry at the new stage (no effect on the 0/0/2 violation counts on these runs); (4) README.md:54 rounds 48,340.536 to 48,340 instead of 48,341, README.md:30 gives p = K, g = -Kz which omits theta for theta < 1, and README.md:28 cites dw.rs:1213 instead of dw.rs:1212,1219 for the matrix diagonal.",
+      "evidence": [
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:28,30,54,67,72",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:217",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs:116",
+        "crates/fast-unsteady-cli/tests/common/channel.rs:321"
+      ],
+      "required": "Qualify '(no cell was raised)' as inferred or log it directly; note the 60 vs 20 iteration cap on strict-volume runs; fix analyze.py:217 on dry-drain steps; correct 48,340 to 48,341, the theta < 1 stage-face p/g formula, and the dw.rs:1212,1219 line pointer.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Each listed point was corrected or qualified.",
+        "evidence": [
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md",
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RA2-m1",
+      "severity": "minor",
+      "state": "verified",
+      "title": "Skipped steps booked under the wrong cause",
+      "finding": "'Where the water comes from' bullet 1 (evidence/fast_unsteady_v060/README.md:54) states that skipped draining cells account for 'all of the water in every default run with the first knot at the bed', whereas dry_step_skipped is also a default run with first knot at the bed whose 3,600 ft^3 comes from Mechanism 4 ('Steps not solved', bullet 4) and is bucketed under made_by_ft3.cells_the_test_skips in analysis.json. Also, analyze.py:219 comments that 'a skipped step tests nothing' while line 227 sets covered = [t['strict'] or z > b ...] without checking step['iterations'] > 0 (zero effect on the 20 recorded cases because dry_step_skipped has strict = false and z == b).",
+      "evidence": [
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:52-57",
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:219,227,245-248",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json"
+      ],
+      "required": "Optional editorial polish: qualify bullet 1 as 'every solved default run with the first knot at the bed' (or split skipped steps into their own made_by_ft3 bucket) and guard step['iterations'] > 0 in analyze.py:227.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Steps without a solve have their own counts and their own bucket.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RA2-m2",
+      "severity": "minor",
+      "state": "verified",
+      "title": "Zero-diagonal rows, exit citation and an unlisted path",
+      "finding": "Minor precision details in evidence/fast_unsteady_v060/README.md: (1) Row 3's '(1,158 rows of one case)' counts the 891 accepted systems (zero_slope_isolated), whereas refused zero_slope_light_rain also used the substitute diagonal on 610 rows across its 61 refused systems (covered qualitatively in Row 3b); (2) Row 4 cites 2d/dw.rs:1419-1478 for exit, though the if stage_converged exit block begins at :1427; and (3) 'Not tested' does not mention that DiffusionWave::step passes prepared = None so dw_partial.rs local outer-2 sub-grid systems are exercised only by the released program and not recorded in the library probe.",
+      "evidence": [
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:25,27,88-96",
+        "engine/crates/fast-unsteady-2d/src/dw.rs:1419-1478,1505-1665",
+        "engine/crates/fast-unsteady-2d/src/dw_partial.rs:582"
+      ],
+      "required": "Optional editorial tightening of the Row 3 parenthetical, Row 4 exit start line (:1427-1478), and a note on dw_partial.rs in 'Not tested'.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Refused-step rows are reported, the citation starts at line 1427 and the prepared-weight path is listed under Not tested.",
+        "evidence": [
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-A referee)"
+    },
+    {
+      "id": "RBF2-M1",
+      "severity": "major",
+      "state": "verified",
+      "title": "Unsolved steps counted as solved",
+      "finding": "analyze.py, analysis.json (made_by_ft3), and evidence/fast_unsteady_v060/README.md (Rows 4, 8, and 'Where the water comes from') conflate unsolved skipped steps (dry_step_skipped, iterations == 0) with dry-cell residual masking during solves: (1) README.md:62 states under 'Cells the test skips' that 'This is all of the water in every default run with the first knot at the bed', which is false for dry_step_skipped (strict=false, first knot at bed, 3,600 ft3 made by skipping the solve, bullet 4); (2) analysis.json has no steps_not_solved bucket in made_by_ft3 and books all 3,600.0 ft3 of dry_step_skipped into cells_the_test_skips; (3) analyze.py:224 computes covered = [t['strict'] or z > b ...] without gating on step['iterations'] > 0 despite its own comment at line 222 ('and a skipped step tests nothing'), even though dw.rs:895-906 skips dry steps before strict_volume is checked; and (4) Row 4 ('At the stage the last solve left, all 582 steps meet the 1e-3 ft tolerance') and Row 8 ('107 of 3,132 untested cell-steps', '114' after clamp, '582 solved stages', '557 returned ones') count dry_step_skipped's 6 unsolved steps (120 cell-steps, 6 > 1e-6 ft3, vacuously passing max([], default=0) <= tau) alongside the 576 solved steps (101 of 3,012 pre-clamp / 108 post-clamp untested cell-steps, 551 returned passing).",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:114-115,220-250",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:29,33,60-65",
+        "crates/fast-unsteady-2d/src/dw.rs:895-906"
+      ],
+      "required": "Gate covered in analyze.py:224 on step['iterations'] > 0, add a steps_not_solved bucket to made_by_ft3 so dry_step_skipped's 3,600 ft3 is separated from cells_the_test_skips, regenerate analysis.json, correct README.md:62 to exclude unsolved steps, and separate the 576 solved steps (101 of 3,012 / 108 untested cell-steps; 551 returned passing) from the 6 unsolved steps (6 of 120) in Rows 4 and 8.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Six steps without a solve are separated from the 576 solved steps in the script, the receipt and the text.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    },
+    {
+      "id": "RBF2-m1",
+      "severity": "minor",
+      "state": "verified",
+      "title": "Refused-step rows, exit citation and a sign",
+      "finding": "Row 3 (README.md:28) reports '(1,158 rows of one case)' for the zero-diagonal surface-area substitute, omitting the 610 substitute-diagonal rows across the 61 recorded refused solves of zero_slope_light_rain (a second case, which Row 3b itself describes) because analyze.py:135 only scans accepted-step systems (891 systems, excluding the 62 recorded refused-step systems). Minor citation and sign nits: README.md:29 cites dw.rs:1419-1478 (line 1419 is inside self.diag.enabled; actual exit is :1435-1478 and inner exit :1318-1324), and README.md:31 drops the minus sign on long_run's drift (-2.9e-5 ft3).",
+      "evidence": [
+        "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py:135,176-180,309-321",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md:10,28,29,31",
+        "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+        "crates/fast-unsteady-2d/src/dw.rs:1419-1478"
+      ],
+      "required": "Qualify Row 3's 1,158 rows as accepted-step systems or include the 610 refused-step rows of zero_slope_light_rain, update the Row 4 exit citation to dw.rs:1435-1478 (and :1318-1324), and restore the minus sign on -2.9e-5 ft3 in Row 6.",
+      "response": {
+        "type": "fix",
+        "by": "Anthropic Claude (builder)",
+        "text": "Added the 610 refused-step rows and restored the sign. The proposed citation dw.rs:1435 was not adopted because the exit condition starts at line 1427. The third pass agreed.",
+        "evidence": [
+          "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+          "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"
+        ]
+      },
+      "verified_by": "Google Gemini (R-B and R-F referee)"
+    }
+  ]
+}

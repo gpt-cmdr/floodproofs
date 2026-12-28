@@ -45,6 +45,8 @@
     "domains/mass_conservation_krylov/comparator.json",
     "reviews/thm-mass-conservation-krylov/round-1/statement_dossier.md",
     "reviews/thm-mass-conservation-krylov/round-1/audit.md",
+    "reviews/thm-mass-conservation-krylov/round-2/README.md",
+    "reviews/thm-mass-conservation-krylov/round-2/review_receipt.json",
     "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md",
     "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
     "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",

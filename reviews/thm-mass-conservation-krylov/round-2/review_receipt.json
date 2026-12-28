@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "reviewed_commit": "812a366531069ebb6b9d60c0f86e84511806b0a3",
+  "builder_family": "anthropic-claude",
+  "reviewer_family": "google-gemini",
+  "fresh_context": true,
+  "lanes": {
+    "R-A": {
+      "verdict": "CLEAR",
+      "open_blockers": 0,
+      "open_majors": 0
+    },
+    "R-B": {
+      "open_blockers": 0,
+      "open_majors": 0,
+      "verdict": "CLEAR",
+      "controls": {
+        "C2": "FLAGGED",
+        "C3": "FLAGGED"
+      }
+    },
+    "R-F": {
+      "open_blockers": 0,
+      "open_majors": 0,
+      "verdict": "CLEAR"
+    },
+    "R-0": {
+      "rederived": true,
+      "route": "First-principles finite-sum algebra, Cauchy-Schwarz/triangle inequalities, quadratic-form graph induction, Cayley-Hamilton, Hilbert projection, and exact rational arithmetic counterexample search",
+      "agrees": true,
+      "negation_attempted": true,
+      "counterexample_found": false
+    }
+  },
+  "first_unjustified_step": "Asserting that a compiled floating-point engine's executed step (assembled matrix A, preconditioner P, post-solve bed clamps, masked/skipped dry cells or unsolved dry steps, volume-table lookup/perturbation, and stopping checks) satisfies the exact-arithmetic hypotheses of Spec/MassConservationKrylov.lean (single-valued face flux with unmodified storage, frozen symmetric A = diag(d) + alpha B^T diag(t) B, fixed invertible P, residual acceptance on the returned state, consecutive linked states in AcceptedRun, and a single stage-independent relative factor delta_i in quantVol). Matches Proof/FluxBalance.lean:13-14, Proof/KrylovSpd.lean:15-16, and Proof/TableQuantization.lean:11-12.",
+  "controls_rerun": [
+    "C2",
+    "C3"
+  ],
+  "review_passes": 3,
+  "new_findings_last_pass": 0,
+  "saturation": "NOT_REACHED",
+  "verdict": "ACCEPT",
+  "open_blockers": 0,
+  "open_majors": 0,
+  "independent_recomputations": [
+    "Row 8 untested-cell and MC.3b counts across all 20 library traces (576 solved steps + 6 not-solved steps), plus Row 4 acceptance and high_ground cell 15",
+    "Row 3 and 3b matrix signs, zero-diagonal substitution (accepted and refused systems), and exact-rational SPD/WetAdj checks",
+    "Row 5 released-program runs from raw/release_runs/ (all 28 runs, including subgrid_theta_06 booking split)",
+    "Row 1, 2, 6, 7, 9, 10 and MC.3d bounds across raw/ traces, preconditioners.json, and storage_tables.json",
+    "Rows 4 and 8 aggregate counts across all 20 library traces (accepted/solved/not_solved steps, passing/failing returned steps, untested cell-steps > 1e-6 ft3 pre/post clamp, MC.3b violations)",
+    "made_by_ft3 water-made splits for dry_step_skipped, knot_below_bed, wet_dry_front, and wet_dry_strict (ft3)",
+    "All 11 library rows of 'Where the water comes from' table (Moved / Made / Most in one step, ft3)",
+    "Substitute-diagonal rows in accepted and refused systems (Row 3 / C3) and exact-LDLT SPD check on zero_slope_anchored",
+    "Receipt reproduction and full SHA-256 verification (analyze.py, RAW_SHA256SUMS.txt, provenance.json, spec/SHA256SUMS.txt, release.json)",
+    "Released-program MKL rows and subgrid_theta_06 booking split (ft3)"
+  ],
+  "files_reviewed": [
+    ".agents/skills/adversarial-referee/SKILL.md",
+    "AGENTS.md",
+    "domains/mass_conservation_krylov/Challenge.lean",
+    "domains/mass_conservation_krylov/Challenge/MassConservationKrylov.lean",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/FluxBalance.lean",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/KrylovSpd.lean",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/TableQuantization.lean",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean",
+    "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Witness/MassConservationKrylov.lean",
+    "domains/mass_conservation_krylov/README.md",
+    "domains/mass_conservation_krylov/Solution.lean",
+    "domains/mass_conservation_krylov/comparator.json",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/RAW_SHA256SUMS.txt",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/analysis.json",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/provenance.json",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/knot_below_bed_mkl.csv",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/prism_wave_mkl.csv",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_courant_mkl.csv",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_theta_06_mkl.csv",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_wave_mkl.csv",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_wide_mkl.csv",
+    "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release_runs/subgrid_withdrawal_mkl.csv",
+    "domains/mass_conservation_krylov/probes/fast_unsteady_v060/analyze.py",
+    "domains/mass_conservation_krylov/probes/fast_unsteady_v060/record.py",
+    "domains/mass_conservation_krylov/probes/fast_unsteady_v060/run_release.py",
+    "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/systems.rs",
+    "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/tables.rs",
+    "domains/mass_conservation_krylov/probes/fast_unsteady_v060/src/trace.rs",
+    "domains/mass_conservation_krylov/spec/SHA256SUMS.txt",
+    "engine/crates/fast-unsteady-2d/src/dw.rs",
+    "engine/crates/fast-unsteady-2d/src/dw_partial.rs",
+    "engine/crates/fast-unsteady-2d/src/forcing.rs",
+    "engine/crates/fast-unsteady-2d/src/geometry.rs",
+    "engine/crates/fast-unsteady-2d/src/htab.rs",
+    "engine/crates/fast-unsteady-2d/src/model.rs",
+    "engine/crates/fast-unsteady-linalg/src/amg.rs",
+    "engine/crates/fast-unsteady-linalg/src/jacobi.rs",
+    "engine/crates/fast-unsteady-swe-mode2/src/kernels.rs",
+    "registry/items/thm-mass-conservation-krylov.json",
+    "reviews/thm-mass-conservation-krylov/round-1/ledger.json",
+    "site/build_site.py",
+    "site/verify_site.py",
+    "tests/test_site_build.py"
+  ]
+}
