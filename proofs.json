@@ -9,8 +9,8 @@
     "counts_basis": "Counts as of 2026-12-28, for the repository tree this site was built from. The public site is built from main only.",
     "core_packs": 28,
     "core_frozen_theorems": 531,
-    "tier_a_slsa_packs": 12,
-    "tier_a_slsa_theorems": 211,
+    "tier_a_slsa_packs": 13,
+    "tier_a_slsa_theorems": 226,
     "community_proof_submissions": 3,
     "lean_toolchain": "leanprover/lean4:v4.36.0",
     "trust_tiers": {
@@ -1445,8 +1445,8 @@
       "path": "domains/mass_conservation_krylov",
       "package": "FloodLeanMassConservationKrylov",
       "title": "Finite-volume mass balance, SPD Krylov validity and volume-table bias",
-      "trust_tier": "local_hypothesis",
-      "verification_label": "Local replay · HYPOTHESIS",
+      "trust_tier": "tier_a_slsa",
+      "verification_label": "Tier A SLSA on main (run 52305002496)",
       "rungs": "L1",
       "lean_toolchain": "leanprover/lean4:v4.36.0",
       "theorem_count": 15,
@@ -1484,7 +1484,12 @@
       "github_url": "https://github.com/gpt-cmdr/floodproofs/tree/main/domains/mass_conservation_krylov",
       "readme_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/mass_conservation_krylov/README.md",
       "comparator_url": "https://github.com/gpt-cmdr/floodproofs/blob/main/domains/mass_conservation_krylov/comparator.json",
-      "receipt": null
+      "receipt": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261228T133353Z-59d16899.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52305002496",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:e5f6175d559a221a8f29a46cd83976e0bf62babf3f337870ab595f707635544b",
+        "sha256": "e5f6175d559a221a8f29a46cd83976e0bf62babf3f337870ab595f707635544b"
+      }
     }
   ],
   "community_proofs": [

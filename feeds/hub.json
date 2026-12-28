@@ -21,13 +21,13 @@
     {
       "value": "28",
       "label": "Lean 4 proof packs",
-      "detail": "12 Tier A SLSA + 16 without a receipt",
+      "detail": "13 Tier A SLSA + 15 without a receipt",
       "category": "pack"
     },
     {
-      "value": "211",
+      "value": "226",
       "label": "Tier A SLSA theorems on main",
-      "detail": "12 packs, each with a signed receipt",
+      "detail": "13 packs, each with a signed receipt",
       "category": "pack"
     },
     {
@@ -56,9 +56,10 @@
       "domains/subgrid_tilted_weir_impossibility",
       "domains/lts_drd_conservation",
       "domains/kron_lts_nepin_guarantees",
-      "domains/cheb_eft_delestre_barriers"
+      "domains/cheb_eft_delestre_barriers",
+      "domains/mass_conservation_krylov"
     ],
-    "theorems": 211,
+    "theorems": 226,
     "receipts": {
       "domains/swmm": {
         "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261210T162104Z-81d92580.json",
@@ -131,6 +132,12 @@
         "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52034649477",
         "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f",
         "sha256": "692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f"
+      },
+      "domains/mass_conservation_krylov": {
+        "certificate": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/certificates/20261228T133353Z-59d16899.json",
+        "actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/52305002496",
+        "sigstore": "https://api.github.com/repos/gpt-cmdr/floodproofs/attestations/sha256:e5f6175d559a221a8f29a46cd83976e0bf62babf3f337870ab595f707635544b",
+        "sha256": "e5f6175d559a221a8f29a46cd83976e0bf62babf3f337870ab595f707635544b"
       }
     },
     "benchmark1d2d_actions_run": "https://github.com/gpt-cmdr/floodproofs/actions/runs/48589921937",
@@ -240,7 +247,7 @@
       "counts_basis": "Counts as of 2026-12-28, for the repository tree this site was built from. The public site is built from main only.",
       "packages_on_main": 28,
       "frozen_theorems_on_main": 531,
-      "tier_a_slsa_theorems": 211,
+      "tier_a_slsa_theorems": 226,
       "checkers": "official Lean kernel + 5 external checkers (bubblewrap --paranoid)"
     }
   },
@@ -468,7 +475,7 @@
       "path": "domains/mass_conservation_krylov",
       "theorems": 15,
       "rungs": "L1",
-      "tier": "Local replay · HYPOTHESIS",
+      "tier": "Tier A SLSA on main (run 52305002496)",
       "toolchain": "Lean v4.36.0",
       "url": "https://floodproofs.com/proofs#mass_conservation_krylov"
     }
@@ -1253,11 +1260,11 @@
       "category": "pack",
       "category_label": "Proofs & Benchmarks",
       "title": "Lean 4 Formal Proof Registry: Hydraulic Invariants, Analytic Benchmarks & Extracted Rust Guards",
-      "summary": "28 isolated Lean 4 v4.36.0 proof packs — including 12 Tier A SLSA kernel-verified packs. They cover analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), subgrid storage & conveyance bias (18 theorems), and 7 packs on solver certificates, conservation, local time stepping and stability limits (51 theorems). The registry also lists three packs about Lean models that Charon/Aeneas extracted from Rust (HYPOTHESIS, no Tier A receipt) and separate published community Lean proofs.",
+      "summary": "28 isolated Lean 4 v4.36.0 proof packs — including 13 Tier A SLSA kernel-verified packs. They cover analytic 1D/2D shallow-water benchmarks (Benchmark1D2D, 63 theorems), SWMM side-orifice and surcharged step-limiter invariants for OpenSWMM Engine, developed by HydroCouple (29 theorems), flow- and depth-varying roughness (29 theorems), sparse direct-solver invariants (21 theorems), subgrid storage & conveyance bias (18 theorems), and 7 packs on solver certificates, conservation, local time stepping and stability limits (51 theorems). The registry also lists three packs about Lean models that Charon/Aeneas extracted from Rust (HYPOTHESIS, no Tier A receipt) and separate published community Lean proofs.",
       "status": [
         "FORMAL PROOF REGISTRY",
         "28 PACKS · 531 THEOREMS",
-        "211 TIER A SLSA"
+        "226 TIER A SLSA"
       ],
       "receipt": "Machine-readable at /proofs.json · 6 checkers (official kernel + 5 external) · bubblewrap --paranoid",
       "url": "https://floodproofs.com/proofs",
@@ -1529,7 +1536,7 @@
   "articles_rss": "https://floodproofs.com/feeds/articles.xml",
   "ledger": {
     "source": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/campaign_ledger.json",
-    "snapshot_date": "2026-12-26",
+    "snapshot_date": "2026-12-28",
     "campaigns": [
       {
         "id": "swmm-t12-t13",
@@ -1604,6 +1611,19 @@
         "denominators": {
           "candidates": 8,
           "pass": 7,
+          "open": 1
+        }
+      },
+      {
+        "id": "tier-a-mass-conservation-krylov",
+        "title": "Mass balance, Krylov and table-bias pack: boundary probes and Tier A receipt (15 frozen L1 theorems)",
+        "lane": "track2",
+        "status": "merged",
+        "date": "2026-12-28",
+        "denominators": {
+          "candidates": 3,
+          "pass": 1,
+          "refuted": 1,
           "open": 1
         }
       },
