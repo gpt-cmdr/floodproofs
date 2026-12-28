@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 330" width="980" height="330" role="img" aria-label="Wall time and peak memory for the 5.37 million cell Guadalupe benchmark">
+<rect x="0" y="0" width="980" height="330" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#191919">Guadalupe, 5,365,818 cells: 20 simulated minutes in 53 steps</text>
+<text x="24.0" y="62.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#191919">a. Wall time, seconds</text>
+<line x1="116.0" y1="78.0" x2="116.0" y2="220.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="116.0" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">0</text>
+<line x1="220.7" y1="78.0" x2="220.7" y2="220.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="220.7" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">200</text>
+<line x1="325.3" y1="78.0" x2="325.3" y2="220.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="325.3" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">400</text>
+<line x1="430.0" y1="78.0" x2="430.0" y2="220.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="430.0" y="238.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">600</text>
+<text x="106.0" y="92.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Native,</text>
+<text x="106.0" y="107.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">8 cores</text>
+<path d="M116.0 84.0H371.5Q375.5 84.0 375.5 88.0V102.0Q375.5 106.0 371.5 106.0H116.0Z" fill="#8a8a8a"/>
+<text x="381.5" y="99.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">495.9 s</text>
+<text x="106.0" y="146.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">v0.6.0 CPU,</text>
+<text x="106.0" y="161.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">8 cores</text>
+<path d="M116.0 138.0H212.9Q216.9 138.0 216.9 142.0V156.0Q216.9 160.0 212.9 160.0H116.0Z" fill="#257de0"/>
+<text x="222.9" y="153.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">192.7 s</text>
+<text x="106.0" y="200.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">v0.6.0 GPU</text>
+<text x="106.0" y="215.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">(A10)</text>
+<path d="M116.0 192.0H157.7Q161.7 192.0 161.7 196.0V210.0Q161.7 214.0 157.7 214.0H116.0Z" fill="#f47230"/>
+<text x="167.7" y="207.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">87.3 s</text>
+<line x1="116.0" y1="78.0" x2="116.0" y2="220.0" stroke="#9a9a9a" stroke-width="1.0"/>
+<text x="520.0" y="62.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#191919">b. Peak memory, GiB</text>
+<line x1="612.0" y1="78.0" x2="612.0" y2="244.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="612.0" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">0</text>
+<line x1="700.6" y1="78.0" x2="700.6" y2="244.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="700.6" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">20</text>
+<line x1="789.2" y1="78.0" x2="789.2" y2="244.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="789.2" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">40</text>
+<line x1="877.8" y1="78.0" x2="877.8" y2="244.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="877.8" y="262.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">60</text>
+<text x="602.0" y="92.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Native,</text>
+<text x="602.0" y="107.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">8 cores</text>
+<path d="M612.0 84.0H854.0Q858.0 84.0 858.0 88.0V102.0Q858.0 106.0 854.0 106.0H612.0Z" fill="#8a8a8a"/>
+<text x="864.0" y="99.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">55.5 host</text>
+<text x="602.0" y="146.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">v0.6.0 CPU,</text>
+<text x="602.0" y="161.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">8 cores</text>
+<path d="M612.0 138.0H707.6Q711.6 138.0 711.6 142.0V156.0Q711.6 160.0 707.6 160.0H612.0Z" fill="#257de0"/>
+<text x="717.6" y="153.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">22.5 host</text>
+<text x="602.0" y="212.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">v0.6.0 GPU</text>
+<text x="602.0" y="227.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">(A10)</text>
+<path d="M612.0 192.0H699.6Q703.6 192.0 703.6 196.0V210.0Q703.6 214.0 699.6 214.0H612.0Z" fill="#f47230"/>
+<text x="709.6" y="207.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">20.7 host</text>
+<path d="M612.0 216.0H649.6Q653.6 216.0 653.6 220.0V234.0Q653.6 238.0 649.6 238.0H612.0Z" fill="#c2410c"/>
+<text x="659.6" y="231.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">9.4 GPU</text>
+<line x1="612.0" y1="78.0" x2="612.0" y2="244.0" stroke="#9a9a9a" stroke-width="1.0"/>
+<text x="24.0" y="288.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">Full output, cold start. The v0.6.0 runs miss the 0.01 ft grade: 99.82% of wet cell-rows agree within 0.01 ft and the largest difference is 2.36 ft.</text>
+<text x="24.0" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">The benchmark joins ten models into one mesh area. No flow passes between them.</text>
+</svg>

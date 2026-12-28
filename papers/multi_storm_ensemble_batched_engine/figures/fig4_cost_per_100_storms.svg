@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 740" width="980" height="740" role="img" aria-label="Cost per 100 storms for each benchmark case">
+<rect x="0" y="0" width="980" height="740" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#191919">Cost per 100 storm windows on one A10 VM at $1.29 per hour</text>
+<text x="24.0" y="52.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#595959">Cost is price times wall time. Compare markers within a row; windows differ between rows.</text>
+<circle cx="30.0" cy="76.0" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="42.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">Native, one at a time</text>
+<polygon points="188.5,70.5 199.5,70.5 199.5,81.5 188.5,81.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="206.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">GPU, one at a time</text>
+<polygon points="344.0,69.4 350.6,81.2 337.4,81.2" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="356.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">GPU, best batch tested</text>
+<polygon points="522.0,69.1 528.9,76.0 522.0,82.9 515.1,76.0" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="534.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">Mode 2, one at a time (not a parity engine)</text>
+<line x1="274.5" y1="96.0" x2="274.5" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="274.5" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.02</text>
+<line x1="352.4" y1="96.0" x2="352.4" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="352.4" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.05</text>
+<line x1="411.4" y1="96.0" x2="411.4" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="411.4" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.10</text>
+<line x1="470.3" y1="96.0" x2="470.3" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="470.3" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.20</text>
+<line x1="548.3" y1="96.0" x2="548.3" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="548.3" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.50</text>
+<line x1="607.2" y1="96.0" x2="607.2" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="607.2" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$1</text>
+<line x1="666.2" y1="96.0" x2="666.2" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="666.2" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$2</text>
+<line x1="744.1" y1="96.0" x2="744.1" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="744.1" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$5</text>
+<line x1="803.1" y1="96.0" x2="803.1" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="803.1" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$10</text>
+<line x1="862.1" y1="96.0" x2="862.1" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="862.1" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$20</text>
+<line x1="940.0" y1="96.0" x2="940.0" y2="644.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="940.0" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$50</text>
+<text x="238.0" y="121.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">MIDG02, DW, 4 h</text>
+<line x1="664.5" y1="117.5" x2="914.1" y2="117.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="914.1" cy="117.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="716.1,112.0 727.1,112.0 727.1,123.0 716.1,123.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="664.5,110.9 671.1,122.7 657.9,122.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="148.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Cummins, SWE, 10 min</text>
+<line x1="467.7" y1="144.5" x2="861.7" y2="144.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="861.7" cy="144.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="613.2,139.0 624.2,139.0 624.2,150.0 613.2,150.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="577.5,137.9 584.1,149.7 570.9,149.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="467.7,137.6 474.6,144.5 467.7,151.4 460.8,144.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="175.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Guadalupe, DW, 20 min</text>
+<line x1="704.2" y1="171.5" x2="852.0" y2="171.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="852.0" cy="171.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="698.7,166.0 709.7,166.0 709.7,177.0 698.7,177.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="202.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">EastGalvBay, SWE, 10 min</text>
+<line x1="451.4" y1="198.5" x2="846.8" y2="198.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="846.8" cy="198.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="451.4,191.6 458.3,198.5 451.4,205.4 444.5,198.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="229.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">UPGU3, SWE, 3 h</text>
+<line x1="599.1" y1="225.5" x2="839.4" y2="225.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="839.4" cy="225.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="677.1,220.0 688.1,220.0 688.1,231.0 677.1,231.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="599.1,218.9 605.7,230.7 592.5,230.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="256.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Kalamazoo, SWE, 30 min</text>
+<line x1="388.0" y1="252.5" x2="826.9" y2="252.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="826.9" cy="252.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="638.9,247.0 650.0,247.0 650.0,258.0 638.9,258.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="437.5,245.9 444.2,257.7 430.9,257.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="388.0,245.6 394.9,252.5 388.0,259.4 381.1,252.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="283.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">MIDG02, SWE, 36 min</text>
+<line x1="413.9" y1="279.5" x2="825.5" y2="279.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="825.5" cy="279.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="645.3,274.0 656.3,274.0 656.3,285.0 645.3,285.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="572.0,272.9 578.6,284.7 565.4,284.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="413.9,272.6 420.8,279.5 413.9,286.4 407.0,279.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="310.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Bald Eagle p06, DW, 5 d</text>
+<line x1="762.9" y1="306.5" x2="762.9" y2="306.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="762.9" cy="306.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="337.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Galveston, SWE, 6 min</text>
+<line x1="461.8" y1="333.5" x2="754.7" y2="333.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="754.7" cy="333.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="497.9,328.0 508.9,328.0 508.9,339.0 497.9,339.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="461.8,326.9 468.5,338.7 455.2,338.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="364.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">EastGalvBay, DW, 10 min</text>
+<line x1="489.7" y1="360.5" x2="750.6" y2="360.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="750.6" cy="360.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="534.7,355.0 545.8,355.0 545.8,366.0 534.7,366.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="489.7,353.9 496.3,365.7 483.0,365.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">WA2, DW, 60 min</text>
+<line x1="485.5" y1="387.5" x2="729.1" y2="387.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="729.1" cy="387.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="549.5,382.0 560.5,382.0 560.5,393.0 549.5,393.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="485.5,380.9 492.1,392.7 478.9,392.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="418.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Kalamazoo, DW, 6 h</text>
+<line x1="576.8" y1="414.5" x2="719.6" y2="414.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="719.6" cy="414.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="682.9,409.0 694.0,409.0 694.0,420.0 682.9,420.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="576.8,407.9 583.4,419.7 570.2,419.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="445.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Cummins, DW, 3 h</text>
+<line x1="447.0" y1="441.5" x2="715.3" y2="441.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="715.3" cy="441.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="567.6,436.0 578.7,436.0 578.7,447.0 567.6,447.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="447.0,434.9 453.6,446.7 440.4,446.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="472.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Tuolumne, SWE, 60 min</text>
+<line x1="333.4" y1="468.5" x2="708.9" y2="468.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="708.9" cy="468.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="333.4,461.6 340.3,468.5 333.4,475.4 326.5,468.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="499.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">WA2, SWE, 10 min</text>
+<line x1="290.0" y1="495.5" x2="640.7" y2="495.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="640.7" cy="495.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="290.0,488.6 296.9,495.5 290.0,502.4 283.1,495.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="526.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">UPGU3, DW, 3 h</text>
+<line x1="357.4" y1="522.5" x2="612.0" y2="522.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="612.0" cy="522.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="463.1,517.0 474.1,517.0 474.1,528.0 463.1,528.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="357.4,515.9 364.0,527.7 350.7,527.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="553.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Tuolumne, DW, 60 min</text>
+<line x1="411.4" y1="549.5" x2="573.7" y2="549.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="573.7" cy="549.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="510.7,544.0 521.7,544.0 521.7,555.0 510.7,555.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="411.4,542.9 418.0,554.7 404.7,554.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="580.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Bald Eagle p19, DW, 3 d</text>
+<line x1="480.0" y1="576.5" x2="615.0" y2="576.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="573.0" cy="576.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="609.4,571.0 620.5,571.0 620.5,582.0 609.4,582.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="480.0,569.9 486.6,581.7 473.3,581.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="607.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Muncie, SWE, 60 min</text>
+<line x1="274.5" y1="603.5" x2="516.2" y2="603.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="516.2" cy="603.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="442.0,598.0 453.1,598.0 453.1,609.0 442.0,609.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="309.0,596.9 315.6,608.7 302.3,608.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="274.5,596.6 281.4,603.5 274.5,610.4 267.6,603.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="238.0" y="634.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Muncie, DW, 60 min</text>
+<line x1="391.3" y1="630.5" x2="533.6" y2="630.5" stroke="#cfcfcf" stroke-width="2"/>
+<circle cx="513.4" cy="630.5" r="6.0" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<polygon points="528.1,625.0 539.2,625.0 539.2,636.0 528.1,636.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polygon points="391.3,623.9 397.9,635.7 384.7,635.7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="595.0" y="684.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">Dollars per 100 storm windows (log scale)</text>
+<text x="24.0" y="708.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">Native here leaves 22 of 30 vCPUs idle. Up to three 8-core runs might fit on the VM; that was not measured, so read its cost as an upper bound.</text>
+<text x="24.0" y="726.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">Batches repeat one storm, so they test sharing at its best. Mixed-storm costs are in Figure 6.</text>
+</svg>

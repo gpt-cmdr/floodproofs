@@ -1,0 +1,8 @@
+case,boundary_source,command_s,engine_s,engine_global_step_s,lts_speedup,effective_Mcell_updates_per_s,computed_Mcell_updates_per_s,mass_closure,compared_cells,median_ft,median_ft_global,p99_ft,p99_ft_global,max_ft,max_ft_global
+MIDG02 36 min,native result,2.87,1.079,6.607,6.12,1049.5,86.1,2.31e-17,456651,0.00284,0.00340,0.0308,0.0332,1.097,0.823
+Cummins 10 min,native result,5.425,0.795,1.788,2.25,608.1,122.6,2.03e-17,1376717,0.00625,0.00568,0.0857,0.0824,0.882,0.695
+EastGalvBay 10 min,native result,4.473,1.328,3.987,3.00,543.5,119.9,3.42e-18,1127731,0.00018,0.00020,0.0026,0.0024,0.356,0.432
+WA2 10 min,native result,0.665,0.107,0.24,2.24,403.0,107.7,2.14e-16,135151,0.00042,0.00033,0.0128,0.0128,0.121,0.121
+Tuolumne 60 min,plan,1.116,0.753,1.443,1.92,344.0,5.1,0.00e+00,1141,0.13540,0.13563,1.9989,2.0049,2.837,3.037
+Kalamazoo 30 min,native result,2.117,1.735,3.178,1.83,223.4,84.5,1.89e-17,32449,0.01219,0.01220,0.1906,0.1906,0.317,0.286
+Muncie 60 min,plan,0.565,0.318,0.373,1.17,89.7,4.2,0.00e+00,626,0.00812,0.00782,0.0810,0.0812,0.146,0.147

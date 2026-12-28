@@ -1,0 +1,6 @@
+run,wall_s,storms_per_h,usd_per_100,output_mb
+"No fork, fim-slim",1327.354,86.8,1.49,701.2
+"Fork, fim-slim",543.835,211.8,0.61,701.2
+"Fork, full",544.701,211.5,0.61,1911.8
+"Fork, envelope-only",542.568,212.3,0.61,18.2
+"Mode 2, one at a time",971.616,118.6,1.09,

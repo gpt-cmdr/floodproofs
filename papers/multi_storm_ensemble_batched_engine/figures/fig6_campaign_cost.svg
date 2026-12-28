@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400" role="img" aria-label="Cost per 100 storms for the MIDG02 and Kalamazoo campaigns">
+<rect x="0" y="0" width="980" height="400" fill="#ffffff"/>
+<text x="24.0" y="32.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#191919">Cost per 100 storms for two storm campaigns</text>
+<rect x="24.0" y="48.0" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="42.0" y="58.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">Parity engine on the GPU</text>
+<rect x="214.0" y="48.0" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="232.0" y="58.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">Mode 2 (explicit, not a parity engine, final state only)</text>
+<text x="24.0" y="92.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#191919">a. MIDG02, 507,853 cells: projected to the full suite</text>
+<line x1="168.0" y1="106.0" x2="168.0" y2="288.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="168.0" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0</text>
+<line x1="230.4" y1="106.0" x2="230.4" y2="288.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="230.4" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$5</text>
+<line x1="292.8" y1="106.0" x2="292.8" y2="288.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="292.8" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$10</text>
+<line x1="355.2" y1="106.0" x2="355.2" y2="288.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="355.2" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$15</text>
+<line x1="417.6" y1="106.0" x2="417.6" y2="288.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="417.6" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$20</text>
+<line x1="480.0" y1="106.0" x2="480.0" y2="288.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="480.0" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$25</text>
+<text x="158.0" y="130.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Atlas 14</text>
+<text x="158.0" y="145.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">ran 78 and 73 of 91</text>
+<path d="M168.0 112.0H246.1Q250.1 112.0 250.1 116.0V128.0Q250.1 132.0 246.1 132.0H168.0Z" fill="#f47230"/>
+<text x="256.1" y="126.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$6.58</text>
+<path d="M168.0 134.0H210.9Q214.9 134.0 214.9 138.0V150.0Q214.9 154.0 210.9 154.0H168.0Z" fill="#00b894"/>
+<text x="220.9" y="148.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$3.76</text>
+<text x="158.0" y="194.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Storm transposition</text>
+<text x="158.0" y="209.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">ran 16 and 9 of 100</text>
+<path d="M168.0 176.0H267.8Q271.8 176.0 271.8 180.0V192.0Q271.8 196.0 267.8 196.0H168.0Z" fill="#f47230"/>
+<text x="277.8" y="190.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$8.32</text>
+<path d="M168.0 198.0H212.7Q216.7 198.0 216.7 202.0V214.0Q216.7 218.0 212.7 218.0H168.0Z" fill="#00b894"/>
+<text x="222.7" y="212.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$3.90</text>
+<text x="158.0" y="258.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Monte Carlo</text>
+<text x="158.0" y="273.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">ran 8 and 9 of 100</text>
+<path d="M168.0 240.0H427.5Q431.5 240.0 431.5 244.0V256.0Q431.5 260.0 427.5 260.0H168.0Z" fill="#f47230"/>
+<text x="437.5" y="254.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$21.11</text>
+<path d="M168.0 262.0H235.0Q239.0 262.0 239.0 266.0V278.0Q239.0 282.0 235.0 282.0H168.0Z" fill="#00b894"/>
+<text x="245.0" y="276.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$5.69</text>
+<line x1="168.0" y1="106.0" x2="168.0" y2="288.0" stroke="#9a9a9a" stroke-width="1.0"/>
+<text x="550.0" y="92.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#191919">b. Kalamazoo, 48,124 cells: 32 of 32 storms run</text>
+<line x1="654.0" y1="106.0" x2="654.0" y2="248.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="654.0" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.00</text>
+<line x1="720.5" y1="106.0" x2="720.5" y2="248.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="720.5" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$0.50</text>
+<line x1="787.0" y1="106.0" x2="787.0" y2="248.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="787.0" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$1.00</text>
+<line x1="853.5" y1="106.0" x2="853.5" y2="248.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="853.5" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$1.50</text>
+<line x1="920.0" y1="106.0" x2="920.0" y2="248.0" stroke="#e2e2e2" stroke-width="1.0"/>
+<text x="920.0" y="266.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">$2.00</text>
+<text x="644.0" y="120.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Batch of 32,</text>
+<text x="644.0" y="135.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">own warm-ups</text>
+<path d="M654.0 112.0H848.2Q852.2 112.0 852.2 116.0V130.0Q852.2 134.0 848.2 134.0H654.0Z" fill="#f47230"/>
+<text x="858.2" y="127.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$1.49</text>
+<text x="644.0" y="174.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Batch of 32,</text>
+<text x="644.0" y="189.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">shared warm-up</text>
+<path d="M654.0 166.0H731.1Q735.1 166.0 735.1 170.0V184.0Q735.1 188.0 731.1 188.0H654.0Z" fill="#f47230"/>
+<text x="741.1" y="181.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$0.61</text>
+<text x="644.0" y="228.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Mode 2,</text>
+<text x="644.0" y="243.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#595959">one at a time</text>
+<path d="M654.0 220.0H795.0Q799.0 220.0 799.0 224.0V238.0Q799.0 242.0 795.0 242.0H654.0Z" fill="#00b894"/>
+<text x="805.0" y="235.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">$1.09</text>
+<line x1="654.0" y1="106.0" x2="654.0" y2="248.0" stroke="#9a9a9a" stroke-width="1.0"/>
+<text x="24.0" y="336.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">Panel a scales measured seconds per simulated hour to all 291 storms. Parity storms ran up to 8 at a time, except Monte Carlo, which v0.6.0 cannot batch.</text>
+<text x="24.0" y="354.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">Panel b is fully measured. Its Mode 2 runs started from the parity engine&#x27;s saved state, so they paid for no warm-up.</text>
+<text x="24.0" y="372.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">The two panels have different scales. No native campaign was run on this VM type, so none is shown.</text>
+</svg>

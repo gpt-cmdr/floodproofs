@@ -1,6 +1,6 @@
-# Review Guide: Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening
+# Review Guide: Multi-Storm Flood Ensembles on One GPU
 
-**Draft title:** *Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics: Machine-Checked Lean 4 Theory, Analytical Roofline Blueprint, and Measured Linear-Solve and Full-Run Ensemble Benchmarks*
+**Draft title:** *Multi-Storm Flood Ensembles on One GPU: Machine-Checked Preconditioning Theory, Quiet-Host Benchmarks of `fast-unsteady` v0.6.0 Against HEC-RAS 7.0.2, and What Did Not Work*
 
 **Prepared by:** William M. Katzenmeyer, P.E., C.F.M. (`ORCID: 0009-0009-3288-8204`, CLB Engineering Corporation, `@gpt-cmdr`)
 
@@ -11,38 +11,41 @@
 
 | File | Purpose |
 | :--- | :--- |
-| [`manuscript.md`](./manuscript.md) | Editable Markdown source of truth (Plain-Language Executive Summary, Abstract, `EN.1`–`EN.6`, Architecture, Roofline Projections, What Lean Does NOT Prove) |
-| [`CLAIM_MAP.md`](./CLAIM_MAP.md) | Line- and heading-anchored binding of every `L1` theorem (`EN.1a`–`EN.6d`) and every `PENDING-L2` analytical roofline projection |
-| [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) | 2026–2027 editorial AI assistance and role-separation disclosure |
-| [`references.bib`](./references.bib) | Verified BibTeX bibliography |
-| [`figures/fig1_ensemble_batched_architecture.svg`](./figures/fig1_ensemble_batched_architecture.svg) | CSP-safe vector architecture diagram (shared `AoSoA-32×B`, `E-MM-PCG`, `Ensemble-AGMG-B8`, double-buffered 1D–2D overlap) |
-| [`figures/fig2_spectral_minimax_and_clustering.svg`](./figures/fig2_spectral_minimax_and_clustering.svg) | CSP-safe vector scaling chart comparing `(1+R)/2`, `√R`, `R^(1/4)`, and `R^(1/6)` across `R ∈ [1, 100]` |
-| [`figures/fig3_cost_time_pareto.svg`](./figures/fig3_cost_time_pareto.svg) | Measured cost against batch wall time (Table 6), written by [`figures/make_fig3_pareto.py`](./figures/make_fig3_pareto.py) |
-| [`figures/fig4_swe_cost_time_pareto.svg`](./figures/fig4_swe_cost_time_pareto.svg) | Full shallow-water cost against batch wall time (Section 6.8), written by [`figures/make_fig4_swe_pareto.py`](./figures/make_fig4_swe_pareto.py) |
-| [`../../domains/ensemble_batched_precond/`](../../domains/ensemble_batched_precond/) | Frozen Lean `v4.36.0` proof pack (`12` frozen theorems, `6` non-vacuity witnesses, `0 sorry`) |
+| [`manuscript.md`](./manuscript.md) | Editable source of truth |
+| [`CLAIM_MAP.md`](./CLAIM_MAP.md) | Line- and heading-anchored evidence status of each claim |
+| [`AI_DISCLOSURE.md`](./AI_DISCLOSURE.md) | AI assistance and role-separation disclosure |
+| [`references.bib`](./references.bib) | Bibliography |
+| [`data/`](./data/README.md) | Numbers behind Tables 2–7 and Figures 3–6 |
+| [`figures/make_figures.py`](./figures/make_figures.py) | Draws Figures 3–6 from `data/` (Python standard library only) |
+| [`figures/fig1_ensemble_batched_architecture.svg`](./figures/fig1_ensemble_batched_architecture.svg) | Shared-preconditioner design, with failed and unbuilt parts dashed |
+| [`figures/fig2_spectral_minimax_and_clustering.svg`](./figures/fig2_spectral_minimax_and_clustering.svg) | Exact condition-number curves |
+| [`figures/fig3_speedup_by_model.svg`](./figures/fig3_speedup_by_model.svg) | Speedup by case |
+| [`figures/fig4_cost_per_100_storms.svg`](./figures/fig4_cost_per_100_storms.svg) | Cost per 100 storm windows |
+| [`figures/fig5_guadalupe.svg`](./figures/fig5_guadalupe.svg) | Guadalupe time and memory |
+| [`figures/fig6_campaign_cost.svg`](./figures/fig6_campaign_cost.svg) | Storm campaign cost |
+| [`../../domains/ensemble_batched_precond/`](../../domains/ensemble_batched_precond/) | Frozen Lean `v4.36.0` pack (12 theorems, 6 witnesses, `0 sorry`) |
+| [`../../domains/mass_conservation_krylov/`](../../domains/mass_conservation_krylov/) | Mass-balance pack (15 theorems, Tier A) and the `v0.6.0` probe records |
 
 ---
 
 ## Option A: Human Reviewer Checklist (15–20 Minutes)
 
-1. **Read the Plain-Language Executive Summary (`manuscript.md` lines 13–25).** Is the hydraulic intuition clear to practicing engineers with zero formal-methods jargon, and are the untested roofline projections clearly distinguished from the verified math?
-2. **Audit the frozen Lean statements (`domains/ensemble_batched_precond/Challenge/EnsembleBatchedPrecond.lean`).** Check that:
-   - `EN.1` (`ensemble_geometric_mean_spectral_equiv`) and `EN.2b` (`monotone_return_period_sqrt_kappa`) explicitly distinguish general box condition number `≤ R` from monotone-endpoint / one-sided `≤ √R`.
-   - `EN.3` (`arithmetic_mean_linear_degradation`) and `EN.5` (`dry_edge_zero_envelope_precond_blowup`, `dry_edge_non_envelope_coarse_blowup`) are genuine matrix-level hypothesis-free counterexamples.
-   - `EN.4` (`shared_boolean_P_m_matrix_and_mass_conservation`) covers symmetry, SDD M-matrix, SPD, exact coarse Laplacian column conservation `1ᵀ (Pᵀ T^(s) P) = 0ᵀ`, total storage conservation, and constant near-nullspace simultaneously across all `B` storms.
-   - `EN.6` (`log_cluster_partition_bound`, `verifyEnsembleCert_sound`, `returnPeriod4_checker_verified`, `returnPeriod4_geom_beats_arith_bound`) connects the `G`-cluster log bound and sound computable `Rat` checker on a concrete 4-cell, 4-storm coupled watershed.
-3. **Check epistemic boundaries (`manuscript.md` Sections 5–9 & 11; `CLAIM_MAP.md` Sections 3–5).** Confirm the following:
-   - no unmeasured roofline number is presented as measured;
-   - the measured Section 5.1–5.2 numbers are scoped to single linear systems;
-   - the Section 6 full runs are presented as results of a different engine, not of the proposed design, and the Cummins2D onset case is labeled as sparse (0.8% wet);
-   - volume balance is described as residual-bounded, never as exact, and stage differences are reported next to it (Section 7.3);
-   - Section 8 concedes where explicit solvers are likely faster, and does not suggest agency acceptance of this engine;
-   - cost ratios are never called speedups, and each headline ratio is split into throughput, price, and core packing (Section 6.9, Table 9d);
-   - diffusion-wave ratios (3.1–5.0× on CPU) are kept apart from full shallow-water ratios (1.3–3.0×);
-   - the unmeasured Wine overhead is stated wherever cloud Native ratios are summarized (Section 6.10);
-   - the MIDG02 `L2` failure and the open GPU `Stage per Face` defect are stated next to the full shallow-water costs (Section 6.8);
-   - results from unreleased revisions (`2031d805`, `f93ce415`, `c7142edf`, `40105d21`, `50a8e035`, `fb4e3862`) are labeled as such and never credited to `0.4.0-exp`;
-   - the negative results (the failed `advise` blind test, the breach cases that do not run or miss `L2`, FP32 multigrid, stage extrapolation, CPU `E-MM-PCG` below the direct baseline, GPU at 292k cells below `2.5×`, no gain on non-monotone CPU ensembles) are stated as plainly as the positive ones.
+1. **Read the Plain-Language Executive Summary (`manuscript.md` lines 13–27).** Is it clear to a practicing engineer, and are the failures as easy to find as the speedups?
+2. **Audit the frozen Lean statements** in `domains/ensemble_batched_precond/Challenge/EnsembleBatchedPrecond.lean`:
+   - `EN.1` and `EN.2b` separate the general bound `≤ R` from the endpoint and one-sided bound `≤ √R`.
+   - `EN.3` and `EN.5` are matrix-level counterexamples without hypotheses.
+   - `EN.4` holds for all storms at once.
+   - `EN.6a` covers a scalar range only.
+3. **Check the benchmark claims (Sections 6–8):**
+   - every timing, memory, and cost figure comes from the two quiet cloud sessions, and none from a shared computer;
+   - MIDG02 campaign totals are labeled projected, with the number of storms run;
+   - batches in Table 3 are described as repeats of one storm;
+   - Guadalupe is described as ten models with no flow between them, and its 2.36 ft difference and unknown cause are stated;
+   - Mode 2 is never called a parity engine, and its use of Native boundary stages is disclosed;
+   - no accuracy claim against Native is made for the 32 Kalamazoo storms;
+   - no speedup against Native is claimed for either storm set.
+4. **Check the volume-balance section (Section 9).** The theorems bound the defect only where every cell was tested, and the water-creation defects are stated plainly.
+5. **Check Section 10.** It concedes where explicit schemes should be preferred and does not suggest agency acceptance.
 
 ---
 
@@ -76,31 +79,21 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
 
 ## Open Human Decisions Required Before External Release
 
-1. **Tier A SLSA attestation:** Verify the GitHub Actions `verify-domain.yml` Tier A clean-room `bubblewrap --paranoid` run on this PR and on `main` after merge before upgrading the domain label from `HYPOTHESIS` to `KERNEL-VERIFIED (EXACT ARITHMETIC)` with a Tier A certificate.
-2. **Independent cross-family adversarial review:** Commission a fresh-context review from a family independent of all builders or a human reviewer (lanes `R-A`–`R-F` + `R-0`) and record a schema-2 review receipt validated with `scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`.
-3. **Empirical kill-test completion:** Sections 5.1–5.2 report the first measured CPU and GPU linear-solve results. Section 5.3 adds a full-output prototype. Check the four scoped failures against Table 4.
-   - CPU `E-MM-PCG`: **FAIL in the tested configuration** (4 threads, $G = 1$, single linear solves) against the per-storm direct baseline; the pre-registered 8-core, $G = 2$, full-run configuration is **NOT TESTED**;
-   - GPU throughput **FAIL** at 0.59–1.12× against concurrent independent sessions.
-   - Full-run VRAM **FAIL** on DMF_1 B8 (5,718 MiB and allocation failure).
-   - Stage parity **FAIL** against independent sessions (up to 3.751 ft).
-
-   Decide whether to hold external release until a public, reproducible suite with $G \ge 2$ clustering and stage parity is run. All four tested failures are logged in `registry/campaign_ledger.json` as `ensemble-batched-precond-kill-test`.
-4. **Co-authorship, venue, and archival DOI:** Confirm final author list, target venue (default: self-published living technical report), and Zenodo archival DOI before removing the pre-submission draft banner.
-5. **Acknowledgment:** The Acknowledgments section thanks a reviewer without naming them. Obtain that person's written permission before adding a name.
-6. **Open technical items from Sections 6–9:** a Wine-against-Windows control on identical hardware, the GPU `Stage per Face` defect on dry outfalls, the 44 missing SWE-ELM reference-line datasets, a public release of the boundary-stage fix (`2031d805`), the lossless table layout (`f93ce415`), and the revisions behind Section 6.8, a full-output H100 batch, repeats of the single-run cloud points, and an independent blind test of `advise` v2.
-7. **Model provenance:** Section 6.1 calls Cummins2D a public FEMA eBFE model on the author's identification. Check the plan file used here against the published copy, or keep the caveat.
+1. **Independent review.** Commission an adversarial review by a human or by a model family that did not build this paper, and record a schema-2 receipt validated with `scripts/pre_pr_check.py --review-receipt <receipt.json> --min-receipt-schema 2`.
+2. **Raw records.** Decide whether to publish the session logs, per-run commands, merge script, storm-generation scripts, and prepared inputs (Section A.5). Without them a reader cannot reproduce each row exactly.
+3. **Tier A attestation** for `ensemble_batched_precond`, or keep the `HYPOTHESIS` label.
+4. **Engine defects.** Decide whether to release before the conservation defects of Section 9.2 and the WA2 and Guadalupe differences are fixed or explained.
+5. **Model provenance.** Add the source page for WA2, and compare the prepared plan files with the published copies of the eBFE models.
+6. **Authors, venue, and archival DOI.** Confirm before removing the draft banner.
+7. **Acknowledgment.** Reviewers are thanked without names. Obtain written permission before adding any name.
 
 ---
 
 ## Honest Limits of This Draft
 
-- All 12 theorems are `L1` exact-arithmetic proofs over `ℝ` and `Rat`; IEEE-754 floating-point rounding (`L4`), dynamic wet-union edge activation (`wLo = 0 < wHi`), and compiled-engine `L2` differential parity are outside `L1`.
-- The measured results in Sections 5.1–5.2 are single-linear-system benchmarks:
-  - CPU: synthetic grid systems;
-  - GPU: two non-public captured systems, anonymized by cell count;
-  - both ran development revisions of the engine, and their logs are not public, so they are not yet publicly reproducible;
-  - neither is an end-to-end run or stage parity.
-- The Section 6 full runs are mostly single runs on rented machines, at list prices, with the exceptions to "full output" listed in Section 6.1. No explicit solver was run for Section 8; Table 11a and the simulated-speed table are calculations.
-- Every cloud Native run used Wine. Its overhead against Windows on the same hardware has not been measured.
-- Every throughput (`storms/hr`), full-run VRAM footprint (`~3.4 GB`), arithmetic-intensity lift (`8×`), and 50-storm Atlas 14 wall-time estimate in Section 5.5 is still an unmeasured analytical Roofline projection (`PENDING-L2`).
-- No rendered PDF (`manuscript.pdf`) is committed in this draft PR; PDF rendering and PyMuPDF raw-byte/URI audits will run only after human review and co-author sign-off.
+- The 12 theorems are exact-arithmetic statements. They do not cover floating-point arithmetic or compiled code, and `v0.6.0` does not use the design they support.
+- Most `v0.6.0` timings are single runs of short windows on one VM type. Some windows are almost dry.
+- Native and CPU costs charge a 30-vCPU VM for an 8-core job, so they are upper bounds.
+- The author maintains the benchmarked engine. This is not an independent evaluation.
+- No explicit third-party solver and no HEC-RAS 2025 run is included.
+- No rendered PDF is committed in this draft PR.

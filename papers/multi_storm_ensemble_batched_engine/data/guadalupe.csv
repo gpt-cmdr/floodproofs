@@ -1,0 +1,10 @@
+run,wall_s,speedup_same_cores,peak_host_rss_gib,peak_device_mib
+"Native, 8 cores",495.85,,55.51,
+"Native, 16 cores",447.2,,55.63,
+"CPU, 8 cores, cold",192.727,2.57,22.471,
+"CPU, 8 cores, mesh cache",184.322,2.69,19.804,
+"CPU, 16 cores, mesh cache",138.829,3.22,19.98,
+"GPU, full output",87.254,5.68,20.67,9605
+"GPU, fim-slim",85.502,5.80,20.129,9597
+"GPU, envelope-only",75.807,6.54,20.129,9597
+"GPU, fim-slim, mesh cache",73.636,6.73,17.801,9605
