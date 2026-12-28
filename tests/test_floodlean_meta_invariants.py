@@ -663,6 +663,24 @@ class ScannerBlindSpotTests(unittest.TestCase):
         self.assertTrue(any("What Lean Does NOT Prove" in e for e in errs), errs)
         self.assertTrue(any("Plain-Language Executive Summary" in e for e in errs), errs)
 
+    def test_claim_map_scope_heading_is_proof_system_neutral(self):
+        # docs/PROOF_SYSTEMS.md: the scope table may name any proof system; the legacy Lean heading stays valid.
+        root = tmpdir(self, "floodlean-claim-neutral-")
+        summary_body = " ".join("word%d" % i for i in range(260))
+        write(os.path.join(root, "CLAIM_MAP.md"), "| C1 | L2\u2013L3 |\n")
+        accepted = ("What the Proof Does NOT Prove", "What the Proofs Do NOT Prove",
+                    "What Lean Does NOT Prove", "What Isabelle/HOL Does NOT Prove", "What Rocq 9.0 Does NOT Prove")
+        for heading in accepted:
+            write(os.path.join(root, "manuscript.md"),
+                  "# Paper\n\n## Plain-Language Executive Summary\n\n%s\n\n## %s\n\nscope\n" % (summary_body, heading))
+            errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
+            self.assertEqual(errs, [], (heading, errs))
+        for heading in ("What This Paper Shows", "Proof Scope", "What the proof proves"):
+            write(os.path.join(root, "manuscript.md"),
+                  "# Paper\n\n## Plain-Language Executive Summary\n\n%s\n\n## %s\n\nscope\n" % (summary_body, heading))
+            errs = check_claim_map.check_claim_map(os.path.join(root, "CLAIM_MAP.md"), os.path.join(root, "manuscript.md"))
+            self.assertTrue(any("What the Proof Does NOT Prove" in e for e in errs), (heading, errs))
+
     def test_drift_check_reads_readme_without_tasks_md(self):
         repo = TwoDomainRepo(self)
         repo.write("README.md", "| **thm-swmm-one** | proof | kernel-verified |\n")
