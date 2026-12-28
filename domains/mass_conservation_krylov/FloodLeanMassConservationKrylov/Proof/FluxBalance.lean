@@ -9,7 +9,7 @@ sums, and use `∑ i, s_{i,f} = 1 - 1 = 0`. The global defect is then exactly `�
 Cauchy–Schwarz gives `√N ‖r‖₂`. The Newton-step bound adds the storage linearization remainder.
 Lemmas: netFlux_eq_sum, sum_sgn, massDefect_eq_sum_residual, abs_sum_le_sqrt_card_mul_l2norm,
 casulliStelling_mulVec_apply (all proved).
-Paired L2 probes: PENDING-L2 (see the `Spec/` Abstraction & Placeholder Ledger).
+Paired L2 probes: see the `Spec/` Abstraction & Placeholder Ledger.
 first_unjustified_step: that a real solver uses ONE flux value per face and that its returned stage
 satisfies the acceptance hypothesis (both are hypotheses of the model, not proved here).
 -/

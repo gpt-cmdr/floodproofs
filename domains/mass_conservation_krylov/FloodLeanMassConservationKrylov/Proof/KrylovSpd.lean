@@ -12,7 +12,7 @@ projection in the energy inner product.
 Lemmas: dotProduct_casulliStelling, casulliStelling_isSymm, posDef_inducesHilbertSpace,
 core_best_approx, krylov_card_invariant, solution_mem_krylov,
 casulliStelling_posDef (all proved).
-Paired L2 probes: PENDING-L2 (see the `Spec/` Abstraction & Placeholder Ledger).
+Paired L2 probes: see the `Spec/` Abstraction & Placeholder Ledger.
 first_unjustified_step: that the assembled engine matrix has this frozen-coefficient symmetric form
 (a full Newton Jacobian with transmissivity derivatives may differ).
 -/

@@ -8,7 +8,7 @@ Strategy: the domain volume error is exactly `∑ δ_i V_i`; a uniform `δ` fact
 follow from solving `(1 + δ) V(η') = V(η)`, exactly for affine storage and by the Lipschitz bound in
 general. Mass balance of a step run ON the perturbed table is `MC.3a` applied to that table.
 Lemmas: sum_quantVol_sub (proved).
-Paired L2 probes: PENDING-L2 (see the `Spec/` Abstraction & Placeholder Ledger).
+Paired L2 probes: see the `Spec/` Abstraction & Placeholder Ledger.
 first_unjustified_step: that a table approximation uses a single factor per cell across stages.
 Attaining the signed upper bound also requires the positive bias on every positive volume.
 -/

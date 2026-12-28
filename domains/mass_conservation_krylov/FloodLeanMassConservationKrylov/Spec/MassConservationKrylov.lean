@@ -24,18 +24,22 @@ Definitions only. Trusted statement surface; provers never edit this file.
 
 ## Abstraction & Placeholder Ledger — `MassConservationKrylov`
 
+The probes ran on fast-unsteady v0.6.0, commit `137af53e720ffa07bf11a5ff37ed805b07d23d46`. Row numbers
+refer to `evidence/fast_unsteady_v060/README.md`, which gives source lines, figures and what was not
+tested. They describe named runs of small models. No theorem here depends on them.
+
 | Item | Kind | Source pointer | Paired L2 boundary probe |
 | :--- | :--- | :--- | :--- |
-| `FvStep.flux` (one number per face, used with opposite signs by its two cells; independent side values must agree after any limiting) | abstract-input | Face discharge evaluation of the semi-implicit 2D step | `PENDING-L2: two-sided face discharge identity probe` |
-| `FvStep.vol` (arbitrary cell storage function; table lookup, extrapolation, and bed clamping are not modelled) | abstract-input | Cell volume-elevation table lookup and post-step stage clamp | `PENDING-L2: clamp-changes-no-volume probe at and below the first table knot` |
-| `t`, `q0`, `d` (transmissivities and storage slopes frozen inside one linear solve, so `A` is symmetric; a full Newton Jacobian with `∂t/∂η` terms can break symmetry) | abstract-input | Within-step face weight and storage-slope assembly | `PENDING-L2: assembled-matrix symmetry and sign sweep` |
-| `AcceptedL2`, `AcceptedCellwise`, `InexactLinearSolve` (the acceptance tests are HYPOTHESES; a final correction alone guarantees none of these tests) | skipped-branch | Inner and outer convergence tests of the step | `PENDING-L2: post-step residual recomputation on every returned step` |
-| `dt`, `bdry`, `src`, `g`, `p`, `S` (outward boundary flux, inward sources and affine boundary updates) | abstract-input | Boundary assembly and forcing | `PENDING-L2: signed inflow and outflow with nonzero boundary slope` |
-| `AcceptedRun` (common storage and consecutive states, no unaccounted resets) | startup-override | Initialization, restarts and changes in step size | `PENDING-L2: first step, restart and step growth residuals` |
-| `P` (one fixed invertible linear map) | abstract-input | Preconditioner application | `PENDING-L2: fixed-map linearity, rank and repeatability` |
-| `W`, `a`, `τ` (no automatic dry-cell exemption) | skipped-branch | Residual masking and scaling | `PENDING-L2: untested cells and zero reference area` |
-| `StageShiftValid` (global Lipschitz constant and matched volume) | abstract-input | Inverse table lookup | `PENDING-L2: equal-volume inversion near knots and plateaus` |
-| `quantVol` (one relative factor per cell, same at every stage; stage-dependent errors are outside this model) | abstract-input | Hypothetical clustered volume tables | `PENDING-L2: clustered-table signed volume error histogram` |
+| `FvStep.flux` (one number per face, used with opposite signs by its two cells; independent side values must agree after any limiting) | abstract-input | Face discharge evaluation of the semi-implicit 2D step | `L2` row 1: one flow per face in the balance; reported interior discharge can differ |
+| `FvStep.vol` (arbitrary cell storage function; table lookup, extrapolation, and bed clamping are not modelled) | abstract-input | Cell volume-elevation table lookup and post-step stage clamp | `L2` row 2: holds when the first knot is at the bed, fails when it is below |
+| `t`, `q0`, `d` (transmissivities and storage slopes frozen inside one linear solve, so `A` is symmetric; a full Newton Jacobian with `∂t/∂η` terms can break symmetry) | abstract-input | Within-step face weight and storage-slope assembly | `L2` row 3: symmetric, no positive off-diagonal |
+| `AcceptedL2`, `AcceptedCellwise`, `InexactLinearSolve` (the acceptance tests are HYPOTHESES; a final correction alone guarantees none of these tests) | skipped-branch | Inner and outer convergence tests of the step | `L2` row 4: tested cells pass before the clamp; 18 of 540 returned states do not |
+| `dt`, `bdry`, `src`, `g`, `p`, `S` (outward boundary flux, inward sources and affine boundary updates) | abstract-input | Boundary assembly and forcing | `L2` row 5: holds in the solve; booked volume differs for theta below one |
+| `AcceptedRun` (common storage and consecutive states, no unaccounted resets) | startup-override | Initialization, restarts and changes in step size | `L2` row 6: same bits after restart; steps 0.5 to 128 s |
+| `P` (one fixed invertible linear map) | abstract-input | Preconditioner application | `L2` row 7: Jacobi is a fixed map, the multigrid cycle is not |
+| `W`, `a`, `τ` (no automatic dry-cell exemption) | skipped-branch | Residual masking and scaling | `L2` row 8: untested drying cells carry the defect; zero area is refused |
+| `StageShiftValid` (global Lipschitz constant and matched volume) | abstract-input | Inverse table lookup | `L2` row 9: needs the largest table slope; not unique on a plateau |
+| `quantVol` (one relative factor per cell, same at every stage; stage-dependent errors are outside this model) | abstract-input | Hypothetical clustered volume tables | `L2` row 10: clustering made by the probe; stage-dependent error passes the bound |
 -/
 
 @[expose] public section

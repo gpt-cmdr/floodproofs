@@ -1,6 +1,6 @@
 # Finite-volume mass balance, Krylov subspaces and table bias
 
-**L1 · HYPOTHESIS** under Lean 4.36.0. The trusted [definitions](FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean) and [Challenge](Challenge/MassConservationKrylov.lean) model exact real arithmetic. The [independent blind translation](../../reviews/thm-mass-conservation-krylov/round-1/statement_dossier.md) and [statement audit](../../reviews/thm-mass-conservation-krylov/round-1/audit.md) cover the mathematics. Source correspondence and compiled-engine probes remain pending. The public label `KERNEL-VERIFIED (EXACT ARITHMETIC)` requires separate Tier A evidence.
+**L1 · HYPOTHESIS** under Lean 4.36.0. The trusted [definitions](FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean) and [Challenge](Challenge/MassConservationKrylov.lean) model exact real arithmetic. The [independent blind translation](../../reviews/thm-mass-conservation-krylov/round-1/statement_dossier.md) and [statement audit](../../reviews/thm-mass-conservation-krylov/round-1/audit.md) cover the mathematics. [Boundary probes](evidence/fast_unsteady_v060/README.md) of fast-unsteady v0.6.0 at one pinned commit map each abstract input to source lines and record where the engine departs from it. The public label `KERNEL-VERIFIED (EXACT ARITHMETIC)` requires separate Tier A evidence.
 
 ## Theorems (15 frozen in `comparator.json`, all L1)
 
@@ -36,15 +36,15 @@ Write N for the cell count, B for the face-by-cell incidence matrix and A for `d
 
 | Aspect | Covered by `L1` Lean Proof? | Companion Evidence / Scope Note |
 | :--- | :---: | :--- |
-| IEEE-754 rounding, reduction order, GPU nondeterminism | No | Exact real arithmetic; telescoping holds only up to rounding in floating point (`PENDING-L2`) |
-| That an engine uses one discharge per face for both cells | No (built into the model) | `PENDING-L2` two-sided discharge probe |
-| That an engine's returned step satisfies any acceptance bundle | No (hypothesis) | `PENDING-L2` post-step residual recomputation |
-| Table lookup, extrapolation, wet/dry branches, stage clamps | No (`vol` is abstract) | `PENDING-L2` clamp and first-knot probes |
-| PCG/AMG iteration counts, finite-precision Krylov behavior, preconditioner quality | No | Not tested here |
+| IEEE-754 rounding, reduction order, GPU nondeterminism | No | Exact real arithmetic; telescoping holds only up to rounding in floating point. The probes measure that rounding on named runs and bound nothing |
+| That an engine uses one discharge per face for both cells | No (built into the model) | `L2` [row 1](evidence/fast_unsteady_v060/README.md): holds in the balance of the probed runs. The reported interior discharge can differ |
+| That an engine's returned step satisfies any acceptance bundle | No (hypothesis) | `L2` [rows 4 and 8](evidence/fast_unsteady_v060/README.md): cells that dry are not tested, and the engine made water there |
+| Table lookup, extrapolation, wet/dry branches, stage clamps | No (`vol` is abstract) | `L2` [row 2](evidence/fast_unsteady_v060/README.md): the clamp adds volume when the first knot lies below the bed |
+| PCG/AMG iteration counts, finite-precision Krylov behavior, preconditioner quality | No | `L2` [row 7](evidence/fast_unsteady_v060/README.md) tests linearity only: the multigrid cycle is outside MC.2e |
 | Accuracy or convergence of the diffusion-wave or shallow-water discretization | No | Conservation does not imply accuracy |
-| Error statistics of any real table-clustering scheme | No | `PENDING-L2` signed error histogram |
+| Error statistics of any real table-clustering scheme | No | `L2` [row 10](evidence/fast_unsteady_v060/README.md): a clustering made by the probe. The engine has none |
 | Physical validation, PE seal, or regulatory approval | No | Outside code verification (ASME VVUQ 1-2022; Oberkampf & Roy 2010; NASA-STD-7009B) |
 | Outer nonlinear iteration, changing coefficients or discarded final corrections | No | Only the specified residual and update are bounded |
 | Informal derivations and proof-path equivalence | No | The comparator checks the formal statements |
 
-No L2 engine parity, L3 trace replay or L4 floating-point bound is claimed.
+The rung stays L1. The `L2` probes cover small models and one platform. No engine parity, L3 trace replay or L4 floating-point bound is claimed.
