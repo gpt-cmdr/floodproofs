@@ -60,6 +60,15 @@ def positive_definite(ptr, col, values):
     return True
 
 
+def replaced_rows(trace, values, slopes):
+    """Rows of a matrix whose diagonal is the surface area in place of zero."""
+    ptr, col = trace.t["row_ptr"], trace.t["col_idx"]
+    joined = {end for r in range(trace.n) for i in range(ptr[r] + 1, ptr[r + 1])
+              if values[i] for end in (r, col[i])}
+    return sum(slopes[r] == 0 and r not in joined and values[ptr[r]] == trace.cells[r]["surface"]
+               for r in range(trace.n))
+
+
 class Trace:
     def __init__(self, path):
         t = self.t = json.loads(path.read_text(encoding="utf-8"))
@@ -117,7 +126,8 @@ def study(trace):
     least = lambda name, v: low.__setitem__(name, min(low.get(name, math.inf), float(v)))
     drift = drift_abs = throughput = ZERO
     source = dict.fromkeys(("cells_the_test_covers", "cells_the_test_skips",
-                            "raising_stages_to_the_bed", "boundary_flow_after_raising"), ZERO)
+                            "steps_not_solved", "raising_stages_to_the_bed",
+                            "boundary_flow_after_raising"), ZERO)
     always_dry = [True] * n
     per_solve = []
     worst_l2 = 0.0
@@ -224,15 +234,18 @@ def study(trace):
                     abs(storage(cell, Q(floored))[0] - storage(cell, Q(z))[0]))
         # 4, 8: the balance at the stage the last solve left and at the one the step returned,
         # split into the cells the engine's test covers and the rest: it skips the cells at or
-        # below their bed unless the strict test is on, and a skipped step tests nothing.
+        # below their bed unless the strict test is on. A step without a solve tests nothing, also
+        # under the strict test. It is counted apart, as `not_solved`.
         tau = Q(t["volume_tolerance"])
-        for name, stages in (("solved", raw), ("returned", new)):
+        ran = step["iterations"] > 0
+        assert ran or raw == new
+        for name, stages in (("solved", raw), ("returned", new)) if ran else (("not_solved", new),):
             state = [Q(z) for z in stages]
             residual, defect, outflow, flows = trace.balance(step, state)
             count["telescoping_failures"] += sum(residual) != defect
             weight = [max(storage(c, z)[1], WEIGHT_FLOOR * c["surface_q"])
                       for c, z in zip(trace.cells, state)]
-            covered = [t["strict"] or z > b for z, b in zip(stages, beds)]
+            covered = [ran and (t["strict"] or z > b) for z, b in zip(stages, beds)]
             depth = [abs(r) / w for r, w in zip(residual, weight)]
             tested = max((d for d, w in zip(depth, covered) if w), default=ZERO)
             untested = sum((abs(r) for r, w in zip(residual, covered) if not w), ZERO)
@@ -241,7 +254,9 @@ def study(trace):
             top(f"{name}_untested_residual_ft",
                 max((d for d, w in zip(depth, covered) if not w), default=ZERO))
             top(f"{name}_untested_residual_sum_ft3", untested)
-            count[f"{name}_steps_tested_within_tolerance"] += accepted
+            count[f"{name}_steps"] += 1
+            if ran:
+                count[f"{name}_steps_tested_within_tolerance"] += accepted
             count[f"{name}_untested_cells"] += covered.count(False)
             count[f"{name}_untested_cells_over_1e-6_ft3"] += sum(
                 abs(r) > Q(1, 10**6) and not w for r, w in zip(residual, covered))
@@ -252,7 +267,10 @@ def study(trace):
             count[f"{name}_mc3a_violations"] += abs(defect) > Q(sqrt_up(Q(n))) * Q(norm)
             cellwise = sum((tau * a for a, w in zip(weight, covered) if w), ZERO) + untested
             count[f"{name}_mc3b_violations_where_accepted"] += accepted and abs(defect) > cellwise
-            if name == "solved":
+            if name == "not_solved":
+                solved, left = flows, defect
+                source["steps_not_solved"] += defect
+            elif name == "solved":
                 solved, left = flows, defect
                 covered_sum = sum((r for r, w in zip(residual, covered) if w), ZERO)
                 source["cells_the_test_covers"] += covered_sum
@@ -335,6 +353,10 @@ def study(trace):
         refused = {
             "message": refused["message"], "systems": len(refused["systems"]),
             "zero_storage_slopes_at_start": slopes.count(0),
+            # Rows without an off-diagonal entry that hold the surface area on the diagonal although
+            # the table has no slope there.
+            "zero_diagonals_replaced": sum(
+                replaced_rows(trace, s["values"], slopes) for s in refused["systems"]),
             # The quadratic form at the constant vector, which MC.2d makes zero.
             "energy_of_constant_vector": float(sum(
                 v * (1 if i in ptr else 2) for i, v in enumerate(values))),
