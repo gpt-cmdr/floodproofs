@@ -63,9 +63,9 @@ impl LinearSolver for Recorder {
         Err(SolverError::Backend("the probe records whole solves only".into()))
     }
     fn factor_solve(&mut self, m: &CsrMatrix, b: &[f64], x: &mut [f64]) -> Result<(), SolverError> {
-        self.inner.factor_solve(m, b, x)?;
+        let done = self.inner.factor_solve(m, b, x);
         self.keep(m, b, x);
-        Ok(())
+        done
     }
     fn factor_solve_analyzed(
         &mut self,
@@ -73,9 +73,9 @@ impl LinearSolver for Recorder {
         b: &[f64],
         x: &mut [f64],
     ) -> Result<(), SolverError> {
-        self.inner.factor_solve_analyzed(m, b, x)?;
+        let done = self.inner.factor_solve_analyzed(m, b, x);
         self.keep(m, b, x);
-        Ok(())
+        done
     }
     fn hint_next_solve(&mut self, diag_only: bool, tol_scale: f64) {
         self.inner.hint_next_solve(diag_only, tol_scale);
@@ -93,11 +93,14 @@ struct Drive {
     seconds: f64,
     /// Flow into the area over each upstream face, cfs; negative withdraws.
     inflow: f64,
-    /// Stage of the ghost cells downstream.
+    /// Stage of the ghost cells downstream; [`CLOSED`] shuts that end.
     tail: f64,
     /// Source of each cell, cfs.
     source: Source,
 }
+
+/// A [`Drive::tail`] that closes the downstream end.
+const CLOSED: f64 = f64::NEG_INFINITY;
 
 struct Case {
     name: &'static str,
@@ -158,6 +161,8 @@ fn face_terms(area: &FlowArea, stage: &[f64], drive: &Drive, long: usize) -> Vec
             FaceTerm::Closed
         } else if cell % long == 0 {
             FaceTerm::Flux { discharge: -f64::from(sign) * drive.inflow }
+        } else if drive.tail == CLOSED {
+            FaceTerm::Closed
         } else {
             FaceTerm::Stage {
                 conductance: conductance(area, face, stage[cell], drive.tail),
@@ -186,6 +191,11 @@ fn cases() -> Vec<Case> {
         .map(|seconds| Drive { seconds, inflow: 80.0, tail: 98.5, source: mixed })
         .to_vec();
     let long_run = [leg(150, 30.0, 45.0, 97.0, none), leg(150, 30.0, 0.0, 95.0, mixed)].concat();
+    // Every cell dry and nothing fed: the engine skips the solve, a withdrawal included.
+    let dry = [leg(3, 30.0, 0.0, 90.0, none), leg(3, 30.0, -20.0, 90.0, none)].concat();
+    // Rain on one dry cell without storage at its bed, its neighbours dry.
+    let light: Source = |c| if c == 13 { 0.5 } else { 0.0 };
+    let heavy: Source = |c| if c == 13 { 5.0 } else { 0.0 };
     let base = |name, shape, theta, depth, steps| Case {
         name,
         shape,
@@ -197,7 +207,7 @@ fn cases() -> Vec<Case> {
         systems: true,
         size: (10, 2),
     };
-    use tables::Shape::{Clustered, KnotBelowBed, Prism, Scaled, Subgrid};
+    use tables::Shape::{Clustered, FlatAll, FlatHalf, HighGround, KnotBelowBed, Prism, Scaled, Subgrid};
     let krylov = |name, tol| Case {
         krylov: Some(tol),
         ..base(name, Prism, 1.0, 1.0, signed[..12].to_vec())
@@ -214,7 +224,13 @@ fn cases() -> Vec<Case> {
         base("wet_dry_theta_06", Subgrid, 0.6, 0.0, wet_dry.clone()),
         base("withdraw_past_dry", Subgrid, 1.0, 0.0, withdraw.clone()),
         base("knot_below_bed", KnotBelowBed, 1.0, 0.0, withdraw),
-        Case { strict: true, ..base("wet_dry_strict", Subgrid, 1.0, 0.0, wet_dry) },
+        Case { strict: true, ..base("wet_dry_strict", Subgrid, 1.0, 0.0, wet_dry.clone()) },
+        base("high_ground", HighGround, 1.0, 0.0, wet_dry),
+        base("dry_step_skipped", Subgrid, 1.0, 0.0, dry),
+        base("zero_slope_anchored", FlatHalf, 1.0, 0.3, leg(6, 5.0, 2.0, 98.0, none)),
+        base("zero_slope_isolated", FlatHalf, 1.0, 0.0, leg(6, 30.0, 0.0, 90.0, heavy)),
+        base("zero_slope_light_rain", FlatHalf, 1.0, 0.0, leg(6, 30.0, 0.0, 90.0, light)),
+        base("zero_slope_everywhere", FlatAll, 1.0, 0.3, leg(1, 5.0, 0.0, CLOSED, none)),
         base("step_ladder", Subgrid, 1.0, 0.5, ladder),
         Case {
             systems: false,
@@ -274,14 +290,28 @@ fn run_case(out: &Path, case: &Case) -> Result<String, String> {
     let (mut restart_equal, mut plain_equal) = (0, 0);
     let (mut plain_difference, mut amg_difference) = (0.0_f64, 0.0_f64);
     let mut steps = Vec::new();
+    let mut refused = String::from("null");
     for drive in &case.steps {
         let terms = face_terms(&area, &stage, drive, case.size.0);
         let sources: Vec<f64> = (0..n).map(drive.source).collect();
         let control = controls(case.theta, drive.seconds);
         log.borrow_mut().clear();
-        let step: Step = engine
-            .step(&stage, &terms, &sources, control)
-            .map_err(|e| format!("{}: {e}", case.name))?;
+        let step: Step = match engine.step(&stage, &terms, &sources, control) {
+            Ok(step) => step,
+            // The run ends here, with the systems up to the one that failed.
+            Err(message) => {
+                let tried = json::list(log.borrow().iter().map(|s| {
+                    format!("{{\"values\":{},\"rhs\":{}}}", json::nums(&s.values), json::nums(&s.rhs))
+                }));
+                refused = format!(
+                    "{{\"message\":{message:?},\"dt\":{},\"old\":{},\"terms\":{},\"systems\":{tried}}}",
+                    json::num(drive.seconds),
+                    json::nums(&stage),
+                    json::list(terms.iter().map(term_text))
+                );
+                break;
+            }
+        };
         // A new engine started from the stored stage: what a restart sees.
         let again = build(Recorder::boxed(&Log::default(), case.krylov))?
             .step(&stage, &terms, &sources, control)?;
@@ -335,7 +365,7 @@ fn run_case(out: &Path, case: &Case) -> Result<String, String> {
     }));
     let text = format!(
         "{{\"case\":\"{}\",\"theta\":{},\"strict\":{},\"krylov\":{},\"volume_tolerance\":{},\"stage_tolerance\":{},\
-         \"row_ptr\":{},\"col_idx\":{},\"cells\":{cells},\"faces\":{},\"steps\":[\n{}\n]}}\n",
+         \"row_ptr\":{},\"col_idx\":{},\"cells\":{cells},\"faces\":{},\"refused\":{refused},\"steps\":[\n{}\n]}}\n",
         case.name,
         json::num(case.theta),
         case.strict,
@@ -353,7 +383,7 @@ fn run_case(out: &Path, case: &Case) -> Result<String, String> {
          \"plain_faer_bit_equal\":{plain_equal},\"plain_faer_max_stage_difference\":{},\
          \"amg_max_stage_difference\":{}}}",
         case.name,
-        case.steps.len(),
+        steps.len(),
         json::num(plain_difference),
         json::num(amg_difference)
     ))

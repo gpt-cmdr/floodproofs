@@ -2,7 +2,8 @@
 
 Usage: `python run_release.py <PROGRAM> <PROBE_OUT_DIR> <RECEIPT.json>`. The balance file holds the
 storage of every cell, dry ones included, and the water booked in, after each accepted step. The
-errors are recomputed here from those two columns and compared with the program's own.
+errors are recomputed here from those two columns and compared with the program's own. The balance
+files, and the refusals of the runs without one, stay in `<PROBE_OUT_DIR>/release_runs`.
 """
 
 import csv
@@ -10,9 +11,11 @@ import hashlib
 import json
 import math
 import os
+import struct
 import subprocess
 import sys
 import tempfile
+from bisect import bisect_left
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as Q
 from pathlib import Path
@@ -32,34 +35,55 @@ def environment(**extra):
     return kept | extra
 
 
-def inflow(seconds):
-    """The fixture's flood wave (`channel::wave(400.0)`), linear between 300 s ordinates."""
-    k = min(int(seconds // 300), 23)
-    a, b = (20 + 400 / (1 + ((j - 8) / 4) ** 2) for j in (k, k + 1))
-    return a + (b - a) * (seconds - 300 * k) / 300
+def f32(x):
+    """Rounds to float32, as each step of the engine's interpolation does."""
+    return struct.unpack("<f", struct.pack("<f", x))[0]
 
 
-def booking(rows, theta):
+def wave(peak):
+    """The fixture's flood wave (`channel::wave`), one ordinate each 300 s."""
+    ratios = [(j - 8) / 4 for j in range(25)]
+    return [f32(20 + f32(peak / f32(1 + f32(x * x)))) for x in ratios]
+
+
+HOURS = [f32(f32(k * 300 / 86400) * 24) for k in range(25)]
+SERIES = {plan: wave(400) for plan in PLANS} | {
+    "subgrid_wide": wave(2000),
+    "subgrid_withdrawal": [300.0 if k < 12 else -20.0 for k in range(25)],
+}
+
+
+def inflow(series, seconds):
+    """The flow of the inflow line at a time, by the engine's float32 rule (`Hydrograph::at`)."""
+    time = f32(seconds / 3600)
+    hi = bisect_left(HOURS, time)
+    if hi in (0, 25):
+        return Q(series[min(hi, 24)])
+    lo = hi - 1
+    rise = f32(f32(series[hi] - series[lo]) * f32(HOURS[hi] - time))
+    return Q(f32(series[hi] + f32(rise / f32(HOURS[lo] - HOURS[hi]))))
+
+
+def booking(ends, entered, errors, theta):
     """Splits the step errors of a run with theta below one, from its own rows.
 
     The solver takes the normal-depth outflow Q_k of a step whole; the balance books
     theta Q_k + (1 - theta) Q_(k-1). With the inflow known, the rows give every Q_k. What the
     storage gained beyond the inflow less Q_k is water the solver made; the rest is booking.
     """
-    before, end, made, shifted = 0.0, 0.0, [], []
-    for row in rows:
-        seconds = float(row["end_s"]) - end
-        end = float(row["end_s"])
-        entered, gained = float(row["net_in_ft3"]), float(row["step_error_ft3"])
-        booked = inflow(end) - entered / seconds
-        flow = (booked - (1 - theta) * before) / theta
+    before, start, made, shifted = Q(0), Q(0), [], []
+    for end, volume, gained in zip(ends, entered, errors):
+        seconds, start = end - start, end
+        flow = (inflow(SERIES["subgrid_theta_06"], float(end)) - volume / seconds
+                - (1 - theta) * before) / theta
         shifted.append(-(1 - theta) * seconds * (flow - before))
         made.append(gained - shifted[-1])
         before = flow
     return {
-        "booking_sum_ft3": sum(shifted), "largest_booking_error_ft3": max(shifted, key=abs),
-        "water_made_ft3": sum(made), "largest_water_made_in_a_step_ft3": max(made),
-        "least_water_made_in_a_step_ft3": min(made),
+        "booking_sum_ft3": float(sum(shifted)),
+        "largest_booking_error_ft3": float(max(shifted, key=abs)),
+        "water_made_ft3": float(sum(made)), "largest_water_made_in_a_step_ft3": float(max(made)),
+        "least_water_made_in_a_step_ft3": float(min(made)),
         "steps_making_over_1_ft3": sum(m > 1 for m in made),
     }
 
@@ -67,6 +91,8 @@ def booking(rows, theta):
 def solve(program, plans, run):
     plan, solver, strict = run
     source = plans / plan / "Channel.p01.tmp.hdf"
+    name = f"{plan}_{solver}{'_strict' if strict else ''}"
+    kept = plans.parent / "release_runs"
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         balance, out = folder / "balance.csv", folder / "Channel.p01.hdf"
@@ -80,8 +106,11 @@ def solve(program, plans, run):
                   "exit_code": done.returncode}
         if done.returncode or not balance.is_file():
             report = json.loads(done.stdout[done.stdout.index("{"):])
-            return record | {"refusals": [r["detail"] for r in report["refusals"]],
-                             "output_written": report["output_written"]}
+            said = {"refusals": [r["detail"] for r in report["refusals"]],
+                    "output_written": report["output_written"]}
+            (kept / f"{name}.json").write_text(json.dumps(said, indent=1) + "\n", newline="\n")
+            return record | said
+        (kept / f"{name}.csv").write_bytes(balance.read_bytes())
         rows = list(csv.DictReader(balance.open(encoding="utf-8")))
     storage, entered = ([Q(r[c]) for r in rows] for c in ("storage_ft3", "net_in_ft3"))
     # The first row's own start is not in the file: its error is the program's.
@@ -89,11 +118,18 @@ def solve(program, plans, run):
     errors += [storage[k] - storage[k - 1] - entered[k] for k in range(1, len(rows))]
     said = [Q(r["step_error_ft3"]) for r in rows]
     worst = max(range(len(errors)), key=lambda k: abs(errors[k]))
+    # The balance books inflow less outflow. The inflow line is known, so the rest is outflow; a
+    # withdrawal is outflow too, and the normal-depth line never flows in.
+    ends = [Q(r["end_s"]) for r in rows]
+    fed = [max(inflow(SERIES[plan], float(b)), Q(0)) * (b - a)
+           for a, b in zip([Q(0), *ends], ends)]
+    left = [f - e for f, e in zip(fed, entered)]
     return record | {
         "steps": len(rows),
         "largest_storage_ft3": float(max(storage)),
-        "water_moved_in_ft3": float(sum(x for x in entered if x > 0)),
-        "water_moved_out_ft3": float(-sum(x for x in entered if x < 0)),
+        "boundary_inflow_ft3": float(sum(fed)),
+        "boundary_outflow_ft3": float(sum(left)),
+        "least_outflow_in_a_step_ft3": float(min(left)),
         "largest_step_error_ft3": float(errors[worst]),
         "largest_step_error_step": worst + 1,
         "steps_with_error_over_1e-3_ft3": sum(abs(e) > Q(1, 1000) for e in errors),
@@ -105,7 +141,7 @@ def solve(program, plans, run):
         "reported_cumulative_error_ft3": float(rows[-1]["cumulative_error_ft3"]),
         "largest_gap_to_reported_step_error_ft3": float(max(
             abs(a - b) for a, b in zip(errors, said))),
-        "theta_split": booking(rows, 0.6) if plan == "subgrid_theta_06" else None,
+        "theta_split": booking(ends, entered, errors, Q(f32(0.6))) if plan == "subgrid_theta_06" else None,
         "net_in_by_sign_steps": [sum(x > 0 for x in entered), sum(x < 0 for x in entered)],
     }
 
@@ -113,6 +149,7 @@ def solve(program, plans, run):
 def main():
     program, plans, receipt = Path(sys.argv[1]).resolve(), Path(sys.argv[2]) / "plans", sys.argv[3]
     plans = plans.resolve()
+    (plans.parent / "release_runs").mkdir(exist_ok=True)
     version = subprocess.run([program, "--version"], capture_output=True, text=True, check=True)
     with ThreadPoolExecutor(6) as pool:
         runs = list(pool.map(lambda run: solve(program, plans, run), RUNS))

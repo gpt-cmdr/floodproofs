@@ -50,5 +50,5 @@
     "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/release.json",
     "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/provenance.json"
   ],
-  "caveat": "L1 only. L2 probes of one pinned engine release cover small models. Its volume test skips cells that dry, and water was made there: acceptance is a hypothesis, not a property. No engine parity, rounding bound or solver convergence. The preconditioner must be one fixed invertible matrix; multigrid is not. Table multipliers stay fixed across stages. The 0.01 comparison is not regulatory."
+  "caveat": "L1 only. L2 probes of one pinned engine release cover small models. Water was made where cells dry: acceptance is a hypothesis, not a property. No engine parity, rounding bound or solver convergence. The preconditioner must be one fixed invertible matrix; multigrid is not. Table multipliers stay fixed across stages. The 0.01 comparison is not regulatory."
 }

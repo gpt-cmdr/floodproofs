@@ -2,7 +2,8 @@
 <RELEASED_PROGRAM> <EVIDENCE_DIR>`, after `analyze.py` and `run_release.py` wrote their receipts there.
 
 Records what was run by SHA-256, and the SHA-256 of every raw record, which `RAW_SHA256SUMS.txt`
-lets a rerun check: the records are the same bytes on every run of one build.
+lets a rerun check: the records are the same bytes on every run of one build. The balance files of
+the released program's default solver are copied beside the receipts.
 """
 
 import hashlib
@@ -31,6 +32,9 @@ def main():
     raw = sorted(p for p in out.rglob("*") if p.is_file())
     lines = [f"{sha256(p)} *{p.relative_to(out).as_posix()}" for p in raw]
     (evidence / "RAW_SHA256SUMS.txt").write_text("\n".join(lines) + "\n", newline="\n")
+    (evidence / "release_runs").mkdir(exist_ok=True)
+    for p in sorted((out / "release_runs").glob("*_mkl.csv")):
+        (evidence / "release_runs" / p.name).write_bytes(p.read_bytes())
     provenance = {
         "engine": {
             "repository": "https://github.com/gpt-cmdr/ras-commander-fast-unsteady",

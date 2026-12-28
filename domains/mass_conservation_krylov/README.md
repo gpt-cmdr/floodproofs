@@ -38,7 +38,7 @@ Write N for the cell count, B for the face-by-cell incidence matrix and A for `d
 | :--- | :---: | :--- |
 | IEEE-754 rounding, reduction order, GPU nondeterminism | No | Exact real arithmetic; telescoping holds only up to rounding in floating point. The probes measure that rounding on named runs and bound nothing |
 | That an engine uses one discharge per face for both cells | No (built into the model) | `L2` [row 1](evidence/fast_unsteady_v060/README.md): holds in the balance of the probed runs. The reported interior discharge can differ |
-| That an engine's returned step satisfies any acceptance bundle | No (hypothesis) | `L2` [rows 4 and 8](evidence/fast_unsteady_v060/README.md): cells that dry are not tested, and the engine made water there |
+| That an engine's returned step satisfies any acceptance bundle | No (hypothesis) | `L2` [rows 4 and 8](evidence/fast_unsteady_v060/README.md): cells that dry are not tested, a dry step is not solved, and the engine made water in both |
 | Table lookup, extrapolation, wet/dry branches, stage clamps | No (`vol` is abstract) | `L2` [row 2](evidence/fast_unsteady_v060/README.md): the clamp adds volume when the first knot lies below the bed |
 | PCG/AMG iteration counts, finite-precision Krylov behavior, preconditioner quality | No | `L2` [row 7](evidence/fast_unsteady_v060/README.md) tests linearity only: the multigrid cycle is outside MC.2e |
 | Accuracy or convergence of the diffusion-wave or shallow-water discretization | No | Conservation does not imply accuracy |

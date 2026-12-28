@@ -28,9 +28,20 @@ pub enum Shape {
     /// [`Shape::Varied`] with each cell's table replaced by the mean of its group of four or
     /// five cells: a clustering made by this probe. The engine has none.
     Clustered,
+    /// [`Shape::Subgrid`] with no volume in the lowest half foot of every second cell, so the
+    /// storage slope there is zero.
+    FlatHalf,
+    /// The same in every cell.
+    FlatAll,
+    /// [`Shape::Subgrid`] with one cell and its faces [`HILL`] ft up, above every water surface.
+    HighGround,
 }
 
 const CLUSTERS: usize = 4;
+
+/// The raised cell of [`Shape::HighGround`] and how far it is raised.
+const HIGH_CELL: usize = 15;
+const HILL: f32 = 20.0;
 
 /// Width of a cell's narrow bottom relative to [`Shape::Subgrid`].
 fn width(cell: usize) -> f32 {
@@ -50,6 +61,7 @@ fn curve(shape: Shape, cell: usize, bed: f32) -> Vec<[f32; 2]> {
             .map(|(depth, volume)| [zero + depth, volume * factor])
             .to_vec()
     };
+    let flat = shape == Shape::FlatAll || (shape == Shape::FlatHalf && cell % 2 == 1);
     match shape {
         Shape::Prism => vec![[bed, 0.0], [bed + 40.0, 40.0 * FULL]],
         Shape::Varied => bottom(width(cell), 1.0),
@@ -60,9 +72,13 @@ fn curve(shape: Shape, cell: usize, bed: f32) -> Vec<[f32; 2]> {
             let cluster = ((width(cell) - 0.6 + 1e-4) / span).floor();
             bottom(0.6 + span * cluster + 0.5 * span - 0.02, 1.0)
         }
-        Shape::Subgrid | Shape::KnotBelowBed => vec![
+        Shape::Subgrid
+        | Shape::KnotBelowBed
+        | Shape::FlatHalf
+        | Shape::FlatAll
+        | Shape::HighGround => vec![
             [zero, 0.0],
-            [zero + 0.5, 750.0],
+            [zero + 0.5, if flat { 0.0 } else { 750.0 }],
             [zero + 1.5, 5_000.0],
             [zero + 3.0, 16_250.0],
             [zero + 40.0, 386_250.0],
@@ -74,6 +90,31 @@ fn replace(file: &mut File, name: &str, rows: usize, data: Vec<u8>) {
     let dataset = file.datasets.iter_mut().find(|d| d.name == name).expect(name);
     dataset.shape = Some(vec![rows as u64, 2]);
     dataset.data = data;
+}
+
+/// Edits a float32 dataset in place.
+fn edit(file: &mut File, name: &str, change: impl Fn(usize, f32) -> f32) {
+    let name = format!("Geometry/2D Flow Areas/Mesh/{name}");
+    let dataset = file.datasets.iter_mut().find(|d| d.name == name).expect(&name);
+    for (k, bytes) in dataset.data.chunks_exact_mut(4).enumerate() {
+        let old = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+        bytes.copy_from_slice(&change(k, old).to_le_bytes());
+    }
+}
+
+/// Raises one cell, with the crests and section tables of its faces.
+fn raise(file: &mut File, cell: usize) {
+    let sides = "Geometry/2D Flow Areas/Mesh/Faces Cell Indexes";
+    let sides = file.datasets.iter().find(|d| d.name == sides).unwrap().data.clone();
+    let touches = |face: usize| {
+        sides[8 * face..8 * face + 8].chunks_exact(4).any(|b| b == (cell as i32).to_le_bytes())
+    };
+    // Every face of the fixture has a section table of three rows with the level first.
+    edit(file, "Cells Minimum Elevation", |k, z| if k == cell { z + HILL } else { z });
+    edit(file, "Faces Minimum Elevation", |k, z| if touches(k) { z + HILL } else { z });
+    edit(file, "Faces Area Elevation Values", |k, z| {
+        if k % 4 == 0 && touches(k / 12) { z + HILL } else { z }
+    });
 }
 
 fn plan(shape: Shape, (long, wide): (usize, usize), flow: &[f32]) -> File {
@@ -88,7 +129,8 @@ fn plan(shape: Shape, (long, wide): (usize, usize), flow: &[f32]) -> File {
         let start = values.len() / 2;
         if cell < long * wide {
             // The bed of the fixture's cell column.
-            let bed = 100.0 - 0.3 * (cell % long) as f32;
+            let hill = if shape == Shape::HighGround && cell == HIGH_CELL { HILL } else { 0.0 };
+            let bed = 100.0 - 0.3 * (cell % long) as f32 + hill;
             values.extend(curve(shape, cell, bed).into_iter().flatten());
         }
         info.extend([start as i32, (values.len() / 2 - start) as i32]);
@@ -97,6 +139,9 @@ fn plan(shape: Shape, (long, wide): (usize, usize), flow: &[f32]) -> File {
     replace(&mut file, VOLUMES, values.len() / 2, bytes);
     let bytes = info.iter().flat_map(|v| v.to_le_bytes()).collect();
     replace(&mut file, COUNTS, cells, bytes);
+    if shape == Shape::HighGround {
+        raise(&mut file, HIGH_CELL);
+    }
     file
 }
 
