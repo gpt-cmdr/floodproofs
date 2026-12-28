@@ -1,0 +1,23 @@
+# Headline theorems with hypothesis bundles and non-vacuity witnesses for domains/terrio_codec_l1code.
+# Format (gate/AxiomAudit.lean): theorem  hypothesis-bundle  non-vacuity-witness
+# Three theorems have no hypothesis bundle and are listed only in ../comparator.json: H1a
+# (insertion_sort_u32_sorted_perm), H1b (insertion_sort_u32_eq_sort_model) and the counterexample
+# compute_length_counts_needs_tree. So are the seven concrete point checks.
+
+# Statements over terrio_codec.* as machine-extracted by Charon 0.1.338 -> Aeneas nightly-2026.12.10-0a8562f
+FloodProofsTerrioCodec.predictor2_encode_spec                    FloodProofsTerrioCodec.Predictor2Args   FloodProofsTerrioCodec.predictor2Args_witness
+FloodProofsTerrioCodec.predictor2_decode_spec                    FloodProofsTerrioCodec.Predictor2Args   FloodProofsTerrioCodec.predictor2Args_witness
+FloodProofsTerrioCodec.predictor2_decode_encode                  FloodProofsTerrioCodec.Predictor2Args   FloodProofsTerrioCodec.predictor2Args_witness
+FloodProofsTerrioCodec.predictor2_encode_decode                  FloodProofsTerrioCodec.Predictor2Args   FloodProofsTerrioCodec.predictor2Args_witness
+FloodProofsTerrioCodec.predictor3_encode_spec                    FloodProofsTerrioCodec.Predictor3Args   FloodProofsTerrioCodec.predictor3Args_witness
+FloodProofsTerrioCodec.predictor3_decode_spec                    FloodProofsTerrioCodec.Predictor3Args   FloodProofsTerrioCodec.predictor3Args_witness
+FloodProofsTerrioCodec.predictor3_decode_encode                  FloodProofsTerrioCodec.Predictor3Args   FloodProofsTerrioCodec.predictor3Args_witness
+FloodProofsTerrioCodec.predictor3_encode_decode                  FloodProofsTerrioCodec.Predictor3Args   FloodProofsTerrioCodec.predictor3Args_witness
+FloodProofsTerrioCodec.float_planes_eq_sequential                FloodProofsTerrioCodec.FloatRowArgs     FloodProofsTerrioCodec.floatRowArgs_witness
+FloodProofsTerrioCodec.build_tree_parents                        FloodProofsTerrioCodec.BuildTreeArgs    FloodProofsTerrioCodec.buildTreeArgs_witness
+FloodProofsTerrioCodec.compute_length_counts_kraft_exact         FloodProofsTerrioCodec.LengthCountArgs  FloodProofsTerrioCodec.lengthCountArgs_witness
+FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft  FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
+FloodProofsTerrioCodec.make_huffman_code_canonical               FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
+FloodProofsTerrioCodec.make_huffman_code_prefix_free             FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
+FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit     FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness
+FloodProofsTerrioCodec.decode_symbol_left_inverse                FloodProofsTerrioCodec.HuffmanArgs      FloodProofsTerrioCodec.huffmanArgs_witness

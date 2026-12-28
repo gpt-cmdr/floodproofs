@@ -1,0 +1,285 @@
+commit:  ac3bbb5da6b860b4f8140a0a95a17a20da076cad
+tools:   rustc 1.99.1 (58cf8f9c3 2026-10-13); cargo 1.99.1 (5f94df478 2026-08-27); Node.js v22.17.1; Windows x86-64
+command: the four commands below
+note:    in an export of the commit
+raw log: 33736 lines, SHA-256 01f1d8cfd35f024f88b8f0a39b663b9ac65c56241ba3d3df7ffaebfb9842e2a6
+
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-pc-windows-msvc
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+node v22.17.1
+
+$ cargo test --locked -- --show-output
+   Compiling terrio_codec v0.1.0 (<pack>\rust_src)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.75s
+     Running unittests src\lib.rs (<target>\debug\deps\terrio_codec-dfdecfce42289aab.exe)
+
+running 20 tests
+test huffman::tests::frequency_sums_beyond_the_bound ... ok
+test huffman::tests::outside_the_hypotheses ... ok
+test huffman::tests::points_used_in_lean ... ok
+test huffman::tests::reverse_bits_pairs_used_in_lean ... ok
+test huffman::tests::output_buffers_of_other_lengths ... ok
+test huffman::tests::degenerate_and_fibonacci_worst_cases ... ok
+test huffman::tests::insertion_sort_equals_sort_unstable ... ok
+test tiff_predictor::tests::encoder_computes_the_tiff_differences ... ok
+test tiff_predictor::tests::encoder_row_and_decoder_width_must_agree ... ok
+test tiff_predictor::tests::oracle_needs_a_little_endian_host ... ok
+test tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused ... ok
+test tiff_predictor::tests::row_longer_than_usize ... ok
+test tiff_predictor::tests::fast_float_path_equals_sequential_path ... ok
+test huffman::tests::small_alphabets_exhaustively ... ok
+test tiff_predictor::tests::terrio_returns_an_error_when_the_scratch_row_is_refused ... ok
+test tiff_predictor::tests::other_sizes_and_predictors ... ok
+test tiff_predictor::tests::encoder_mirror_equals_upstream ... ok
+test tiff_predictor::tests::decoder_mirror_equals_upstream ... ok
+test tiff_predictor::tests::round_trips_in_both_directions ... ok
+test huffman::tests::ten_thousand_random_distributions ... ok
+
+successes:
+
+---- huffman::tests::frequency_sums_beyond_the_bound stdout ----
+[11 lines left out here, empty ones included: the messages of 3 panics that this test provokes and catches]
+---- huffman::tests::outside_the_hypotheses stdout ----
+[25 lines left out here, empty ones included: the messages of 8 panics that this test provokes and catches]
+---- huffman::tests::output_buffers_of_other_lengths stdout ----
+[403 lines left out here, empty ones included: the messages of 134 panics that this test provokes and catches]
+---- tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused stdout ----
+[19 lines left out here, empty ones included: the messages of 6 panics that this test provokes and catches]
+---- tiff_predictor::tests::row_longer_than_usize stdout ----
+[226 lines left out here, empty ones included: the messages of 75 panics that this test provokes and catches]
+---- huffman::tests::small_alphabets_exhaustively stdout ----
+exhaustive cases: 18856
+
+---- tiff_predictor::tests::other_sizes_and_predictors stdout ----
+other sizes and predictors: 7700 cases
+[10531 lines left out here, empty ones included: the messages of 3510 panics that this test provokes and catches]
+---- tiff_predictor::tests::encoder_mirror_equals_upstream stdout ----
+encoder parity cases: 22832
+
+---- tiff_predictor::tests::decoder_mirror_equals_upstream stdout ----
+decoder parity cases: 30600
+
+
+successes:
+    huffman::tests::degenerate_and_fibonacci_worst_cases
+    huffman::tests::frequency_sums_beyond_the_bound
+    huffman::tests::insertion_sort_equals_sort_unstable
+    huffman::tests::output_buffers_of_other_lengths
+    huffman::tests::outside_the_hypotheses
+    huffman::tests::points_used_in_lean
+    huffman::tests::reverse_bits_pairs_used_in_lean
+    huffman::tests::small_alphabets_exhaustively
+    huffman::tests::ten_thousand_random_distributions
+    tiff_predictor::tests::decoder_mirror_equals_upstream
+    tiff_predictor::tests::encoder_computes_the_tiff_differences
+    tiff_predictor::tests::encoder_mirror_equals_upstream
+    tiff_predictor::tests::encoder_row_and_decoder_width_must_agree
+    tiff_predictor::tests::fast_float_path_equals_sequential_path
+    tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused
+    tiff_predictor::tests::oracle_needs_a_little_endian_host
+    tiff_predictor::tests::other_sizes_and_predictors
+    tiff_predictor::tests::round_trips_in_both_directions
+    tiff_predictor::tests::row_longer_than_usize
+    tiff_predictor::tests::terrio_returns_an_error_when_the_scratch_row_is_refused
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+   Doc-tests terrio_codec
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit code 0
+
+$ cargo test --locked --release -- --show-output
+   Compiling terrio_codec v0.1.0 (<pack>\rust_src)
+    Finished `release` profile [optimized] target(s) in 5.40s
+     Running unittests src\lib.rs (<target>\release\deps\terrio_codec-e02c8005a380d8e8.exe)
+
+running 20 tests
+test huffman::tests::degenerate_and_fibonacci_worst_cases ... ok
+test huffman::tests::output_buffers_of_other_lengths ... ok
+test huffman::tests::outside_the_hypotheses ... ok
+test huffman::tests::frequency_sums_beyond_the_bound ... ok
+test huffman::tests::points_used_in_lean ... ok
+test huffman::tests::insertion_sort_equals_sort_unstable ... ok
+test huffman::tests::reverse_bits_pairs_used_in_lean ... ok
+test tiff_predictor::tests::encoder_computes_the_tiff_differences ... ok
+test huffman::tests::small_alphabets_exhaustively ... ok
+test tiff_predictor::tests::encoder_row_and_decoder_width_must_agree ... ok
+test tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused ... ok
+test tiff_predictor::tests::fast_float_path_equals_sequential_path ... ok
+test tiff_predictor::tests::oracle_needs_a_little_endian_host ... ok
+test tiff_predictor::tests::terrio_returns_an_error_when_the_scratch_row_is_refused ... ok
+test tiff_predictor::tests::row_longer_than_usize ... ok
+test tiff_predictor::tests::encoder_mirror_equals_upstream ... ok
+test tiff_predictor::tests::round_trips_in_both_directions ... ok
+test tiff_predictor::tests::other_sizes_and_predictors ... ok
+test tiff_predictor::tests::decoder_mirror_equals_upstream ... ok
+test huffman::tests::ten_thousand_random_distributions ... ok
+
+successes:
+
+---- huffman::tests::output_buffers_of_other_lengths stdout ----
+[404 lines left out here, empty ones included: the messages of 134 panics that this test provokes and catches]
+---- huffman::tests::outside_the_hypotheses stdout ----
+[25 lines left out here, empty ones included: the messages of 8 panics that this test provokes and catches]
+---- huffman::tests::frequency_sums_beyond_the_bound stdout ----
+[10 lines left out here, empty ones included: the messages of 3 panics that this test provokes and catches]
+---- huffman::tests::small_alphabets_exhaustively stdout ----
+exhaustive cases: 18856
+
+---- tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused stdout ----
+[19 lines left out here, empty ones included: the messages of 6 panics that this test provokes and catches]
+---- tiff_predictor::tests::row_longer_than_usize stdout ----
+[226 lines left out here, empty ones included: the messages of 75 panics that this test provokes and catches]
+---- tiff_predictor::tests::encoder_mirror_equals_upstream stdout ----
+encoder parity cases: 22832
+
+---- tiff_predictor::tests::other_sizes_and_predictors stdout ----
+other sizes and predictors: 7700 cases
+[10531 lines left out here, empty ones included: the messages of 3510 panics that this test provokes and catches]
+---- tiff_predictor::tests::decoder_mirror_equals_upstream stdout ----
+decoder parity cases: 30600
+
+
+successes:
+    huffman::tests::degenerate_and_fibonacci_worst_cases
+    huffman::tests::frequency_sums_beyond_the_bound
+    huffman::tests::insertion_sort_equals_sort_unstable
+    huffman::tests::output_buffers_of_other_lengths
+    huffman::tests::outside_the_hypotheses
+    huffman::tests::points_used_in_lean
+    huffman::tests::reverse_bits_pairs_used_in_lean
+    huffman::tests::small_alphabets_exhaustively
+    huffman::tests::ten_thousand_random_distributions
+    tiff_predictor::tests::decoder_mirror_equals_upstream
+    tiff_predictor::tests::encoder_computes_the_tiff_differences
+    tiff_predictor::tests::encoder_mirror_equals_upstream
+    tiff_predictor::tests::encoder_row_and_decoder_width_must_agree
+    tiff_predictor::tests::fast_float_path_equals_sequential_path
+    tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused
+    tiff_predictor::tests::oracle_needs_a_little_endian_host
+    tiff_predictor::tests::other_sizes_and_predictors
+    tiff_predictor::tests::round_trips_in_both_directions
+    tiff_predictor::tests::row_longer_than_usize
+    tiff_predictor::tests::terrio_returns_an_error_when_the_scratch_row_is_refused
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests terrio_codec
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit code 0
+
+$ CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=false cargo test --locked --release -- --show-output
+   Compiling terrio_codec v0.1.0 (<pack>\rust_src)
+    Finished `release` profile [optimized] target(s) in 5.95s
+     Running unittests src\lib.rs (<target>\release\deps\terrio_codec-2112cac20d94b100.exe)
+
+running 20 tests
+test huffman::tests::degenerate_and_fibonacci_worst_cases ... ok
+test huffman::tests::frequency_sums_beyond_the_bound ... ok
+test huffman::tests::points_used_in_lean ... ok
+test huffman::tests::reverse_bits_pairs_used_in_lean ... ok
+test huffman::tests::outside_the_hypotheses ... ok
+test huffman::tests::output_buffers_of_other_lengths ... ok
+test huffman::tests::insertion_sort_equals_sort_unstable ... ok
+test tiff_predictor::tests::encoder_computes_the_tiff_differences ... ok
+test tiff_predictor::tests::encoder_row_and_decoder_width_must_agree ... ok
+test tiff_predictor::tests::fast_float_path_equals_sequential_path ... ok
+test tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused ... ok
+test huffman::tests::small_alphabets_exhaustively ... ok
+test tiff_predictor::tests::encoder_mirror_equals_upstream ... ok
+test tiff_predictor::tests::oracle_needs_a_little_endian_host ... ok
+test tiff_predictor::tests::row_longer_than_usize ... ok
+test tiff_predictor::tests::terrio_returns_an_error_when_the_scratch_row_is_refused ... ok
+test tiff_predictor::tests::round_trips_in_both_directions ... ok
+test tiff_predictor::tests::decoder_mirror_equals_upstream ... ok
+test tiff_predictor::tests::other_sizes_and_predictors ... ok
+test huffman::tests::ten_thousand_random_distributions ... ok
+
+successes:
+
+---- huffman::tests::outside_the_hypotheses stdout ----
+[26 lines left out here, empty ones included: the messages of 8 panics that this test provokes and catches]
+---- huffman::tests::output_buffers_of_other_lengths stdout ----
+[403 lines left out here, empty ones included: the messages of 134 panics that this test provokes and catches]
+---- tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused stdout ----
+[19 lines left out here, empty ones included: the messages of 6 panics that this test provokes and catches]
+---- huffman::tests::small_alphabets_exhaustively stdout ----
+exhaustive cases: 18856
+
+---- tiff_predictor::tests::encoder_mirror_equals_upstream stdout ----
+encoder parity cases: 22832
+
+---- tiff_predictor::tests::row_longer_than_usize stdout ----
+[64 lines left out here, empty ones included: the messages of 21 panics that this test provokes and catches]
+---- tiff_predictor::tests::decoder_mirror_equals_upstream stdout ----
+decoder parity cases: 30600
+
+---- tiff_predictor::tests::other_sizes_and_predictors stdout ----
+other sizes and predictors: 7700 cases
+[10532 lines left out here, empty ones included: the messages of 3510 panics that this test provokes and catches]
+successes:
+    huffman::tests::degenerate_and_fibonacci_worst_cases
+    huffman::tests::frequency_sums_beyond_the_bound
+    huffman::tests::insertion_sort_equals_sort_unstable
+    huffman::tests::output_buffers_of_other_lengths
+    huffman::tests::outside_the_hypotheses
+    huffman::tests::points_used_in_lean
+    huffman::tests::reverse_bits_pairs_used_in_lean
+    huffman::tests::small_alphabets_exhaustively
+    huffman::tests::ten_thousand_random_distributions
+    tiff_predictor::tests::decoder_mirror_equals_upstream
+    tiff_predictor::tests::encoder_computes_the_tiff_differences
+    tiff_predictor::tests::encoder_mirror_equals_upstream
+    tiff_predictor::tests::encoder_row_and_decoder_width_must_agree
+    tiff_predictor::tests::fast_float_path_equals_sequential_path
+    tiff_predictor::tests::mirror_panics_when_the_scratch_row_is_refused
+    tiff_predictor::tests::oracle_needs_a_little_endian_host
+    tiff_predictor::tests::other_sizes_and_predictors
+    tiff_predictor::tests::round_trips_in_both_directions
+    tiff_predictor::tests::row_longer_than_usize
+    tiff_predictor::tests::terrio_returns_an_error_when_the_scratch_row_is_refused
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+   Doc-tests terrio_codec
+
+running 0 tests
+
+successes:
+
+successes:
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit code 0
+
+$ CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="node ../scripts/run_wasm_tests.mjs" cargo test --locked --release --lib --target wasm32-unknown-unknown
+   Compiling terrio_codec v0.1.0 (<pack>\rust_src)
+    Finished `release` profile [optimized] target(s) in 3.18s
+     Running unittests src\lib.rs (<target>\wasm32-unknown-unknown\release\deps\terrio_codec-d7e62a783209047c.wasm)
+wasm32: PASS (32-bit usize; module of 454193 bytes, sha256 2efedcc8f34f5a03d1c1a3a23b066313436276dcd7c67cf0177cce42c1ac1836)
+exit code 0
+
+all four builds: passed

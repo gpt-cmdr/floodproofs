@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FloodLeanLtsDrdConservation.lts_substep_mass_telescoping",
+    "FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound",
+    "FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd",
+    "FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend",
+    "FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance",
+    "FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

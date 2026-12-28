@@ -1,0 +1,2 @@
+# The repository ignores *.log. These are the records that README.md here describes.
+!runs/*.log

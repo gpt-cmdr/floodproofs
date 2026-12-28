@@ -79,10 +79,17 @@ class SiteBuildTests(unittest.TestCase):
             for p in (REPO / "domains").glob("*/lakefile.toml")
         }
         self.assertEqual({p["path"].split("/")[1]: p["theorems"] for p in feed["domain_packs"]}, packs)
-        self.assertEqual(len(packs), 21)
+        self.assertEqual(len(packs), 28)
         receipts = feed["tier_a_main"]["receipts"]
         self.assertEqual(set(receipts), {"domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
-                                        "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"})
+                                        "domains/ep45_flow_roughness", "domains/subgrid_htab_bias",
+                                        "domains/fenchel_zero_solve_cert",
+                                        "domains/subgrid_fwave_conservation",
+                                        "domains/prox_cheb_kron_conservation",
+                                        "domains/subgrid_tilted_weir_impossibility",
+                                        "domains/lts_drd_conservation",
+                                        "domains/kron_lts_nepin_guarantees",
+                                        "domains/cheb_eft_delestre_barriers"})
         for domain, receipt in receipts.items():
             with self.subTest(domain=domain):
                 path = REPO / "registry" / "certificates" / receipt["certificate"].rsplit("/", 1)[1]
@@ -121,13 +128,41 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue((self.dist / "preprints.html").is_file())
         proofs_json = json.loads(self.read("proofs.json"))
         self.assertEqual(proofs_json["schema"], "floodproofs-proofs/1")
-        self.assertEqual(proofs_json["summary"]["core_packs"], 21)
-        self.assertEqual(proofs_json["summary"]["core_frozen_theorems"], 467)
-        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 467)
+        # When this fails because a pack or a statement was added, the date is out of date as well: set AS_OF
+        # and AS_OF_INVENTORY in site/build_site.py, then this line.
+        self.assertEqual(
+            (proofs_json["generated"], proofs_json["summary"]["core_packs"], proofs_json["summary"]["core_frozen_theorems"]),
+            ("2026-12-28", 28, 531),
+        )
+        self.assertEqual(sum(len(p["theorems"]) for p in proofs_json["core_packs"]), 531)
+        subgrid = next(p for p in proofs_json["core_packs"] if p["id"] == "subgrid_fwave_conservation")
+        self.assertEqual(len(subgrid["theorems"]), 6)
+        self.assertEqual(subgrid["trust_tier"], "tier_a_slsa")
+        self.assertTrue(subgrid["receipt"]["certificate"].endswith("/20261226T235959Z-9fd6b39c.json"))
+        pressure = next(p for p in proofs_json["core_packs"] if p["id"] == "prox_cheb_kron_conservation")
+        self.assertEqual(len(pressure["theorems"]), 6)
+        self.assertEqual(pressure["trust_tier"], "tier_a_slsa")
+        self.assertTrue(pressure["receipt"]["certificate"].endswith("/20261227T000711Z-2a79a637.json"))
+        waves = next(p for p in proofs_json["core_packs"] if p["id"] == "subgrid_tilted_weir_impossibility")
+        self.assertEqual(len(waves["theorems"]), 5)
+        self.assertEqual(waves["trust_tier"], "tier_a_slsa")
+        self.assertTrue(waves["receipt"]["certificate"].endswith("/20261227T001341Z-86835b5e.json"))
+        lts = next(p for p in proofs_json["core_packs"] if p["id"] == "lts_drd_conservation")
+        self.assertEqual(len(lts["theorems"]), 6)
+        self.assertEqual(lts["trust_tier"], "tier_a_slsa")
+        self.assertTrue(lts["receipt"]["certificate"].endswith("/20261227T001946Z-ce47fc32.json"))
+        kron = next(p for p in proofs_json["core_packs"] if p["id"] == "kron_lts_nepin_guarantees")
+        self.assertEqual(len(kron["theorems"]), 6)
+        self.assertEqual(kron["trust_tier"], "tier_a_slsa")
+        self.assertTrue(kron["receipt"]["certificate"].endswith("/20261227T005310Z-57f35fcb.json"))
+        barriers = next(p for p in proofs_json["core_packs"] if p["id"] == "cheb_eft_delestre_barriers")
+        self.assertEqual(len(barriers["theorems"]), 5)
+        self.assertEqual(barriers["trust_tier"], "tier_a_slsa")
+        self.assertTrue(barriers["receipt"]["certificate"].endswith("/20261227T010319Z-d2f82ce1.json"))
         mass = next(p for p in proofs_json["core_packs"] if p["id"] == "mass_conservation_krylov")
+        self.assertEqual(len(mass["theorems"]), 15)
         self.assertEqual(mass["trust_tier"], "local_hypothesis")
         self.assertIsNone(mass["receipt"])
-        self.assertEqual(mass["theorem_count"], 15)
         self.assertEqual(proofs_json["summary"]["community_proof_submissions"], 0)
         factory_json = json.loads(self.read("factory.json"))
         self.assertEqual(factory_json["schema"], "floodproofs-factory/1")
@@ -146,6 +181,37 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("/domains /proofs 301", self.read("_redirects"))
         self.assertIn("/methodology /factory 301", self.read("_redirects"))
         self.assertIn("/publications /preprints 301", self.read("_redirects"))
+
+    def test_new_statements_cannot_appear_under_the_old_date(self):
+        builder = self.site / "build_site.py"
+        text = builder.read_text(encoding="utf-8")
+        self.assertIn("AS_OF_INVENTORY = (28, 531)", text)
+        builder.write_text(text.replace("AS_OF_INVENTORY = (28, 531)", "AS_OF_INVENTORY = (28, 530)"), encoding="utf-8")
+        self.assertIn("Set AS_OF and AS_OF_INVENTORY together", self.run_python(builder, expected=1))
+
+    def test_rust_packs_are_not_presented_as_reviewed_attested_or_about_compiled_code(self):
+        self.build_and_verify()
+        packs = {p["id"]: p for p in json.loads(self.read("proofs.json"))["core_packs"]}
+        for name in ("h5_limits_l1code", "calendar_hinnant_l1code", "terrio_codec_l1code"):
+            with self.subTest(pack=name):
+                self.assertEqual(packs[name]["trust_tier"], "local_hypothesis")
+                self.assertIsNone(packs[name]["receipt"])
+                self.assertIn("HYPOTHESIS", packs[name]["verification_label"])
+        # Each of these sentences was once published, or stands for one that was. verify_site.py must refuse it.
+        article = self.site / "src" / "articles" / "extracting-rust-hydraulics-into-lean4.md"
+        text = article.read_text(encoding="utf-8")
+        for claim in (
+            "An L1-code proof verifies the actual Rust functions your users compile and run.",
+            "They have passed clean local Lean `v4.36.0` replay and cross-family review.",
+            "Twenty-one isolated Lean 4 packages now live on `main`.",
+            "There are 21 Lean 4 packages on `main`.",
+        ):
+            with self.subTest(claim=claim):
+                article.write_text(text + "\n" + claim + "\n", encoding="utf-8")
+                self.run_python(self.site / "build_site.py")
+                result = self.run_python(self.site / "verify_site.py", expected=1)
+                self.assertIn("FAIL extracting-rust-hydraulics-into-lean4.html" if "Twenty" in claim
+                              else "FAIL articles/extracting-rust-hydraulics-into-lean4.html", result)
 
     def test_factory_iterative_discovery_spiral_and_reassessment_register(self):
         import importlib.util

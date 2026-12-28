@@ -1,0 +1,439 @@
+# terrio's functions given to the pinned Charon and Aeneas one at a time. 2026-12-24, Linux userland (x86_64),
+# the tools of the two extraction runs, four runs at a time.
+# Commands, each in a copy of a small probe crate:
+#   charon cargo --preset=aeneas --start-from terrio_codec::<module>::<function> --dest-file out.llbc
+#   aeneas -backend lean -split-files -no-progress-bar -subdir X/Extracted -dest lean out.llbc
+# The probe crate (not published; SHA-256):
+#   b0677490294d32f7fa5a68d74f2bb32176ca9bc6904fe246fdba834d0066d3db  Cargo.toml
+#   e36d654314c63a5946457ab138f3bf6c9420a5725392199ed0e4b66c827b9282  Cargo.lock
+#   9b69a5b52c77baf6b3d85395f7202a5086a8c72692324cef76a3ddaff22e4753  src/lib.rs
+#   aeec56f2bcba758a715d0efe2679fe204752820be8ce21a0345d6aff9dce1e72  src/huffman.rs
+#   2214eb8d41a7ff6af2fbf268bc10d2cc2ca07173aadc7a77c67b5d679d60f6db  src/predictor.rs
+#
+# Its text of these functions is terrio's at the pinned commit, apart from `pub`: sort_symbols, build_tree, gen_codewords, compute_length_counts, make_huffman_code, apply_predictor.
+# Its text of float_planes and unpredict is NOT: it was written for an earlier plan of this pack. The byte
+# order is fixed to little-endian, and the scratch row comes from `vec!` and not from terrio's fallible
+# allocation. The differences are printed at the end. These two logs therefore say nothing certain about
+# terrio's own text, which was not tried alone. Every error in them points at an expression that
+# terrio's text has as well.
+#
+# The .llbc files of these runs were not kept. Replaced: local directories by <work>.
+
+
+====================================================================================================
+huffman::sort_symbols
+====================================================================================================
+-- charon.log, raw SHA-256 5b981fc9aa28ccd4a64d9b2781fdc52d73bd935505c131f13fa3b2348bd075b3
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+   Compiling terrio_codec v0.1.0 (<work>/sort_symbols)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.39s
+-- aeneas.log, raw SHA-256 c17aa1cb526e595d7ce45fa70bfba73d87e1e929f088a1ab5229deb5d9fe543d
+[Info ] Imported: out.llbc
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated: lean/X/Extracted/Types.lean
+[Info ] Generated: lean/X/Extracted/FunsExternal_Template.lean
+[Info ] Generated: lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 14.099988 seconds
+-- files written
+341d83139265aa2ab3c1a95c158a51a516c1206da5215c0e9294e39655193b9c  lean/X/Extracted/Funs.lean
+510ede80e2c85fcd7ab423bfaab83f45a6a9cba64d6b6bca84f768166e8ad2d5  lean/X/Extracted/FunsExternal_Template.lean
+61b8ccf765e8a52a4c5be292aabc1741c9789ddb7844f305f0a575f56862202a  lean/X/Extracted/Types.lean
+-- translated; without a model in the Aeneas library, from the *External_Template.lean files
+fun core::slice::{[@T]}::sort_unstable
+
+====================================================================================================
+huffman::build_tree
+====================================================================================================
+-- charon.log, raw SHA-256 3324cac562dae8bd7180380b9660aa6dcdf0e6005109c5c23c0996c7aedaa596
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+   Compiling terrio_codec v0.1.0 (<work>/build_tree)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.26s
+-- aeneas.log, raw SHA-256 d6161c10bd503c36b772e397824c1377ac5c2cecbc0dad772197dbfa5f4ed7f4
+[Info ] Imported: out.llbc
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated: lean/X/Extracted/Types.lean
+[Info ] Generated: lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 126.438064 seconds
+-- files written
+5b358dd2a44059c609b20e96c5e0e366639384df200ec85cb6227c2c4cd64612  lean/X/Extracted/Funs.lean
+61b8ccf765e8a52a4c5be292aabc1741c9789ddb7844f305f0a575f56862202a  lean/X/Extracted/Types.lean
+-- translated; without a model in the Aeneas library, from the *External_Template.lean files
+none
+
+====================================================================================================
+huffman::gen_codewords
+====================================================================================================
+-- charon.log, raw SHA-256 c7d73c5c752bcfe420f67a671444400482aa335a55cc4ef22b1042ddb9b096c3
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+   Compiling terrio_codec v0.1.0 (<work>/gen_codewords)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.97s
+-- aeneas.log, raw SHA-256 3c1d5b1d271cc465e4e741317d847235259c8a039347f00f9995e9cc3160812e
+[Info ] Imported: out.llbc
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'rev'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'forward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'backward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated: lean/X/Extracted/Types.lean
+[Info ] Generated: lean/X/Extracted/FunsExternal_Template.lean
+[Info ] Generated: lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 30.920728 seconds
+-- files written
+800fcdd0eaeccb308d12ab4c5d1521ce4b2246c91f6f445cb0dce6bab2fdeac5  lean/X/Extracted/Funs.lean
+67831aabb97010dbe64a06267132411a987cd8906d9781f23f3808f27d3b9d20  lean/X/Extracted/FunsExternal_Template.lean
+61b8ccf765e8a52a4c5be292aabc1741c9789ddb7844f305f0a575f56862202a  lean/X/Extracted/Types.lean
+-- translated; without a model in the Aeneas library, from the *External_Template.lean files
+fun core::num::{u32}::reverse_bits
+
+====================================================================================================
+huffman::compute_length_counts
+====================================================================================================
+-- charon.log, raw SHA-256 30f0b5026fe248e5bdc13546e43c3d1d5f4883882c0225ff77be4985274583fc
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+    Blocking waiting for file lock on package cache
+   Compiling terrio_codec v0.1.0 (<work>/compute_length_counts)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.48s
+-- aeneas.log, raw SHA-256 ac0f609ad99acf58f44dc0bf8510f9a216de99223e8d7e8edf6e1ac788ae3803
+[Info ] Imported: out.llbc
+[Error] Unimplemented
+Source: 'src/huffman.rs', lines 84:12-89:13
+[Warn ] Could not translate the body of function 'terrio_codec::huffman::compute_length_counts because of previous error
+Name pattern: 'terrio_codec::huffman::compute_length_counts'
+Definition span: 'src/huffman.rs', lines 73:0-94:1
+Source: 'src/huffman.rs', lines 84:12-89:13
+Compiler source: interp/Interp.ml, line 686
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'rev'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'forward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'backward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated the partial file (because of 1 errors, including 1 unique errors): lean/X/Extracted/Types.lean
+[Info ] Generated the partial file (because of 1 errors, including 1 unique errors): lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 9.290572 seconds
+-- files written
+9ab93a578af5a003a65291c3dcea2c44d02de477bec063484bd24ad3f03bef6d  lean/X/Extracted/Funs.lean
+61b8ccf765e8a52a4c5be292aabc1741c9789ddb7844f305f0a575f56862202a  lean/X/Extracted/Types.lean
+-- NOT translated: partial file
+
+====================================================================================================
+huffman::make_huffman_code
+====================================================================================================
+-- charon.log, raw SHA-256 ef69cd715edc273eba6e07c62f6e68e10acd2a5961a7145133046f84cf114c60
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+   Compiling terrio_codec v0.1.0 (<work>/make_huffman_code)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.36s
+-- aeneas.log, raw SHA-256 5cd3dd723706473633f33307f723856bd9d5c20dc15477c6a3e021f489cb1656
+[Info ] Imported: out.llbc
+[Error] Unimplemented
+Source: 'src/huffman.rs', lines 84:12-89:13
+[Warn ] Could not translate the body of function 'terrio_codec::huffman::compute_length_counts because of previous error
+Name pattern: 'terrio_codec::huffman::compute_length_counts'
+Definition span: 'src/huffman.rs', lines 73:0-94:1
+Source: 'src/huffman.rs', lines 84:12-89:13
+Compiler source: interp/Interp.ml, line 686
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'rev'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'forward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'backward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated the partial file (because of 1 errors, including 1 unique errors): lean/X/Extracted/Types.lean
+[Info ] Generated the partial file (because of 1 errors, including 1 unique errors): lean/X/Extracted/FunsExternal_Template.lean
+[Info ] Generated the partial file (because of 1 errors, including 1 unique errors): lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 124.291468 seconds
+-- files written
+2dd0118d010f23f2dfe47d68bfb0a73ad4f194175cdf5b59beeacb00897593a2  lean/X/Extracted/Funs.lean
+b3dbbbefac42e35a92a88803ce4eccf69eecd6152777fd7547a1c2f6e89c34c0  lean/X/Extracted/FunsExternal_Template.lean
+61b8ccf765e8a52a4c5be292aabc1741c9789ddb7844f305f0a575f56862202a  lean/X/Extracted/Types.lean
+-- NOT translated: partial file
+
+====================================================================================================
+predictor::apply_predictor
+====================================================================================================
+-- charon.log, raw SHA-256 7f7d51ddbefaf56b75e0693e49ac9f674a7d74be09f71cecb87da643874db008
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+    Blocking waiting for file lock on package cache
+   Compiling terrio_codec v0.1.0 (<work>/apply_predictor)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.45s
+-- aeneas.log, raw SHA-256 87bc043b9f7128ed73bf50e6657d544eff1ecaac0438476a0adf46d9646f1cea
+[Info ] Imported: out.llbc
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'zip'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'rev'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated: lean/X/Extracted/TypesExternal_Template.lean
+[Info ] Generated: lean/X/Extracted/Types.lean
+[Info ] Generated: lean/X/Extracted/FunsExternal_Template.lean
+[Info ] Generated: lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 869.784754 seconds
+-- files written
+482893e2a30c189e8c7f406a0bc295adee7b0b22fe2f9d9d29abe9eb5e2399d5  lean/X/Extracted/Funs.lean
+bdb76694b7a18831386b453e9aadde2544803f7279d24d9e4474c058a63148ab  lean/X/Extracted/FunsExternal_Template.lean
+7abda11177db7a25b2cfc5b642ceb35a8136d4541c2a909eeae7c585df6bc55e  lean/X/Extracted/Types.lean
+e0a5a0777179a27a943da62dbf12905c1fd1409106aba06eb8e9ae4dfa65fbbc  lean/X/Extracted/TypesExternal_Template.lean
+-- translated; without a model in the Aeneas library, from the *External_Template.lean files
+fun core::mem::size_of
+fun core::result::{core::result::Result<@T, @E>}::unwrap_or_default
+fun core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::ChunksExactMut<'a, @T>, &'a mut [@T]>}::next
+fun core::slice::iter::{core::iter::traits::double_ended::DoubleEndedIterator<core::slice::iter::ChunksExactMut<'a, @T>, &'_ mut [@T]>}::next_back
+fun core::slice::{[@T]}::chunks_exact_mut
+fun core::slice::{[@T]}::as_chunks
+fun alloc::vec::{core::iter::traits::collect::IntoIterator<&'a alloc::vec::Vec<@T>, &'a @T, core::slice::iter::Iter<'a, @T>>}::into_iter
+
+====================================================================================================
+predictor::float_planes   (NOT terrio's present text)
+====================================================================================================
+-- charon.log, raw SHA-256 0be44798cd6850085eb2526bd93bea396251ef6f93cee940fde5770f3cf2c338
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+    Blocking waiting for file lock on package cache
+   Compiling terrio_codec v0.1.0 (<work>/float_planes)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.97s
+-- aeneas.log, raw SHA-256 1b90384805233c904ef00db487f3c74a909b3fe2220764aa26426f9f0a5c7941
+[Info ] Imported: out.llbc
+[Error] Can't end abstraction 34 as it is set as non-endable
+Source: 'src/predictor.rs', lines 92:49-92:82
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::float_planes::{impl core::ops::function::FnMut<(usize,), &'_2 [u8]> for terrio_codec::predictor::float_planes::{closure}<'_0, '_1, '_2, '_3, '_4, N>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::float_planes::{core::ops::function::FnMut<terrio_codec::predictor::float_planes::closure<'0, '1, '2, '3, '4, @N>, (usize), &'2 [u8]>}::call_mut'
+Definition span: 'src/predictor.rs', lines 92:49-92:82
+Source: 'src/predictor.rs', lines 92:49-92:82
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Unreachable
+Source: 'src/predictor.rs', lines 100:31-100:32
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::float_planes because of previous error
+Name pattern: 'terrio_codec::predictor::float_planes'
+Definition span: 'src/predictor.rs', lines 91:0-107:1
+Source: 'src/predictor.rs', lines 100:31-100:32
+Compiler source: interp/Interp.ml, line 686
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'zip'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'fold'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated the partial file (because of 2 errors, including 2 unique errors): lean/X/Extracted/TypesExternal_Template.lean
+[Info ] Generated the partial file (because of 2 errors, including 2 unique errors): lean/X/Extracted/Types.lean
+[Info ] Generated the partial file (because of 2 errors, including 2 unique errors): lean/X/Extracted/FunsExternal_Template.lean
+[Info ] Generated the partial file (because of 2 errors, including 2 unique errors): lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 22.819450 seconds
+-- files written
+11718265434132f3db64247e21c8826746b42f260931c0199ca5b2616b555125  lean/X/Extracted/Funs.lean
+5244b0e4aad5ab5aba93112b8dfc7de32daa13add2cd4126317815da386d4b93  lean/X/Extracted/FunsExternal_Template.lean
+1be09e000edc23bf11b14ad902530ec6bff62cd990885e6141dc0ed815906707  lean/X/Extracted/Types.lean
+4be9e3c6e7436dbfded31edc811b23f5c74239eb990b46849943648a2a3146c9  lean/X/Extracted/TypesExternal_Template.lean
+-- NOT translated: partial file
+
+====================================================================================================
+predictor::unpredict   (NOT terrio's present text)
+====================================================================================================
+-- charon.log, raw SHA-256 46073f08e1cae660fce2b4b0f5e87dfdf09f03e7dc45ee5939d36593ada0717f
+warning: `cargo miri setup` failed for target `x86_64-unknown-linux-gnu`; falling back to rustc's default sysroot: error: 'cargo-miri' is not installed for the toolchain 'nightly-2026-11-25-x86_64-unknown-linux-gnu'.
+help: run `rustup component add miri` to install it
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling terrio_codec v0.1.0 (<work>/unpredict)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.77s
+-- aeneas.log, raw SHA-256 8da09434f94377974e5f5ba2353df9379ab4105b113742d6b075461e15844419
+[Info ] Imported: out.llbc
+[Error] Can't end abstraction 23 as it is set as non-endable
+Source: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 178:25-178:38
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict::{impl core::ops::function::FnMut<(usize,), &'_1 [u8]> for terrio_codec::predictor::unpredict::{closure#2}<'_0, '_1, '_2, '_3>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict::{core::ops::function::FnMut<terrio_codec::predictor::unpredict::closure#2<'0, '1, '2, '3>, (usize), &'1 [u8]>}::call_mut'
+Definition span: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 178:25-178:38
+Source: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 178:25-178:38
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Can't end abstraction 23 as it is set as non-endable
+Source: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 179:25-179:38
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict::{impl core::ops::function::FnMut<(usize,), &'_1 [u8]> for terrio_codec::predictor::unpredict::{closure#4}<'_0, '_1, '_2, '_3>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict::{core::ops::function::FnMut<terrio_codec::predictor::unpredict::closure#4<'0, '1, '2, '3>, (usize), &'1 [u8]>}::call_mut'
+Definition span: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 179:25-179:38
+Source: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 179:25-179:38
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Can't end abstraction 34 as it is set as non-endable
+Source: 'src/predictor.rs', lines 92:49-92:82
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::float_planes::{impl core::ops::function::FnMut<(usize,), &'_2 [u8]> for terrio_codec::predictor::float_planes::{closure}<'_0, '_1, '_2, '_3, '_4, N>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::float_planes::{core::ops::function::FnMut<terrio_codec::predictor::float_planes::closure<'0, '1, '2, '3, '4, @N>, (usize), &'2 [u8]>}::call_mut'
+Definition span: 'src/predictor.rs', lines 92:49-92:82
+Source: 'src/predictor.rs', lines 92:49-92:82
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Can't end abstraction 23 as it is set as non-endable
+Source: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 177:25-177:38
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict::{impl core::ops::function::FnMut<(usize,), &'_1 [u8]> for terrio_codec::predictor::unpredict::{closure}<'_0, '_1, '_2, '_3>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict::{core::ops::function::FnMut<terrio_codec::predictor::unpredict::closure<'0, '1, '2, '3>, (usize), &'1 [u8]>}::call_mut'
+Definition span: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 177:25-177:38
+Source: 'src/predictor.rs', lines 170:70-170:100; this code is generated from a macro invocation at: 'src/predictor.rs', lines 177:25-177:38
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Internal error, please file an issue
+Source: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 177:25-177:38
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict::{impl core::ops::function::FnMut<(usize,), u8> for terrio_codec::predictor::unpredict::{closure#1}<'_0, '_1, '_2, '_3>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict::{core::ops::function::FnMut<terrio_codec::predictor::unpredict::closure#1<'0, '1, '2, '3>, (usize), u8>}::call_mut'
+Definition span: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 177:25-177:38
+Source: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 177:25-177:38
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Internal error, please file an issue
+Source: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 179:25-179:38
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict::{impl core::ops::function::FnMut<(usize,), u8> for terrio_codec::predictor::unpredict::{closure#5}<'_0, '_1, '_2, '_3>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict::{core::ops::function::FnMut<terrio_codec::predictor::unpredict::closure#5<'0, '1, '2, '3>, (usize), u8>}::call_mut'
+Definition span: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 179:25-179:38
+Source: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 179:25-179:38
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Internal error, please file an issue
+Source: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 178:25-178:38
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict::{impl core::ops::function::FnMut<(usize,), u8> for terrio_codec::predictor::unpredict::{closure#3}<'_0, '_1, '_2, '_3>}::call_mut because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict::{core::ops::function::FnMut<terrio_codec::predictor::unpredict::closure#3<'0, '1, '2, '3>, (usize), u8>}::call_mut'
+Definition span: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 178:25-178:38
+Source: 'src/predictor.rs', lines 172:75-172:91; this code is generated from a macro invocation at: 'src/predictor.rs', lines 178:25-178:38
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Unreachable
+Source: 'src/predictor.rs', lines 100:31-100:32
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::float_planes because of previous error
+Name pattern: 'terrio_codec::predictor::float_planes'
+Definition span: 'src/predictor.rs', lines 91:0-107:1
+Source: 'src/predictor.rs', lines 100:31-100:32
+Compiler source: interp/Interp.ml, line 686
+
+[Error] Unreachable
+Source: 'src/predictor.rs', lines 184:40-184:55
+[Warn ] Could not translate the body of function 'terrio_codec::predictor::unpredict because of previous error
+Name pattern: 'terrio_codec::predictor::unpredict'
+Definition span: 'src/predictor.rs', lines 112:0-196:1
+Source: 'src/predictor.rs', lines 184:40-184:55
+Compiler source: interp/Interp.ml, line 686
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'zip'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::traits::iterator::Iterator', could not find the information for item 'fold'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 42:0-42:24
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'forward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Warn ] When retrieving the builtin information for trait decl 'core::iter::range::Step', could not find the information for item 'backward_overflowing'. The model defined in the Lean library seems to be missing the corresponding field.
+Source: '/rustc/library/core/src/iter/range.rs', lines 34:0-34:64
+Compiler source: extract/Extract.ml, line 2867
+
+[Info ] Creating missing directory: lean/X/Extracted
+[Info ] Generated the partial file (because of 9 errors, including 4 unique errors): lean/X/Extracted/TypesExternal_Template.lean
+[Info ] Generated the partial file (because of 9 errors, including 4 unique errors): lean/X/Extracted/Types.lean
+[Info ] Generated the partial file (because of 9 errors, including 4 unique errors): lean/X/Extracted/FunsExternal_Template.lean
+[Info ] Generated the partial file (because of 9 errors, including 4 unique errors): lean/X/Extracted/Funs.lean
+[Info ] Total execution time: 311.736512 seconds
+-- files written
+a493bad46a7cf1fb2ce859e53e697858a94adacc8801c7930d4ec23eee823542  lean/X/Extracted/Funs.lean
+f0b635182bc17f148057d7babce16580a21c5dff10c4722e2f2e9d6297d3495d  lean/X/Extracted/FunsExternal_Template.lean
+9a9ce6fae7323ba17a4f45e025c8ad87483c5132d63c8ceb11aec3eed34fcf6b  lean/X/Extracted/Types.lean
+6cb5323bc7db02b4f22e36fc39e5a11d66eab1e1f727186667a5fc3352c2acb1  lean/X/Extracted/TypesExternal_Template.lean
+-- NOT translated: partial file
+
+====================================================================================================
+How the probed text of float_planes and unpredict differs from terrio's
+====================================================================================================
+--- terrio/float_planes
++++ probed/float_planes
+@@ -12,7 +12,5 @@
+         }
+-        // Most significant first, so big-endian, in native-endian order.
++        // Most significant first, so big-endian, reversed into explicit little-endian order.
+         *out = sums;
+-        if cfg!(target_endian = "little") {
+-            out.reverse();
+-        }
++        out.reverse();
+     }
+--- terrio/unpredict
++++ probed/unpredict
+@@ -1,5 +1,5 @@
+-fn unpredict(data: &mut [u8], w: usize, spp: usize, size: usize, predictor: u16) -> std::io::Result<()> {
++fn unpredict(data: &mut [u8], w: usize, spp: usize, size: usize, predictor: u16) {
+     let row = w * spp * size;
+     if row == 0 {
+-        return Ok(());
++        return;
+     }
+@@ -12,5 +12,5 @@
+                             let (a, b) = (i * size, (i - spp) * size);
+-                            let prev = <$t>::from_ne_bytes(r[b..b + size].try_into().unwrap());
+-                            let cur = <$t>::from_ne_bytes(r[a..a + size].try_into().unwrap());
+-                            r[a..a + size].copy_from_slice(&cur.wrapping_add(prev).to_ne_bytes());
++                            let prev = <$t>::from_le_bytes(r[b..b + size].try_into().unwrap());
++                            let cur = <$t>::from_le_bytes(r[a..a + size].try_into().unwrap());
++                            r[a..a + size].copy_from_slice(&cur.wrapping_add(prev).to_le_bytes());
+                         }
+@@ -29,3 +29,3 @@
+             let wc = w * spp;
+-            let mut tmp = fallible::filled_now(row, 0u8, "a TIFF row of the floating-point predictor")?;
++            let mut tmp = vec![0u8; row];
+             for r in data.chunks_exact_mut(row) {
+@@ -55,3 +55,3 @@
+                 // Each sample from its bytes, one in each plane: most significant first, so
+-                // big-endian, in native-endian order.
++                // big-endian, converted into explicit little-endian order.
+                 macro_rules! join {
+@@ -60,3 +60,3 @@
+                         for (v, out) in r.as_chunks_mut::<$n>().0.iter_mut().enumerate() {
+-                            *out = <$t>::from_be_bytes(std::array::from_fn(|b| planes[b][v])).to_ne_bytes();
++                            *out = <$t>::from_be_bytes(std::array::from_fn(|b| planes[b][v])).to_le_bytes();
+                         }
+@@ -76,5 +76,3 @@
+                             out.copy_from_slice(&be[..size]);
+-                            if cfg!(target_endian = "little") {
+-                                out.reverse();
+-                            }
++                            out.reverse();
+                         }
+@@ -86,3 +84,2 @@
+     }
+-    Ok(())
+ }

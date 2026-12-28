@@ -128,7 +128,7 @@ python3 -I -B domains/calendar_hinnant_l1code/scripts/regen_extract.py --aeneas-
 
 # Any OS with Lean v4.36.0 (elan):
 cd domains/calendar_hinnant_l1code
-lake exe cache get && lake build --wfail
+lake exe cache get && lake build --wfail FloodLeanCalendarHinnant Solution
 lake env lean spec/PrintAxioms.lean > print-axioms.log
 PYTHONDONTWRITEBYTECODE=1 python -I -B scripts/check_l1code_hygiene.py --axioms-from print-axioms.log
 lake env lean --run ../../gate/AxiomAudit.lean FloodLeanCalendarHinnant

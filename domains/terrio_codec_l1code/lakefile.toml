@@ -1,0 +1,26 @@
+name = "FloodProofsTerrioCodec"
+defaultTargets = ["FloodProofsTerrioCodec"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Aeneas Lean backend at the exact commit of release `nightly-2026.12.10-0a8562f` (the release
+# whose bundled Charon 0.1.338 produced `FloodProofsTerrioCodec/Extracted/`). It pins Mathlib
+# `v4.36.0` (`fc4f59e5`) transitively; see `lake-manifest.json` and `spec/extract.lock`.
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "0a8562fa5bf989a4ecfd7d89af51f6b70509142b"
+subDir = "backends/lean"
+
+[[lean_lib]]
+name = "FloodProofsTerrioCodec"
+globs = ["FloodProofsTerrioCodec.+"]
+
+[[lean_lib]]
+name = "Challenge"
+globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"

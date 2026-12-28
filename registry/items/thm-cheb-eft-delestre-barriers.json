@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "thm-cheb-eft-delestre-barriers",
+  "kind": "thm",
+  "title": "Smoother, rounding, bed-step, rare-event and volume-update limits",
+  "summary": "Five exact-arithmetic results cover a Chebyshev smoother, rounded sums and error bounds, hydrostatic reconstruction on steep beds, indicator sampling and one implicit volume step.",
+  "owner": "cheb-eft-delestre-barriers-domain",
+  "created": "2026-12-26",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/cheb_eft_delestre_barriers",
+    "claim_level": "L1",
+    "module": "FloodLeanChebEftDelestreBarriers.Proof.Barriers",
+    "declarations": [
+      "FloodLeanChebEftDelestreBarriers.lottes_fourth_kind_chebyshev_spd_and_gershgorin_bound",
+      "FloodLeanChebEftDelestreBarriers.eft_twosum_exact_and_portable_mmatrix_enclosure",
+      "FloodLeanChebEftDelestreBarriers.delestre_steep_slope_hydrostatic_stall_vs_tilted_drive",
+      "FloodLeanChebEftDelestreBarriers.cvis_rare_event_unbiased_and_linear_cv_collapse",
+      "FloodLeanChebEftDelestreBarriers.stelling_vce_single_solve_positivity_and_conservation"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/cheb_eft_delestre_barriers/README.md",
+    "domains/cheb_eft_delestre_barriers/FloodLeanChebEftDelestreBarriers/Spec/Operator.lean",
+    "domains/cheb_eft_delestre_barriers/FloodLeanChebEftDelestreBarriers/Spec/Rounding.lean",
+    "domains/cheb_eft_delestre_barriers/FloodLeanChebEftDelestreBarriers/Spec/Reconstruction.lean",
+    "domains/cheb_eft_delestre_barriers/FloodLeanChebEftDelestreBarriers/Spec/RareEvent.lean",
+    "domains/cheb_eft_delestre_barriers/FloodLeanChebEftDelestreBarriers/Spec/Volume.lean",
+    "domains/cheb_eft_delestre_barriers/Challenge/Barriers.lean",
+    "domains/cheb_eft_delestre_barriers/FloodLeanChebEftDelestreBarriers/Witness/Barriers.lean",
+    "domains/cheb_eft_delestre_barriers/comparator.json",
+    "domains/cheb_eft_delestre_barriers/falsify/controls.py",
+    "reviews/thm-cheb-eft-delestre-barriers/round-1/audit.md",
+    "reviews/thm-cheb-eft-delestre-barriers/round-2/audit.md",
+    "reviews/thm-cheb-eft-delestre-barriers/round-2/statements.md"
+  ],
+  "caveat": "L1 exact arithmetic on discrete models. No proof of Knuth's theorem for binary formats, and no solver parity, convergence, runtime or physical validation claim."
+}

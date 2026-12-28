@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "created": "2026-12-27T00:19:46Z",
+  "result": "pass",
+  "commit": "0e2a0cdac3019cdabddb8df9e5b5de1cc15931ef",
+  "dirty": false,
+  "formal_tree_sha256": "ce47fc32ccf9137a92722c52e005e5bc38df42ba5e21a78e7ae8f038a8ad3c88",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "sandbox": "bubblewrap",
+  "paranoid": true,
+  "host": "github-actions-ubuntu-24.04",
+  "job_id": 52030175753,
+  "theorems": [
+    "FloodLeanLtsDrdConservation.lts_substep_mass_telescoping",
+    "FloodLeanLtsDrdConservation.lts_halo_admissibility_and_work_bound",
+    "FloodLeanLtsDrdConservation.drd_srd_mass_conservation_and_operator_psd",
+    "FloodLeanLtsDrdConservation.srd_equals_drd_plus_antisymmetric_exchange_and_blend",
+    "FloodLeanLtsDrdConservation.drd_lake_at_rest_vs_srd_disturbance",
+    "FloodLeanLtsDrdConservation.srd_merged_volume_positivity_and_drd_nonpositivity_witness"
+  ],
+  "log": "registry/certificates/20261227T001946Z-ce47fc32.log",
+  "log_sha256": "129d8cf53fd19a6d3e789868f640abb46831a4e8f334cdaf64c6dca9cba5e2fc",
+  "domain": "domains/lts_drd_conservation",
+  "tier": "A",
+  "paranoid_source": "log"
+}

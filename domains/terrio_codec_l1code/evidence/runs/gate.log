@@ -1,0 +1,129 @@
+commit:  ac3bbb5da6b860b4f8140a0a95a17a20da076cad
+tools:   Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release); Python 3.13.9; GNU bash 5.2.37(1)-release (Git for Windows); Windows x86-64
+command: GATE_PARANOID=1 GATE_REQUIRE_PINNED_SUMS=1 GATE_SKIP_CACHE=1 GATE_UNSANDBOXED=1 LEAN_NUM_THREADS=1 bash gate/gate.sh --domain domains/terrio_codec_l1code
+note:    in an export of the commit without build products; not sandboxed, so no Tier A or Tier B result
+raw log: 123 lines, SHA-256 10817135c2654ad7ad3ad8c5622291fc58e8cb3d485329e2ef76ffc8481a847b
+
+
+== 1/7 toolchain pin
+
+== 1b/7 frozen files (Spec, Challenge, headline list) match spec/SHA256SUMS.txt
+DOMAIN=domains/terrio_codec_l1code
+FORMAL_TREE_SHA256=9c9ba727a3024ce3df2e1efe72ecfd721693b9f6943fe7058a5400fb7416b1ef
+COMPARATOR_THEOREMS_SHA256=487f3d9966a15e32112805c7aec4eb99ba40b8e135b08bb7ef8bab5c4448e1ef
+COMPARATOR_THEOREMS=FloodProofsTerrioCodec.predictor2_encode_spec FloodProofsTerrioCodec.predictor2_decode_spec FloodProofsTerrioCodec.predictor2_decode_encode FloodProofsTerrioCodec.predictor2_encode_decode FloodProofsTerrioCodec.predictor3_encode_spec FloodProofsTerrioCodec.predictor3_decode_spec FloodProofsTerrioCodec.predictor3_decode_encode FloodProofsTerrioCodec.predictor3_encode_decode FloodProofsTerrioCodec.float_planes_eq_sequential FloodProofsTerrioCodec.insertion_sort_u32_sorted_perm FloodProofsTerrioCodec.insertion_sort_u32_eq_sort_model FloodProofsTerrioCodec.build_tree_parents FloodProofsTerrioCodec.compute_length_counts_kraft_exact FloodProofsTerrioCodec.compute_length_counts_needs_tree FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft FloodProofsTerrioCodec.make_huffman_code_canonical FloodProofsTerrioCodec.make_huffman_code_prefix_free FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit FloodProofsTerrioCodec.decode_symbol_left_inverse FloodProofsTerrioCodec.predictor2_encode_point FloodProofsTerrioCodec.predictor2_encode_point_tail FloodProofsTerrioCodec.predictor2_decode_point FloodProofsTerrioCodec.predictor3_encode_point FloodProofsTerrioCodec.predictor3_decode_point FloodProofsTerrioCodec.make_huffman_code_point FloodProofsTerrioCodec.decode_symbol_point
+GATE_SH_VERSION=3
+
+== 2/7 banned constructs (fast fail, before any build)
+Solution.lean: declaration-free import root over FloodProofsTerrioCodec (covered by steps 5 and 6)
+
+== 3/7 every headline theorem is frozen in comparator.json
+
+== 4/7 build, warnings are errors
+✔ [3575/3649] Built FloodProofsTerrioCodec.Extracted.Types (13s)
+✔ [3577/3649] Built FloodProofsTerrioCodec.Extracted.FunsExternal (15s)
+✔ [3579/3649] Built FloodProofsTerrioCodec.Extracted.Funs (18s)
+✔ [3581/3649] Built FloodProofsTerrioCodec.Spec.Huffman (13s)
+✔ [3582/3649] Built FloodProofsTerrioCodec.Spec.Predictor (12s)
+✔ [3585/3649] Built FloodProofsTerrioCodec.Proof.Bytes (14s)
+✔ [3587/3649] Built FloodProofsTerrioCodec.Proof.Blocks (13s)
+✔ [3589/3649] Built FloodProofsTerrioCodec.Proof.Sort (14s)
+✔ [3590/3649] Built FloodProofsTerrioCodec.Proof.Loops (14s)
+✔ [3591/3649] Built FloodProofsTerrioCodec.Proof.Tree (15s)
+✔ [3592/3649] Built FloodProofsTerrioCodec.Proof.Steps (14s)
+✔ [3593/3649] Built FloodProofsTerrioCodec.Proof.Bits (14s)
+✔ [3599/3649] Built FloodProofsTerrioCodec.Witness.ExternalModels (15s)
+✔ [3600/3649] Built FloodProofsTerrioCodec.Proof.Counts (14s)
+✔ [3601/3649] Built FloodProofsTerrioCodec.Proof.EncodeKernels (26s)
+✔ [3602/3649] Built FloodProofsTerrioCodec.Proof.DecodeKernels (22s)
+✔ [3607/3649] Built FloodProofsTerrioCodec.Proof.LenCounts (19s)
+✔ [3608/3649] Built FloodProofsTerrioCodec.Proof.EncodeRows (19s)
+✔ [3611/3649] Built FloodProofsTerrioCodec.Proof.Unique (17s)
+✔ [3613/3649] Built FloodProofsTerrioCodec.Proof.TreeInv (16s)
+✔ [3614/3649] Built FloodProofsTerrioCodec.Proof.DecodeRows (27s)
+✔ [3617/3649] Built FloodProofsTerrioCodec.Proof.BuildTree (32s)
+✔ [3618/3649] Built FloodProofsTerrioCodec.Proof.Buffers (17s)
+✔ [3621/3649] Built FloodProofsTerrioCodec.Proof.LengthPos (13s)
+✔ [3622/3649] Built FloodProofsTerrioCodec.Proof.SortSymbols (14s)
+✔ [3625/3649] Built FloodProofsTerrioCodec.Proof.Predictor (12s)
+✔ [3627/3649] Built FloodProofsTerrioCodec.Proof.FirstCode (12s)
+✔ [3628/3649] Built FloodProofsTerrioCodec.Proof.SymMap (12s)
+✔ [3631/3649] Built FloodProofsTerrioCodec.Witness.Predictor (13s)
+✔ [3633/3649] Built FloodProofsTerrioCodec.Proof.GenLengths (13s)
+✔ [3635/3649] Built FloodProofsTerrioCodec.Proof.GenCodes (14s)
+✔ [3637/3649] Built FloodProofsTerrioCodec.Proof.GenCodewords (12s)
+✔ [3639/3649] Built FloodProofsTerrioCodec.Proof.PrefixFree (13s)
+✔ [3640/3649] Built FloodProofsTerrioCodec.Proof.Decode (13s)
+✔ [3643/3649] Built FloodProofsTerrioCodec.Proof.MakeHuffman (14s)
+✔ [3645/3649] Built FloodProofsTerrioCodec.Proof.Huffman (14s)
+✔ [3647/3649] Built FloodProofsTerrioCodec.Witness.Huffman (16s)
+Build completed successfully (3649 jobs).
+
+== 5/7 axiom allowlist + non-vacuity witnesses
+audited 2599 declarations in FloodProofsTerrioCodec, 16 headline theorems, 0 failures
+
+== 6/7 kernel replay of project .olean files
+replayed 37 modules
+
+== 7/7 frozen statements (lake comparator)
+[sandbox] mode=unsandboxed
+WARNING: Sandbox disabled, this run is not trustworthy.
+Resolving dependencies
+Building Challenge
+⚠ [3585/3591] Built Challenge.Huffman (14s)
+warning: Challenge/Huffman.lean:19:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:24:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:29:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:37:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:47:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:57:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:71:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:77:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:84:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:95:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:106:8: declaration uses `sorry`
+warning: Challenge/Huffman.lean:112:8: declaration uses `sorry`
+⚠ [3586/3591] Built Challenge.Predictor (14s)
+warning: Challenge/Predictor.lean:19:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:27:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:34:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:41:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:49:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:57:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:64:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:70:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:77:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:84:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:89:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:94:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:100:8: declaration uses `sorry`
+warning: Challenge/Predictor.lean:106:8: declaration uses `sorry`
+✔ [3589/3591] Built Challenge (14s)
+Build completed successfully (3591 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodProofsTerrioCodec.predictor2_encode_spec, FloodProofsTerrioCodec.predictor2_decode_spec, FloodProofsTerrioCodec.predictor2_decode_encode, FloodProofsTerrioCodec.predictor2_encode_decode, FloodProofsTerrioCodec.predictor3_encode_spec, FloodProofsTerrioCodec.predictor3_decode_spec, FloodProofsTerrioCodec.predictor3_decode_encode, FloodProofsTerrioCodec.predictor3_encode_decode, FloodProofsTerrioCodec.float_planes_eq_sequential, FloodProofsTerrioCodec.insertion_sort_u32_sorted_perm, FloodProofsTerrioCodec.insertion_sort_u32_eq_sort_model, FloodProofsTerrioCodec.build_tree_parents, FloodProofsTerrioCodec.compute_length_counts_kraft_exact, FloodProofsTerrioCodec.compute_length_counts_needs_tree, FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft, FloodProofsTerrioCodec.make_huffman_code_canonical, FloodProofsTerrioCodec.make_huffman_code_prefix_free, FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit, FloodProofsTerrioCodec.decode_symbol_left_inverse, FloodProofsTerrioCodec.predictor2_encode_point, FloodProofsTerrioCodec.predictor2_encode_point_tail, FloodProofsTerrioCodec.predictor2_decode_point, FloodProofsTerrioCodec.predictor3_encode_point, FloodProofsTerrioCodec.predictor3_decode_point, FloodProofsTerrioCodec.make_huffman_code_point, FloodProofsTerrioCodec.decode_symbol_point, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Challenge
+Building Solution
+✔ [3649/3651] Built Solution (15s)
+Build completed successfully (3651 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, FloodProofsTerrioCodec.predictor2_encode_spec, FloodProofsTerrioCodec.predictor2_decode_spec, FloodProofsTerrioCodec.predictor2_decode_encode, FloodProofsTerrioCodec.predictor2_encode_decode, FloodProofsTerrioCodec.predictor3_encode_spec, FloodProofsTerrioCodec.predictor3_decode_spec, FloodProofsTerrioCodec.predictor3_decode_encode, FloodProofsTerrioCodec.predictor3_encode_decode, FloodProofsTerrioCodec.float_planes_eq_sequential, FloodProofsTerrioCodec.insertion_sort_u32_sorted_perm, FloodProofsTerrioCodec.insertion_sort_u32_eq_sort_model, FloodProofsTerrioCodec.build_tree_parents, FloodProofsTerrioCodec.compute_length_counts_kraft_exact, FloodProofsTerrioCodec.compute_length_counts_needs_tree, FloodProofsTerrioCodec.make_huffman_code_length_bound_and_kraft, FloodProofsTerrioCodec.make_huffman_code_canonical, FloodProofsTerrioCodec.make_huffman_code_prefix_free, FloodProofsTerrioCodec.make_huffman_code_canonical_codes_fit, FloodProofsTerrioCodec.decode_symbol_left_inverse, FloodProofsTerrioCodec.predictor2_encode_point, FloodProofsTerrioCodec.predictor2_encode_point_tail, FloodProofsTerrioCodec.predictor2_decode_point, FloodProofsTerrioCodec.predictor3_encode_point, FloodProofsTerrioCodec.predictor3_decode_point, FloodProofsTerrioCodec.make_huffman_code_point, FloodProofsTerrioCodec.decode_symbol_point, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from Solution
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+checked 11215 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-leche: accepted 11214 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 11214 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+FORMAL_TREE_SHA256_FINAL=9c9ba727a3024ce3df2e1efe72ecfd721693b9f6943fe7058a5400fb7416b1ef
+
+GATE PASS
+exit code 0 after 1798 s

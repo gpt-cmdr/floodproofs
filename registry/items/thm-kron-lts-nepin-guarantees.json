@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "thm-kron-lts-nepin-guarantees",
+  "kind": "thm",
+  "title": "Kron reduction, local time stepping and nonlinear face updates",
+  "summary": "Six exact results cover sparse elimination and recovery, donor limiting, wave energy, a Picard cycle and its damping, restart history, and frozen diffusive flux.",
+  "owner": "kron-lts-nepin-guarantees-domain",
+  "created": "2026-12-26",
+  "visibility": "collaborator",
+  "lean": {
+    "domain": "domains/kron_lts_nepin_guarantees",
+    "claim_level": "L1",
+    "module": "Solution",
+    "declarations": [
+      "FloodLeanKronLtsNepinGuarantees.iterated_kron_mmatrix_closure_and_linf_cert",
+      "FloodLeanKronLtsNepinGuarantees.lts_donor_limiter_positivity_and_conservation",
+      "FloodLeanKronLtsNepinGuarantees.staggered_forward_backward_wave_cfl_stability",
+      "FloodLeanKronLtsNepinGuarantees.nonconvex_face_area_picard_cycle_vs_majorant_contraction",
+      "FloodLeanKronLtsNepinGuarantees.warmup_prefix_fork_equivalence_and_history_necessity",
+      "FloodLeanKronLtsNepinGuarantees.diffusive_multirate_monotonicity_barrier"
+    ]
+  },
+  "novelty": {
+    "class": "formalization",
+    "record": null
+  },
+  "evidence": [
+    "domains/kron_lts_nepin_guarantees/README.md",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Spec/Kron.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Spec/Transfers.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Spec/Waves.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Spec/Face.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Spec/Fork.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Spec/Diffusion.lean",
+    "domains/kron_lts_nepin_guarantees/Challenge.lean",
+    "domains/kron_lts_nepin_guarantees/Solution.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Witness/Graphs.lean",
+    "domains/kron_lts_nepin_guarantees/FloodLeanKronLtsNepinGuarantees/Witness/Models.lean",
+    "domains/kron_lts_nepin_guarantees/comparator.json",
+    "domains/kron_lts_nepin_guarantees/falsify/controls.py",
+    "reviews/thm-kron-lts-nepin-guarantees/round-1/audit.md",
+    "reviews/thm-kron-lts-nepin-guarantees/round-2/audit.md",
+    "reviews/thm-kron-lts-nepin-guarantees/round-2/statements.md"
+  ],
+  "caveat": "L1 exact arithmetic on the specified discrete models. No compiled-engine comparison, floating-point, general solver convergence, performance or physical validation claim."
+}

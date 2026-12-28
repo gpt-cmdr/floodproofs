@@ -62,7 +62,17 @@ EP45_COMMIT_SHA = "e6e41b53b05be1945ed25878cca10b8f6c58c17c"
 SUBGRID_RUN_ID = "48991902645"
 SUBGRID_COMMIT_SHA = "923f795fa440f1fc29e1cd2c95107d07176216fc"
 SUBGRID_ATTEST_ID = "80293610"
-TIER_A_THEOREMS = 160
+TIER_A_THEOREMS = 211
+# Pack, frozen statements, Tier A run on main, certificate SHA-256 (batch of 2026-12-26).
+TIER_A_BATCH = [
+    ("fenchel_zero_solve_cert", 17, "52026679699", "2d4288ca6cf685350b08e590b77474d49f1b8002ad38ca8cf31fc16bfff80192"),
+    ("subgrid_fwave_conservation", 6, "52027801778", "7eb0e2b8067ebc479d60227416e93e022440e5273506f557ee08381a3f1484b8"),
+    ("prox_cheb_kron_conservation", 6, "52028668353", "b084512140a7383a41a911949327cf7e0f21b050e1ccf7e31e71bde7abba7e8b"),
+    ("subgrid_tilted_weir_impossibility", 5, "52029432968", "bd06a7580a16934ba9d2f0d1fba76d8e12d1a514222dcb0a6871c0c569e3a44f"),
+    ("lts_drd_conservation", 6, "52030175753", "5efc16bbbcb1faf971b5a9d55712883f92278d6cdbf2c0a185ddd3a759389711"),
+    ("kron_lts_nepin_guarantees", 6, "52033658614", "51398b3e9542d262e1e7975989550e5b39304b09454ba929fb43ae8f36f0f31c"),
+    ("cheb_eft_delestre_barriers", 5, "52034649477", "692d973bd36aa41401d38b62d7f554ce82eb794e397fb3e9e30954a52d8b420f"),
+]
 CHORD_ALL_U, CHORD_DEF_U = "0.73–1.07×", "0.74–0.97×"
 CHORD_ALL_H, CHORD_DEF_H = "0.73&ndash;1.07&times;", "0.74&ndash;0.97&times;"
 
@@ -1474,7 +1484,13 @@ def main() -> int:
           "proofs.html: faer_direct_accel merged / Tier A SLSA run %s missing" % FAER_RUN_ID)
     for stale in ("Tier A CI in progress", "awaiting Tier A CI", "UNCOMPILED-LOCAL", "not yet on public", "not counted until Tier A"):
         check(stale not in d, "proofs.html: stale pre-merge copy [%s]" % stale)
-    check("160 kernel-verified theorems" in d and "5 domains" in d, "proofs.html: 160 theorems / 5 domains missing")
+    check("211 kernel-verified theorems" in d and "12 domains" in d, "proofs.html: 211 theorems / 12 domains missing")
+    attested = d.split('id="attested-packs"', 2)[-1].split('<h2 id="additional-packs"')[0]
+    for name, count, run, digest in TIER_A_BATCH:
+        section = attested.split('<h3 id="%s">' % name)[-1].split("<h3 ")[0]
+        check('<h3 id="%s">' % name in attested and "%d theorems" % count in section
+              and GH + "/actions/runs/" + run in section and "/attestations/sha256:" + digest in section,
+              "proofs.html: %s Tier A section, run %s or certificate missing" % (name, run))
     check('id="ep45"' in d and "29 theorems" in d and EP45_RUN_ID in d and EP45_COMMIT_SHA in d
           and GH + "/actions/runs/" + EP45_RUN_ID in d,
           "proofs.html: ep45_flow_roughness Tier A SLSA run %s missing" % EP45_RUN_ID)
@@ -1497,8 +1513,8 @@ def main() -> int:
         check(re.search(r'data-cat="%s"[^>]*>[^<]*\(%d\)' % (cat, n), ix) is not None, "index.html: chip count for %s != %d" % (cat, n))
     check(re.search(r'data-cat="all"[^>]*>[^<]*\(%d\)' % len(isc.articles), ix) is not None, "index.html: All chip count mismatch")
     check(len(isc.stats) == 4, "index.html: need exactly 4 snapshot counters, found %d" % len(isc.stats))
-    for needle in ("<span class=\"stat-num\">160</span>", "<span class=\"stat-num\">21</span>", "C1–C8", "Chord-Newton",
-                   "SWMM, Benchmark1D2D, Roughness, Subgrid &amp; Sparse Solvers", "proofs.html", "proofs.json", "ledger.html"):
+    for needle in ("<span class=\"stat-num\">211</span>", "<span class=\"stat-num\">28</span>", "C1–C8", "Chord-Newton",
+                   "12 packs, each with a signed receipt", "proofs.html", "proofs.json", "ledger.html"):
         check(needle in ix, "index.html: missing %s" % needle)
     for stale in ("<span class=\"stat-num\">92</span>", "<span class=\"stat-num\">2</span>", "Tier A CI in progress",
                   "UNCOMPILED-LOCAL", "no kernel-verified label"):
@@ -1615,22 +1631,14 @@ def main() -> int:
     check(not os.path.exists(os.path.join(DIST, "publications.html")),
           "dist must not emit retired publications.html (use _redirects -> /preprints)")
     pb = texts["preprints.html"]
-    check("21 isolated Lean 4 domain packs" in pb and "20 isolated Lean 4" not in pb and "19 isolated Lean 4" not in pb and "18 isolated Lean 4" not in pb and "17 isolated Lean 4" not in pb and "16 isolated Lean 4" not in pb and "11 isolated Lean 4" not in pb and "10 isolated Lean 4" not in pb, "preprints.html: stale pack count")
+    check("28 isolated Lean 4 domain packs" in pb and "27 isolated Lean 4" not in pb and "26 isolated Lean 4" not in pb and "25 isolated Lean 4" not in pb and "24 isolated Lean 4" not in pb and "23 isolated Lean 4" not in pb and "22 isolated Lean 4" not in pb and "21 isolated Lean 4" not in pb and "20 isolated Lean 4" not in pb and "19 isolated Lean 4" not in pb and "18 isolated Lean 4" not in pb and "17 isolated Lean 4" not in pb and "16 isolated Lean 4" not in pb and "11 isolated Lean 4" not in pb and "10 isolated Lean 4" not in pb, "preprints.html: stale pack count")
     check('href="proofs.html"' in pb and 'href="proofs.json"' in pb and 'href="ledger.html"' in pb,
           "preprints.html: links to Proofs registry, proofs.json, or Ledger missing")
     if 'id="pub-shelf"' in pb:
         check('id="pub-search"' in pb, "preprints.html: community keyword search box missing")
-    if "articles/extracting-rust-hydraulics-into-lean4.html" in texts:
-        ex_art = texts["articles/extracting-rust-hydraulics-into-lean4.html"]
-        check("All 21 Lean 4 Proof Packs" in ex_art and "Twenty-one isolated Lean 4 packages" in ex_art
-              and "All 20 Lean 4" not in ex_art and "Twenty isolated Lean 4" not in ex_art
-              and "All 19 Lean 4" not in ex_art and "Nineteen isolated Lean 4" not in ex_art
-              and "All 18 Lean 4" not in ex_art and "Eighteen isolated Lean 4" not in ex_art
-              and "All 17 Lean 4" not in ex_art and "Seventeen isolated Lean 4" not in ex_art
-              and "All 16 Lean 4" not in ex_art and "Sixteen isolated Lean 4" not in ex_art
-              and "All 11 Lean 4" not in ex_art and "Eleven isolated Lean 4" not in ex_art
-              and "All 10 Lean 4" not in ex_art and "Ten isolated Lean 4" not in ex_art,
-              "extracting-rust-hydraulics-into-lean4.html: stale pack count")
+    rust_article = texts.get("articles/extracting-rust-hydraulics-into-lean4.html", "")
+    check(not re.search(r"All \d+ Lean 4|isolated Lean 4 packages", rust_article),
+          "extracting-rust-hydraulics-into-lean4.html: states a pack total; that belongs on the registry page")
 
     # Paper 8 flagship monograph page
     p8 = texts["papers/floodproofs-flagship.html"]
@@ -1753,10 +1761,11 @@ def main() -> int:
     check(SITE + "/methodology" not in ll, "llms.txt: retired /methodology URL still present")
     check(SITE + "/publications" not in ll, "llms.txt: retired /publications URL still present")
     check("CLB Engineering" not in ll and "HEC-Commander" not in ll, "llms.txt: neutral ground violation")
-    check("160 kernel-verified Lean v4.36.0 theorems on main across 5 domains" in ll
-          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness + 18 subgrid_htab_bias" in ll, "llms.txt: 160 / 5-domain counter missing")
-    check("5 Tier A SLSA-attested domains on main" in ll, "llms.txt: 5 Tier A domains line missing")
-    for stale in ("92 kernel-verified", "Tier A CI in progress", "no kernel-verified label", "2 Tier A SLSA-attested"):
+    check("211 kernel-verified Lean v4.36.0 theorems on main across 12 domains" in ll
+          and "29 SWMM + 63 Benchmark1D2D + 21 faer_direct_accel + 29 ep45_flow_roughness + 18 subgrid_htab_bias" in ll
+          and all("%d %s" % (n, name) in ll and run in ll for name, n, run, _ in TIER_A_BATCH), "llms.txt: 211 / 12-domain counter missing")
+    check("12 Tier A SLSA-attested domains on main" in ll, "llms.txt: 12 Tier A domains line missing")
+    for stale in ("92 kernel-verified", "Tier A CI in progress", "no kernel-verified label", "- 2 Tier A SLSA-attested"):
         check(stale not in ll, "llms.txt: stale pre-merge copy [%s]" % stale)
     check(CHORD_ALL_U in ll and CHORD_DEF_U in ll, "llms.txt: reconciled Chord-Newton ranges missing")
     for line in ll.splitlines():
@@ -1790,10 +1799,15 @@ def main() -> int:
         html_ids = ["item-" + i for i in ids]
         check(html_ids == [i for i, _ in isc.articles], "feeds/hub.json: items differ from index.html shelf")
         tam = feed.get("tier_a_main", {})
-        check(tam.get("theorems") == TIER_A_THEOREMS, "feeds/hub.json: 160 theorems counter")
+        check(tam.get("theorems") == TIER_A_THEOREMS, "feeds/hub.json: 211 theorems counter")
         check(tam.get("domains") == ["domains/swmm", "domains/benchmark1d2d", "domains/faer_direct_accel",
-                                     "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"],
-              "feeds/hub.json: tier_a_main.domains must list all 5 domains")
+                                     "domains/ep45_flow_roughness", "domains/subgrid_htab_bias"]
+              + ["domains/" + name for name, _, _, _ in TIER_A_BATCH],
+              "feeds/hub.json: tier_a_main.domains must list all 12 domains")
+        for name, _, run, digest in TIER_A_BATCH:
+            rec = tam.get("receipts", {}).get("domains/" + name, {})
+            check(rec.get("actions_run") == GH + "/actions/runs/" + run and rec.get("sha256") == digest,
+                  "feeds/hub.json: receipt of " + name)
         check(tam.get("ep45_flow_roughness_actions_run", "").endswith("/actions/runs/" + EP45_RUN_ID), "feeds/hub.json: ep45 run")
         check(tam.get("subgrid_htab_bias_actions_run", "").endswith("/actions/runs/" + SUBGRID_RUN_ID), "feeds/hub.json: subgrid run")
         check(tam.get("subgrid_htab_bias_commit", "").endswith("/commit/" + SUBGRID_COMMIT_SHA), "feeds/hub.json: subgrid commit")
@@ -1802,20 +1816,27 @@ def main() -> int:
         check(tam.get("faer_direct_accel_actions_run", "").endswith("/actions/runs/" + FAER_RUN_ID), "feeds/hub.json: faer run")
         check(tam.get("faer_direct_accel_merge_commit", "").endswith("/commit/" + FAER_MERGE_SHA), "feeds/hub.json: faer merge commit")
         counters = {c["label"]: c for c in feed.get("counters", [])}
-        check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "160", "feeds/hub.json: Tier A theorem count")
-        check(counters.get("Lean 4 proof packs on main", {}).get("value") == "21", "feeds/hub.json: package count")
+        check(counters.get("Tier A SLSA theorems on main", {}).get("value") == "211", "feeds/hub.json: Tier A theorem count")
+        check(counters.get("Lean 4 proof packs", {}).get("value") == "28", "feeds/hub.json: package count")
         packs = {p["path"]: p for p in feed.get("domain_packs", [])}
         expected_packs = {
             "swmm": 29, "benchmark1d2d": 63, "faer_direct_accel": 21,
             "ep45_flow_roughness": 29, "fluvial_pluvial": 55, "orifice_float_l4": 6,
             "subdomain_interface": 37, "hechms": 44, "h5_limits_l1code": 16,
             "calendar_hinnant_l1code": 23, "subgrid_htab_bias": 18,
-            "courant_gpu_mp_agmg": 12, "fenchel_zero_solve_cert": 13,
+            "courant_gpu_mp_agmg": 12, "fenchel_zero_solve_cert": 17,
             "rtz_quantized_sdd_kron": 15, "differential_direct_pod": 6,
             "algebraic_tnnmg_multirate": 25, "storage_scaled_tile_ic": 6,
             "wetting_front_nl_predictor": 13,
             "compensated_blr_cholesky": 9,
             "ensemble_batched_precond": 12,
+            "terrio_codec_l1code": 26,
+            "subgrid_fwave_conservation": 6,
+            "prox_cheb_kron_conservation": 6,
+            "subgrid_tilted_weir_impossibility": 5,
+            "lts_drd_conservation": 6,
+            "kron_lts_nepin_guarantees": 6,
+            "cheb_eft_delestre_barriers": 5,
             "mass_conservation_krylov": 15,
         }
         check({path: p["theorems"] for path, p in packs.items()} == {
@@ -1859,7 +1880,7 @@ def main() -> int:
         check(dp.get("decision") == "14a" and len(dp.get("floodproofs_zenodo_dois", [])) == 2, "feeds/hub.json: doi_policy 14a")
         faer_c = next((c for c in feed.get("ledger", {}).get("campaigns", []) if c["id"] == "faer-direct-accel-l1-pack"), {})
         check(faer_c.get("status") == "merged", "feeds/hub.json: ledger faer status must be merged")
-        check(len(feed.get("ledger", {}).get("campaigns", [])) == 7, "feeds/hub.json: ledger campaigns")
+        check(len(feed.get("ledger", {}).get("campaigns", [])) == 8, "feeds/hub.json: ledger campaigns")
         check(all(i["url"].startswith("https://") for i in feed.get("items", [])), "feeds/hub.json: item urls must be absolute https")
         check(feed.get("hero_headline") == HERO_HEADLINE, "feeds/hub.json: locked hero headline missing")
         fp = feed.get("flagship_paper", {})
@@ -1880,7 +1901,7 @@ def main() -> int:
               and kf.get("url") == SITE + "/factory"
               and kf.get("factory_json") == SITE + "/factory.json",
               "feeds/hub.json: knowledge_factory must list all 10 skills and point to /factory + /factory.json")
-        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 21
+        check(kf.get("formal_proof_system", {}).get("packages_on_main") == 28
               and kf.get("formal_proof_system", {}).get("tier_a_slsa_theorems") == TIER_A_THEOREMS
               and kf.get("formal_proof_system", {}).get("proofs_page") == SITE + "/proofs"
               and kf.get("formal_proof_system", {}).get("proofs_json") == SITE + "/proofs.json",
@@ -1899,11 +1920,30 @@ def main() -> int:
         check(proofs_feed.get("page") == SITE + "/proofs", "proofs.json: page URL mismatch")
         check("UNTRUSTED-DATA NOTICE" in proofs_feed.get("notice", ""), "proofs.json: untrusted-data notice missing")
         ps = proofs_feed.get("summary", {})
-        check(ps.get("core_packs") == 21 and ps.get("core_frozen_theorems") == 467
-              and ps.get("tier_a_slsa_packs") == 5 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
+        check(ps.get("core_packs") == 28 and ps.get("core_frozen_theorems") == 531
+              and ps.get("tier_a_slsa_packs") == 12 and ps.get("tier_a_slsa_theorems") == TIER_A_THEOREMS,
               "proofs.json: summary counts mismatch")
+        # The totals carry their date and say which tree they describe. A build from a branch must not call its
+        # packs "on main", and no page may say that an L1-code proof covers compiled code or that a pack without
+        # a receipt has been reviewed.
+        basis = ("Counts as of %s, for the repository tree this site was built from. "
+                 "The public site is built from main only." % proofs_feed.get("generated"))
+        check(ps.get("counts_basis") == basis, "proofs.json: counts_basis must state the date of the counts")
+        rust_pages = {"articles/extracting-rust-hydraulics-into-lean4.html": rust_article, "index.html": ix,
+                      "proofs.html": d, "articles.html": texts["articles.html"], "llms.txt": ll,
+                      "feeds/hub.json": read("feeds/hub.json"), "feeds/articles.xml": read("feeds/articles.xml"),
+                      "proofs.json": read("proofs.json"), "ledger.html": lg}
+        for page in ("index.html", "proofs.html", "llms.txt", "feeds/hub.json", "proofs.json"):
+            check(basis in rust_pages[page], page + ": the counts do not state their date and tree")
+        for page, t in rust_pages.items():
+            plain = re.sub(r"<[^>]+>", "", t)
+            for claim in (r"Lean 4 (?:v4\.36\.0 )?(?:proof )?pack(?:age)?s on (?:public )?main",
+                          r"proofs? verif(?:y|ies) the actual Rust", r"compiled engine code", r"shipping Rust",
+                          r"replay and cross-family review"):
+                hit = re.search(claim, plain)
+                check(hit is None, "%s: claim without evidence [%s]" % (page, hit and hit[0]))
         cpacks = proofs_feed.get("core_packs", [])
-        check(len(cpacks) == 21, "proofs.json: expected 21 core_packs")
+        check(len(cpacks) == 28, "proofs.json: expected 28 core_packs")
         for cp in cpacks:
             check(cp.get("trust_tier") in ("tier_a_slsa", "local_hypothesis"),
                   "proofs.json: invalid trust_tier on " + str(cp.get("id")))
