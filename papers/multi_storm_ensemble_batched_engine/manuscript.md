@@ -16,7 +16,7 @@
 
 **What we tested:** We ran a free, open-source program, `fast-unsteady` version 0.6.0, against HEC-RAS 7.0.2 on eleven public river and coastal models. Both used the same type of rented computer, with no other jobs running on it. The largest benchmark has 5.4 million cells.
 
-**What we found:** On a graphics card, the program was faster than HEC-RAS on eight processor cores in 14 of 16 tests, by 1.4 to 19 times. It was slower in two tests on small models. The 5.4-million-cell benchmark took 87 seconds instead of 496. A set of 32 storms on the Kalamazoo River cost about 61 cents per 100 storms, because the storms shared one warm-up period.
+**What we found:** On a graphics card, the program was faster than HEC-RAS on eight processor cores in 14 of 16 tests, by 1.4 to 19 times. It was slower in two tests on small models. HEC-RAS also wrote an extra results file that the program cannot write, and we did not measure how much time that took. The 5.4-million-cell benchmark took 87 seconds instead of 496. A set of 32 storms on the Kalamazoo River cost about 61 cents per 100 storms, because the storms shared one warm-up period.
 
 **How close are the answers?** Ten of the 16 graphics-card runs matched HEC-RAS water levels and flows within a strict limit of 0.01 foot. Six did not. Most of those differ in only a few cells or in one small flow, but one model started about a third of a foot off. A second, much faster method in the same package solves the equations differently. It does not try to match HEC-RAS, and in one model some cells were 2 feet off.
 
@@ -251,6 +251,8 @@ A fused multiply-add rounds once where separate operations round twice, so the s
 Nothing else ran during a timed job. The two sessions used different instances of the same VM type, and we cannot see other tenants of the physical host. CPU steal is the share of time the hypervisor withheld. The Native runs used the Linux build directly, with no Windows compatibility layer.
 
 The timer covers the whole command, from start-up through file output. Native used 8 pinned cores unless stated. Most `v0.6.0` rows are single runs. Native repeats of 8-core runs, where made, agreed within 2%. Cost is \$1.29 per hour times wall time. It leaves out boot, transfer, and idle time.
+
+**The two programs did not write the same files.** Every Native run also wrote its hydrographs to a DSS file, a HEC time-series format. `v0.6.0` cannot write DSS. It reports the omission and still writes the HDF results. We did not measure Native's DSS time, so part of each speedup may be work that `v0.6.0` skipped. The effect should matter most in the shortest runs. The logging and HDF writing of the two programs were not timed separately either.
 
 ### 6.2 Models
 
@@ -651,6 +653,7 @@ Following ASME VVUQ 1-2022 (ASME, 2022), Oberkampf & Roy (2010), and NASA-STD-70
 - **Hydraulic scope.** The cases are 2D areas. Fully coupled 1D and 2D river systems with bridges, culverts, gates, pumps, and storage areas are not benchmarked here, and `v0.6.0` supports only part of that range.
 - **Physics.** Sediment, water quality, wind, and debris are out of scope.
 - **Windows and repeats.** Windows are short, some are almost dry, and most `v0.6.0` timings are single runs.
+- **Unequal output.** Native wrote DSS files and `v0.6.0` did not. The cost was not measured (Section 6.1).
 - **One machine type.** Ratios will differ on other processors and cards. We measured no packed CPU layout, so CPU and Native costs are upper bounds.
 - **Reference.** Three Native SWE references (MIDG02, Cummins, and Tuolumne) reached the iteration limit in 5% of steps or fewer.
 - **Truth.** Every accuracy figure compares two programs. None compares with gauges or high-water marks.
@@ -694,7 +697,7 @@ Two lessons carry over to other engines. First, sharing the *work around* the so
 
 CPU timings used the published release binary. GPU binaries were built on the VM from the public tag, because the release archive carries no GPU build. Their digests depend on the compiler and driver headers.
 
-Every `v0.6.0` run set `FAST_UNSTEADY_CN_ROUNDING_NATIVE=1`, and all but Bald Eagle p06 set `FAST_UNSTEADY_2D_COURANT_LADDER_EDGES=1`. The tuned SWE setting is `FAST_UNSTEADY_GPU_PRECOND=jacobi`, `FAST_UNSTEADY_GPU_SWE_CERT_MODE=schur-collatz`, and `FAST_UNSTEADY_GPU_JACOBI_TIGHTEN=1`, with `FAST_UNSTEADY_GPU_SWE_FUSED=1`, or `0` for Kalamazoo.
+Every `v0.6.0` run set `FAST_UNSTEADY_CN_ROUNDING_NATIVE=1`, and all but Bald Eagle p06 set `FAST_UNSTEADY_2D_COURANT_LADDER_EDGES=1`. GPU runs raised the linear-solver iteration limit with `FAST_UNSTEADY_GPU_AMG_MAX_ITERS=1000`. The tuned SWE setting is `FAST_UNSTEADY_GPU_PRECOND=jacobi`, `FAST_UNSTEADY_GPU_SWE_CERT_MODE=schur-collatz`, and `FAST_UNSTEADY_GPU_JACOBI_TIGHTEN=1`, with `FAST_UNSTEADY_GPU_SWE_FUSED=1`, or `0` for Kalamazoo.
 
 A GPU row can be rerun with a command of this form:
 

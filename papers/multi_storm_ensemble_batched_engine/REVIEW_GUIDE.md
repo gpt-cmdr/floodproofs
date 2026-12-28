@@ -42,6 +42,7 @@
    - batches in Table 3 are described as repeats of one storm;
    - Guadalupe is described as ten models with no flow between them, and its 2.36 ft difference and unknown cause are stated;
    - Mode 2 is never called a parity engine, and its use of Native boundary stages is disclosed;
+   - Section 6.1 says that Native wrote DSS files and `v0.6.0` did not;
    - no accuracy claim against Native is made for the 32 Kalamazoo storms;
    - no speedup against Native is claimed for either storm set.
 4. **Check the volume-balance section (Section 9).** The theorems bound the defect only where every cell was tested, and the water-creation defects are stated plainly.
@@ -94,6 +95,7 @@ GATE_PARANOID=1 bash gate/runners/docker.sh --domain domains/ensemble_batched_pr
 - The 12 theorems are exact-arithmetic statements. They do not cover floating-point arithmetic or compiled code, and `v0.6.0` does not use the design they support.
 - Most `v0.6.0` timings are single runs of short windows on one VM type. Some windows are almost dry.
 - Native and CPU costs charge a 30-vCPU VM for an 8-core job, so they are upper bounds.
+- Native wrote DSS files that `v0.6.0` cannot write. That time was not measured, so the speedups are not for identical output.
 - The author maintains the benchmarked engine. This is not an independent evaluation.
 - No explicit third-party solver and no HEC-RAS 2025 run is included.
 - No rendered PDF is committed in this draft PR.

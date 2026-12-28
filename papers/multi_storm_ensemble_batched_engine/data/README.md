@@ -12,7 +12,7 @@ These files hold the numbers behind Tables 2–7 and Figures 3–6 of [`manuscri
 
 **Reading the columns:**
 - `*_s` is seconds of wall time for the whole command. `engine_s` in `mode2.csv` is the time loop only.
-- `*_speedup` and `mode2_vs_native` divide the native wall time by the engine's. Native and CPU runs use 8 cores.
+- `*_speedup` and `mode2_vs_native` divide the native wall time by the engine's. Native also wrote a DSS file, which the engine does not. Native and CPU runs use 8 cores.
 - `*_grade` is `L2` for a pass of the strict 0.01 ft grade (manuscript Section 6.3) and `miss` otherwise. An empty cell means refused or not run.
 - `*_usd_per_100` is the VM price times wall time for 100 storm windows. Native and CPU values charge the whole VM for an 8-core job, so they are upper bounds.
 - `batch_*` columns come from batches that repeat one storm.
