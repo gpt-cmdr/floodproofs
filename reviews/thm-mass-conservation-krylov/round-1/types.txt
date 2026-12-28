@@ -1,0 +1,1099 @@
+FloodLeanMassConservationKrylov.fv_internal_flux_telescoping.{u_1, u_2} {C : Type u_1} {F : Type u_2} [Fintype.{u_1} C]
+  [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F)
+  (Q : F → Real) :
+  @Eq.{1} Real
+    (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+      @Finset.sum.{u_2, 0} F Real Real.instAddCommMonoid
+        (@FloodLeanMassConservationKrylov.FaceMesh.facesOf.{u_1, u_2} C F inst✝¹ inst✝² M i) fun (f : F) =>
+        @HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+          (@FloodLeanMassConservationKrylov.FaceMesh.sgn.{u_1, u_2} C F inst✝¹ M i f) (Q f))
+    (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+FloodLeanMassConservationKrylov.fv_subdomain_flux_balance.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F)
+  (Q : F → Real) (S : Finset.{u_1} C) :
+  @Eq.{1} Real
+    (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid S fun (i : C) =>
+      @FloodLeanMassConservationKrylov.FaceMesh.netFlux.{u_1, u_2} C F inst✝ inst✝¹ M Q i)
+    (@Finset.sum.{u_2, 0} F Real Real.instAddCommMonoid (@Finset.univ.{u_2} F inst✝¹) fun (f : F) =>
+      @HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+        (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+          (@ite.{1} Real
+            (@Membership.mem.{u_1, u_1} C (Finset.{u_1} C)
+              (@SetLike.instMembership.{u_1, u_1} (Finset.{u_1} C) C (@Finset.instSetLike.{u_1} C)) S
+              (@FloodLeanMassConservationKrylov.FaceMesh.left.{u_1, u_2} C F M f))
+            (@Finset.decidableMem.{u_1} C inst✝ (@FloodLeanMassConservationKrylov.FaceMesh.left.{u_1, u_2} C F M f) S)
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))
+          (@ite.{1} Real
+            (@Membership.mem.{u_1, u_1} C (Finset.{u_1} C)
+              (@SetLike.instMembership.{u_1, u_1} (Finset.{u_1} C) C (@Finset.instSetLike.{u_1} C)) S
+              (@FloodLeanMassConservationKrylov.FaceMesh.right.{u_1, u_2} C F M f))
+            (@Finset.decidableMem.{u_1} C inst✝ (@FloodLeanMassConservationKrylov.FaceMesh.right.{u_1, u_2} C F M f) S)
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))))
+        (Q f))
+FloodLeanMassConservationKrylov.discrete_global_mass_conservation_bound.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [Fintype.{u_1} C] [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F)
+  (s : FloodLeanMassConservationKrylov.FvStep.{u_1, u_2} C F) (ε : Real)
+  (h : @FloodLeanMassConservationKrylov.AcceptedL2.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M s ε) :
+  And
+    (@LE.le.{0} Real Real.instLE
+      (@abs.{0} Real Real.lattice Real.instAddGroup
+        (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+              @HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                (@FloodLeanMassConservationKrylov.FvStep.vol.{u_1, u_2} C F s i
+                  (@FloodLeanMassConservationKrylov.FvStep.etaNew.{u_1, u_2} C F s i))
+                (@FloodLeanMassConservationKrylov.FvStep.vol.{u_1, u_2} C F s i
+                  (@FloodLeanMassConservationKrylov.FvStep.etaOld.{u_1, u_2} C F s i)))
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (@FloodLeanMassConservationKrylov.FvStep.dt.{u_1, u_2} C F s)
+              (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                @FloodLeanMassConservationKrylov.FvStep.bdry.{u_1, u_2} C F s i)))
+          (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+            (@FloodLeanMassConservationKrylov.FvStep.dt.{u_1, u_2} C F s)
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+              @FloodLeanMassConservationKrylov.FvStep.src.{u_1, u_2} C F s i))))
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+        (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) ε))
+    ((∀ (i : C),
+        @Eq.{1} Real (@FloodLeanMassConservationKrylov.nlResidual.{u_1, u_2} C F inst✝¹ inst✝² M s i)
+          (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))) →
+      @Eq.{1} Real
+        (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+              @HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                (@FloodLeanMassConservationKrylov.FvStep.vol.{u_1, u_2} C F s i
+                  (@FloodLeanMassConservationKrylov.FvStep.etaNew.{u_1, u_2} C F s i))
+                (@FloodLeanMassConservationKrylov.FvStep.vol.{u_1, u_2} C F s i
+                  (@FloodLeanMassConservationKrylov.FvStep.etaOld.{u_1, u_2} C F s i)))
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (@FloodLeanMassConservationKrylov.FvStep.dt.{u_1, u_2} C F s)
+              (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                @FloodLeanMassConservationKrylov.FvStep.bdry.{u_1, u_2} C F s i)))
+          (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+            (@FloodLeanMassConservationKrylov.FvStep.dt.{u_1, u_2} C F s)
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+              @FloodLeanMassConservationKrylov.FvStep.src.{u_1, u_2} C F s i)))
+        (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))
+FloodLeanMassConservationKrylov.cellwise_tolerance_mass_bound.{u_1, u_2} {C : Type u_1} {F : Type u_2} [Fintype.{u_1} C]
+  [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F)
+  (s : FloodLeanMassConservationKrylov.FvStep.{u_1, u_2} C F) (W : Finset.{u_1} C) (a : C → Real) (τ : Real)
+  (h : @FloodLeanMassConservationKrylov.AcceptedCellwise.{u_1, u_2} C F inst✝ inst✝¹ M s W a τ) :
+  @LE.le.{0} Real Real.instLE
+    (@abs.{0} Real Real.lattice Real.instAddGroup (@FloodLeanMassConservationKrylov.massDefect.{u_1, u_2} C F inst✝² s))
+    (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) τ
+        (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid W fun (i : C) => a i))
+      (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid
+        (@Compl.compl.{u_1} (Finset.{u_1} C)
+          (@BooleanAlgebra.toCompl.{u_1} (Finset.{u_1} C) (@Finset.booleanAlgebra.{u_1} C inst✝² inst✝)) W)
+        fun (i : C) =>
+        @abs.{0} Real Real.lattice Real.instAddGroup
+          (@FloodLeanMassConservationKrylov.nlResidual.{u_1, u_2} C F inst✝ inst✝¹ M s i)))
+FloodLeanMassConservationKrylov.multi_step_mass_drift_bound.{u_1, u_2} {C : Type u_1} {F : Type u_2} [Fintype.{u_1} C]
+  [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F)
+  (V : C → Real → Real) (η : Nat → C → Real) (s : Nat → FloodLeanMassConservationKrylov.FvStep.{u_1, u_2} C F)
+  (ε : Real) (h : @FloodLeanMassConservationKrylov.AcceptedRun.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M V η s ε) (K : Nat) :
+  @LE.le.{0} Real Real.instLE
+    (@abs.{0} Real Real.lattice Real.instAddGroup
+      (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+        (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+          @HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) (V i (η K i))
+            (V i (η (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))) i)))
+        (@Finset.sum.{0, 0} Nat Real Real.instAddCommMonoid (Finset.range K) fun (n : Nat) =>
+          @HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+            (@FloodLeanMassConservationKrylov.FvStep.dt.{u_1, u_2} C F (s n))
+            (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+              (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                @FloodLeanMassConservationKrylov.FvStep.bdry.{u_1, u_2} C F (s n) i)
+              (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                @FloodLeanMassConservationKrylov.FvStep.src.{u_1, u_2} C F (s n) i)))))
+    (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (@Nat.cast.{0} Real Real.instNatCast K)
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+        (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) ε))
+FloodLeanMassConservationKrylov.linearized_step_mass_conservation_bound.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [Fintype.{u_1} C] [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] [DecidableEq.{u_2 + 1} F]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F) (V : C → Real → Real) (dt : Real) (etaOld : C → Real)
+  (t q0 : F → Real) (g p S d η δ : C → Real) (εLin : Real)
+  (h :
+    @FloodLeanMassConservationKrylov.InexactLinearSolve.{u_1} C inst✝
+      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M dt
+        (fun (i : C) =>
+          @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (d i)
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) dt (p i)))
+        t)
+      (@FloodLeanMassConservationKrylov.nlResidual.{u_1, u_2} C F inst✝¹ inst✝² M
+        (@FloodLeanMassConservationKrylov.frozenStep.{u_1, u_2} C F M V dt etaOld t q0 g p S η))
+      δ εLin) :
+  And
+    (@LE.le.{0} Real Real.instLE
+      (@abs.{0} Real Real.lattice Real.instAddGroup
+        (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+          (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+            @HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (d i)
+                (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) dt (p i)))
+              (δ i))
+          (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+            @FloodLeanMassConservationKrylov.nlResidual.{u_1, u_2} C F inst✝¹ inst✝² M
+              (@FloodLeanMassConservationKrylov.frozenStep.{u_1, u_2} C F M V dt etaOld t q0 g p S η) i)))
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+        (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) εLin))
+    (And
+      (∀ (i : C),
+        @Eq.{1} Real
+          (@FloodLeanMassConservationKrylov.nlResidual.{u_1, u_2} C F inst✝¹ inst✝² M
+            (@FloodLeanMassConservationKrylov.frozenStep.{u_1, u_2} C F M V dt etaOld t q0 g p S fun (j : C) =>
+              @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (η j) (δ j))
+            i)
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+            (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+              (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                  (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                    (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                      (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                inst✝
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M dt
+                  (fun (i : C) =>
+                    @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (d i)
+                      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) dt (p i)))
+                  t)
+                δ i)
+              (@FloodLeanMassConservationKrylov.nlResidual.{u_1, u_2} C F inst✝¹ inst✝² M
+                (@FloodLeanMassConservationKrylov.frozenStep.{u_1, u_2} C F M V dt etaOld t q0 g p S η) i))
+            (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+              (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                (V i (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (η i) (δ i))) (V i (η i)))
+              (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (d i) (δ i)))))
+      (And
+        (@LE.le.{0} Real Real.instLE
+          (@abs.{0} Real Real.lattice Real.instAddGroup
+            (@FloodLeanMassConservationKrylov.massDefect.{u_1, u_2} C F inst✝
+              (@FloodLeanMassConservationKrylov.frozenStep.{u_1, u_2} C F M V dt etaOld t q0 g p S fun (j : C) =>
+                @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (η j) (δ j))))
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) εLin)
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+              @abs.{0} Real Real.lattice Real.instAddGroup
+                (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                  (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                    (V i (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (η i) (δ i)))
+                    (V i (η i)))
+                  (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (d i) (δ i))))))
+        ((∀ (i : C),
+            @Eq.{1} Real (V i (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (η i) (δ i)))
+              (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (V i (η i))
+                (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (d i) (δ i)))) →
+          @LE.le.{0} Real Real.instLE
+            (@abs.{0} Real Real.lattice Real.instAddGroup
+              (@FloodLeanMassConservationKrylov.massDefect.{u_1, u_2} C F inst✝
+                (@FloodLeanMassConservationKrylov.frozenStep.{u_1, u_2} C F M V dt etaOld t q0 g p S fun (j : C) =>
+                  @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (η j) (δ j))))
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) εLin))))
+FloodLeanMassConservationKrylov.casulli_stelling_linearization_spd_hilbert.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [Fintype.{u_1} C] [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] [DecidableEq.{u_2 + 1} F] [Nonempty.{u_1 + 1} C]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F) (α : Real) (d : C → Real) (t : F → Real)
+  (h : @FloodLeanMassConservationKrylov.CasulliStellingValid.{u_1, u_2} C F α d t) :
+  And
+    (@Eq.{u_1 + 1} (Matrix.{u_1, u_1, 0} C C Real)
+      (@Matrix.transpose.{0, u_1, u_1} C C Real
+        (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d t))
+      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d t))
+    (And
+      (@LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+        (@Finset.inf'.{0, u_1} Real C Real.instSemilatticeInf (@Finset.univ.{u_1} C inst✝³)
+          (@Finset.univ_nonempty.{u_1} C inst✝³ inst✝⁴) d))
+      (And
+        (∀ (x : C → Real),
+          @LE.le.{0} Real Real.instLE
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (@Finset.inf'.{0, u_1} Real C Real.instSemilatticeInf (@Finset.univ.{u_1} C inst✝³)
+                (@Finset.univ_nonempty.{u_1} C inst✝³ inst✝⁴) d)
+              (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝³) fun (i : C) =>
+                @HPow.hPow.{0, 0, 0} Real Nat Real
+                  (@instHPow.{0, 0} Real Nat (@NPow.toPow.{0} Real (@Monoid.toNPow.{0} Real Real.instMonoid))) (x i)
+                  (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+            (@dotProduct.{0, u_1} C Real inst✝³ Real.instMul Real.instAddCommMonoid x
+              (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                  (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                    (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                      (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                inst✝³
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d t)
+                x)))
+        (And
+          (∀ (x : C → Real),
+            @Ne.{u_1 + 1} (C → Real) x
+                (@OfNat.ofNat.{u_1} (C → Real) (nat_lit 0)
+                  (@Zero.toOfNat0.{u_1} (C → Real)
+                    (@Pi.instZero.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instZero))) →
+              @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                (@dotProduct.{0, u_1} C Real inst✝³ Real.instMul Real.instAddCommMonoid x
+                  (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                    (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                      (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                        (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                          (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                    inst✝³
+                    (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d
+                      t)
+                    x)))
+          (And
+            (@Matrix.PosDef.{u_1, 0} C Real Real.instRing Real.partialOrder instStarRingReal
+              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d t))
+            (@FloodLeanMassConservationKrylov.InducesHilbertSpace.{u_1} C inst✝³
+              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d
+                t))))))
+FloodLeanMassConservationKrylov.casulli_stelling_krylov_subspace_valid.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [Fintype.{u_1} C] [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] [DecidableEq.{u_2 + 1} F]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F) (α : Real) (d : C → Real) (t : F → Real) (r : C → Real)
+  (h : @FloodLeanMassConservationKrylov.CasulliStellingValid.{u_1, u_2} C F α d t) :
+  And
+    (∀ (m : Nat),
+      @LE.le.{0} Nat instLENat
+        (@Module.finrank.{0, u_1} Real
+          (@Subtype.{u_1 + 1} (C → Real) fun (x : C → Real) =>
+            @Membership.mem.{u_1, u_1} (C → Real)
+              (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                  (@Semiring.toModule.{0} Real Real.semiring)))
+              (@SetLike.instMembership.{u_1, u_1}
+                (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring)))
+                (C → Real)
+                (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring))))
+              (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t)
+                r m)
+              x)
+          Real.semiring
+          (@Submodule.addCommMonoid.{0, u_1} Real (C → Real) Real.semiring
+            (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+            (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+              (@Semiring.toModule.{0} Real Real.semiring))
+            (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t) r
+              m))
+          (@Submodule.module.{0, u_1} Real (C → Real) Real.semiring
+            (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+            (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+              (@Semiring.toModule.{0} Real Real.semiring))
+            (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t) r
+              m)))
+        m)
+    (And
+      (∀ (m : Nat),
+        @LE.le.{u_1}
+          (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+            (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+            (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+              (@Semiring.toModule.{0} Real Real.semiring)))
+          (@Preorder.toLE.{u_1}
+            (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+              (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+              (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                (@Semiring.toModule.{0} Real Real.semiring)))
+            (@PartialOrder.toPreorder.{u_1}
+              (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                  (@Semiring.toModule.{0} Real Real.semiring)))
+              (@Submodule.instPartialOrder.{0, u_1} Real (C → Real) Real.semiring
+                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                  (@Semiring.toModule.{0} Real Real.semiring)))))
+          (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+            (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t) r m)
+          (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+            (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t) r
+            (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) m
+              (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+      (And
+        (∀ (m : Nat) (x : C → Real),
+          @Membership.mem.{u_1, u_1} (C → Real)
+              (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                  (@Semiring.toModule.{0} Real Real.semiring)))
+              (@SetLike.instMembership.{u_1, u_1}
+                (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring)))
+                (C → Real)
+                (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring))))
+              (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t)
+                r m)
+              x →
+            @Membership.mem.{u_1, u_1} (C → Real)
+              (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                  (@Semiring.toModule.{0} Real Real.semiring)))
+              (@SetLike.instMembership.{u_1, u_1}
+                (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring)))
+                (C → Real)
+                (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring))))
+              (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t)
+                r
+                (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) m
+                  (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                  (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                    (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                      (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                inst✝
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t)
+                x))
+        (@Exists.{u_1 + 1} (C → Real) fun (x : C → Real) =>
+          And
+            (@Eq.{u_1 + 1} (C → Real)
+              (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                  (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                    (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                      (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                inst✝
+                (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t)
+                x)
+              r)
+            (And
+              (∀ (y : C → Real),
+                @Eq.{u_1 + 1} (C → Real)
+                    (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                      (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                        (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                          (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                            (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                      inst✝
+                      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α
+                        d t)
+                      y)
+                    r →
+                  @Eq.{u_1 + 1} (C → Real) y x)
+              (And
+                (@Membership.mem.{u_1, u_1} (C → Real)
+                  (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                    (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                    (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                      (@Semiring.toModule.{0} Real Real.semiring)))
+                  (@SetLike.instMembership.{u_1, u_1}
+                    (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                      (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                      (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                        (@Semiring.toModule.{0} Real Real.semiring)))
+                    (C → Real)
+                    (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                      (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                      (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                        (@Semiring.toModule.{0} Real Real.semiring))))
+                  (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                    (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d
+                      t)
+                    r (@Fintype.card.{u_1} C inst✝))
+                  x)
+                (∀ (m : Nat),
+                  @ExistsUnique.{u_1 + 1} (C → Real) fun (y : C → Real) =>
+                    And
+                      (@Membership.mem.{u_1, u_1} (C → Real)
+                        (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                          (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                          (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                            (@Semiring.toModule.{0} Real Real.semiring)))
+                        (@SetLike.instMembership.{u_1, u_1}
+                          (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                            (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                            (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                              (@Semiring.toModule.{0} Real Real.semiring)))
+                          (C → Real)
+                          (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                            (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                            (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                              (@Semiring.toModule.{0} Real Real.semiring))))
+                        (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                          (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³
+                            M α d t)
+                          r m)
+                        y)
+                      (∀ (z : C → Real),
+                        @Membership.mem.{u_1, u_1} (C → Real)
+                            (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                              (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                              (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                                (@Semiring.toModule.{0} Real Real.semiring)))
+                            (@SetLike.instMembership.{u_1, u_1}
+                              (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) =>
+                                  Real.instAddCommMonoid)
+                                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                                  (@Semiring.toModule.{0} Real Real.semiring)))
+                              (C → Real)
+                              (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                                (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) =>
+                                  Real.instAddCommMonoid)
+                                (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                                  (@Semiring.toModule.{0} Real Real.semiring))))
+                            (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝²
+                                inst✝³ M α d t)
+                              r m)
+                            z →
+                          @LE.le.{0} Real Real.instLE
+                            (@FloodLeanMassConservationKrylov.energy.{u_1} C inst✝
+                              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝²
+                                inst✝³ M α d t)
+                              (@HSub.hSub.{u_1, u_1, u_1} (C → Real) (C → Real) (C → Real)
+                                (@instHSub.{u_1} (C → Real)
+                                  (@Pi.instSub.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instSub))
+                                y x))
+                            (@FloodLeanMassConservationKrylov.energy.{u_1} C inst✝
+                              (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝²
+                                inst✝³ M α d t)
+                              (@HSub.hSub.{u_1, u_1, u_1} (C → Real) (C → Real) (C → Real)
+                                (@instHSub.{u_1} (C → Real)
+                                  (@Pi.instSub.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instSub))
+                                z x)))))))))
+FloodLeanMassConservationKrylov.casulli_stelling_preconditioned_krylov_valid.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [Fintype.{u_1} C] [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] [DecidableEq.{u_2 + 1} F]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F) (α : Real) (d : C → Real) (t : F → Real)
+  (P : Matrix.{u_1, u_1, 0} C C Real) (r : C → Real)
+  (h : @FloodLeanMassConservationKrylov.CasulliStellingValid.{u_1, u_2} C F α d t)
+  (hP :
+    @IsUnit.{u_1} (Matrix.{u_1, u_1, 0} C C Real)
+      (@Semiring.toMonoid.{u_1} (Matrix.{u_1, u_1, 0} C C Real)
+        (@Matrix.semiring.{0, u_1} C Real Real.semiring inst✝ inst✝¹))
+      P) :
+  @Exists.{u_1 + 1} (C → Real) fun (x : C → Real) =>
+    And
+      (@Eq.{u_1 + 1} (C → Real)
+        (@Matrix.mulVec.{0, u_1, u_1} C C Real
+          (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+            (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+              (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+          inst✝ (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t)
+          x)
+        r)
+      (And
+        (@Membership.mem.{u_1, u_1} (C → Real)
+          (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+            (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+            (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+              (@Semiring.toModule.{0} Real Real.semiring)))
+          (@SetLike.instMembership.{u_1, u_1}
+            (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+              (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+              (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                (@Semiring.toModule.{0} Real Real.semiring)))
+            (C → Real)
+            (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+              (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+              (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                (@Semiring.toModule.{0} Real Real.semiring))))
+          (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+            (@HMul.hMul.{u_1, u_1, u_1} (Matrix.{u_1, u_1, 0} C C Real) (Matrix.{u_1, u_1, 0} C C Real)
+              (Matrix.{u_1, u_1, 0} C C Real)
+              (@Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.{0, u_1, u_1, u_1} C C C Real inst✝ Real.instMul
+                Real.instAddCommMonoid)
+              P (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d t))
+            (@Matrix.mulVec.{0, u_1, u_1} C C Real
+              (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                  (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                    (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+              inst✝ P r)
+            (@Fintype.card.{u_1} C inst✝))
+          x)
+        (∀ (m : Nat),
+          @ExistsUnique.{u_1 + 1} (C → Real) fun (y : C → Real) =>
+            And
+              (@Membership.mem.{u_1, u_1} (C → Real)
+                (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                  (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                  (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                    (@Semiring.toModule.{0} Real Real.semiring)))
+                (@SetLike.instMembership.{u_1, u_1}
+                  (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                    (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                    (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                      (@Semiring.toModule.{0} Real Real.semiring)))
+                  (C → Real)
+                  (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                    (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                    (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                      (@Semiring.toModule.{0} Real Real.semiring))))
+                (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                  (@HMul.hMul.{u_1, u_1, u_1} (Matrix.{u_1, u_1, 0} C C Real) (Matrix.{u_1, u_1, 0} C C Real)
+                    (Matrix.{u_1, u_1, 0} C C Real)
+                    (@Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.{0, u_1, u_1, u_1} C C C Real inst✝ Real.instMul
+                      Real.instAddCommMonoid)
+                    P
+                    (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α d
+                      t))
+                  (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                    (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                      (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                        (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                          (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                    inst✝ P r)
+                  m)
+                y)
+              (∀ (z : C → Real),
+                @Membership.mem.{u_1, u_1} (C → Real)
+                    (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                      (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                      (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                        (@Semiring.toModule.{0} Real Real.semiring)))
+                    (@SetLike.instMembership.{u_1, u_1}
+                      (@Submodule.{0, u_1} Real (C → Real) Real.semiring
+                        (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                        (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                          (@Semiring.toModule.{0} Real Real.semiring)))
+                      (C → Real)
+                      (@Submodule.setLike.{0, u_1} Real (C → Real) Real.semiring
+                        (@Pi.addCommMonoid.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instAddCommMonoid)
+                        (@Pi.Function.module.{u_1, 0, 0} C Real Real Real.semiring Real.instAddCommMonoid
+                          (@Semiring.toModule.{0} Real Real.semiring))))
+                    (@FloodLeanMassConservationKrylov.krylov.{u_1} C inst✝ inst✝¹
+                      (@HMul.hMul.{u_1, u_1, u_1} (Matrix.{u_1, u_1, 0} C C Real) (Matrix.{u_1, u_1, 0} C C Real)
+                        (Matrix.{u_1, u_1, 0} C C Real)
+                        (@Matrix.instHMulOfFintypeOfMulOfAddCommMonoid.{0, u_1, u_1, u_1} C C C Real inst✝ Real.instMul
+                          Real.instAddCommMonoid)
+                        P
+                        (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M
+                          α d t))
+                      (@Matrix.mulVec.{0, u_1, u_1} C C Real
+                        (@NonUnitalNonAssocRing.toNonUnitalNonAssocSemiring.{0} Real
+                          (@NonUnitalNonAssocCommRing.toNonUnitalNonAssocRing.{0} Real
+                            (@NonUnitalCommRing.toNonUnitalNonAssocCommRing.{0} Real
+                              (@CommRing.toNonUnitalCommRing.{0} Real Real.commRing))))
+                        inst✝ P r)
+                      m)
+                    z →
+                  @LE.le.{0} Real Real.instLE
+                    (@FloodLeanMassConservationKrylov.energy.{u_1} C inst✝
+                      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α
+                        d t)
+                      (@HSub.hSub.{u_1, u_1, u_1} (C → Real) (C → Real) (C → Real)
+                        (@instHSub.{u_1} (C → Real)
+                          (@Pi.instSub.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instSub))
+                        y x))
+                    (@FloodLeanMassConservationKrylov.energy.{u_1} C inst✝
+                      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝¹ inst✝² inst✝³ M α
+                        d t)
+                      (@HSub.hSub.{u_1, u_1, u_1} (C → Real) (C → Real) (C → Real)
+                        (@instHSub.{u_1} (C → Real)
+                          (@Pi.instSub.{u_1, 0} C (fun (a : C) => Real) fun (i : C) => Real.instSub))
+                        z x)))))
+FloodLeanMassConservationKrylov.casulli_stelling_anchored_spd.{u_1, u_2} {C : Type u_1} {F : Type u_2} [Fintype.{u_1} C]
+  [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] [DecidableEq.{u_2 + 1} F]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F) (α : Real) (d : C → Real) (t : F → Real)
+  (h : @FloodLeanMassConservationKrylov.AnchoredStorageValid.{u_1, u_2} C F M α d t) :
+  And
+    (@Matrix.PosDef.{u_1, 0} C Real Real.instRing Real.partialOrder instStarRingReal
+      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d t))
+    (@FloodLeanMassConservationKrylov.InducesHilbertSpace.{u_1} C inst✝³
+      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α d t))
+FloodLeanMassConservationKrylov.zero_storage_not_posDef.{u_1, u_2} {C : Type u_1} {F : Type u_2} [Fintype.{u_1} C]
+  [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F] [DecidableEq.{u_2 + 1} F] [Nonempty.{u_1 + 1} C]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F) (α : Real) (t : F → Real) :
+  Not
+    (@Matrix.PosDef.{u_1, 0} C Real Real.instRing Real.partialOrder instStarRingReal
+      (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M α
+        (fun (x : C) => @OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)) t))
+FloodLeanMassConservationKrylov.subgrid_table_quantization_error_bound.{u_1} {C : Type u_1} [Fintype.{u_1} C]
+  (V : C → Real → Real) (η δ : C → Real) (δmax : Real)
+  (h : @FloodLeanMassConservationKrylov.QuantizedTableValid.{u_1} C V η δ δmax) :
+  And
+    (@Eq.{1} Real
+      (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+        (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+          @FloodLeanMassConservationKrylov.quantVol.{u_1} C δ V i (η i))
+        (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) => V i (η i)))
+      (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+        @HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (δ i) (V i (η i))))
+    (And
+      (@LE.le.{0} Real Real.instLE
+        (@abs.{0} Real Real.lattice Real.instAddGroup
+          (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+              @FloodLeanMassConservationKrylov.quantVol.{u_1} C δ V i (η i))
+            (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) => V i (η i))))
+        (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) δmax
+          (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) => V i (η i))))
+      (And
+        ((∀ (i : C),
+            @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                (V i (η i)) →
+              @Eq.{1} Real (δ i) δmax) →
+          And
+            (@Eq.{1} Real
+              (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                  @FloodLeanMassConservationKrylov.quantVol.{u_1} C δ V i (η i))
+                (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                  V i (η i)))
+              (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) δmax
+                (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                  V i (η i))))
+            (@LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                δmax →
+              (@Exists.{u_1 + 1} C fun (i : C) =>
+                  @LT.lt.{0} Real Real.instLT
+                    (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)) (V i (η i))) →
+                @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                  (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                    (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                      @FloodLeanMassConservationKrylov.quantVol.{u_1} C δ V i (η i))
+                    (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+                      V i (η i)))))
+        (∀ (A z : C → Real),
+          (∀ (i : C),
+              @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                (A i)) →
+            (∀ (i : C) (x : Real),
+                @Eq.{1} Real (V i x)
+                  (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (A i)
+                    (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) x (z i)))) →
+              ∀ (i : C) (η' : Real),
+                @Eq.{1} Real (@FloodLeanMassConservationKrylov.quantVol.{u_1} C δ V i η') (V i (η i)) →
+                  @Eq.{1} Real
+                    (@abs.{0} Real Real.lattice Real.instAddGroup
+                      (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) η' (η i)))
+                    (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+                      (@HDiv.hDiv.{0, 0, 0} Real Real Real
+                        (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+                        (@abs.{0} Real Real.lattice Real.instAddGroup (δ i))
+                        (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+                          (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne)) (δ i)))
+                      (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) (η i) (z i))))))
+FloodLeanMassConservationKrylov.one_percent_table_shift_at_ten_feet (a z η' : Real)
+  (ha : @LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)) a)
+  (h :
+    @Eq.{1} Real
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+        (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+          (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+          (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+            (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            (@OfNat.ofNat.{0} Real (nat_lit 100)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 100) Real.instNatCast
+                (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 99) (instOfNatNat (nat_lit 99)))
+                  (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 98) (instOfNatNat (nat_lit 98)))))))))
+        (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) a
+          (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) η' z)))
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) a
+        (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) z
+            (@OfNat.ofNat.{0} Real (nat_lit 10)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 10) Real.instNatCast
+                (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9)))
+                  (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))))))
+          z))) :
+  And
+    (@Eq.{1} Real
+      (@abs.{0} Real Real.lattice Real.instAddGroup
+        (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) η'
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) z
+            (@OfNat.ofNat.{0} Real (nat_lit 10)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 10) Real.instNatCast
+                (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9)))
+                  (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))))))))
+      (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+        (@OfNat.ofNat.{0} Real (nat_lit 10)
+          (@instOfNatAtLeastTwo.{0} Real (nat_lit 10) Real.instNatCast
+            (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9)))
+              (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8)))))))
+        (@OfNat.ofNat.{0} Real (nat_lit 101)
+          (@instOfNatAtLeastTwo.{0} Real (nat_lit 101) Real.instNatCast
+            (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 100) (instOfNatNat (nat_lit 100)))
+              (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 99) (instOfNatNat (nat_lit 99)))))))))
+    (And
+      (@LT.lt.{0} Real Real.instLT
+        (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+          (@OfScientific.ofScientific.{0} Real (@NNRatCast.toOfScientific.{0} Real Real.instNNRatCast) (nat_lit 99)
+            Bool.true (nat_lit 1))
+          (@OfScientific.ofScientific.{0} Real (@NNRatCast.toOfScientific.{0} Real Real.instNNRatCast) (nat_lit 1)
+            Bool.true (nat_lit 2)))
+        (@abs.{0} Real Real.lattice Real.instAddGroup
+          (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) η'
+            (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) z
+              (@OfNat.ofNat.{0} Real (nat_lit 10)
+                (@instOfNatAtLeastTwo.{0} Real (nat_lit 10) Real.instNatCast
+                  (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8)))))))))))
+      (@LT.lt.{0} Real Real.instLT
+        (@abs.{0} Real Real.lattice Real.instAddGroup
+          (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) η'
+            (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) z
+              (@OfNat.ofNat.{0} Real (nat_lit 10)
+                (@instOfNatAtLeastTwo.{0} Real (nat_lit 10) Real.instNatCast
+                  (@Nat.instAtLeastTwoHAddOfNat (@OfNat.ofNat.{0} Nat (nat_lit 9) (instOfNatNat (nat_lit 9)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 8) (instOfNatNat (nat_lit 8))))))))))
+        (@OfScientific.ofScientific.{0} Real (@NNRatCast.toOfScientific.{0} Real Real.instNNRatCast) (nat_lit 1)
+          Bool.true (nat_lit 1))))
+FloodLeanMassConservationKrylov.table_stage_shift_lower_bound (V : Real → Real) (a δ η η' : Real)
+  (h : FloodLeanMassConservationKrylov.StageShiftValid V a δ η η') :
+  @LE.le.{0} Real Real.instLE
+    (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+      (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+        (@abs.{0} Real Real.lattice Real.instAddGroup δ)
+        (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+          (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne)) δ))
+      (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+        (V η) a))
+    (@abs.{0} Real Real.lattice Real.instAddGroup
+      (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub) η' η))
+FloodLeanMassConservationKrylov.quantized_table_step_mass_bound.{u_1, u_2} {C : Type u_1} {F : Type u_2}
+  [Fintype.{u_1} C] [DecidableEq.{u_1 + 1} C] [Fintype.{u_2} F]
+  (M : FloodLeanMassConservationKrylov.FaceMesh.{u_1, u_2} C F)
+  (s : FloodLeanMassConservationKrylov.FvStep.{u_1, u_2} C F) (δ : C → Real) (ε : Real)
+  (h :
+    @FloodLeanMassConservationKrylov.AcceptedL2.{u_1, u_2} C F inst✝ inst✝¹ inst✝² M
+      (@FloodLeanMassConservationKrylov.FvStep.onPerturbedTable.{u_1, u_2} C F s δ) ε) :
+  And
+    (@LE.le.{0} Real Real.instLE
+      (@abs.{0} Real Real.lattice Real.instAddGroup
+        (@FloodLeanMassConservationKrylov.massDefect.{u_1, u_2} C F inst✝
+          (@FloodLeanMassConservationKrylov.FvStep.onPerturbedTable.{u_1, u_2} C F s δ)))
+      (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+        (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) ε))
+    (@LE.le.{0} Real Real.instLE
+      (@abs.{0} Real Real.lattice Real.instAddGroup
+        (@FloodLeanMassConservationKrylov.massDefect.{u_1, u_2} C F inst✝ s))
+      (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+        (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+          (Real.sqrt (@Nat.cast.{0} Real Real.instNatCast (@Fintype.card.{u_1} C inst✝))) ε)
+        (@Finset.sum.{u_1, 0} C Real Real.instAddCommMonoid (@Finset.univ.{u_1} C inst✝) fun (i : C) =>
+          @HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+            (@abs.{0} Real Real.lattice Real.instAddGroup (δ i))
+            (@abs.{0} Real Real.lattice Real.instAddGroup
+              (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                (@FloodLeanMassConservationKrylov.FvStep.vol.{u_1, u_2} C F s i
+                  (@FloodLeanMassConservationKrylov.FvStep.etaNew.{u_1, u_2} C F s i))
+                (@FloodLeanMassConservationKrylov.FvStep.vol.{u_1, u_2} C F s i
+                  (@FloodLeanMassConservationKrylov.FvStep.etaOld.{u_1, u_2} C F s i)))))))
+FloodLeanMassConservationKrylov.twoCellStep_residual
+  (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) :
+  @Eq.{1} Real
+    (@FloodLeanMassConservationKrylov.nlResidual.{0, 0}
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+      (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+      FloodLeanMassConservationKrylov.twoCellMesh FloodLeanMassConservationKrylov.twoCellStep i)
+    (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+FloodLeanMassConservationKrylov.casulliStellingValid_witness :
+  @Exists.{1} Real fun (α : Real) =>
+    @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+      fun (d : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+      @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))) → Real)
+        fun (t : Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))) → Real) =>
+        And
+          (@FloodLeanMassConservationKrylov.CasulliStellingValid.{0, 0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) α d t)
+          (@LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+            (t
+              (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) (nat_lit 0)
+                (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))
+                  (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))) (nat_lit 0)))))
+FloodLeanMassConservationKrylov.anchoredStorageValid_witness :
+  @Exists.{1}
+    (FloodLeanMassConservationKrylov.FaceMesh.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+    fun
+      (M :
+        FloodLeanMassConservationKrylov.FaceMesh.{0, 0}
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+    @Exists.{1} Real fun (α : Real) =>
+      @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+        fun (d : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+        @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))) → Real)
+          fun (t : Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))) → Real) =>
+          And
+            (@FloodLeanMassConservationKrylov.AnchoredStorageValid.{0, 0}
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) M α d t)
+            (@Eq.{1} Real
+              (d
+                (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 1)
+                  (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) (nat_lit 1))))
+              (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))
+FloodLeanMassConservationKrylov.acceptedL2_witness :
+  @Exists.{1}
+    (FloodLeanMassConservationKrylov.FaceMesh.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+    fun
+      (M :
+        FloodLeanMassConservationKrylov.FaceMesh.{0, 0}
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+    @Exists.{1}
+      (FloodLeanMassConservationKrylov.FvStep.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+        (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+      fun
+        (s :
+          FloodLeanMassConservationKrylov.FvStep.{0, 0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+      @Exists.{1} Real fun (ε : Real) =>
+        And
+          (@FloodLeanMassConservationKrylov.AcceptedL2.{0, 0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+            (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) M s ε)
+          (And
+            (@Ne.{1} Real
+              (@FloodLeanMassConservationKrylov.FvStep.flux.{0, 0}
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) s
+                (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) (nat_lit 0)
+                  (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))
+                    (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))) (nat_lit 0))))
+              (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))
+            (@Ne.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+              (@FloodLeanMassConservationKrylov.FvStep.etaNew.{0, 0}
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) s)
+              (@FloodLeanMassConservationKrylov.FvStep.etaOld.{0, 0}
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) s)))
+FloodLeanMassConservationKrylov.acceptedCellwise_witness :
+  @Exists.{1}
+    (FloodLeanMassConservationKrylov.FaceMesh.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+    fun
+      (M :
+        FloodLeanMassConservationKrylov.FaceMesh.{0, 0}
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+    @Exists.{1}
+      (FloodLeanMassConservationKrylov.FvStep.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+        (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+      fun
+        (s :
+          FloodLeanMassConservationKrylov.FvStep.{0, 0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+      @Exists.{1} (Finset.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+        fun (W : Finset.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))) =>
+        @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+          fun (a : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+          @Exists.{1} Real fun (τ : Real) =>
+            And
+              (@FloodLeanMassConservationKrylov.AcceptedCellwise.{0, 0}
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) M s W a τ)
+              (And
+                (@Eq.{1} (Finset.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))) W
+                  (@Finset.univ.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                    (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))))
+                (@LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                  τ))
+FloodLeanMassConservationKrylov.acceptedRun_witness :
+  @Exists.{1}
+    (FloodLeanMassConservationKrylov.FaceMesh.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+    fun
+      (M :
+        FloodLeanMassConservationKrylov.FaceMesh.{0, 0}
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+    @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real → Real)
+      fun (V : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real → Real) =>
+      @Exists.{1} (Nat → Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+        fun (η : Nat → Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+        @Exists.{1}
+          (Nat →
+            FloodLeanMassConservationKrylov.FvStep.{0, 0}
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+          fun
+            (s :
+              Nat →
+                FloodLeanMassConservationKrylov.FvStep.{0, 0}
+                  (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                  (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+          @Exists.{1} Real fun (ε : Real) =>
+            And
+              (@FloodLeanMassConservationKrylov.AcceptedRun.{0, 0}
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) M V η s ε)
+              (@LT.lt.{0} Real Real.instLT
+                (η (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) (nat_lit 0))))
+                (η (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      (nat_lit 0)))))
+FloodLeanMassConservationKrylov.inexactLinearSolve_witness :
+  @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+    fun (r : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+    @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+      fun (δ : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+      @Exists.{1} Real fun (ε : Real) =>
+        And
+          (@FloodLeanMassConservationKrylov.InexactLinearSolve.{0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (@FloodLeanMassConservationKrylov.FaceMesh.casulliStelling.{0, 0}
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+              (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+              (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+              (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+              FloodLeanMassConservationKrylov.twoCellMesh
+              (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+              (fun (x : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) =>
+                @OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+              fun (x : Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) =>
+              @OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+            r δ ε)
+          (@Ne.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) δ
+            (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) (nat_lit 0)
+              (@Zero.toOfNat0.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+                (@Pi.instZero.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                  (fun (a : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) => Real)
+                  fun (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) => Real.instZero))))
+FloodLeanMassConservationKrylov.quantizedTableValid_witness :
+  @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real → Real)
+    fun (V : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real → Real) =>
+    @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+      fun (η : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+      @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+        fun (δ : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+        @Exists.{1} Real fun (δmax : Real) =>
+          And
+            (@FloodLeanMassConservationKrylov.QuantizedTableValid.{0}
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) V η δ δmax)
+            (And
+              (@LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                δmax)
+              (@LT.lt.{0} Real Real.instLT (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero))
+                (V
+                  (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)
+                    (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                      (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) (nat_lit 0)))
+                  (η
+                    (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)
+                      (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                        (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        (nat_lit 0)))))))
+FloodLeanMassConservationKrylov.stageShiftValid_witness :
+  @Exists.{1} (Real → Real) fun (V : Real → Real) =>
+    @Exists.{1} Real fun (a : Real) =>
+      @Exists.{1} Real fun (δ : Real) =>
+        @Exists.{1} Real fun (η : Real) =>
+          @Exists.{1} Real fun (η' : Real) =>
+            And (FloodLeanMassConservationKrylov.StageShiftValid V a δ η η') (@Ne.{1} Real η' η)
+FloodLeanMassConservationKrylov.untested_cell_defect_control :
+  @Exists.{1}
+    (FloodLeanMassConservationKrylov.FaceMesh.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+      (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+    fun
+      (M :
+        FloodLeanMassConservationKrylov.FaceMesh.{0, 0}
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+    @Exists.{1}
+      (FloodLeanMassConservationKrylov.FvStep.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+        (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+      fun
+        (s :
+          FloodLeanMassConservationKrylov.FvStep.{0, 0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+      And
+        (@FloodLeanMassConservationKrylov.AcceptedCellwise.{0, 0}
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+          (instDecidableEqFin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+          (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) M s
+          (@Singleton.singleton.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Finset.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+            (@Finset.instSingleton.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+            (@OfNat.ofNat.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) (nat_lit 0)
+              (@Fin.instOfNat (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@Nat.instNeZeroSucc (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) (nat_lit 0))))
+          (fun (x : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) =>
+            @OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+          (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))
+        (@Eq.{1} Real
+          (@FloodLeanMassConservationKrylov.massDefect.{0, 0}
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+            (Fin (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+            (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) s)
+          (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne)))
+FloodLeanMassConservationKrylov.mixed_sign_quantization_cancels_control :
+  @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real → Real)
+    fun (V : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real → Real) =>
+    @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+      fun (η : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+      @Exists.{1} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real)
+        fun (δ : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) → Real) =>
+        @Exists.{1} Real fun (δmax : Real) =>
+          And
+            (@FloodLeanMassConservationKrylov.QuantizedTableValid.{0}
+              (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) V η δ δmax)
+            (And
+              (∀ (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))),
+                @Ne.{1} Real (δ i) (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))
+              (And
+                (∀ (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))),
+                  @LT.lt.{0} Real Real.instLT
+                    (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)) (V i (η i)))
+                (@Eq.{1} Real
+                  (@HSub.hSub.{0, 0, 0} Real Real Real (@instHSub.{0} Real Real.instSub)
+                    (@Finset.sum.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) Real
+                      Real.instAddCommMonoid
+                      (@Finset.univ.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                        (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+                      fun (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) =>
+                      @FloodLeanMassConservationKrylov.quantVol.{0}
+                        (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) δ V i (η i))
+                    (@Finset.sum.{0, 0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) Real
+                      Real.instAddCommMonoid
+                      (@Finset.univ.{0} (Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+                        (Fin.fintype (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+                      fun (i : Fin (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))) => V i (η i)))
+                  (@OfNat.ofNat.{0} Real (nat_lit 0) (@Zero.toOfNat0.{0} Real Real.instZero)))))

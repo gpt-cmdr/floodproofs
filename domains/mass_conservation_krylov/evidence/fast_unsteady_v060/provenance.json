@@ -1,0 +1,36 @@
+{
+ "engine": {
+  "repository": "https://github.com/gpt-cmdr/ras-commander-fast-unsteady",
+  "tag": "v0.6.0",
+  "commit": "137af53e720ffa07bf11a5ff37ed805b07d23d46",
+  "release": "https://github.com/gpt-cmdr/ras-commander-fast-unsteady/releases/tag/v0.6.0",
+  "release_asset": "fast-unsteady-0.6.0-x86_64-pc-windows-msvc.zip",
+  "release_asset_sha256": "8de720eaa01c3d973765fc8837e3f4388e3217f4a5dd1cb0777dbe182f34374a",
+  "released_program_sha256": "ff3847e608aeaaf59752a5695ceb8aa91b9f40f940b8c307373b2a2e30b11cbe"
+ },
+ "probe": {
+  "links": "the engine's crates, built from source at that commit",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "profile": "release",
+  "platform": "Windows AMD64",
+  "program_sha256": "05d8bd8f1a0e2f281da63f630d33aea325d9de39a28d9e818cd9d9432174a1c2",
+  "sources_sha256": {
+   "Cargo.toml": "14e1c2c251498d4ee6c62ce0ca3e2f6cc65759269e32bf5ead86a95da575f3ed",
+   "Cargo.lock": "7624605840bd1c8abbf1b9c2ae2468727f55553c3ff9ccd9bedbcc0017b7af20",
+   "build.rs": "c267277e603eeeebb77e1c56e8af5b0250f93f2d27e7732bc01c2bb05bc1ddcb",
+   "analyze.py": "4395d045af62a7d37648ca5d71ab8514bb574752740e28bdd2336a02443637dd",
+   "run_release.py": "e30075ceb2c398ff2a8b34bc6a0b01be0523425c75db936d80a282260e3d15c1",
+   "record.py": "a6707cab44f07007092394feb095dab9946a9873dc3373530893a5d6f858731e",
+   "src/main.rs": "398dd9ef7e117db6602d51fec03dc4766fc27df150399c6cbb53e286751b5003",
+   "src/json.rs": "9ae01dcb89f62b5377077df4a4c1ffe9e9601db0ae113fe8b37b2c833bdac866",
+   "src/trace.rs": "d10d657b839984db065142a2ef6703f09885006c498b5576dbeac8a63c0ad7b1",
+   "src/systems.rs": "797e80ef413999b2889ad05ea2e7e023d9d769eb2e633e69d8198ddd0ec700bb",
+   "src/tables.rs": "20f8c41eb71cdb0c638a29945ea60a8ec8222d1dea27618b5d1eb5b2060429f8"
+  }
+ },
+ "receipts_sha256": {
+  "analysis.json": "f7f8762585c678e77d3efd9c867b7f58650b41ebc638843c9b7ea179296c2b42",
+  "release.json": "423a669bb7e8d8a1fde82a9ddee3cc9aa24789a1b986176f4269e4771a7356e9",
+  "RAW_SHA256SUMS.txt": "1702b14e182c345695e20dc8ad83e208e1fbde6f4fc02dc5dbeb108dedc5d148"
+ }
+}

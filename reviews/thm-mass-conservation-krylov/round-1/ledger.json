@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "item": "thm-mass-conservation-krylov",
+  "round": 1,
+  "referee": "OpenAI Codex (independent statement review)",
+  "date": "2026-12-23",
+  "recommendation": "REVISE",
+  "source": "reviews/thm-mass-conservation-krylov/round-1/audit.md",
+  "source_sha256": "3463d4c286af86ca886d2576be55bc7c29c5d72e21cdac569d980c5d20b5b048",
+  "inputs": [
+    {
+      "path": "domains/mass_conservation_krylov/Challenge.lean",
+      "sha256": "8422cd1a4ee742c36f23977c0512d6d06993549744f3d195c71548cb9458ed1f"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/Challenge/MassConservationKrylov.lean",
+      "sha256": "93cc44225ef71a1201d14524152b7e564e0ea48ed500794aab1e763dd7db5958"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/FluxBalance.lean",
+      "sha256": "8979596cdbdc3b024f038851f912fb99e814b5d67075e28bc3cdbb304f613756"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/KrylovSpd.lean",
+      "sha256": "fb06987e8099762605b37fd1d0d11dc8c0b0b38a8d7be42cc7ffeeaa5f2a42d0"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Proof/TableQuantization.lean",
+      "sha256": "57e6ebe0eaea24282acd7e18141ec0444e0da35dabc3b1cdd0e123b37732da13"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean",
+      "sha256": "120f00b12e2d05064d70a932b9740cd1fded7da1994aaa79b8f1b53fff2d67cb"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Witness/MassConservationKrylov.lean",
+      "sha256": "7e04fef72cc262a71b3274bbf370eb19c57ccfd6ff8c4aa0b4de069441ca414e"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/README.md",
+      "sha256": "467bf63bc52d77814078742e67a264a60582e3fc8863342f1f544db6de51d8e1"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/Solution.lean",
+      "sha256": "6cc28e762a59ebac8a57368273ee480a7c5b79e721c240f20939db937dac5e9d"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/comparator.json",
+      "sha256": "d2a2ced6c6829dad1a6d9f90df8a1dc0be3459188ffe0baa067a3c1ac53be6f5"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/lake-manifest.json",
+      "sha256": "b99a217c3f1aa93a4c189398bb3b5f22e80075288a378f2a438b99f9489dd9b9"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/lakefile.toml",
+      "sha256": "22507179a059f12ff84794f8c17bb5962d4974b8a6f102ff25c353bd0acd2206"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/lean-toolchain",
+      "sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/spec/SHA256SUMS.txt",
+      "sha256": "eed8a5a877518ee59342ed9fd0f6c8b032b254c694cfdf7318c0769d7502b6da"
+    },
+    {
+      "path": "domains/mass_conservation_krylov/spec/headline.txt",
+      "sha256": "4074f9cde5bc7dbf83731b05a03b72a1e26645ffce43f88344428e47beca02f7"
+    },
+    {
+      "path": "registry/items/thm-mass-conservation-krylov.json",
+      "sha256": "04fd3c82ee25a0d942d4f50e9947eaf74c19ce74983e7731ea36a2b6853c1806"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/Inspect.lean",
+      "sha256": "89de42460a13e118e87001e23c772564d17aa2a29392bcd60e473a96a724e71a"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/axioms.txt",
+      "sha256": "ee960f4cca82374d6cb0aa0104b0db03c1821dd4124b6adc3c77202ca21dd4d9"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/gate.txt",
+      "sha256": "888011431f5be5571cd5a205c151a5373e271381b20dbc1831ce8cf9c37a8e03"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/statement_dossier.md",
+      "sha256": "c4f27a76340355e2c2f4673f7cc3375dd7ee4622ed5b0b936ea5230257e91375"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/types.txt",
+      "sha256": "b8d8295dea6ab0cc7b0d1b350e42df347055a25931183689e0b5fd5d286b8fd8"
+    },
+    {
+      "path": "reviews/thm-mass-conservation-krylov/round-1/witness-comparator.txt",
+      "sha256": "d722c4f0a0dc3e06b39dba6403c95b04ceafe4552a9e448eecc418dfc0fd5da2"
+    },
+    {
+      "path": "site/build_site.py",
+      "sha256": "c9e9fe755ae84a26d2751886a9c6683a86295999c741eb72e8a0e207f4397a3f"
+    },
+    {
+      "path": "site/src/articles/extracting-rust-hydraulics-into-lean4.md",
+      "sha256": "3d39eb981bec117e27a619900ff19fc2d5c7d36ca65e8de1f08774d44a5e12f7"
+    },
+    {
+      "path": "site/verify_site.py",
+      "sha256": "932e3c85ca1eb1d203fe41954d510880b979257dd0d234a7638ba4fc0cc8ee00"
+    },
+    {
+      "path": "tests/test_site_build.py",
+      "sha256": "f858ad2df763d505e6768fc4b77a40b6753faf938a419cdaecdc5ba68d3983e7"
+    }
+  ],
+  "findings": [
+    {
+      "id": "M1",
+      "severity": "major",
+      "state": "open",
+      "title": "Source correspondence and executable boundary probes remain pending",
+      "finding": "The mathematical claims have been checked against their formal statements. The abstraction ledger still describes candidate probes. No pinned implementation or compiled boundary-probe results establish correspondence for these inputs.",
+      "evidence": [
+        "domains/mass_conservation_krylov/FloodLeanMassConservationKrylov/Spec/MassConservationKrylov.lean:25-39",
+        "reviews/thm-mass-conservation-krylov/round-1/audit.md"
+      ],
+      "required": "Before Track 2 acceptance, supply a reviewable source mapping and executable L2 results for the listed boundaries, then obtain independent review of that evidence."
+    }
+  ]
+}

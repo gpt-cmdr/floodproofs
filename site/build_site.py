@@ -43,8 +43,8 @@ SITE = "https://floodproofs.com"
 # The date shown with the pack and statement counts, and the inventory it was set for. The build stops
 # while AS_OF_INVENTORY and PACKS disagree, so a new pack or statement cannot appear under an older date:
 # set both again. If the change is merged on a later day, set AS_OF to the day of the merge.
-AS_OF = "2026-12-26"
-AS_OF_INVENTORY = (27, 516)  # packs, frozen statements
+AS_OF = "2026-12-28"
+AS_OF_INVENTORY = (28, 531)  # packs, frozen statements
 # deploy-site.yml publishes `main` only. A build from another branch describes that branch.
 COUNTS_BASIS = ("Counts as of " + AS_OF + ", for the repository tree this site was built from. "
                 "The public site is built from main only.")
@@ -236,6 +236,7 @@ PACKS = [
     ("domains/lts_drd_conservation", 6, "L1", "Tier A SLSA on main (run 52030175753)", "ok", "Lean v4.36.0", "lts_drd_conservation"),
     ("domains/kron_lts_nepin_guarantees", 6, "L1", "Tier A SLSA on main (run 52033658614)", "ok", "Lean v4.36.0", "kron_lts_nepin_guarantees"),
     ("domains/cheb_eft_delestre_barriers", 5, "L1", "Tier A SLSA on main (run 52034649477)", "ok", "Lean v4.36.0", "cheb_eft_delestre_barriers"),
+    ("domains/mass_conservation_krylov", 15, "L1", "Local replay · HYPOTHESIS", "info", "Lean v4.36.0", "mass_conservation_krylov"),
 ]
 # Domain, frozen registry certificate, run that attested it, SHA-256 of the certificate bytes.
 TIER_A_RECEIPTS = {
@@ -287,6 +288,7 @@ PACK_SCOPES = {
     "lts_drd_conservation": "At synchronization each endpoint integrates the same interior flux. The halo rule bounds the number of cell updates. State and delta redistribution conserve mass, as do symmetric pair weights. Two-cell examples distinguish mass conservation, still water and depth positivity.",
     "kron_lts_nepin_guarantees": "Kron recovery bounds stage error. A donor limiter and delayed credits conserve volume at synchronization. Separate examples test a wave energy threshold, a lagged area cycle, missing restart history and a frozen diffusive flux.",
     "cheb_eft_delestre_barriers": "A fixed spectral bound keeps the fourth-kind Chebyshev smoother positive definite. Rounded sums give error bounds without directed rounding. Hydrostatic reconstruction loses slope dependence once a bed step reaches the depth. Unit control variates can raise the variance of rare-event indicators. One implicit volume step stays nonnegative and conserves volume.",
+    "mass_conservation_krylov": "Shared face fluxes telescope. Storage and face-weight conditions give positive definiteness and Krylov approximation results. Volume bounds account for untested cells, storage linearization or a fixed table multiplier per cell, depending on the residual test.",
 }
 PACK_METADATA = {
     "swmm": {
@@ -534,6 +536,15 @@ PACK_METADATA = {
         "does_not_prove": [
             "TwoSum exactness in a binary floating-point format, smoother convergence rates, or an optimal control variate.",
             "Momentum flux, wetting fronts, changing exchange rates, compiled-engine correspondence, or physical validation.",
+        ],
+    },
+    "mass_conservation_krylov": {
+        "package": "FloodLeanMassConservationKrylov",
+        "title": "Finite-volume mass balance, SPD Krylov validity and volume-table bias",
+        "scope": PACK_SCOPES["mass_conservation_krylov"],
+        "does_not_prove": [
+            "Accuracy of computed stages, flexible CG, nonsymmetric full-Newton Jacobians, iteration counts or floating-point rounding.",
+            "That an engine satisfies the acceptance hypotheses on every step, error statistics of a real table-clustering scheme, or physical validation. L2 probes of one pinned engine release cover small fixtures only.",
         ],
     },
 }

@@ -1,0 +1,18 @@
+[package]
+name = "mass-conservation-l2-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "L2 boundary probes of the mass_conservation_krylov ledger against fast-unsteady v0.6.0"
+
+[workspace]
+
+[dependencies]
+fu2d = { package = "ras-commander-fast-unsteady-2d", git = "https://github.com/gpt-cmdr/ras-commander-fast-unsteady", rev = "137af53e720ffa07bf11a5ff37ed805b07d23d46" }
+fulinalg = { package = "ras-commander-fast-unsteady-linalg", git = "https://github.com/gpt-cmdr/ras-commander-fast-unsteady", rev = "137af53e720ffa07bf11a5ff37ed805b07d23d46" }
+fast-unsteady-h5 = { package = "ras-commander-fast-unsteady-h5", git = "https://github.com/gpt-cmdr/ras-commander-fast-unsteady", rev = "137af53e720ffa07bf11a5ff37ed805b07d23d46" }
+fumode2 = { package = "ras-commander-fast-unsteady-swe-mode2", git = "https://github.com/gpt-cmdr/ras-commander-fast-unsteady", rev = "137af53e720ffa07bf11a5ff37ed805b07d23d46" }
+
+[profile.release]
+debug = 0
