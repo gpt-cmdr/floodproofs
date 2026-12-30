@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 462" width="1040" height="462" role="img" aria-labelledby="title desc">
+<title id="title">Guadalupe wall time and host memory</title><desc id="desc">Eight-core baseline and CPU means. GPU entries are single runs. Memory is peak host RSS.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="26.00" y="41.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="24" font-weight="700">Guadalupe wall time and host memory</text>
+<text x="26.00" y="73.00" text-anchor="start" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">Eight-core baseline and CPU means. GPU entries are single runs. Memory is peak host RSS.</text>
+<path d="M26.00,94.00 L1014.00,94.00" stroke="#122e43" stroke-width="2"/>
+<text x="26.00" y="132.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="19" font-weight="700">Unedited</text>
+<text x="390.00" y="162.00" text-anchor="end" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">Wall (s)</text>
+<text x="490.00" y="162.00" text-anchor="end" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">GiB</text>
+<text x="26.00" y="202.00" text-anchor="start" fill="#a64a13" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">NATIVE</text>
+<rect x="102" y="189.5" width="112.708" height="15" fill="#a64a13"/>
+<text x="390.00" y="202.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">500.93</text>
+<text x="490.00" y="202.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">55.54</text>
+<text x="26.00" y="250.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">CPU</text>
+<rect x="102" y="237.5" width="33.236" height="15" fill="#122e43"/>
+<text x="390.00" y="250.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">147.72</text>
+<text x="490.00" y="250.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">21.39</text>
+<text x="26.00" y="298.00" text-anchor="start" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">A10</text>
+<rect x="102" y="285.5" width="13.454" height="15" fill="#00756b"/>
+<text x="390.00" y="298.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">59.79</text>
+<text x="490.00" y="298.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">19.38</text>
+<text x="26.00" y="346.00" text-anchor="start" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">A100</text>
+<rect x="102" y="333.5" width="14.923" height="15" fill="#3156a0"/>
+<text x="390.00" y="346.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">66.32</text>
+<text x="490.00" y="346.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">19.35</text>
+<text x="538.00" y="132.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="19" font-weight="700">152 outlets</text>
+<text x="902.00" y="162.00" text-anchor="end" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">Wall (s)</text>
+<text x="1002.00" y="162.00" text-anchor="end" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">GiB</text>
+<text x="538.00" y="202.00" text-anchor="start" fill="#a64a13" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">NATIVE</text>
+<rect x="614" y="189.5" width="199.107" height="15" fill="#a64a13"/>
+<text x="902.00" y="202.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">884.92</text>
+<text x="1002.00" y="202.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">55.60</text>
+<text x="538.00" y="250.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">CPU</text>
+<rect x="614" y="237.5" width="33.647" height="15" fill="#122e43"/>
+<text x="902.00" y="250.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">149.54</text>
+<text x="1002.00" y="250.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">21.16</text>
+<text x="538.00" y="298.00" text-anchor="start" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">A10</text>
+<rect x="614" y="285.5" width="14.310" height="15" fill="#00756b"/>
+<text x="902.00" y="298.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">63.60</text>
+<text x="1002.00" y="298.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">19.43</text>
+<text x="538.00" y="346.00" text-anchor="start" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700">A100</text>
+<rect x="614" y="333.5" width="14.519" height="15" fill="#3156a0"/>
+<text x="902.00" y="346.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">64.53</text>
+<text x="1002.00" y="346.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400">19.37</text>
+<path d="M26.00,377.00 L1014.00,377.00" stroke="#d2dfe5" stroke-width="1"/>
+<text x="26.00" y="410.00" text-anchor="start" fill="#a64a13" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">Native startup on the edited input took 458 s. Its wall time is excluded from headline ratios.</text>
+<text x="26.00" y="440.00" text-anchor="start" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">The edited GPU runs also miss the stage threshold. Device memory is separate from host RSS.</text>
+</svg>

@@ -1,160 +1,186 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 722" width="980" height="722" role="img" aria-label="Speedup over native HEC-RAS 7.0.2 for each benchmark case">
-<rect x="0" y="0" width="980" height="722" fill="#ffffff"/>
-<text x="24.0" y="32.0" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#191919">Speedup over native HEC-RAS 7.0.2, one storm at a time</text>
-<text x="24.0" y="52.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#595959">Wall time of the whole command on one cloud VM type. Native and CPU runs use 8 cores.</text>
-<circle cx="30.0" cy="76.0" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="42.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">v0.6.0 CPU, 8 cores</text>
-<polygon points="180.5,70.5 191.5,70.5 191.5,81.5 180.5,81.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="198.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">v0.6.0 GPU (A10)</text>
-<polygon points="330.0,69.1 336.9,76.0 330.0,82.9 323.1,76.0" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<text x="342.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">Mode 2 (explicit, not a parity engine)</text>
-<circle cx="586.0" cy="76.0" r="5.0" fill="#ffffff" stroke="#595959" stroke-width="2"/>
-<text x="598.0" y="80.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#191919">hollow: misses the 0.01 ft grade</text>
-<line x1="273.8" y1="96.0" x2="273.8" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="273.8" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">0.5×</text>
-<line x1="347.6" y1="96.0" x2="347.6" y2="644.0" stroke="#595959" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="347.6" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">1×</text>
-<line x1="421.5" y1="96.0" x2="421.5" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="421.5" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">2×</text>
-<line x1="519.1" y1="96.0" x2="519.1" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="519.1" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">5×</text>
-<line x1="592.9" y1="96.0" x2="592.9" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="592.9" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">10×</text>
-<line x1="666.8" y1="96.0" x2="666.8" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="666.8" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">20×</text>
-<line x1="764.4" y1="96.0" x2="764.4" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="764.4" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">50×</text>
-<line x1="838.2" y1="96.0" x2="838.2" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="838.2" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">100×</text>
-<line x1="912.1" y1="96.0" x2="912.1" y2="644.0" stroke="#e2e2e2" stroke-width="1"/>
-<text x="912.1" y="662.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">200×</text>
-<text x="238.0" y="121.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Galveston, SWE, 6 min</text>
-<line x1="499.5" y1="117.5" x2="662.4" y2="117.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="499.5" cy="117.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="656.8,112.0 667.9,112.0 667.9,123.0 656.8,123.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="671.4" y="110.5" width="37.0" height="15.0" fill="#ffffff"/>
-<text x="673.4" y="121.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">19.2×</text>
-<text x="238.0" y="148.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Cummins, SWE, 10 min</text>
-<line x1="502.4" y1="144.5" x2="840.8" y2="144.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="502.4" cy="144.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="646.4,139.0 657.4,139.0 657.4,150.0 646.4,150.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="660.9" y="137.5" width="37.0" height="15.0" fill="#ffffff"/>
-<text x="662.9" y="148.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">17.4×</text>
-<polygon points="840.8,137.6 847.7,144.5 840.8,151.4 833.9,144.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="850.8" y="137.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="852.8" y="148.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">102×</text>
-<text x="238.0" y="175.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">EastGalvBay, DW, 10 min</text>
-<line x1="550.4" y1="171.5" x2="611.1" y2="171.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="550.4" cy="171.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="606.5,166.9 615.7,166.9 615.7,176.1 606.5,176.1" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
-<rect x="620.1" y="164.5" width="37.0" height="15.0" fill="#ffffff"/>
-<text x="622.1" y="175.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">11.9×</text>
-<text x="238.0" y="202.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">MIDG02, DW, 4 h</text>
-<line x1="468.0" y1="198.5" x2="588.7" y2="198.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="468.0" cy="198.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="584.1,193.9 593.3,193.9 593.3,203.1 584.1,203.1" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
-<rect x="597.7" y="191.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="599.7" y="202.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">9.6×</text>
-<text x="238.0" y="229.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Kalamazoo, SWE, 30 min</text>
-<line x1="373.1" y1="225.5" x2="897.4" y2="225.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="373.1" cy="225.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="570.5,220.0 581.6,220.0 581.6,231.0 570.5,231.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="585.1" y="218.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="587.1" y="229.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">8.5×</text>
-<polygon points="897.4,218.6 904.3,225.5 897.4,232.4 890.5,225.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="907.4" y="218.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="909.4" y="229.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">174×</text>
-<text x="238.0" y="256.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">MIDG02, SWE, 36 min</text>
-<line x1="461.3" y1="252.5" x2="863.3" y2="252.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="461.3" cy="252.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="560.9,247.0 571.9,247.0 571.9,258.0 560.9,258.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="575.4" y="245.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="577.4" y="256.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">7.8×</text>
-<polygon points="863.3,245.6 870.2,252.5 863.3,259.4 856.4,252.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="873.3" y="245.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="875.3" y="256.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">127×</text>
-<text x="238.0" y="283.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">WA2, DW, 60 min</text>
-<line x1="392.1" y1="279.5" x2="565.7" y2="279.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="392.1" cy="279.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="561.1,274.9 570.3,274.9 570.3,284.1 561.1,284.1" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
-<rect x="574.7" y="272.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="576.7" y="283.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">7.7×</text>
-<text x="238.0" y="310.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">UPGU3, SWE, 3 h</text>
-<line x1="447.0" y1="306.5" x2="544.0" y2="306.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="447.0" cy="306.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="538.5,301.0 549.5,301.0 549.5,312.0 538.5,312.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="553.0" y="299.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="555.0" y="310.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">6.3×</text>
-<text x="238.0" y="337.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Guadalupe, DW, 20 min</text>
-<line x1="448.3" y1="333.5" x2="532.7" y2="333.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="448.3" cy="333.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="528.1,328.9 537.3,328.9 537.3,338.1 528.1,338.1" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
-<rect x="541.7" y="326.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="543.7" y="337.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">5.7×</text>
-<text x="238.0" y="364.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">UPGU3, DW, 3 h</text>
-<line x1="430.1" y1="360.5" x2="527.1" y2="360.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="430.1" cy="360.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="522.5,355.9 531.7,355.9 531.7,365.1 522.5,365.1" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
-<rect x="536.1" y="353.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="538.1" y="364.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">5.4×</text>
-<text x="238.0" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Cummins, DW, 3 h</text>
-<line x1="437.2" y1="387.5" x2="525.5" y2="387.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="437.2" cy="387.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="520.0,382.0 531.0,382.0 531.0,393.0 520.0,393.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="534.5" y="380.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="536.5" y="391.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">5.3×</text>
-<text x="238.0" y="418.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Muncie, SWE, 60 min</text>
-<line x1="433.4" y1="414.5" x2="648.9" y2="414.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="445.3" cy="408.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="427.9,415.0 439.0,415.0 439.0,426.0 427.9,426.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="394.0" y="413.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="422.4" y="424.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#595959">2.2×</text>
-<polygon points="648.9,407.6 655.8,414.5 648.9,421.4 642.0,414.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="658.9" y="407.5" width="23.8" height="15.0" fill="#ffffff"/>
-<text x="660.9" y="418.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">17×</text>
-<text x="238.0" y="445.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Tuolumne, DW, 60 min</text>
-<line x1="419.5" y1="441.5" x2="419.5" y2="441.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="419.5" cy="435.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="414.0,442.0 425.0,442.0 425.0,453.0 414.0,453.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="428.5" y="440.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="430.5" y="451.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">2.0×</text>
-<text x="238.0" y="472.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Kalamazoo, DW, 6 h</text>
-<line x1="278.4" y1="468.5" x2="386.7" y2="468.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="278.4" cy="468.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="381.2,463.0 392.2,463.0 392.2,474.0 381.2,474.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="395.7" y="461.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="397.7" y="472.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">1.4×</text>
-<text x="238.0" y="499.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Muncie, DW, 60 min</text>
-<line x1="322.4" y1="495.5" x2="420.5" y2="495.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="420.5" cy="495.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="317.8,490.9 327.0,490.9 327.0,500.1 317.8,500.1" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
-<rect x="283.0" y="488.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="311.4" y="499.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#595959">0.8×</text>
-<text x="238.0" y="526.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Bald Eagle p19, DW, 3 d</text>
-<line x1="295.1" y1="522.5" x2="339.2" y2="522.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="339.2" cy="522.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<polygon points="289.6,517.0 300.7,517.0 300.7,528.0 289.6,528.0" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<rect x="255.7" y="515.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="284.1" y="526.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="end" fill="#595959">0.6×</text>
-<text x="238.0" y="553.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">EastGalvBay, SWE, 10 min</text>
-<line x1="503.9" y1="549.5" x2="842.7" y2="549.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="503.9" cy="549.5" r="5.0" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
-<polygon points="842.7,542.6 849.6,549.5 842.7,556.4 835.8,549.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="852.7" y="542.5" width="30.4" height="15.0" fill="#ffffff"/>
-<text x="854.7" y="553.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">104×</text>
-<text x="238.0" y="580.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Bald Eagle p06, DW, 5 d</text>
-<line x1="314.5" y1="576.5" x2="314.5" y2="576.5" stroke="#cfcfcf" stroke-width="2"/>
-<circle cx="314.5" cy="576.5" r="6.0" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="238.0" y="607.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">WA2, SWE, 10 min</text>
-<line x1="787.6" y1="603.5" x2="787.6" y2="603.5" stroke="#cfcfcf" stroke-width="2"/>
-<polygon points="787.6,596.6 794.5,603.5 787.6,610.4 780.7,603.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="797.6" y="596.5" width="23.8" height="15.0" fill="#ffffff"/>
-<text x="799.6" y="607.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">62×</text>
-<text x="238.0" y="634.5" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="end" fill="#191919">Tuolumne, SWE, 60 min</text>
-<line x1="817.8" y1="630.5" x2="817.8" y2="630.5" stroke="#cfcfcf" stroke-width="2"/>
-<polygon points="817.8,623.6 824.7,630.5 817.8,637.4 810.9,630.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<rect x="827.8" y="623.5" width="23.8" height="15.0" fill="#ffffff"/>
-<text x="829.8" y="634.5" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#595959">83×</text>
-<text x="595.0" y="684.0" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" text-anchor="middle" fill="#595959">Speedup (log scale)</text>
-<text x="24.0" y="708.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" text-anchor="start" fill="#595959">No GPU marker: refused by v0.6.0, or not run (Bald Eagle p06). Mode 2 is not graded; its stage differences are in Table 5.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 896" width="1040" height="896" role="img" aria-labelledby="title desc">
+<title id="title">Mode 1 wall time relative to native on eight cores</title><desc id="desc">Native seconds / engine seconds. Above 1 is faster. The outlet edit is shown separately.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="26.00" y="41.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="24" font-weight="700">Mode 1 wall time relative to native on eight cores</text>
+<text x="26.00" y="73.00" text-anchor="start" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">Native seconds / engine seconds. Above 1 is faster. The outlet edit is shown separately.</text>
+<path d="M26.00,94.00 L1014.00,94.00" stroke="#122e43" stroke-width="2"/>
+<text x="276.00" y="124.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="700">OCI CPU</text>
+<path d="M324.00,140.00 L324.00,838.00" stroke="#435c6b" stroke-width="1"/>
+<text x="26.00" y="156.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">be01-swe-5s-1h</text>
+<path d="M26.00,166.00 L1014.00,166.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="146.0" width="24.953" height="10" fill="#122e43"/>
+<text x="490.00" y="156.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.19</text>
+<text x="26.00" y="186.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">be01-swe-5s-72h</text>
+<path d="M26.00,196.50 L1014.00,196.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="176.5" width="22.441" height="10" fill="#122e43"/>
+<text x="490.00" y="186.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.03</text>
+<text x="26.00" y="217.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">be06-dw-5d</text>
+<path d="M26.00,227.00 L1014.00,227.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="207.0" width="7.536" height="10" fill="#122e43"/>
+<text x="490.00" y="217.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.27</text>
+<text x="26.00" y="247.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">be19-dw-3d</text>
+<path d="M26.00,257.50 L1014.00,257.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="318.72954524274246" y="237.5" width="5.270" height="10" fill="#a64a13"/>
+<text x="490.00" y="247.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">0.85</text>
+<text x="26.00" y="278.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">chip-p02-elm-20s-6h</text>
+<path d="M26.00,288.00 L1014.00,288.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="268.0" width="12.314" height="10" fill="#122e43"/>
+<text x="490.00" y="278.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.47</text>
+<text x="26.00" y="308.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">cum-dw-30s-3h</text>
+<path d="M26.00,318.50 L1014.00,318.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="298.5" width="36.063" height="10" fill="#122e43"/>
+<text x="490.00" y="308.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">3.12</text>
+<text x="26.00" y="339.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">cum-swe-2s-10m</text>
+<path d="M26.00,349.00 L1014.00,349.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="329.0" width="37.439" height="10" fill="#122e43"/>
+<text x="490.00" y="339.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">3.25</text>
+<text x="26.00" y="369.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">egb-dw-30s-10m</text>
+<path d="M26.00,379.50 L1014.00,379.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="359.5" width="68.812" height="10" fill="#122e43"/>
+<text x="490.00" y="369.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">8.74</text>
+<text x="26.00" y="400.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">egb-swe-t06-1s-10m</text>
+<path d="M26.00,410.00 L1014.00,410.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="390.0" width="36.246" height="10" fill="#122e43"/>
+<text x="490.00" y="400.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">3.13</text>
+<text x="26.00" y="430.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">gal-swe-1s-6m</text>
+<path d="M26.00,440.50 L1014.00,440.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="420.5" width="41.336" height="10" fill="#122e43"/>
+<text x="490.00" y="430.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">3.68</text>
+<text x="26.00" y="461.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">guad-dw-20m</text>
+<path d="M26.00,471.00 L1014.00,471.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="451.0" width="38.758" height="10" fill="#122e43"/>
+<text x="490.00" y="461.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">3.39</text>
+<text x="26.00" y="491.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">kz-dw-10s-6h</text>
+<path d="M26.00,501.50 L1014.00,501.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="481.5" width="21.905" height="10" fill="#122e43"/>
+<text x="490.00" y="491.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.99</text>
+<text x="26.00" y="522.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">kz-swe-2s-30m</text>
+<path d="M26.00,532.00 L1014.00,532.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="512.0" width="14.659" height="10" fill="#122e43"/>
+<text x="490.00" y="522.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.59</text>
+<text x="26.00" y="552.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">mid-dw-60s-4h</text>
+<path d="M26.00,562.50 L1014.00,562.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="542.5" width="19.765" height="10" fill="#122e43"/>
+<text x="490.00" y="552.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.86</text>
+<text x="26.00" y="583.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">mid-swe-2s-36m</text>
+<path d="M26.00,593.00 L1014.00,593.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="573.0" width="31.560" height="10" fill="#122e43"/>
+<text x="490.00" y="583.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.70</text>
+<text x="26.00" y="613.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">mun-dw-1s-60m</text>
+<path d="M26.00,623.50 L1014.00,623.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="603.5" width="33.286" height="10" fill="#122e43"/>
+<text x="490.00" y="613.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.85</text>
+<text x="26.00" y="644.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">mun-swe-1s-60m</text>
+<path d="M26.00,654.00 L1014.00,654.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="634.0" width="30.339" height="10" fill="#122e43"/>
+<text x="490.00" y="644.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.60</text>
+<text x="26.00" y="674.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">tuo-dw-1s-60m</text>
+<path d="M26.00,684.50 L1014.00,684.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="664.5" width="25.083" height="10" fill="#122e43"/>
+<text x="490.00" y="674.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.20</text>
+<text x="26.00" y="705.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">tuo-swe-02s-60m</text>
+<path d="M26.00,715.00 L1014.00,715.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="695.0" width="24.457" height="10" fill="#122e43"/>
+<text x="490.00" y="705.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.16</text>
+<text x="26.00" y="735.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">upgu3-dw-60s-3h</text>
+<path d="M26.00,745.50 L1014.00,745.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="725.5" width="29.082" height="10" fill="#122e43"/>
+<text x="490.00" y="735.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.50</text>
+<text x="26.00" y="766.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">upgu3-swe-2s-3h</text>
+<path d="M26.00,776.00 L1014.00,776.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="756.0" width="25.625" height="10" fill="#122e43"/>
+<text x="490.00" y="766.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.24</text>
+<text x="26.00" y="796.50" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">wa2-dw-2s-60m</text>
+<path d="M26.00,806.50 L1014.00,806.50" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="786.5" width="7.561" height="10" fill="#122e43"/>
+<text x="490.00" y="796.50" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.27</text>
+<text x="26.00" y="827.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">wa2-swe-t06-2s-10m</text>
+<path d="M26.00,837.00 L1014.00,837.00" stroke="#d2dfe5" stroke-width="1"/>
+<rect x="324" y="817.0" width="32.600" height="10" fill="#122e43"/>
+<text x="490.00" y="827.00" text-anchor="end" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.79</text>
+<text x="526.00" y="124.00" text-anchor="start" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="700">A10</text>
+<path d="M574.00,140.00 L574.00,838.00" stroke="#435c6b" stroke-width="1"/>
+<rect x="574" y="146.0" width="16.277" height="10" fill="#00756b"/>
+<text x="740.00" y="156.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.67</text>
+<text x="740.00" y="186.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<rect x="572.7043388408215" y="207.0" width="1.296" height="10" fill="#a64a13"/>
+<text x="740.00" y="217.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">0.96</text>
+<rect x="544.917581912478" y="237.5" width="29.082" height="10" fill="#a64a13"/>
+<text x="740.00" y="247.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">0.40</text>
+<rect x="525.9426594349766" y="268.0" width="48.057" height="10" fill="#a64a13"/>
+<text x="740.00" y="278.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">0.22</text>
+<rect x="574" y="298.5" width="64.078" height="10" fill="#00756b"/>
+<text x="740.00" y="308.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">7.53</text>
+<rect x="574" y="329.0" width="72.344" height="10" fill="#00756b"/>
+<text x="740.00" y="339.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">9.77</text>
+<rect x="574" y="359.5" width="83.920" height="10" fill="#00756b"/>
+<text x="740.00" y="369.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">14.07</text>
+<rect x="574" y="390.0" width="75.876" height="10" fill="#00756b"/>
+<text x="740.00" y="400.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">10.92</text>
+<rect x="574" y="420.5" width="72.311" height="10" fill="#00756b"/>
+<text x="740.00" y="430.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">9.76</text>
+<rect x="574" y="451.0" width="67.473" height="10" fill="#00756b"/>
+<text x="740.00" y="461.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">8.38</text>
+<rect x="574" y="481.5" width="8.570" height="10" fill="#00756b"/>
+<text x="740.00" y="491.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.31</text>
+<rect x="574" y="512.0" width="34.011" height="10" fill="#00756b"/>
+<text x="740.00" y="522.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">2.92</text>
+<rect x="574" y="542.5" width="54.849" height="10" fill="#00756b"/>
+<text x="740.00" y="552.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">5.63</text>
+<rect x="574" y="573.0" width="65.278" height="10" fill="#00756b"/>
+<text x="740.00" y="583.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">7.82</text>
+<rect x="574" y="603.5" width="11.574" height="10" fill="#00756b"/>
+<text x="740.00" y="613.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.44</text>
+<rect x="568.0860313145884" y="634.0" width="5.914" height="10" fill="#a64a13"/>
+<text x="740.00" y="644.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">0.83</text>
+<rect x="574" y="664.5" width="13.290" height="10" fill="#00756b"/>
+<text x="740.00" y="674.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.52</text>
+<rect x="574" y="695.0" width="15.115" height="10" fill="#00756b"/>
+<text x="740.00" y="705.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.61</text>
+<rect x="574" y="725.5" width="58.768" height="10" fill="#00756b"/>
+<text x="740.00" y="735.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">6.37</text>
+<rect x="574" y="756.0" width="50.050" height="10" fill="#00756b"/>
+<text x="740.00" y="766.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">4.84</text>
+<rect x="574" y="786.5" width="53.466" height="10" fill="#00756b"/>
+<text x="740.00" y="796.50" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">5.39</text>
+<rect x="574" y="817.0" width="56.011" height="10" fill="#00756b"/>
+<text x="740.00" y="827.00" text-anchor="end" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">5.84</text>
+<text x="776.00" y="124.00" text-anchor="start" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="700">A100 SXM4</text>
+<path d="M824.00,140.00 L824.00,838.00" stroke="#435c6b" stroke-width="1"/>
+<text x="990.00" y="156.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="990.00" y="186.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<rect x="824" y="207.0" width="2.443" height="10" fill="#3156a0"/>
+<text x="990.00" y="217.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">1.08</text>
+<text x="990.00" y="247.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="990.00" y="278.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<rect x="824" y="298.5" width="62.612" height="10" fill="#3156a0"/>
+<text x="990.00" y="308.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">7.19</text>
+<rect x="824" y="329.0" width="82.395" height="10" fill="#3156a0"/>
+<text x="990.00" y="339.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">13.41</text>
+<rect x="824" y="359.5" width="90.332" height="10" fill="#3156a0"/>
+<text x="990.00" y="369.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">17.22</text>
+<rect x="824" y="390.0" width="86.162" height="10" fill="#3156a0"/>
+<text x="990.00" y="400.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">15.10</text>
+<rect x="824" y="420.5" width="80.992" height="10" fill="#3156a0"/>
+<text x="990.00" y="430.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">12.83</text>
+<rect x="824" y="451.0" width="64.162" height="10" fill="#3156a0"/>
+<text x="990.00" y="461.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">7.55</text>
+<text x="990.00" y="491.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<rect x="824" y="512.0" width="46.147" height="10" fill="#3156a0"/>
+<text x="990.00" y="522.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">4.28</text>
+<rect x="824" y="542.5" width="61.807" height="10" fill="#3156a0"/>
+<text x="990.00" y="552.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">7.01</text>
+<rect x="824" y="573.0" width="76.251" height="10" fill="#3156a0"/>
+<text x="990.00" y="583.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">11.05</text>
+<text x="990.00" y="613.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="990.00" y="644.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="990.00" y="674.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="990.00" y="705.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<rect x="824" y="725.5" width="57.756" height="10" fill="#3156a0"/>
+<text x="990.00" y="735.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">6.17</text>
+<rect x="824" y="756.0" width="59.556" height="10" fill="#3156a0"/>
+<text x="990.00" y="766.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">6.53</text>
+<text x="990.00" y="796.50" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="990.00" y="827.00" text-anchor="end" fill="#3156a0" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">—</text>
+<text x="26.00" y="874.00" text-anchor="start" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="400">Bars use a log scale centered at 1. Dashes mark untested cases. Speed alone says nothing about stage.</text>
 </svg>

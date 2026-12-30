@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "ledger_id": "floodproofs-public-campaign-ledger",
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "scope": "Public FloodProofs campaigns only, one record per candidate, with denominators so negative results (DROP, REFUTED, FAIL) are reported next to successes. Validated by scripts/validate_registry.py. Private-workspace campaigns are not itemised here; where one is referenced it appears only as a count labelled non-reproducible. No maintainer-held review data from upstream pull requests is recorded.",
   "notes": "Counts are ceilings, never quotas. Builder and referee records here are AI-generated and not peer review; the accountable human decides every Track 2/3 promotion.",
   "campaigns": [
@@ -154,14 +154,14 @@
       "target": "gpt-cmdr/ras-commander-fast-unsteady (2D diffusion-wave sparse direct path)",
       "denominators": {"candidates": 5, "refuted": 2, "corrected": 2, "fail": 1},
       "records": [
-        {"id": "F1", "hypothesis": "Inner-sweep Chord-Newton cuts factorizations enough to give 2.2x-2.8x.", "outcome": "REFUTED", "evidence": "Literal rule 2-cycled and failed to converge at 20 of 20 iterations; guarded rule cut factorizations by at most 16% (22% more on wetting fronts), inflated solves 1.32x-1.60x at rho=0.35, and ran 0.73x-1.07x in median wall time, i.e. slower or flat."},
-        {"id": "F2", "hypothesis": "overflow-checks = false on the faer-fast profile gives a consistent speedup.", "outcome": "REFUTED", "evidence": "Bit-identical output, but median ratios scattered 0.91x-1.26x (~1.0x at >= 250k); failed the >= 1.10x kill gate; not committed."},
-        {"id": "F3", "hypothesis": "The O(nnz) pattern compare is a major bottleneck.", "outcome": "CORRECTED", "evidence": "Real but negligible: 0.012 ms at 10k and 2.19 ms at 500k (about 0.06%-0.2% of AMD refactor time)."},
-        {"id": "F4", "hypothesis": "Unconditional nested-dissection ordering above 30k unknowns is strictly better.", "outcome": "CORRECTED", "evidence": "ND symbolic analysis costs 4.1x-8.3x AMD's, so re-analysed wet sets need an AMD exception."},
-        {"id": "sprint-gate", "hypothesis": "Sprint 1 meets the >= 4x / 8x speedup gate.", "outcome": "FAIL", "evidence": "Gate not met: 1.47x at 99,856 rows and 1.64x at 499,849 rows (1.98x at 250k), all from Ordering::Auto alone."}
+        {"id": "F1", "hypothesis": "Inner-sweep Chord-Newton cuts factorizations enough to give 2.2x-2.8x.", "outcome": "REFUTED", "evidence": "The literal rule cycled and failed to converge in 20 iterations. The guarded rule reduced some factorizations but required more solves and missed the target."},
+        {"id": "F2", "hypothesis": "overflow-checks = false on the faer-fast profile gives a consistent speedup.", "outcome": "REFUTED", "evidence": "The output was bit-identical. The change missed the consistency threshold and was not committed."},
+        {"id": "F3", "hypothesis": "The O(nnz) pattern compare is a major bottleneck.", "outcome": "CORRECTED", "evidence": "The comparison was a minor part of refactorization."},
+        {"id": "F4", "hypothesis": "Unconditional nested-dissection ordering above 30k unknowns is strictly better.", "outcome": "CORRECTED", "evidence": "Repeated symbolic analysis of changing wet sets calls for an AMD exception."},
+        {"id": "sprint-gate", "hypothesis": "Sprint 1 meets the >= 4x / 8x speedup gate.", "outcome": "FAIL", "evidence": "Ordering::Auto alone did not meet the target at the tested matrix sizes."}
       ],
       "private_aggregate": {"count": 8, "label": "Further Filter-1 DROP decisions from a private synthesis (Tensor-Core SpMV, matrix-free AMG, whole-engine autodiff, unguarded df64, AMR, duplicate upstream PR, unscaled f32 / pre-aggregation Jacobi, surrogate/leaderboard framings); non-reproducible from public artifacts"},
-      "notes": "Ratios come from the Sprint 1 benchmark report, which is not yet published; treat them as non-reproducible from this repository until it is."
+      "notes": "The unpublished Sprint 1 report supplies historical verdicts only. The hypotheses state design targets."
     },
     {
       "id": "floodproofs-self-dogfood-2026-12-10",
@@ -199,35 +199,35 @@
       "target": "gpt-cmdr/ras-commander-fast-unsteady (public engine source; development revisions e699697 and b532cb8)",
       "denominators": {"candidates": 4, "fail": 4},
       "records": [
-        {"id": "EN-KT-CPU", "hypothesis": "Geometric-mean E-MM-PCG gives at least 3.0x CPU storms/hr over matched single-storm execution.", "outcome": "FAIL", "evidence": "Did not reach the target in the tested configuration (4 threads, G=1, single linear solves, synthetic systems). The registered 8-core, G=2, full-run configuration was not tested. Timings came from shared computers and are withheld."},
-        {"id": "EN-KT-GPU", "hypothesis": "Shared-hierarchy Ensemble-AGMG-B8 gives at least 2.5x GPU storms/hr.", "outcome": "FAIL", "evidence": "Complete full-output runs of the prototype did not reach the target against independent concurrent sessions. Timings came from shared computers and are withheld."},
-        {"id": "EN-KT-VRAM", "hypothesis": "Eight 980k-cell storms fit in 3.6 GB of VRAM.", "outcome": "FAIL", "evidence": "DMF_1 (980,635 cells), B=8: the shared run ran out of GPU memory."},
-        {"id": "EN-KT-PARITY", "hypothesis": "Batched runs match single-storm stages within 1e-11 length units.", "outcome": "FAIL", "evidence": "Maximum absolute differences against independent sessions: 0.000061 ft on Cummins2D, 0.306 ft on GalIs and 3.751 ft on DMF_1. No shared Results digest matched."}
+        {"id": "EN-KT-CPU", "hypothesis": "Geometric-mean E-MM-PCG gives at least 3.0x CPU storms/hr over matched single-storm execution.", "outcome": "FAIL", "evidence": "Did not reach the target in the tested configuration (4 threads, G=1, single linear solves, synthetic systems). The registered 8-core, G=2, full-run configuration was not tested."},
+        {"id": "EN-KT-GPU", "hypothesis": "Shared-hierarchy Ensemble-AGMG-B8 gives at least 2.5x GPU storms/hr.", "outcome": "FAIL", "evidence": "Complete full-output runs of the prototype did not reach the target against independent concurrent sessions."},
+        {"id": "EN-KT-VRAM", "hypothesis": "Eight 980k-cell storms fit in 3.6 GB of VRAM.", "outcome": "FAIL", "evidence": "The shared run exhausted GPU memory."},
+        {"id": "EN-KT-PARITY", "hypothesis": "Batched runs match single-storm stages within 1e-11 length units.", "outcome": "FAIL", "evidence": "The stage tolerance was exceeded. No shared results digest matched."}
       ],
       "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md"],
       "notes": "Verdicts apply to tested configurations. The unreleased GPU prototype used storm-specific stopping in full-output windows, distinct from the two captured linear systems. The CPU test used synthetic systems, four threads, G=1 and 1e-10. The exact public G=2 suite at matched 1e-12 remains outstanding. Raw logs are held internally."
     },
     {
-      "id": "fast-unsteady-v060-quiet-host-benchmark",
-      "title": "fast-unsteady v0.6.0 against HEC-RAS 7.0.2 on one quiet cloud VM type",
+      "id": "fast-unsteady-v070-stage-c",
+      "title": "Quiet-cloud CPU, GPU and storm campaigns for fast-unsteady v0.7.0",
       "lane": "track3",
       "status": "completed",
-      "date": "2026-12-28",
+      "date": "2026-12-30",
       "visibility": "public",
-      "target": "gpt-cmdr/ras-commander-fast-unsteady v0.6.0 (137af53e720ffa07bf11a5ff37ed805b07d23d46)",
-      "denominators": {"candidates": 8, "pass": 2, "fail": 4, "refuted": 1, "open": 1},
+      "target": "gpt-cmdr/ras-commander-fast-unsteady v0.7.0 (e6fd5c8aa7b6b4181ac049bff0941779f5e54db2)",
+      "denominators": {"candidates": 8, "pass": 4, "fail": 3, "open": 1},
       "records": [
-        {"id": "V060-GPU-FASTER", "hypothesis": "The GPU parity engine is faster than HEC-RAS 7.0.2 on 8 cores in every case it runs.", "outcome": "FAIL", "evidence": "14 of 16 cases, by 1.4x-19.2x. Slower on Bald Eagle p19 (0.6x) and Muncie diffusion wave (0.8x). Mostly single runs. Native also wrote DSS files, which the engine does not; that time was not measured."},
-        {"id": "V060-GPU-L2", "hypothesis": "Every GPU case matches HEC-RAS 7.0.2 within the strict 0.01 ft grade.", "outcome": "FAIL", "evidence": "10 of 16 pass. Misses: Guadalupe (up to 2.36 ft in about 8,000 cells), MIDG02, EastGalvBay, UPGU3, WA2 (median 0.33 ft in the first saved row) and Muncie, all diffusion wave. CPU: 11 of 18 pass."},
-        {"id": "V060-FORK", "hypothesis": "Sharing one warm-up between storms leaves every result unchanged.", "outcome": "PASS", "evidence": "Kalamazoo, 32 of 32 storms have bit-identical data. The set ran 2.44x faster and cost $0.61 per 100 storms."},
-        {"id": "V060-M2-MASS", "hypothesis": "The explicit engine with local time stepping closes mass to rounding.", "outcome": "PASS", "evidence": "Relative closure 2e-14 or better in all 190 records. This is not an accuracy result: the 99th percentile stage difference reached 2.0 ft on Tuolumne."},
-        {"id": "V060-CUDA-GRAPHS", "hypothesis": "Replaying recorded kernel launches (CUDA Graphs) gives a useful speedup on an A10.", "outcome": "FAIL", "evidence": "Time outside kernels is at most 3.6% of engine time in seven profiled runs."},
-        {"id": "V060-NEPIN-FACE", "hypothesis": "Eliminating stubborn cells separately shortens CPU run time.", "outcome": "FAIL", "evidence": "MIDG02 1% faster but loses the 0.01 ft grade (6.81 ft); Cummins 7% slower. Steps at the iteration limit fell to zero in both."},
-        {"id": "V060-KRON-PCR", "hypothesis": "A Kron-PCR linear solver gives a large end-to-end speedup on Guadalupe.", "outcome": "OPEN", "evidence": "Not run end to end. Replayed systems and the measured time split put the ceiling at 1.4x."},
-        {"id": "V060-VOLUME", "hypothesis": "Every step the engine accepts balances water to rounding.", "outcome": "REFUTED", "evidence": "Small CPU diffusion-wave probes: 10,540 cubic feet created over 2,617,728 moved when cells dried with theta 0.6, and a dry mesh with a withdrawal returned unsolved. Steps with every cell wet do balance to rounding."}
+        {"id": "V070-CPU", "hypothesis": "Every default CPU setting beats native.", "outcome": "FAIL", "evidence": "The default CPU solver beat native in 23/24 settings at eight cores and 14/14 at one core (13/13 excluding Chippewa). BaldEagle p19 (3,439 cells) was the only loss, 0.85× at eight requested cores versus 2.72× at one. The eight-core request used 4 threads."},
+        {"id": "V070-STAGE", "hypothesis": "All graded CPU runs pass the relevant comparator.", "outcome": "FAIL", "evidence": "CPU stage passed in 69/75 graded runs (26 bitwise). Full L2 passed in 20/23 reports. The unqualified 72 h breach missed stage by up to 5.56 ft. 9,560 cells exceeded tolerance after retries and 2,340 in follow mode. MIDG02 diffusion wave missed in 4 cells (faer, 3.01 ft) and 3 cells (mkl, 1.24 ft). UPGU3 diffusion wave missed by up to 0.0121 ft on CPU. The Linux loss setting gave bitwise CPU stage equality but left an A10 maximum of 0.021362 ft."},
+        {"id": "V070-DSS", "hypothesis": "All counted CPU runs write DSS.", "outcome": "PASS", "evidence": "All 144/144 OCI CPU runs wrote HDF and DSS and exited 0. The Galveston trace spans 0.525 s of DSS activity in 159 s (0.33%)."},
+        {"id": "V070-STOP", "hypothesis": "Every paired retry run ends with no unsettled steps.", "outcome": "PASS", "evidence": "Across 13 CPU pairs the default retry policy cost 5–21% more time. 100% of those default runs ended with zero unsettled steps."},
+        {"id": "V070-GPU", "hypothesis": "Both Guadalupe inputs meet the GPU stage tolerance.", "outcome": "FAIL", "evidence": "Unedited Guadalupe (5,365,818 cells) took 500.93 s on native, 147.72 s on CPU (3.39×) and 59.79 s on A10 (8.38×). The matched 16-core ratio was 4.09×. The edited A10 run took 63.60 s and used 19.4 GiB of host memory versus 55.6 GiB for native. Its maximum stage difference was 0.191833 ft. Startup alone took 458 s of the edited native run's 884.92 s. A later C1 control took 882.51 s."},
+        {"id": "V070-MC", "hypothesis": "A10 produces finite water surfaces for the entire Monte Carlo set.", "outcome": "PASS", "evidence": "A10 completed 100/100 storms in 26,848.262 s of summed batch time. Peak device memory was 6,737 MiB (6.58 GiB). A10 cost USD 9.62 per 100 storms at 13.41 storms/h. Native projects to USD 33.29 from 4 storms. The 10-storm A100 check projects to USD 6.25 at 31.83 storms/h. Native-to-GPU time and cost ratios were 12.13× and 3.46× for A10, 28.80× and 5.33× for A100. Ensemble members omit DSS with warning 4."},
+        {"id": "V070-BITS", "hypothesis": "The selected explicit pairs have matching numerical payloads and ledgers.", "outcome": "PASS", "evidence": "Mode 2b matched bit for bit in 16/16 CPU–GPU pairs and 11/11 A10–A100 pairs. At 507,853 cells, MIDG02 reached 466.7 million cell-steps/s with flow forcing and 53.7 million with rain on A100. The 10-area Guadalupe flow case reached 378.5 million cell-steps/s on A100. Solve time was 16.83 s within 56.77 s end to end. Peak device memory was 2,892.4375 MiB (2.82 GiB). Both devices refused the separate single-area case."},
+        {"id": "V070-WINDOWS", "hypothesis": "The explicit implementation outperforms official HEC-RAS 2025 on a cloud Windows GPU.", "outcome": "OPEN", "evidence": "Deferred pending access credentials. No head-to-head timing is available."}
       ],
-      "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md", "domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md"],
-      "notes": "Hypotheses were written after the runs to record the outcomes; they were not pre-registered. Raw session logs are held internally. No native run of the 291-storm MIDG02 set was made on this VM type."
+      "evidence": ["papers/multi_storm_ensemble_batched_engine/manuscript.md", "papers/multi_storm_ensemble_batched_engine/CLAIM_MAP.md", "papers/multi_storm_ensemble_batched_engine/SHA256SUMS.txt"],
+      "notes": "Retrospective classification. Native and A100 campaign totals are projections. The release benchmark is independent of the historical shared-preconditioner experiment."
     }
   ]
 }

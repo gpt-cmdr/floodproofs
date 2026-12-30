@@ -1,10 +1,21 @@
-run,wall_s,speedup_same_cores,peak_host_rss_gib,peak_device_mib
-"Native, 8 cores",495.85,,55.51,
-"Native, 16 cores",447.2,,55.63,
-"CPU, 8 cores, cold",192.727,2.57,22.471,
-"CPU, 8 cores, mesh cache",184.322,2.69,19.804,
-"CPU, 16 cores, mesh cache",138.829,3.22,19.98,
-"GPU, full output",87.254,5.68,20.67,9605
-"GPU, fim-slim",85.502,5.80,20.129,9597
-"GPU, envelope-only",75.807,6.54,20.129,9597
-"GPU, fim-slim, mesh cache",73.636,6.73,17.801,9605
+platform,tag,case,cores,wall_s,init_s,peak_rss_gib,peak_vram_mib
+native,guad-dw-20m-8c-r1,guad-dw-20m,8,501.89,83.627,55.54,
+native,guad-dw-20m-8c-r2,guad-dw-20m,8,499.962,80.861,55.53,
+native,guad-dw-20m-16c-r1,guad-dw-20m,16,481.062,79.974,55.64,
+native,guad-dw-20m-nodeidx1-8c-r1,guad-dw-20m-nodeidx1,8,884.918,458.067,55.6,
+native,native-guad-dw-20m-nodeidx1-16c-r1,guad-dw-20m-nodeidx1,16,879.903,,55.64,
+native,native-guad-dw-20m-nodeidx1-8c-r2,guad-dw-20m-nodeidx1,8,882.508,,55.55,
+cpu,guad-dw-20m-faer-8c-r1,guad-dw-20m,8,148.115,,21.391,
+cpu,guad-dw-20m-faer-8c-r2,guad-dw-20m,8,147.317,,21.139,
+cpu,guad-dw-20m-faer-16c-r1,guad-dw-20m,16,117.91,,21.756,
+cpu,guad-dw-20m-faer-16c-r2,guad-dw-20m,16,117.389,,21.788,
+cpu,guad-dw-20m-nodeidx1-faer-8c-r1,guad-dw-20m-nodeidx1,8,149.966,,21.157,
+cpu,guad-dw-20m-nodeidx1-faer-8c-r2,guad-dw-20m-nodeidx1,8,149.114,,21.075,
+cpu,guad-dw-20m-nodeidx1-mkl-8c-r1,guad-dw-20m-nodeidx1,8,617.95,,22.649,
+cpu,guad-dw-20m-nodeidx1-faer-16c-r1,guad-dw-20m-nodeidx1,16,119.01,,21.7,
+cpu,guad-dw-20m-nodeidx1-faer-16c-r2,guad-dw-20m-nodeidx1,16,118.435,,21.583,
+cpu,guad-dw-20m-nodeidx1-mkl-16c-r1,guad-dw-20m-nodeidx1,16,542.975,,23.987,
+a10,guad-dw-20m-gpu-default,guad-dw-20m,,59.794,,19.382,9641.0
+a10,guad-dw-20m-nodeidx1-gpu-default,guad-dw-20m-nodeidx1,,63.602,,19.429,9603.0
+a100,guad-dw-20m-a100-default,guad-dw-20m,,66.323,,19.354,9821.0
+a100,guad-dw-20m-nodeidx1-a100-default,guad-dw-20m-nodeidx1,,64.528,,19.371,9783.0

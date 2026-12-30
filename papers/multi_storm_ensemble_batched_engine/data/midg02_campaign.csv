@@ -1,7 +1,4 @@
-engine,suite,storms_total,storms_measured,sim_h_measured,wall_h_measured,s_per_simulated_hour,projected_suite_h,measured_pct_of_projected_wall,projected_storms_per_h,projected_usd_per_100
-parity,atlas14,91,78,1098.4,2.502,8.2,4.64,53.9,19.6,6.58
-parity,sst,100,16,480.0,1.032,7.74,6.45,16.0,15.5,8.32
-parity,mc,100,8,240.0,1.309,19.64,16.37,8.0,6.1,21.11
-explicit,atlas14,91,73,731.0,0.908,4.47,2.65,34.2,34.3,3.76
-explicit,sst,100,9,270.0,0.272,3.63,3.03,9.0,33.1,3.9
-explicit,mc,100,9,270.0,0.397,5.29,4.41,9.0,22.7,5.69
+platform,measured,basis,batch,measured_s,usd_per_h,hours_per_100,storms_per_h,usd_per_100,time_ratio,cost_ratio,peak_vram_mib
+native,4,projected,1,13026.278,0.368,90.4603,1.11,33.29,1.00,1.00,
+a10,100,measured,10,26848.262,1.29,7.4579,13.41,9.62,12.13,3.46,6737
+a100,10,projected,10,1131.069,1.99,3.1419,31.83,6.25,28.80,5.33,6649

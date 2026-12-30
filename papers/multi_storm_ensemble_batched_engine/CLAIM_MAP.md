@@ -1,19 +1,48 @@
-# Claim Map: Multi-Storm Flood Ensembles on One GPU (`papers/multi_storm_ensemble_batched_engine`)
+# Claim map for multi-storm flood ensembles
 
-Binds the claims in [`manuscript.md`](./manuscript.md) to a line range, heading anchor, evidence status, and backing record.
+[Manuscript](manuscript.md) · [Reproduction guide](REVIEW_GUIDE.md) · [File digests](SHA256SUMS.txt)
 
-**How to read the evidence status:**
-- `L1` means an exact-arithmetic Lean `v4.36.0` proof. The 12 theorems of `domains/ensemble_batched_precond` passed a local six-checker replay and are still `HYPOTHESIS` (`FORMAL_TREE_SHA256 = 639f824646e3f6feb6c38b3a681bf306251c383c3c1df9a48493ee663e5115d4`, `COMPARATOR_THEOREMS_SHA256 = 9fe3c4ddd73ccb5016308018193634b4cd6fd3a411ce36124a245bf563968ba4`). The 15 theorems of `domains/mass_conservation_krylov` hold a Tier A attestation.
-- `MEASURED` means a run of the published engine `v0.6.0` or of HEC-RAS 7.0.2. All timing, memory, and cost figures come from two quiet cloud sessions on one VM type.
-- **Projected** means scaled from a stated number of measured storms.
-- "L2 pass" in the manuscript is a benchmark grade defined in its Section 6.3. It is a differential test between two programs, not a proof.
-- Nothing here is physical field validation, a Professional Engineer seal, or regulatory approval (ASME VVUQ 1-2022; Oberkampf & Roy, 2010; NASA-STD-7009B).
+## Stage C evidence
 
----
+The measurements compare `fast-unsteady` v0.7.0 (`e6fd5c8`) with native HEC-RAS 7.0.2 on quiet cloud instances. L2 denotes a finite differential test. Cost estimates scale measured wall time and include no inference about field accuracy. The [source index](data/sources.csv) identifies the four input manifests. File digests below and in `SHA256SUMS.txt` bind the public extracts.
 
-## 1. Lean `v4.36.0` Exact-Arithmetic Claims (`domains/ensemble_batched_precond`, `L1`)
+| Claim | Manuscript lines | Result | Evidence | CSV files |
+| :--- | :--- | :--- | :--- | :--- |
+| `CPU` | `L27-L27`, `L162-L162` | The default CPU solver beat native in 23/24 settings at eight cores and 14/14 at one core (13/13 excluding Chippewa). | Measured | [single_storm](data/single_storm.csv) |
+| `P19` | `L162-L162` | BaldEagle p19 (3,439 cells) was the only loss, 0.85× at eight requested cores versus 2.72× at one. The eight-core request used 4 threads. | Measured | [cpu](data/cpu.csv) · [single_storm](data/single_storm.csv) |
+| `GPU` | `L164-L164` | A10 ran faster in 19/23 settings and passed stage in 20/23. A100 ran faster in 13/13 settings and passed stage in 10/13. | Measured | [mode1](data/mode1.csv) · [single_storm](data/single_storm.csv) |
+| `DSS` | `L150-L150` | All 144/144 OCI CPU runs wrote HDF and DSS and exited 0. The Galveston trace spans 0.525 s of DSS activity in 159 s (0.33%). | Measured | [cpu](data/cpu.csv) · [dss](data/dss.csv) |
+| `STOP` | `L156-L156` | Across 13 CPU pairs the default retry policy cost 5–21% more time. 100% of those default runs ended with zero unsettled steps. | Measured | [convergence](data/convergence.csv) · [cpu](data/cpu.csv) |
+| `GRADE` | `L170-L170` | CPU stage passed in 69/75 graded runs (26 bitwise). Full L2 passed in 20/23 reports. | L2 | [cpu](data/cpu.csv) |
+| `P01` | `L172-L172` | The unqualified 72 h breach missed stage by up to 5.56 ft. 9,560 cells exceeded tolerance after retries and 2,340 in follow mode. | L2 | [cpu](data/cpu.csv) |
+| `PITS` | `L173-L173` | MIDG02 diffusion wave missed in 4 cells (faer, 3.01 ft) and 3 cells (mkl, 1.24 ft). | L2 | [cpu](data/cpu.csv) |
+| `CN` | `L174-L174` | UPGU3 diffusion wave missed by up to 0.0121 ft on CPU. The Linux loss setting gave bitwise CPU stage equality but left an A10 maximum of 0.021362 ft. | L2 | [cpu](data/cpu.csv) · [mode1](data/mode1.csv) |
+| `GUAD` | `L180-L180` | Unedited Guadalupe (5,365,818 cells) took 500.93 s on native, 147.72 s on CPU (3.39×) and 59.79 s on A10 (8.38×). The matched 16-core ratio was 4.09×. | Measured | [single_storm](data/single_storm.csv) · [guadalupe](data/guadalupe.csv) |
+| `EDIT` | `L182-L182` | The edited A10 run took 63.60 s and used 19.4 GiB of host memory versus 55.6 GiB for native. Its maximum stage difference was 0.191833 ft. | Measured | [guadalupe](data/guadalupe.csv) · [mode1](data/mode1.csv) |
+| `START` | `L182-L182` | Startup alone took 458 s of the edited native run's 884.92 s. A later C1 control took 882.51 s. | Measured | [native](data/native.csv) |
+| `MC` | `L194-L194` | A10 completed 100/100 storms in 26,848.262 s of summed batch time. Peak device memory was 6,737 MiB (6.58 GiB). | Measured | [midg02_batches](data/midg02_batches.csv) · [midg02_storms](data/midg02_storms.csv) |
+| `COST` | `L27-L27`, `L204-L204` | A10 cost USD 9.62 per 100 storms at 13.41 storms/h. Native projects to USD 33.29 from 4 storms. The 10-storm A100 check projects to USD 6.25 at 31.83 storms/h. | Includes projections | [midg02_native](data/midg02_native.csv) · [midg02_campaign](data/midg02_campaign.csv) |
+| `RATIOS` | `L204-L204` | Native-to-GPU time and cost ratios were 12.13× and 3.46× for A10, 28.80× and 5.33× for A100. | Includes projections | [midg02_campaign](data/midg02_campaign.csv) |
+| `KZ` | `L212-L212` | The 4 native Kalamazoo forks project to 4.9 h and USD 1.80 for 32 storms. | Includes projections | [kalamazoo32](data/kalamazoo32.csv) |
+| `BITS` | `L218-L218` | Mode 2b matched bit for bit in 16/16 CPU–GPU pairs and 11/11 A10–A100 pairs. | L2 | [mode2_pairs](data/mode2_pairs.csv) |
+| `FLOW` | `L220-L220` | At 507,853 cells, MIDG02 reached 466.7 million cell-steps/s with flow forcing and 53.7 million with rain on A100. | Measured | [mode2](data/mode2.csv) |
+| `AREAS` | `L222-L222` | The 10-area Guadalupe flow case reached 378.5 million cell-steps/s on A100. Solve time was 16.83 s within 56.77 s end to end. Peak device memory was 2,892.4375 MiB (2.82 GiB). | Measured | [mode2](data/mode2.csv) · [mode2_areas](data/mode2_areas.csv) |
 
-The two `Spec/` files below are trusted statement surface: their hashes fix what was proved, not whether the definitions model a hydraulic solver correctly.
+## Protocol and scope
+
+| Topic | Manuscript lines | Source and limit |
+| :--- | :--- | :--- |
+| Release, price and sampling | `L138-L145` | [Tagged source](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/tree/e6fd5c8) and [methods](data/README.md). The CPU release and GPU-enabled build differ. |
+| Instruction scope | `L148-L148` | [Release notes](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/CHANGELOG.md) and [CI](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/.github/workflows/ci.yml). C2 and C3 audited the active plugins. Helper PTX and instruction lowering are separate. |
+| Stopping and grades | `L152-L157` | [CPU runs](data/cpu.csv) include the Linux loss control. Stage and full reports use different native output sets. |
+| Outlet controls | `L176-L187` | [Run detail](data/guadalupe.csv). The original and edited plans have separate references. |
+| Batch output, Table 1 | `L190-L209` | [Member warnings](data/midg02_storms.csv), [batches](data/midg02_batches.csv), [campaign](data/midg02_campaign.csv) and the [input classifier](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/crates/fast-unsteady-bundle/src/hdf.rs). |
+| Explicit timing | `L214-L227` | [Per-area work](data/mode2_areas.csv) and [paired hashes](data/mode2_pairs.csv). Original single-area runs refused. No official Windows GPU comparison. |
+| Prototype, limits | `L35-L35`, `L228-L239` | [Historical verdicts](../../registry/campaign_ledger.json). The released batch has separate evidence. |
+
+## Exact-arithmetic claims
+
+The ensemble domain remains `HYPOTHESIS` with local replay evidence. The Lean statements neither establish measured speedups nor certify the code. The [frozen manifest](../../domains/ensemble_batched_precond/spec/SHA256SUMS.txt) fixes the definitions and challenge.
 
 Frozen SHA-256 anchors in `domains/ensemble_batched_precond/spec/SHA256SUMS.txt`:
 - `Challenge/EnsembleBatchedPrecond.lean`: `6ad3385bdad0f2e74d7cf25610b88f6d0dc79970292ca30ad91a06d29a340bd7`
@@ -24,62 +53,36 @@ Frozen SHA-256 anchors in `domains/ensemble_batched_precond/spec/SHA256SUMS.txt`
 
 | Claim ID | Manuscript Lines | Theorem ID & Frozen Lean Declaration | Claim Level | Backing Artifact & Challenge Line | Manuscript Anchor |
 | :--- | :--- | :--- | :---: | :--- | :--- |
-| `C-EN1` | `L89-L110` | `EN.1a` `ensemble_geometric_mean_spectral_equiv` (`EnsembleBoxValid` + `ensembleBoxValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:19` (`6ad3385b...`) | [§3.1](manuscript.md#31-geometric-mean-uniform-spectral-equivalence-en1) |
-| `C-EN2A` | `L116-L120` | `EN.2a` `geometric_mean_unique_minimax` (`PositiveRangeValid` + `positiveRangeValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:39` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
-| `C-EN2B` | `L122-L128` | `EN.2b` `monotone_return_period_sqrt_kappa` (`MonotoneEndpointsValid` + `monotoneEndpointsValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:51` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
-| `C-EN3A` | `L130-L130` | `EN.3a` `arithmetic_mean_linear_degradation` (hypothesis-free, `∀ R > 1`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:72` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
-| `C-EN3B` | `L130-L134` | `EN.3b` `arithmetic_mean_suboptimal_witness_R100` (`50.5` vs `10` at `R = 100`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:89` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
-| `C-EN4` | `L138-L145` | `EN.4` `shared_boolean_P_m_matrix_and_mass_conservation` (`SharedHierarchyValid` + `sharedHierarchyValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:111` (`6ad3385b...`) | [§3.3](manuscript.md#33-shared-max-envelope-boolean-prolongation-and-exact-volume-conservation-en4-with-dry-edge-blowup-counterexamples-en5) |
-| `C-EN5A` | `L147-L148` | `EN.5a` `dry_edge_zero_envelope_precond_blowup` (`1 + 2W`; `2,000,001` at `W = 10^6`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:130` (`6ad3385b...`) | [§3.3](manuscript.md#33-shared-max-envelope-boolean-prolongation-and-exact-volume-conservation-en4-with-dry-edge-blowup-counterexamples-en5) |
-| `C-EN5B` | `L149-L155` | `EN.5b` `dry_edge_non_envelope_coarse_blowup` (counterexample: for one aggregation that splits the wet edge, two-grid error `≥ W / 4`, vs `0` when the edge stays inside a group; not a proof that every non-envelope template fails) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:148` (`6ad3385b...`) | [§3.3](manuscript.md#33-shared-max-envelope-boolean-prolongation-and-exact-volume-conservation-en4-with-dry-edge-blowup-counterexamples-en5) |
-| `C-EN6A` | `L159-L161` | `EN.6a` `log_cluster_partition_bound` (`LogClusterValid` + `logClusterValid_witness`, `R^(1/(2G))`; scalar range only, not a partition of arbitrary storm matrices) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:169` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
-| `C-EN6B` | `L163-L163` | `EN.6b` `verifyEnsembleCert_sound` (`RatEnsembleCertValid` + `ratEnsembleCertValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:189` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
-| `C-EN6C` | `L163-L163` | `EN.6c` `returnPeriod4_checker_verified` (`norm_num` evaluation on `mkReturnPeriodEnsemble`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:208` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
-| `C-EN6D` | `L163-L163` | `EN.6d` `returnPeriod4_geom_beats_arith_bound` (4-cell, 4-storm coupled watershed: `κ ≤ 10` vs `50.5`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:216` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
+| `C-EN1` | `L70-L82` | `EN.1a` `ensemble_geometric_mean_spectral_equiv` (`EnsembleBoxValid` + `ensembleBoxValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:19` (`6ad3385b...`) | [§3.1](manuscript.md#31-geometric-mean-uniform-spectral-equivalence-en1) |
+| `C-EN2A` | `L87-L92` | `EN.2a` `geometric_mean_unique_minimax` (`PositiveRangeValid` + `positiveRangeValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:39` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
+| `C-EN2B` | `L93-L100` | `EN.2b` `monotone_return_period_sqrt_kappa` (`MonotoneEndpointsValid` + `monotoneEndpointsValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:51` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
+| `C-EN3A` | `L101-L102` | `EN.3a` `arithmetic_mean_linear_degradation` (hypothesis-free, `∀ R > 1`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:72` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
+| `C-EN3B` | `L101-L102` | `EN.3b` `arithmetic_mean_suboptimal_witness_R100` (`50.5` vs `10` at `R = 100`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:89` (`6ad3385b...`) | [§3.2](manuscript.md#32-monotone-return-period-quadratic-minimax-optimality-en2-and-arithmetic-mean-counterexample-en3) |
+| `C-EN4` | `L111-L118` | `EN.4` `shared_boolean_P_m_matrix_and_mass_conservation` (`SharedHierarchyValid` + `sharedHierarchyValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:111` (`6ad3385b...`) | [§3.3](manuscript.md#33-shared-max-envelope-boolean-prolongation-and-exact-volume-conservation-en4-with-dry-edge-blowup-counterexamples-en5) |
+| `C-EN5A` | `L119-L119` | `EN.5a` `dry_edge_zero_envelope_precond_blowup` (`1 + 2W`; `2,000,001` at `W = 10^6`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:130` (`6ad3385b...`) | [§3.3](manuscript.md#33-shared-max-envelope-boolean-prolongation-and-exact-volume-conservation-en4-with-dry-edge-blowup-counterexamples-en5) |
+| `C-EN5B` | `L120-L125` | `EN.5b` `dry_edge_non_envelope_coarse_blowup` (counterexample: for one aggregation that splits the wet edge, two-grid error `≥ W / 4`, vs `0` when the edge stays inside a group; not a proof that every non-envelope template fails) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:148` (`6ad3385b...`) | [§3.3](manuscript.md#33-shared-max-envelope-boolean-prolongation-and-exact-volume-conservation-en4-with-dry-edge-blowup-counterexamples-en5) |
+| `C-EN6A` | `L132-L133` | `EN.6a` `log_cluster_partition_bound` (`LogClusterValid` + `logClusterValid_witness`, `R^(1/(2G))`; scalar range only, not a partition of arbitrary storm matrices) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:169` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
+| `C-EN6B` | `L134-L135` | `EN.6b` `verifyEnsembleCert_sound` (`RatEnsembleCertValid` + `ratEnsembleCertValid_witness`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:189` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
+| `C-EN6C` | `L134-L135` | `EN.6c` `returnPeriod4_checker_verified` (`norm_num` evaluation on `mkReturnPeriodEnsemble`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:208` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
+| `C-EN6D` | `L134-L135` | `EN.6d` `returnPeriod4_geom_beats_arith_bound` (4-cell, 4-storm coupled watershed: `κ ≤ 10` vs `50.5`) | `L1` | `Challenge/EnsembleBatchedPrecond.lean:216` (`6ad3385b...`) | [§3.4](manuscript.md#34-g-cluster-logarithmic-partitioning-and-computable-exact-rational-verification-en6) |
 
----
+## Data fingerprints
 
-## 2. Verification Provenance and Scope Boundaries
-
-| Claim ID | Manuscript Lines | Claim | Evidence Status | Backing Record | Manuscript Anchor |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `C-VER-01` | `L600-L626` | Local `GATE_PARANOID=1` replay (`GATE_SH_VERSION=3`): 12 frozen theorems, 6 non-vacuity witnesses, 238 audited declarations, 0 failures, 5 replayed modules, 6 checkers. Repository totals: 531 theorems in 28 domains, 226 Tier A theorems in 13 packs. | `HYPOTHESIS` for this pack; Tier A pending | `domains/ensemble_batched_precond/spec/SHA256SUMS.txt`; repository `README.md`; `site/verify_site.py` | [§11](manuscript.md#11-lean-v4360-verification-architecture-and-artifact-provenance) |
-| `C-VER-02` | `L630-L645` | Explicit boundary of what the Lean proofs do not cover, including every measured number and the hypotheses of the mass bounds. | Scope statement | ASME VVUQ 1-2022; Oberkampf & Roy (2010); NASA-STD-7009B | [§12](manuscript.md#12-what-lean-does-not-prove) |
-
----
-
-## 3. Shared-Preconditioner Design: Failed Kill-Test
-
-| Claim ID | Manuscript Lines | Claim | Evidence Status | Backing Record | Manuscript Anchor |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `C-KT-01` | `L162-L189` | All four pre-registered kill-test criteria failed in the tested configurations, and the exact public protocol was not run. Speed and memory figures from those shared computers are withheld. | `FAIL` (four of four); protocol deviation stated | `registry/campaign_ledger.json` (`ensemble-batched-precond-kill-test`); logs held internally | [§4](manuscript.md#4-the-shared-preconditioner-design-and-its-failed-kill-test) |
-
----
-
-## 4. Engine and Benchmark Claims
-
-| Claim ID | Manuscript Lines | Claim | Evidence Status | Backing Record | Manuscript Anchor |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `C-ENG-01` | `L193-L234` | `v0.6.0` shares geometry in memory, copies byte-identical warm-ups, offers three output levels, and collects peaks in one campaign file. The in-memory mapping hand-off is not in this version. | Public source and release; output sizes `MEASURED` | `v0.6.0` source and documentation; `data/kalamazoo32.csv` | [§5](manuscript.md#5-what-engine-v060-does) |
-| `C-BEN-01` | `L238-L275` | One VM type, two sessions, list price, whole-command timer, strict L2 grade, and the split between measured and projected results. | Protocol statement | Session records (held internally); Appendix A digests | [§6](manuscript.md#6-benchmark-protocol) |
-| `C-BEN-02` | `L281-L314` | GPU engine faster than 8-core Native in 14 of 16 cases (1.4–19.2×); CPU engine in 15 of 18 (1.3–6.7×). Slower cases are named. | `MEASURED` (`v0.6.0` session, quiet cloud VM); `MEASURED` (native session, quiet cloud VM) | `data/single_storm.csv`, `figures/fig3_speedup_by_model.svg` | [§7.1](manuscript.md#71-one-storm-at-a-time) |
-| `C-BEN-03` | `L316-L356` | Cost per 100 storm windows for Native, CPU, GPU, GPU batches, and Mode 2. Batches repeat one storm; Native and CPU costs are upper bounds. | `MEASURED` (`v0.6.0` session, quiet cloud VM); cost computed at \$1.29/h | `data/single_storm.csv`, `figures/fig4_cost_per_100_storms.svg` | [§7.2](manuscript.md#72-cost-per-100-storms) |
-| `C-BEN-04` | `L358-L385` | Guadalupe, 5,365,818 cells: 87.3 s against 495.9 s; 9.4 GiB GPU memory plus 20.7 GiB host memory against 55.5 GiB; 99.82% of wet cell-rows within 0.01 ft; largest difference 2.36 ft; cause not found; no flow between the ten merged models. | `MEASURED` (`v0.6.0` session, quiet cloud VM); `MEASURED` (native session, quiet cloud VM); misses L2 | `data/guadalupe.csv`, `figures/fig5_guadalupe.svg` | [§7.3](manuscript.md#73-guadalupe-537-million-cells) |
-| `C-BEN-05` | `L387-L412` | Mode 2: up to 1,049.5 million effective updates per second; mass closure `2e-14` or better in 190 records; median stage difference 0.0002–0.14 ft; 99th percentile up to 2.0 ft. Five of seven cases read boundary stages from the Native result. | `MEASURED` (`v0.6.0` session, quiet cloud VM); not a parity engine | `data/mode2.csv` | [§7.4](manuscript.md#74-the-explicit-engine) |
-| `C-BEN-06` | `L414-L442` | MIDG02, 291 storms: \$12.17 per 100 (parity) and \$4.47 per 100 (Mode 2). | **Projected** from 102 and 91 measured storms | `data/midg02_campaign.csv`, `figures/fig6_campaign_cost.svg` | [§7.5](manuscript.md#75-a-291-storm-campaign-on-midg02) |
-| `C-BEN-07` | `L444-L462` | Kalamazoo, 32 storms: shared warm-up 2.44× faster, \$0.61 per 100, 32 of 32 files with identical data. No Native result exists for these storms. | `MEASURED` (`v0.6.0` session, quiet cloud VM), 32 of 32 | `data/kalamazoo32.csv`, `figures/fig6_campaign_cost.svg` | [§7.6](manuscript.md#76-sharing-a-warm-up-32-kalamazoo-storms) |
-| `C-BEN-08` | `L464-L474` | CUDA Graphs and NEPIN-Face are not worth building for speed. Kron-PCR is worth at most 1.4× on Guadalupe. | `MEASURED` (`v0.6.0` session, quiet cloud VM); the Kron-PCR ceiling is **arithmetic** on replayed systems | Session records (held internally) | [§7.7](manuscript.md#77-three-ideas-re-tested) |
-| `C-ACC-01` | `L478-L510` | L2 passes: 11 of 18 CPU cases, 10 of 16 GPU cases. Every miss, refusal, and known cause is listed. | `MEASURED` (`v0.6.0` session, quiet cloud VM); `MEASURED` (native session, quiet cloud VM) | `data/single_storm.csv`; session records (held internally) | [§8](manuscript.md#8-accuracy-map) |
-
----
-
-## 5. Volume Balance, Solver Choice, Limits, and Provenance
-
-| Claim ID | Manuscript Lines | Claim | Evidence Status | Backing Record | Manuscript Anchor |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `C-VOL-01` | `L516-L535` | The summed volume defect of an accepted step equals the summed residual. Bounds `MC.1`–`MC.3` assume every cell was tested. | `L1`, Tier A | `domains/mass_conservation_krylov/` | [§9.1](manuscript.md#91-what-is-conserved) |
-| `C-VOL-02` | `L537-L555` | `v0.6.0` created 10,540 ft³ over 2,617,728 ft³ moved when cells dried with θ = 0.6, and returned a dry mesh with a withdrawal unsolved. | `MEASURED` (probes on small channels, CPU diffusion wave; no timing used) | `domains/mass_conservation_krylov/evidence/fast_unsteady_v060/README.md` | [§9.2](manuscript.md#92-what-the-probes-found-in-v060) |
-| `C-VOL-03` | `L557-L566` | A 1% volume error at 10 ft shifts stage by 10/101 ft (`MC.4b`). Merging tables within 1% saved little under a strict rule and moved water under a loose one. | `L1`, Tier A for `MC.4b`; table study `MEASURED` with `0.4.0-exp` (no timing used) | `domains/mass_conservation_krylov/`; study records held internally | [§9.3](manuscript.md#93-merging-similar-subgrid-tables) |
-| `C-EXP-01` | `L570-L596` | Where explicit schemes should be preferred, what the cited convergence theory assumes, and why agreement with HEC-RAS 7.0.2 is not agency acceptance. | Literature and data already listed above | `references.bib`; `data/single_storm.csv` | [§10](manuscript.md#10-explicit-and-semi-implicit-solvers) |
-| `C-LIM-01` | `L649-L669` | Benchmark limits, open engineering items, and deferred comparisons, including HEC-RAS 2025. | Scope statement | None | [§13](manuscript.md#13-limits-and-future-work) |
-| `C-PROV-01` | `L683-L769` | Software and input digests, input changes, construction of derived cases, and what is not yet public. | Provenance record | Digests in the appendix | [Appendix A](manuscript.md#appendix-a-provenance-and-reproducibility) |
+| File | SHA-256 |
+| :--- | :--- |
+| [convergence.csv](data/convergence.csv) | `8385d515d4d964693d61e933842a06ea8eb3047a13e37a86f534ae6b187618e0` |
+| [cpu.csv](data/cpu.csv) | `e56a3cf7a18d58aa4e5e658c51b07fc339737555fef68190b0994a787c3f2a05` |
+| [dss.csv](data/dss.csv) | `7f096f2c701e1b721e20c0c0d27b6c6cebf6671e7bd2426111ec9eea338ee6d1` |
+| [guadalupe.csv](data/guadalupe.csv) | `9c4429697bcd5b073b73ac45801402b3a105c8d92bd20b28e3b0055de3714c8b` |
+| [kalamazoo32.csv](data/kalamazoo32.csv) | `c091bfe82cc8b36b486e5ef3bdb15b70d23c268e9113bfee97fa224064f738c6` |
+| [midg02_batches.csv](data/midg02_batches.csv) | `75f21819fb91260aacb17c2fff118a7f12cb727312a53981a7f021caf3f6e102` |
+| [midg02_campaign.csv](data/midg02_campaign.csv) | `f0d13d89eac036b42949b6cc9871aea6a49bde2a3cdae61eeca0b9cca2d3dbcd` |
+| [midg02_native.csv](data/midg02_native.csv) | `cc733dfa2d1150f01394346df2c3a842723f1a367d9ba13666a1e817b75ba599` |
+| [midg02_storms.csv](data/midg02_storms.csv) | `a23b53fb9d12bc2514834e9a87de1518916d76b115dbce3aff65f7a1912ce630` |
+| [mode1.csv](data/mode1.csv) | `fb39dc28a1c36e64dcacbb7e4bbcac9a104386078d69bcabdbf2907992e915f0` |
+| [mode2.csv](data/mode2.csv) | `81072029dd56b88e40cff1c71866df5ccb7842af3bb9444e327df0faa66d3e0b` |
+| [mode2_areas.csv](data/mode2_areas.csv) | `320db502373fef14dc8e7fcc757dd1b62b77616a7b192f1f9cb79238697040e1` |
+| [mode2_pairs.csv](data/mode2_pairs.csv) | `2033692d83e9b6d55c8e2e8e1febc814f88911647b21edaf743b3848a0636b5e` |
+| [native.csv](data/native.csv) | `d45147f534a008fa8a8240e7e7c51fe42d7c030ca3ddc2f82d06ca26fd6836e0` |
+| [single_storm.csv](data/single_storm.csv) | `22c8215a48ea4272db7b94e4eaf05afdd4dc1641e55a0332b299425666d72be5` |
+| [sources.csv](data/sources.csv) | `a58dca6dc83ad62c449c8e1469731e98cc1a349dfaee956d3a3b97f7f91c1865` |
