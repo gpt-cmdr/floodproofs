@@ -21,7 +21,7 @@ These extracts accompany the [draft](../manuscript.md). The timing population co
 | :--- | :--- |
 | [native](native.csv) | Native process. Excludes subwindows inside longer runs. Tags starting `native-` identify the C1 outlet controls. Only the 16-core control supplies a missing baseline. |
 | [cpu](cpu.csv) | One C1 run. `cores` is requested, `threads` reported. The shipped DW default comes from the faer row and SWE from the default Jacobi-PCG row. Follow and Linux-loss controls remain separate. |
-| [single_storm](single_storm.csv) | One case and core count. Native and CPU are means of all included repeats. GPU timings appear once per case against the eight-core baseline. An edited-input CPU ratio is retained for audit only. The GPU ratio for that edit is withheld. |
+| [single_storm](single_storm.csv) | One case and core count. Native and CPU are means of all included repeats. GPU timings appear once per case against the eight-core baseline. An edited-input CPU ratio is retained for audit only. The GPU headline ratio for that edit stays blank. Section 5.3 computes a separate diagnostic ratio and flags the stage failure. |
 | [convergence](convergence.csv) | First converged and follow runs paired by case and solver on eight cores. `exact` means `--follow-ras-exactly`. |
 | [mode1](mode1.csv) | One GPU campaign process including automatic host routing, policy controls, FP32 iterative refinement and selective refresh. Only `group=corpus` enters the primary comparison. Common controls appear once. |
 | [guadalupe](guadalupe.csv) | Individual process timings for the original and `nodeidx1` inputs. Includes alternate CPU solvers and native controls. Figure 4 uses the eight-core default and baseline, plus each GPU's default. |
@@ -32,14 +32,40 @@ These extracts accompany the [draft](../manuscript.md). The timing population co
 | [midg02_campaign](midg02_campaign.csv) | Time, rate and cost by platform. Native and A100 totals are projected. Only A10 covered all 100 members. |
 | [kalamazoo32](kalamazoo32.csv) | Four native six-hour forks sampled from 32. No full-set release timing is available. |
 | [mode2](mode2.csv) | Selected C3 processes including small controls, CPU runs and refusals. `8base` is a separate shortened window. A refusal has no solve rate or device-memory measurement. |
-| [mode2_areas](mode2_areas.csv) | Work and water balance by independent area of the Guadalupe flow case. |
+| [mode2_areas](mode2_areas.csv) | Nominal step counts and water balance by independent area of the Guadalupe flow case. |
 | [mode2_pairs](mode2_pairs.csv) | One numerical payload comparison. The separate whole-file hash can include different device labels. |
 
 ## Interpreting the records
 
 Case keys encode the plan, equation, nominal step and duration. The prefixes `be`, `chip`, `cum`, `egb`, `gal`, `guad`, `kz`, `mid`, `mun`, `tuo`, `upgu3` and `wa2` refer to BaldEagle, Chippewa, Cummins, EastGalvBay, Galveston, Guadalupe, Kalamazoo, MIDG02, Muncie, Tuolumne, UPGU3 and WA2. The Guadalupe composite keeps the original models hydraulically disconnected. The publication of model identifiers does not include the prepared inputs.
 
-A blank indicates an unavailable, inapplicable or withheld comparison. Time is in seconds unless marked hours. Stage differences are in feet. Host resident memory and device usage are distinct. Divide MiB by 1,024 for GiB. C3 samples device-wide usage including the idle baseline. For a single area, multiply cell count by accepted steps including warm-up. For multiple areas sum these products. Divide by solve seconds and one million for `m_cell_steps_s`.
+A blank indicates an unavailable, inapplicable or withheld comparison. Time is in seconds unless marked hours. Stage differences are in feet. Host resident memory and device usage are distinct. Divide MiB by 1,024 for GiB. C3 samples device-wide usage including the idle baseline. The formulas below distinguish process wall time, measured phases and simulated duration.
+
+### Input provenance
+
+| Models | Publisher and public reference | Use and redistribution |
+| :--- | :--- | :--- |
+| Iao, Escondida, Muncie, Tulsa and Tuolumne | USACE Hydrologic Engineering Center [example releases](https://www.hec.usace.army.mil/confluence/rasdocs/hecras/beta/announcements) and [v0.7.0 example notes](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/docs/ras2025-explicit.md) | Instructional examples. Rights to redistribute these prepared variants remain unresolved. |
+| BaldEagle, Chippewa, Kalamazoo, EastGalvBay, Galveston, Cummins, MIDG02, UPGU3 and WA2 | The [HEC-RAS distribution](https://www.hec.usace.army.mil/software/hec-ras/download.aspx) includes examples. Exact upstream files and publishers for these prepared plans have not been established here. | Source links and licences for individual inputs remain unresolved. |
+| Guadalupe composite and edited variants | Ten public source models. Individual source identifiers, publishers and links are unresolved in this snapshot. | No redistribution permission inferred. |
+
+### Stage timings
+
+For each input we divide the mean native time by the mean engine time for the same phase. Use the eight-core `single_storm` membership rules, with `group=corpus` on the named GPU. For native runs `init_s` ends at entry to unsteady computations and `time_loop_s` times that loop. The C1 controls have no such phase breakdown. For CPU and Mode 1, `setup_s` sums [nonoverlapping receipt fields](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/crates/fast-unsteady-cli/src/timing.rs) for startup, bundle open, admission, geometry read, model build and session. The [session](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/crates/fast-unsteady-2d/src/phases.rs) includes solver setup, initial conditions and ramp-up. `loop_s` is the unsteady loop. HDF input and output, DSS 7 where written, teardown and other overhead remain in `wall_s`. Setup plus loop alone cannot recover wall time. Never substitute `gpu_solve_s` for elapsed loop time.
+
+For the four eight-core SWE-ELM comparisons, `native.csv` gives duration from step size and count, ramp intervals from the first progress fraction checked against the negative simulation clock, and starting volume, boundary inflow and precipitation excess from volume accounting (acre-feet). No negative clock or 2D initial-conditions ramp occurs on the two rain benchmarks. Kalamazoo has 10,800 nominal ramp intervals. The Mode 1 A100 device counter reports 11,699 SWE steps including 900 in the loop. The 10,799 difference is a device count, with no claim that each nominal ramp interval produced a device step. The 78.04 s session sits inside 78.18 s of setup.
+
+### Mode 2b timing and controls
+
+For each area multiply **all mesh cells** by **accepted global steps** including warm-up. Sum these products to get `cell_steps`. Divide by `solve_s` and one million for `m_cell_steps_s`, a nominal rate. [Global steps](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/crates/fast-unsteady-swe-mode2/src/ras2025/run.rs) omit local substeps and retries. [Without rain](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/docs/ras2025-explicit.md) only wet cells and three halo rings are active, while plans with rain compute every cell. Nominal rates therefore cannot be read as counts of physical updates. Real-time factors divide `duration_s` by `total_wall_s` unless explicitly labelled solve-only.
+
+C3 used the `ras2025` plugin. The C2 build audit also lists separate `mode2` and `mode2_lts` plugins. They are not evidence of C3 activation. The [GPU source](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/crates/fast-unsteady-gpu-dw-cuda/cuda/ras2025_lts.cu) implements up to four coupled levels. The importer links the prepared HDF attributes to `source_sha256` and publishes `time_stepping`, `barrels` and `diffusion`. `LtsLevels3` is a requested setting. The receipts count accepted global steps and volumes, with no per-level update counts in this extract. The abbreviated `8base` file has a separate hash and no inferred settings. A refusal retains plan settings only.
+
+Tulsa includes 17 culvert barrels. The [Muncie stage-boundary example](https://github.com/gpt-cmdr/ras-commander-fast-unsteady/blob/e6fd5c8/docs/ras2025-explicit.md#L331) uses diffusion and `GlobalStepping`. The input settings and successful runs do not measure individual feature costs or flows through each barrel. MIDG02 rain, Cummins and Galveston have positive `rain_ft3`. MIDG02 flow and the ten independent Guadalupe areas have zero rain. Divide cubic feet by 43,560 for acre-feet. The cross-physics rainfall ratios divide this uninfiltrated volume by native `excess_acft`. The synthetic flow-only MIDG02 input has no native rain comparison.
+
+The Tuolumne HDF window and recorded run span 86,400 s. The earlier corpus manifest lists 43,200 s for the same input hash (`manifest_s`). We use the executed window. Ratios use unrounded timings. For the cross-physics notes only, solve seconds are first displayed to milliseconds and rounded half up to hundredths (81.67460645 → 81.675 → 81.68 and 18.824857145 → 18.825 → 18.83). Other displayed times round directly from the records.
+
+### Grades and costs
 
 The compact OCI stage test and full Lambda reference test use different native files. Blank grades denote no comparison. A reported `not graded` remains in the full report denominator. The C1 count includes a separately graded one-core repeat. The A10 and A100 Mode 1 tests use the stage comparator. Read the CPU accuracy tier separately from these measured agreements.
 

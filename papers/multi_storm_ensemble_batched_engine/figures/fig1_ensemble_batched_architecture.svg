@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 405" width="1040" height="405" role="img" aria-labelledby="title desc">
-<title id="title">Where storms can share work</title><desc id="desc">The release batches different inputs. The mathematical proposal shares a preconditioner.</desc>
+<title id="title">Where storms can share work</title><desc id="desc">Concurrent sessions share static data. The proposed method shares a preconditioner.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <text x="26.00" y="41.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="24" font-weight="700">Where storms can share work</text>
-<text x="26.00" y="73.00" text-anchor="start" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">The release batches different inputs. The mathematical proposal shares a preconditioner.</text>
+<text x="26.00" y="73.00" text-anchor="start" fill="#435c6b" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400">Concurrent sessions share static data. The proposed method shares a preconditioner.</text>
 <path d="M26.00,94.00 L1014.00,94.00" stroke="#122e43" stroke-width="2"/>
 <text x="26.00" y="133.00" text-anchor="start" fill="#00756b" font-family="DejaVu Sans Mono,monospace" font-size="19" font-weight="700">Stage C  /  Mode 1</text>
 <path d="M39.00,166.00 L39.00,207.00" stroke="#d2dfe5" stroke-width="2"/>
 <rect x="26" y="158.0" width="26.000" height="26" fill="#00756b"/>
 <text x="39.00" y="176.00" text-anchor="middle" fill="white" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="700">1</text>
-<text x="69.00" y="176.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400">One mesh and a batch of storms</text>
+<text x="69.00" y="176.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400">Ten sessions share static arrays</text>
 <path d="M39.00,214.00 L39.00,255.00" stroke="#d2dfe5" stroke-width="2"/>
 <rect x="26" y="206.0" width="26.000" height="26" fill="#00756b"/>
 <text x="39.00" y="224.00" text-anchor="middle" fill="white" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="700">2</text>
@@ -16,7 +16,7 @@
 <path d="M39.00,262.00 L39.00,303.00" stroke="#d2dfe5" stroke-width="2"/>
 <rect x="26" y="254.0" width="26.000" height="26" fill="#00756b"/>
 <text x="39.00" y="272.00" text-anchor="middle" fill="white" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="700">3</text>
-<text x="69.00" y="272.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400">Advance each member&#x27;s state</text>
+<text x="69.00" y="272.00" text-anchor="start" fill="#122e43" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400">Keep separate matrices and states</text>
 <path d="M39.00,310.00 L39.00,320.00" stroke="#d2dfe5" stroke-width="2"/>
 <rect x="26" y="302.0" width="26.000" height="26" fill="#00756b"/>
 <text x="39.00" y="320.00" text-anchor="middle" fill="white" font-family="DejaVu Sans Mono,monospace" font-size="14" font-weight="700">4</text>

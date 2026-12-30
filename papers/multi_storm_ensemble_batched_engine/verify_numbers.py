@@ -7,7 +7,8 @@ from pathlib import Path
 from statistics import mean
 
 from figures import make_figures
-from results import campaign_table, find, findings
+from figures.make_figures import PLANS
+from results import campaign_table, explicit, find, findings, timing_tables
 from stage_c import CARDS, FIXED, check, costs, digest, extract
 
 PAPER = Path(__file__).resolve().parent
@@ -96,15 +97,38 @@ def verify_explicit(d):
             continue
         check(key not in payloads, key)
         payloads[key] = r["payload_sha256"]
-        work = int(r["cells"]) * int(r["area_steps_inc_warmup"])
+        nominal = int(r["cells"]) * int(r["area_steps_inc_warmup"])
         if int(r["areas"]) > 1:
             areas = [a for a in d["mode2_areas"] if a["card"] == r["card"]]
             check(len(areas) == int(r["areas"]) and
                   sum(int(a["cells"]) for a in areas) == int(r["cells"]), key)
-            work = sum(int(a["cells"])*(int(a["steps"])+int(a["warm_up_steps"])) for a in areas)
-        check(work == int(r["cell_steps"]) and
-              abs(work/float(r["solve_s"])/1e6 - float(r["m_cell_steps_s"])) < 1e-8, key)
+            nominal = sum(int(a["cells"])*(int(a["steps"])+int(a["warm_up_steps"])) for a in areas)
+        check(nominal == int(r["cell_steps"]) and
+              abs(nominal/float(r["solve_s"])/1e6 - float(r["m_cell_steps_s"])) < 1e-8, key)
+    check(len(PLANS) == len(set(model for model, _ in PLANS)) == 7, "complete plan coverage")
+    for model, _ in PLANS:
+        for card in CARDS:
+            row = find(d["mode2"], model=model, card=card, target="gpu", status="ok")
+            check(row["time_stepping"] == "LtsLevels3" and int(row["warm_up_steps"]) == 0
+                  and float(row["start_volume_ft3"]) == 0, (model, card, "start and LTS"))
+    for name in ("midg02_508k_flow_nd", "guadalupe_537m_10areas_flow_nd"):
+        check(float(explicit(d, name)["rain_ft3"]) == 0, (name, "flow forcing"))
+    for name in ("midg02_508k_rain", "cummins_151m", "galveston_534k"):
+        check(float(explicit(d, name)["rain_ft3"]) > 0, (name, "rain forcing"))
+    check(explicit(d, "muncie")["time_stepping"] == "GlobalStepping" and
+          explicit(d, "muncie")["diffusion"] == "True", "Muncie control")
+    check(explicit(d, "tulsa")["barrels"] == "17", "Tulsa control")
+    tuo = explicit(d, "tuolumne_25k")
+    check(float(tuo["duration_s"]) == 86400 and float(tuo["manifest_s"]) == 43200, "Tuolumne")
+    check(all(find(d["mode2"], card=card, target="gpu", model="guadalupe_537m")["status"]
+              == "refused" for card in CARDS), "single-area refusals")
     check(len(d["mode2_pairs"]) == 27, "pair count")
+    cpu_pairs = {(p["model"], p["reference"]) for p in d["mode2_pairs"] if p["compared"] == "a10_gpu"}
+    both = {p["model"] for p in d["mode2_pairs"] if p["compared"] == "a100_gpu"}
+    gpu_only = {"cummins_151m", "escondida", "midg02_508k_flow_nd", "guadalupe_537m_10areas_flow_nd"}
+    cpu_models = (both - gpu_only) | {"cummins_151m_8base"}
+    check(len(both) == 11 and gpu_only <= both and
+          cpu_pairs == {(m, f"a10_cpu{t}") for m in cpu_models for t in (1, 8)}, "pair coverage")
     for pair in d["mode2_pairs"]:
         model = pair["model"]
         for side in ("reference", "compared"):
@@ -114,21 +138,73 @@ def verify_explicit(d):
                        "receipt_ledger_and_steps_equal", "bitwise_match")), model)
 
 
+def ranges(row):
+    return [(int(a), int(b)) for a, b in re.findall(r"L(\d+)-L(\d+)", row)]
+
+
+def verify_scope(lines, claims):
+    """Bind protocol rows to actual headings and end before the next heading."""
+    for topic, heading in (("Release, price and sampling", "### 4.1 "),
+                           ("Instruction scope", "### 4.2 "),
+                           ("Stopping and grades", "### 4.3 "),
+                           ("Outlet controls", "### 5.2 "),
+                           ("Stage timings", "### 5.3 "),
+                           ("Batch output, Table 1", "### 6.1 "),
+                           ("Explicit timing", "## 7. "),
+                           ("Prototype, limits", "## 8. ")):
+        start, = [i for i, line in enumerate(lines, 1) if line.startswith(heading)]
+        end = next(i for i in range(start, len(lines)) if lines[i].startswith("#"))
+        while not lines[end-1].strip():
+            end -= 1
+        row, = [r for r in claims.splitlines() if r.startswith(f"| {topic} |")]
+        expected = [(start, end)]
+        if topic == "Prototype, limits":
+            fig, = [i for i, line in enumerate(lines, 1) if line.startswith("**Figure 1.**")]
+            expected.insert(0, (fig, fig))
+        check(ranges(row) == expected, (topic, expected))
+    for key, first, last in (("C-EN4", "**Theorem `EN.4`", "5. **Exact energy"),
+                             ("C-EN5B", "- **Theorem `EN.5b`", "**Scope of the counterexamples.")):
+        row, = [r for r in claims.splitlines() if r.startswith(f"| `{key}` |")]
+        (start, end), = ranges(row)
+        check(lines[start-1].startswith(first) and lines[end-1].startswith(last), key)
+
+
 def verify_text(d):
     manuscript = (PAPER / "manuscript.md").read_text(encoding="utf8")
     claims = (PAPER / "CLAIM_MAP.md").read_text(encoding="utf8")
     ledger = json.loads(LEDGER.read_text(encoding="utf8"))
     campaign = find(ledger["campaigns"], id="fast-unsteady-v070-stage-c")
-    evidence = " ".join(x["evidence"] for x in campaign["records"])
-    for key, (sentence, sources) in findings(d).items():
-        actual = [i for i, line in enumerate(manuscript.splitlines(), 1) if sentence in line]
+    evidence = " ".join(x["evidence"] + " " + x.get("notes", "") for x in campaign["records"])
+    lines = manuscript.splitlines()
+    verify_scope(lines, claims)
+    results = findings(d)
+    tables = timing_tables(d)
+    # Every measured value in these sections must belong to a generated result.
+    remaining = manuscript
+    for key, (sentence, sources) in results.items():
+        remaining = remaining.replace(sentence, "")
+        actual = [i for i, line in enumerate(lines, 1) if sentence in line]
         rows = [line for line in claims.splitlines() if line.startswith(f"| `{key}` |")]
         check(actual and len(rows) == 1 and sentence in rows[0], key)
-        check([(int(a), int(b)) for a, b in re.findall(r"L(\d+)-L(\d+)", rows[0])]
-              == [(i, i) for i in actual], (key, "lines"))
+        check(ranges(rows[0]) == [(i, i) for i in actual], (key, "lines"))
         check(all(f"data/{s}.csv" in rows[0] for s in sources.split()), (key, "sources"))
-        if key not in {"GPU", "KZ"}:
-            check(sentence in evidence, (key, "ledger"))
+        check(sentence in evidence, (key, "ledger"))
+    for key, (table, summary, sources) in tables.items():
+        check(manuscript.count(table) == 1, key)
+        start = manuscript[:manuscript.index(table)].count("\n") + 1
+        row, = [r for r in claims.splitlines() if r.startswith(f"| `{key}` |")]
+        check(ranges(row) == [(start, start+table.count("\n"))] and summary in row
+              and summary in evidence, (key, "table, map or ledger"))
+        check(all(f"data/{s}.csv" in row for s in sources.split()), (key, "sources"))
+        remaining = remaining.replace(table, "")
+    for start, end in (("### 5.3 ", "## 6. "), ("## 7. ", "## 8. ")):
+        section = remaining.split(start, 1)[1].split(end, 1)[0]
+        section = re.sub(r"\]\([^)]+\)", "]", section)
+        for term in ("v0.7.0", "2D", "DSS 7", "Mode 1", "Mode 2b", "Figure 6", "HEC-RAS 7.0.2",
+                     "HEC-RAS 2025", "ras2025-explicit", "exit 3", "MIDG02", "A100", "A10", "C3"):
+            section = section.replace(term, "")
+        numbers = re.findall(r"\S*\d\S*", section)
+        check(not numbers, (start, "unmapped numbers", numbers))
     check(campaign_table(d) in manuscript, "Table 1")
     for term in ("e6fd5c8", "v0.7.0", "2026-12-30", "7.0.2", "0 user-kernel PTX FMAs",
                  "0 host FMAs", "four plugins", "39 NVIDIA libdevice", "SASS", "-fmad=false",
@@ -139,7 +215,7 @@ def verify_text(d):
         check(f"USD {row['usd_per_h']}/h" in manuscript, row["platform"])
     for file in (PAPER / "data").glob("*.csv"):
         check(file_hash(file) in claims, file.name)
-    print(f"{len(findings(d))} result statements, all occurrences, source links, ledger and Table 1 agree")
+    print(f"{len(results)} result statements, 3 tables, scope anchors, source links and ledger agree")
 
 
 def verify_snapshot():

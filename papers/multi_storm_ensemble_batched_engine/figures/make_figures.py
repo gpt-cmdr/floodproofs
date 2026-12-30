@@ -9,6 +9,12 @@ INK, MUTED, GRID = "#122e43", "#435c6b", "#d2dfe5"
 TEAL, BLUE, GOLD = "#00756b", "#3156a0", "#a64a13"
 CARDS = ("a10", "a100")
 COLORS = (TEAL, BLUE)
+PLANS = (
+    ("tuolumne_25k", "Tuolumne"), ("kalamazoo_48k", "Kalamazoo"),
+    ("midg02_508k_rain", "MIDG02 rain"), ("midg02_508k_flow_nd", "MIDG02 flow"),
+    ("galveston_534k", "Galveston"), ("cummins_151m", "Cummins"),
+    ("guadalupe_537m_10areas_flow_nd", "Guadalupe 10-area"),
+)
 
 
 def read(name):
@@ -57,10 +63,10 @@ class Figure:
 
 def design():
     f = Figure(405, "Where storms can share work",
-               "The release batches different inputs. The mathematical proposal shares a preconditioner.")
+               "Concurrent sessions share static data. The proposed method shares a preconditioner.")
     for x, color, title, lines in (
-        (26, TEAL, "Stage C  /  Mode 1", ["One mesh and a batch of storms", "Vary rain, face roughness and CN",
-                                          "Advance each member's state", "Write member results to HDF"]),
+        (26, TEAL, "Stage C  /  Mode 1", ["Ten sessions share static arrays", "Vary rain, face roughness and CN",
+                                          "Keep separate matrices and states", "Write member results to HDF"]),
         (548, BLUE, "L1  /  proposed method", ["Bound each storage and face weight", "Build a geometric reference",
                                                 "Keep the operator for each storm", "Test dry edges and coarse groups"])):
         f.text(x, 133, title, 19, color, bold=True)
@@ -164,27 +170,23 @@ def guadalupe():
 
 def scaling():
     f = Figure(540, "Mode 2b throughput by forcing and mesh",
-               "Million cell-steps per solve second. Each bar starts at zero. Only complete ladder runs appear.")
+               "Nominal cell-steps/s (millions). Sum cells × accepted global steps by area, then divide by solve time.")
     rows = {(r["model"], r["card"]): r for r in read("mode2") if r["target"] == "gpu"}
-    names = [("tuolumne_25k", "Tuolumne"), ("kalamazoo_48k", "Kalamazoo"),
-             ("midg02_508k_rain", "MIDG02 rain"), ("midg02_508k_flow_nd", "MIDG02 flow"),
-             ("galveston_534k", "Galveston"), ("cummins_151m", "Cummins"),
-             ("guadalupe_537m_10areas_flow_nd", "Guadalupe flow")]
     f.text(26, 128, "Input", color=MUTED)
-    f.text(275, 128, "Cells", color=MUTED, anchor="end")
+    f.text(290, 128, "Cells", color=MUTED, anchor="end")
     for j, card in enumerate(CARDS):
         f.text(885+112*j, 128, card.upper(), 16, COLORS[j], "end", True)
-        for i, (key, label) in enumerate(names):
+        for i, (key, label) in enumerate(PLANS):
             r = rows[key, card]
             y = 166 + i*49
             if j == 0:
                 f.text(26, y, label)
-                f.text(275, y, f"{int(r['cells']):,}", anchor="end")
+                f.text(290, y, f"{int(r['cells']):,}", anchor="end")
                 f.line(26, y+19, 1014, y+19)
             rate = float(r["m_cell_steps_s"])
             f.bar(309, y-11+12*j, rate, COLORS[j], 9)
             f.text(885+112*j, y, f"{rate:.1f}", 16, COLORS[j], "end")
-    f.text(26, 512, "Guadalupe uses ten independent areas. The single-area input was refused on both devices.", 15, MUTED)
+    f.text(26, 512, "Dry cells count in the mesh. Local substeps are excluded. Guadalupe sums ten independent areas.", 15, MUTED)
     return f.end()
 
 
