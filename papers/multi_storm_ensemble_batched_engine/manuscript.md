@@ -1,5 +1,5 @@
-> **PRE-SUBMISSION DRAFT — CO-AUTHOR CONSENT REQUIRED**
-> Do not distribute, upload to a preprint server or submit to a journal without written consent from all named co-authors.
+> **UNANNOUNCED LIVING PREPRINT — REVIEW DRAFT**
+> Published on GitHub for technical review; remains unannounced with reviewer names withheld pending written permission.
 
 # Multi-storm flood ensembles on one GPU
 
@@ -240,6 +240,10 @@ The [frozen statement surface](../../domains/ensemble_batched_precond/spec/SHA25
 ## 9. Conclusion
 
 The strongest campaign result is a complete set of batched storm runs with a known output omission. A matched study would run every native storm with identical face parameters and required outputs. For single plans, the outlet experiment shows why the first review should examine boundary flow as well as stage. The explicit throughput experiment answers a separate question about how much work a device can perform on a specified forcing.
+
+## Acknowledgments
+
+We thank two independent domain reviewers (names and affiliations withheld pending written permission) whose candid critiques shaped both the solver and this report: Reviewer 1 for mathematical and computational-hydraulics scrutiny of Krylov mass conservation, drying-cell volume balance, explicit-versus-semi-implicit GPU continuity, and subgrid-table perturbation analysis; and Reviewer 2 for open-source engineering guidance on benchmark I/O and DSS attribution, conservative finite-volume (`f-wave`) verification oracles, and Rust/Python concurrency design. Acknowledgment of critical review does not imply endorsement.
 
 ## Declarations
 
