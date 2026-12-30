@@ -1,0 +1,4 @@
+platform,measured,basis,batch,measured_s,usd_per_h,hours_per_100,storms_per_h,usd_per_100,time_ratio,cost_ratio,peak_vram_mib
+native,4,projected,1,13026.278,0.368,90.4603,1.11,33.29,1.00,1.00,
+a10,100,measured,10,26848.262,1.29,7.4579,13.41,9.62,12.13,3.46,6737
+a100,10,projected,10,1131.069,1.99,3.1419,31.83,6.25,28.80,5.33,6649

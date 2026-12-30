@@ -1,0 +1,14 @@
+case,solver,native702_capped_steps,converged_wall_s,converged_steps_redone,converged_steps_not_converged,exact_wall_s,exact_steps_not_converged,converged_over_exact_wall
+be01-swe-5s-1h,default,7,12.183,7,0,11.182,7,1.0895
+be01-swe-5s-1h,faer,7,13.386,7,0,12.234,7,1.0942
+be01-swe-5s-1h,mkl,7,26.906,7,0,23.851,7,1.1281
+be01-swe-5s-72h,default,4895,1283.255,2823,0,1106.964,4818,1.1593
+cum-swe-2s-10m,default,12,181.756,15,0,158.534,12,1.1465
+cum-swe-2s-10m,faer,12,326.84,15,0,296.394,12,1.1027
+cum-swe-2s-10m,mkl,12,713.818,15,0,645.009,12,1.1067
+mid-swe-2s-36m,default,36,147.3,37,0,121.562,36,1.2117
+mid-swe-2s-36m,faer,36,230.292,37,0,194.132,36,1.1863
+mid-swe-2s-36m,mkl,36,434.268,37,0,372.365,36,1.1662
+tuo-swe-02s-60m,default,2,34.921,4,0,32.466,2,1.0756
+tuo-swe-02s-60m,faer,2,39.73,4,0,37.224,2,1.0673
+tuo-swe-02s-60m,mkl,2,65.872,4,0,62.917,2,1.047
