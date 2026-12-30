@@ -225,6 +225,8 @@ The 10-area Guadalupe flow case reached 378.5 million cell-steps/s on A100. Solv
 
 **Figure 6.** Complete windows from 25,462 to 5,365,818 cells. The [data](data/mode2.csv) retain the controls, shortened window and refusals separately. A head-to-head timing against official HEC-RAS 2025 remains deferred pending access credentials for a cloud Windows GPU instance.
 
+Mode 2b executes multi-level **local time stepping (LTS) on the GPU**, advancing active cell levels independently while retaining culverts, rainfall, turbulent diffusion, stage boundaries, and independent multi-area stepping in release v0.7.0. Across complete quiet-cloud A100 windows, simulated-to-wall-time throughput reached 1,077× real time on 24 h 25,462-cell Tuolumne (80.19 s wall), 249× real time on 30 min 48,124-cell Kalamazoo (7.22 s wall), 162× real time on 36 min 507,853-cell MIDG02 flow (13.35 s wall; 25.2× real time with rain at 85.83 s), and 23.4× real time on 10 min 1,511,766-cell Cummins (25.64 s wall). Against the 8-core OCI Native HEC-RAS 7.0.2 SWE-ELM times for the same simulation windows, those A100 end-to-end wall times correspond to 47.9× on Kalamazoo (346.17 s native), 29.8× on MIDG02 flow (398.12 s native; 4.64× with rain), and 23.1× on Cummins (591.32 s native); these are cross-physics architectural comparisons across different discretizations and forcings rather than parity-equivalent speedups.
+
 ## 8. What Lean Does NOT Prove
 
 The [frozen statement surface](../../domains/ensemble_batched_precond/spec/SHA256SUMS.txt) fixes the definitions and theorem statements. The ensemble pack has local replay evidence and remains `HYPOTHESIS` in the registry. Its L1 results are exact-arithmetic implications. The L2 comparisons in this paper test the released engine independently.
@@ -243,7 +245,7 @@ The strongest campaign result is a complete set of batched storm runs with a kno
 
 ## Acknowledgments
 
-We thank two independent domain reviewers (names and affiliations withheld pending written permission) whose candid critiques shaped both the solver and this report: Reviewer 1 for mathematical and computational-hydraulics scrutiny of Krylov mass conservation, drying-cell volume balance, explicit-versus-semi-implicit GPU continuity, and subgrid-table perturbation analysis; and Reviewer 2 for open-source engineering guidance on benchmark I/O and DSS attribution, conservative finite-volume (`f-wave`) verification oracles, and Rust/Python concurrency design. Acknowledgment of critical review does not imply endorsement.
+We thank two independent domain reviewers (names and affiliations withheld pending written permission; invited to be credited as contributors or in acknowledgments upon review) whose candid critiques shaped both the solver and this report: Reviewer 1 for mathematical and computational-hydraulics scrutiny of Krylov mass conservation, drying-cell volume balance, explicit-versus-semi-implicit GPU continuity, and subgrid-table perturbation analysis; and Reviewer 2 for open-source engineering guidance on benchmark I/O and DSS attribution, conservative finite-volume (`f-wave`) verification oracles, and Rust/Python concurrency design. Acknowledgment of critical review does not imply endorsement.
 
 ## Declarations
 
