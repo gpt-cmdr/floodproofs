@@ -717,12 +717,13 @@
       "category": "method",
       "category_label": "Papers, Software & Methods",
       "title": "Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics on GPUs: Unscaled Aggregation AMG, Two-Tier Casulli Matrix Reuse, and Formally Checked Exact-Arithmetic Model Properties",
-      "summary": "Implicit 2D flood solvers can take large time steps on irregular meshes, but solving a sparse linear system on every inner iteration becomes expensive on large grids. We built CPU and CUDA algebraic multigrid solvers and a GPU-resident 2D diffusion-wave prototype for ras-commander-fast-unsteady, fixed two GPU concurrency bugs checked by 27 clean sanitizer invocations across four NVIDIA Compute Sanitizer tools, and matched one-core HEC-RAS 7.0.2 within 0.005 ft across six active Diffusion Wave cases on the host-assembled GPU path (alongside one observational SWE-ELM run that is not qualified and two zero-solve controls). We also report separate, non-comparable 500,000-cell CPU and GPU synthetic benchmark timings (which solve different problems and do not establish a CPU-to-GPU speedup) together with three negative results: dry-start fronts slowed down by 2.19x over 201 steps in an unpublished driver, full-VRAM real-plan output failed closed on a step-metadata bug, and an opt-in Newton safeguard broke maximum water-surface parity.",
+      "summary": "Two flood models can agree on water levels even when both use the wrong outlets. On the largest test mesh, the GPU ran faster than the reference program. Once the intended outlets were opened, the CPU still matched the reference exactly and the GPUs exceeded the water-level tolerance. The paper reports speed and agreement for each plan so that a fast run with a failed check is easy to identify.",
       "status": [
         "preprint",
         "v1",
         "Lean in progress (private archive)",
-        "posted"
+        "posted",
+        "Human-Directed · Agent-Verified"
       ],
       "receipt": "2026-12-12",
       "url": "https://floodproofs.com/papers/gpu-semi-implicit-2d-diffusion-wave.html",
@@ -742,6 +743,7 @@
       ],
       "publication_id": "FL-2026-0012",
       "version": "v1",
+      "human_verification": "human-directed-agent-verified",
       "screening_models": [
         {
           "model_family": "anthropic-claude",
@@ -753,6 +755,46 @@
           "model_family": "openai-gpt",
           "decision": "POST",
           "commit": "3c041c0daaafab2c1403b0427e98d22e6bb0dbcb",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "anthropic-claude",
+          "decision": "FIX",
+          "model_id": "claude-opus-5-6",
+          "screened_at": "2026-12-30",
+          "submission_version": "v2",
+          "review_kind": "version-update",
+          "commit": "682e7fa5e530d39785904e89baf8d0258f8b663e",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "google-gemini",
+          "decision": "FIX",
+          "model_id": "gemini-4-neon",
+          "screened_at": "2026-12-30",
+          "submission_version": "v2",
+          "review_kind": "version-update",
+          "commit": "682e7fa5e530d39785904e89baf8d0258f8b663e",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "anthropic-claude",
+          "decision": "POST",
+          "model_id": "claude-opus-5-6",
+          "screened_at": "2026-12-30",
+          "submission_version": "v2",
+          "review_kind": "version-update",
+          "commit": "6cef5abd2fcb8249ad5c04a219107e9fde379605",
+          "earlier_snapshot": true
+        },
+        {
+          "model_family": "google-gemini",
+          "decision": "POST",
+          "model_id": "gemini-4-neon",
+          "screened_at": "2026-12-30",
+          "submission_version": "v2",
+          "review_kind": "version-update",
+          "commit": "6cef5abd2fcb8249ad5c04a219107e9fde379605",
           "earlier_snapshot": true
         }
       ]
