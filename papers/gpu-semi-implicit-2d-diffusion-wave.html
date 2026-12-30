@@ -570,6 +570,8 @@ bash crates/fast-unsteady-gpu-dw-cuda/cuda/build_plugin.sh
 ./crates/fast-unsteady-gpu-dw-cuda/cuda/test_dw_vram
 compute-sanitizer --tool racecheck --racecheck-report all --error-exitcode 1 ./crates/fast-unsteady-gpu-dw-cuda/cuda/test_c_abi</code></pre>
 <hr>
+<h3 id="work-acknowledgments">Acknowledgments</h3>
+<p>We thank two independent domain reviewers (names and affiliations withheld pending written permission; invited to be credited as contributors or in acknowledgments upon review) whose candid critiques shaped the solver, verification, and companion benchmark work: Reviewer 1 for mathematical and computational-hydraulics scrutiny of Krylov mass conservation, drying-cell volume balance, explicit-versus-semi-implicit GPU continuity, and subgrid-table perturbation analysis; and Reviewer 2 for open-source engineering guidance on benchmark I/O and DSS attribution, conservative finite-volume (<code>f-wave</code>) verification oracles, and Rust/Python concurrency design. Acknowledgment of critical review does not imply endorsement.</p>
 <h3 id="work-credit-authorship-contribution-statement">CRediT Authorship Contribution Statement</h3>
 <p><strong>William M. Katzenmeyer:</strong> Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Resources, Data curation, Writing – original draft, Writing – review &amp; editing, Visualization, Supervision, Project administration.</p>
 <h3 id="work-competing-interests-and-funding">Competing Interests and Funding</h3>
