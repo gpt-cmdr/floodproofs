@@ -135,6 +135,8 @@ These essays are human commentary anchored to verified artifacts. Cite them as e
 - tier-a-mass-conservation-krylov: candidates 3 · pass 1 · refuted 1 · open 1 (merged)
 - faer-sprint1: candidates 5 · refuted 2 · corrected 2 · fail 1 (completed)
 - floodproofs-self-dogfood-2026-12-10: candidates 11 · fixed 10 · open 1 (completed)
+- ensemble-batched-precond-kill-test: candidates 4 · fail 4 (completed)
+- fast-unsteady-v070-stage-c: candidates 8 · pass 4 · fail 3 · open 1 (completed)
 
 ## Collaboration policy (summary)
 

@@ -1536,7 +1536,7 @@
   "articles_rss": "https://floodproofs.com/feeds/articles.xml",
   "ledger": {
     "source": "https://github.com/gpt-cmdr/floodproofs/blob/main/registry/campaign_ledger.json",
-    "snapshot_date": "2026-12-28",
+    "snapshot_date": "2026-12-30",
     "campaigns": [
       {
         "id": "swmm-t12-t13",
@@ -1649,6 +1649,30 @@
         "denominators": {
           "candidates": 11,
           "fixed": 10,
+          "open": 1
+        }
+      },
+      {
+        "id": "ensemble-batched-precond-kill-test",
+        "title": "Multi-storm ensemble preconditioning: pre-registered kill-test of E-MM-PCG and Ensemble-AGMG-B8",
+        "lane": "track3",
+        "status": "completed",
+        "date": "2026-12-24",
+        "denominators": {
+          "candidates": 4,
+          "fail": 4
+        }
+      },
+      {
+        "id": "fast-unsteady-v070-stage-c",
+        "title": "Quiet-cloud CPU, GPU and storm campaigns for fast-unsteady v0.7.0",
+        "lane": "track3",
+        "status": "completed",
+        "date": "2026-12-30",
+        "denominators": {
+          "candidates": 8,
+          "pass": 4,
+          "fail": 3,
           "open": 1
         }
       }
