@@ -1,5 +1,5 @@
-% Bibliography for: Multi-Storm Ensemble Batched Preconditioning and Shared-Hierarchy Coarsening
-% for Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics
+% Multi-storm flood ensembles on one GPU
+% Quiet-cloud benchmarks of fast-unsteady v0.7.0 against HEC-RAS 7.0.2 and a separate study of shared preconditioning
 % Verified DOIs checked against Crossref/arXiv records; entries without DOIs omit the doi field
 % explicitly rather than inventing one.
 
@@ -178,11 +178,11 @@
 
 @misc{floodproofs2026,
   author       = {Katzenmeyer, William M.},
-  title        = {{FloodProofs}: Engine-Agnostic {Lean} 4 Formal Verification Framework for Computational Hydraulics and Hydrology},
+  title        = {{FloodProofs}: Portable Open-Science Verification Framework},
   year         = {2026},
   howpublished = {GitHub repository \texttt{gpt-cmdr/floodproofs}, directory \texttt{domains/ensemble\_batched\_precond}},
   url          = {https://github.com/gpt-cmdr/floodproofs},
-  note         = {Author ORCID 0009-0009-3288-8204 (CLB Engineering Corporation). MIT license with DCO. No archival DOI yet.}
+  note         = {Author ORCID 0009-0009-3288-8204. MIT license with DCO. No archival DOI yet.}
 }
 
 @misc{fastunsteady070,
@@ -191,4 +191,29 @@
   year = {2026},
   url = {https://github.com/gpt-cmdr/ras-commander-fast-unsteady/releases/tag/v0.7.0},
   note = {Source revision e6fd5c8. Release tag dated 2026-12-30 UTC.}
+}
+
+@misc{katzenmeyer2026dw,
+  author = {Katzenmeyer, William M.},
+  title = {Semi-Implicit 2D Subgrid Diffusion-Wave Hydrodynamics on {GPUs}: Unscaled Aggregation {AMG}, Two-Tier Casulli Matrix Reuse, and Formally Checked Exact-Arithmetic Model Properties},
+  year = {2026},
+  howpublished = {FloodProofs working preprint},
+  url = {https://github.com/gpt-cmdr/floodproofs-preprints/blob/08b6a678b01b203fc31e1a60338cf86ce6bdb448/papers/gpu-semi-implicit-2d-diffusion-wave/manuscript.md},
+  note = {Revision 08b6a678. Single-plan solver architecture at 0.1.1-exp.}
+}
+
+@misc{hecras702,
+  author = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title = {{HEC-RAS} 7.0.2 Windows and Linux compute engines},
+  year = {2026},
+  url = {https://www.hec.usace.army.mil/software/hec-ras/download.aspx},
+  note = {Linux compute engine used for the native measurements.}
+}
+
+@misc{hecras2025,
+  author = {{U.S. Army Corps of Engineers, Hydrologic Engineering Center}},
+  title = {{HEC-RAS} 2025 Beta announcements},
+  year = {2026},
+  url = {https://www.hec.usace.army.mil/confluence/rasdocs/hecras/beta/announcements},
+  note = {Beta update of 31 August 2026. No official GPU timing in Stage C.}
 }

@@ -13,6 +13,8 @@
 *.yaml text eol=lf
 *.txt text eol=lf
 *.bib text eol=lf
+papers/multi_storm_ensemble_batched_engine/data/*.csv text eol=lf
+papers/multi_storm_ensemble_batched_engine/figures/*.svg text eol=lf
 *.cff text eol=lf
 *.example text eol=lf
 .gitattributes text eol=lf

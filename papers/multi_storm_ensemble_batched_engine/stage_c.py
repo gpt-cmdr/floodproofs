@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 from statistics import mean
 from functools import lru_cache
 from pathlib import Path
@@ -57,6 +58,37 @@ class Archive:
             check(term in self.summary, term)
 
 
+def native_window(native, row):
+    """Recover the four eight-core SWE windows used for cross-physics context."""
+    fields = dict.fromkeys(("duration_s", "ramp_steps", "start_acft", "in_acft", "excess_acft"), "")
+    if row["cores"] != "8" or row["case"] not in {
+            "kz-swe-2s-30m", "gal-swe-1s-6m", "mid-swe-2s-36m", "cum-swe-2s-10m"}:
+        return fields
+    base = row["record"].removesuffix(".json")
+    balance = native.read(base + ".bco")
+    log = native.read(base + ".solver.log")
+    step = int(row["case"].split("-")[2].removesuffix("s"))
+    fields["duration_s"] = step * int(row["steps"])
+    # The first ramp progress fraction is one nominal step. Check the simulation
+    # clock independently so a missing or changed label cannot erase a warm-up.
+    before, marker, _ = log.partition("LABEL= Unsteady Flow Computations")
+    check(marker, base)
+    ramp = re.search(r"initial conditions\s+SIMTIME=\s*([-\d.]+)\s+PROGRESS=\s*(\S+)", before)
+    check(bool(ramp) == row["case"].startswith("kz-"), base)
+    fields["ramp_steps"] = round(1 / float(ramp[2])) if ramp else 0
+    if ramp:
+        check(abs(float(ramp[1])*3600 + step*(fields["ramp_steps"]-1)) < 0.2, base)
+    else:
+        check(not re.search(r"SIMTIME=\s*-", before), base)
+    for key, label in (("start_acft", "Starting Volume"), ("in_acft", "Total Boundary Flux of Water In"),
+                       ("excess_acft", "Precipitation Excess (Acre Feet)")):
+        if key == "excess_acft" and ramp:
+            continue
+        value, = [line.split()[-1] for line in balance.splitlines() if line.strip().startswith(label)]
+        fields[key] = float(value)
+    return fields
+
+
 def native_runs(native, cpu):
     catalog = native.json("OCI_NATIVE702_CATALOG")
     check(catalog["one_run_at_a_time_per_vm"], "native isolation")
@@ -69,7 +101,8 @@ def native_runs(native, cpu):
         check(log["success"] and log["tag"] == r["tag"] and
               log["wall_s"] == float(r["wall_s"]) and
               log["engine_sha256"] == catalog["rasunsteady_sha256"][0], r["tag"])
-    records = [select(r, "tag case cells cores wall_s init_s peak_rss_gib capped_steps cpu_steal_pct")
+    records = [dict(select(r, "tag case cells cores wall_s init_s peak_rss_gib capped_steps "
+                           "cpu_steal_pct time_loop_s"), **native_window(native, r))
                for r in flags]
     for r in cpu.csv("oci_v070_native_controls"):
         if r["case"] == FIXED:
@@ -77,7 +110,8 @@ def native_runs(native, cpu):
             check(raw["success"] and raw["wall_s"] == float(r["wall_s"]), r["tag"])
             records.append(dict(select(r, "tag case cores wall_s"), cells="5365818",
                                 init_s="", peak_rss_gib=round(raw["peak_rss_mib"]/1024, 2),
-                                capped_steps="", cpu_steal_pct=r["steal_pct"]))
+                                capped_steps="", cpu_steal_pct=r["steal_pct"], time_loop_s="",
+                                **native_window(native, r)))
     check(all(x["flag_F_still_writes_dss"] == "True" for x in
               native.csv("oci_native702_dss_control")), "DSS controls")
     native.contains("0.525 s of 159 s (0.33 %)", "152 boundary lines", "$0.368/h")
@@ -86,6 +120,12 @@ def native_runs(native, cpu):
     wall = float(trace[-1].split()[1]) - float(trace[0].split()[1])
     return records, samples, [dict(case="gal-swe-1s-6m", trace_s=round(wall, 3),
                                    dss_span_s=round(max(times)-min(times), 3))]
+
+
+def setup_seconds(timing):
+    """Nonoverlapping CLI phases through initial conditions, excluding result I/O."""
+    return sum(timing[key] for key in ("startup_s", "bundle_open_s", "admission_s",
+                                       "geometry_read_s", "model_build_s", "session_s"))
 
 
 def cpu_runs(src):
@@ -116,11 +156,14 @@ def cpu_runs(src):
                 check(round(metric["max_abs"], 1) == 16.6 and
                       "Stage per Face" in metric["worst_dataset"], tag)
             check(full["verdict"] == r["full_grade_vs_lambda_native"], tag)
+        for field in ("session_s", "loop_s"):
+            check(not r[field] or float(r[field]) == log["timing"][field], (tag, field))
         out.append(dict(select(r, "tag case cells cores solver_requested solver_ran follow_ras_exactly "
                                "cn_loss_mode exit_code wall_s peak_rss_gib steps steps_redone "
                                "steps_not_converged dss accuracy_tier stage_grade_vs_oci_compact "
                                "max_dwse_ft cells_over_0p01 stage_bitwise full_grade_vs_lambda_native "
-                               "steal_pct"), threads=log["threads_report"]))
+                               "steal_pct"), threads=log["threads_report"],
+                        **select(r, "session_s loop_s"), setup_s=setup_seconds(log["timing"])))
     src.contains("144 v0.7.0 runs", "14 at 1 core", "23 of 24", "147.72", "3.39x", "4.09x", "69 of 75", "20 of 23", "5 to 21 %", "914 faces",
                  "0 fused multiply-add", "libgomp1", "Breach")
     return out
@@ -150,10 +193,16 @@ def gpu_runs(src):
                   and log["peak_rss_gib"] == float(r["peak_rss_gib"])
                   and grade["verdict"] == r["grade_verdict"]
                   and abs(grade["ts_max_ft"] - float(r["ts_max_ft"])) < 0.00000051, tag)
+            receipt = log["receipt"]
+            timing = receipt["timing"]
+            swe = (receipt.get("gpu_amg") or {}).get("vram_swe") or {}
             out.append(dict(card=card, **select(r, "tag case cells group variant target solver_used "
                                                 "wall_s gpu_solve_s peak_rss_gib peak_vram_mib "
                                                 "redone_steps still_unconverged grade_verdict "
-                                                "ts_max_ft peak_max_ft steal_pct")))
+                                                "ts_max_ft peak_max_ft steal_pct"),
+                            session_s=timing["session_s"], loop_s=timing["loop_s"],
+                            setup_s=setup_seconds(timing), dss=(receipt.get("dss_output") or {}).get("verdict", ""),
+                            loop_steps=timing["steps"], vram_swe_steps=swe.get("steps", "")))
     src.contains("e6fd5c8aa7b6b4181ac049bff0941779f5e54db2", "100/100", "13.41", "31.83", "0.000000 ft", "63.60", "8.38×",
                  "Cells Center Manning's n", "storm_layer", "Faces Area Elevation Values[:, 3]",
                  "$1.29/h", "$1.99/h", "12.13×", "3.46×", "28.80×", "5.33×", "$9.62", "$6.25")
@@ -197,6 +246,10 @@ def campaigns(src, samples):
 
 
 def scaling(src):
+    models = src.json("inputs/model-metadata")
+    inputs = src.json("inputs/inputs")
+    metadata = src.read("inputs/metadata.txt")
+    corpus = {m["sha256"]: m for m in src.json("inputs/corpus-CORPUS_MANIFEST")["models"]}
     rows = []
     payloads = {}
     for card in CARDS:
@@ -208,9 +261,26 @@ def scaling(src):
             receipt = src.json(path + "/stdout")
             check(log["rc"] == int(r["rc"]) and log["total_wall_s"] == float(r["total_wall_s"])
                   and receipt["physics"] == "ras2025-explicit", path)
+            name = r["model"]
+            settings = dict.fromkeys(("time_stepping", "diffusion", "barrels", "manifest_s"), "")
+            if name != "cummins_151m_8base":  # separately shortened file
+                filename = name + ".r2r.h5"
+                plan = models[name]
+                check(inputs[filename]["raw_sha256"] == r["source_sha256"] and
+                      plan["duration_s"] == float(r["duration_s"]) and
+                      plan["cells"] == int(r["cells"]) and plan["unit"] == "USC", path)
+                block = metadata.split(filename + " ", 1)[1].split(".r2r.h5 ", 1)[0]
+                level = re.search(r"'LTS Levels': .*?'(LtsLevels\d+|GlobalStepping)'", block)
+                check(level, name)
+                settings.update(time_stepping=level[1], **select(plan, "diffusion barrels"),
+                                manifest_s=corpus.get(r["source_sha256"], {}).get("duration_s", ""))
+            volumes = dict.fromkeys(("warm_up_steps", "start_volume_ft3", "boundary_inflow_ft3", "rain_ft3"), "")
             if r["status"] == "ok":
                 saved = src.json(path + "/payload")
                 ledger = {k: v for k, v in receipt["run"].items() if k != "wall_s"}
+                volumes = select(ledger, " ".join(volumes))
+                check(ledger["steps"] + ledger["warm_up_steps"] == int(r["area_steps_inc_warmup"])
+                      and ledger["rain_ft3"] == float(r["rain_ft3"]), path)
                 payloads[r["model"], card+"_"+r["target"]] = (
                     saved["datasets"], saved["numeric_attributes"], ledger)
                 check(receipt["run"]["wall_s"] == float(r["solve_s"]) and
@@ -221,7 +291,7 @@ def scaling(src):
                 r["total_wall_s"] = r["peak_vram_mib"] = ""
             rows.append(select(r, "card model cells areas target status rc duration_s total_wall_s "
                                "solve_s area_steps_inc_warmup cell_steps m_cell_steps_s peak_vram_mib "
-                               "payload_sha256 source_sha256"))
+                               "payload_sha256 source_sha256") | settings | volumes)
     for summary in src.csv("mode2b_scaling_summary"):
         for card in CARDS:
             found = [r for r in rows if r["card"] == card and r["model"] == summary["model"]

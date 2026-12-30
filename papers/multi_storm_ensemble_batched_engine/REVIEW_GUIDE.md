@@ -15,7 +15,7 @@ python site/verify_site.py
 pytest tests/test_site_build.py
 ```
 
-The verifier recomputes means, paired overheads, campaign costs, cell-step rates and comparisons. It checks each result sentence at the manuscript lines recorded in the map, checks the ledger and table, then regenerates all six SVGs in a temporary directory. To redraw in place, run `python papers/multi_storm_ensemble_batched_engine/figures/make_figures.py`. All text digests use LF endings.
+The verifier recomputes means, paired overheads, campaign costs, nominal cell-step rates, per-phase ratios and real-time factors. It checks each result sentence at the manuscript lines recorded in the map, checks the ledger, protocol boundaries and all three tables, then regenerates all six SVGs in a temporary directory. To redraw in place, run `python papers/multi_storm_ensemble_batched_engine/figures/make_figures.py`. All text digests use LF endings.
 
 ## Check against the original records
 
@@ -23,11 +23,11 @@ A reviewer with a copy of the four archives can append `--sources NATIVE C1 C2 C
 
 [The importer](stage_c.py) checks the files it reads against their manifests and rebuilds every public CSV row in memory. The archive manifest hashes are pinned in [sources.csv](data/sources.csv). The check includes the original process JSON, compact and full grades, warning sidecars, plugin audits and explicit payload records. It compares saved dataset digests, numeric attributes and receipt counters across devices. It cannot recreate absent HDF files or independently reproduce the hydraulic experiments.
 
-## Decisions before release
+## Decisions before wider distribution
 
 - Check the human review of the original records and confirm input provenance, including the WA2 source and the prepared public-model variants. Decide which inputs and raw records can be published.
 - Keep the native and A100 storm totals labelled as projections. Decide whether identical ensemble DSS output is needed for a matched production comparison.
 - Review the breach, pit cells, inactive boundary faces and corrected outlets before using a timing to select a solver. The Linux loss switch fixed the tested CPU case only.
-- Keep the explicit solver comparison within the release until a matched official Windows GPU run is available.
+- Treat the explicit timings as cross-physics context only. No official Windows GPU comparison or hydraulic grade accompanies these large windows.
 - Review the [frozen Lean statements](../../domains/ensemble_batched_precond/spec/SHA256SUMS.txt) independently of the measurements. Local replay status carries no Tier A attestation for this pack.
-- Obtain independent scientific review and written co-author approval. No external reviewer attribution, venue submission, archival release or merge is authorized by this draft.
+- Obtain independent scientific review and author approval before venue submission or archival release. The unannounced living preprint is already on GitHub for technical review. Withhold reviewer names, affiliations and private comments pending written permission.
