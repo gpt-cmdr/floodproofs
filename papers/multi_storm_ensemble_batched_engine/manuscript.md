@@ -285,7 +285,7 @@ We thank two domain reviewers for their time. We withhold their names and affili
 
 ## Declarations
 
-The human author retains responsibility for the scientific claims. The [AI disclosure](AI_DISCLOSURE.md) describes drafting and verification assistance. The [review guide](REVIEW_GUIDE.md) lists pending approvals and the limits of the public evidence. The derived data are available here. The original execution archives remain unpublished.
+The human author retains responsibility for the scientific claims. The [AI disclosure](AI_DISCLOSURE.md) describes drafting and verification assistance. The [review guide](REVIEW_GUIDE.md) lists pending approvals and the limits of the public evidence. The derived data are available here, and the public model rebuild workflow (Bucket A public origins with `Node Index = 1` Guadalupe merge default and deterministic seed-`20261226` campaigns) plus the Bucket B `Cummins2D` greenfield base bundle are archived at [Zenodo (doi:10.5281/zenodo.25829787)](https://doi.org/10.5281/zenodo.25829787) and documented in [data/README.md](data/README.md). The original raw execution archives remain outside this repository.
 
 ## References
 
